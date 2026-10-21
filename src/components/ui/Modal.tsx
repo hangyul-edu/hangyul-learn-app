@@ -87,6 +87,7 @@ export function Sheet({
   bare = false,
   label,
   contained = false,
+  className = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -94,6 +95,9 @@ export function Sheet({
   children: ReactNode;
   /** Omit the grip + default title chrome so children own the header. */
   bare?: boolean;
+  /** Extra class on the panel, for a sheet drawn differently from the
+   *  default white one (e.g. LEG-021's gradient). */
+  className?: string;
   /** Accessible name for the modal when there is no visible title element;
    *  otherwise the visible title names it. */
   label?: string;
@@ -113,7 +117,7 @@ export function Sheet({
     <div className={`overlay ${contained ? "overlay--contained" : ""}`} onClick={onClose}>
       <div
         ref={sheetRef}
-        className={`sheet ${bare ? "sheet--bare" : ""}`}
+        className={`sheet ${bare ? "sheet--bare" : ""} ${className}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-label={label}

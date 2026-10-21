@@ -17,6 +17,7 @@ vi.mock("../api/endpoints", () => ({
 import { notifApi } from "../api/endpoints";
 import { Notifications } from "./Notifications";
 import { I18nProvider } from "../i18n";
+import { subscribeFriendRequestPrompts } from "../lib/friendRequestPrompts";
 
 const api = notifApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -202,6 +203,28 @@ describe("Notifications screen", () => {
     expect(card.tagName).not.toBe("A");
     await userEvent.click(card);
     expect(screen.queryByTestId("route")).not.toBeInTheDocument(); // still on /notifications
+  });
+
+  it("a friend-request notification opens its request's sheet through the gate", async () => {
+    const asked = vi.fn();
+    const unsubscribe = subscribeFriendRequestPrompts(asked);
+    api.list.mockResolvedValue(
+      page([notif({ notification_id: "f1", group: "social", title: "Hana님이 친구 요청을 보냈어요", deep_link: "/social?tab=received&request=freq_9" })]),
+    );
+    renderScreen();
+    const card = (await screen.findByText("Hana님이 친구 요청을 보냈어요")).closest(".ntf__card") as HTMLElement;
+    expect(card.tagName).toBe("BUTTON"); // the one tappable card
+    await userEvent.click(card);
+    expect(asked).toHaveBeenCalledWith("freq_9");
+    expect(screen.queryByTestId("route")).not.toBeInTheDocument(); // raised here, no navigation
+    unsubscribe();
+  });
+
+  it("a friend-accepted notification opens the friend screens", async () => {
+    api.list.mockResolvedValue(page([notif({ notification_id: "f2", group: "social", title: "Hana님이 친구 요청을 수락했어요", deep_link: "/social" })]));
+    renderScreen();
+    await userEvent.click((await screen.findByText("Hana님이 친구 요청을 수락했어요")).closest(".ntf__card") as HTMLElement);
+    expect(await screen.findByTestId("route")).toHaveTextContent("/social");
   });
 
   it("shows the all-notifications empty state", async () => {

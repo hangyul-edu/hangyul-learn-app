@@ -12423,7 +12423,15 @@ input[type="tel"] {
   border: 1px solid rgba(0, 0, 0, 0.1);
   background: #ffffff;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.06);
-  /* Informational only — not interactive (no tap / no navigation). */
+  /* Informational by default — a friend notification is the exception: it
+     opens the request's sheet (LEG-021), drawn exactly like the others. */
+}
+.ntf__card--tap {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 .ntf__card.is-unread {
   background: rgba(255, 103, 0, 0.1);
@@ -16042,6 +16050,60 @@ input[type="tel"] {
 }
 .afs--incoming .afs__actions {
   margin-top: 0;
+  /* The two 160-wide buttons sit at x 20 and 195. */
+  gap: 15px;
+}
+/* LEG-021 (3096:30318) — the frame's own measurements where they differ from
+   the add-friend sheet this shares its classes with. */
+.sheet--friend-request {
+  /* 438:8534: white into #FFF8F1 top to bottom, 16px top corners. */
+  background: linear-gradient(180deg, #ffffff 0%, #fff8f1 100%);
+  border-radius: 16px 16px 0 0;
+}
+.afs--incoming .afs__title {
+  /* 438:8538 — Body 5: SemiBold 15 / 22.25, Gray 7. */
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22.25px;
+  color: #262c31;
+}
+.afs--incoming .afs__close {
+  /* 438:8535 — the 18.9px X ends flush with the content's right edge. */
+  right: -12.5px;
+}
+.afs--incoming .afs__info li {
+  /* 438:8540 — Caption 3: Regular 13 / 18.75, Gray 6. */
+  line-height: 18.75px;
+  color: #5a636a;
+}
+.afs--incoming .afs__info li::before {
+  color: #5a636a;
+}
+.afs--incoming .afs__result {
+  /* 438:8541 — r8 on a 1px Gray 2 edge, white. */
+  border-radius: 8px;
+  background: #ffffff;
+}
+.afs--incoming .afs__result .rank-avatar-char--none {
+  /* 438:8544 — 1px Gray 3 around the Gray 2 disc. */
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.afs--incoming .afs__result-name {
+  /* 438:8557 — Body 8: SemiBold 14 / 20, black. */
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #000000;
+}
+.afs--incoming .afs__reject {
+  /* cp_C_01_primaryBtn on Gray 4 with the primary's white Body 4 and shadow. */
+  background: var(--gray-4);
+  color: var(--ink-inverse);
+  font-weight: 700;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
+}
+.afs--incoming .afs__reject:disabled {
+  opacity: 0.6;
 }
 .afs__info {
   /* 1:4615 — r8 with 8px of padding and a 1px Gray 1 edge, not r14/14-16. */

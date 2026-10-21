@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { SkeletonList } from "../components/ui/states";
 import { notifApi } from "../api/endpoints";
@@ -10,6 +10,7 @@ import { DetailHeader } from "../components/DetailHeader";
 import { Spinner } from "../components/ui/Spinner";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
 import { uniqueBy } from "../lib/collections";
+import { friendRequestIdFromLink, isSocialLink, openFriendRequestPrompt } from "../lib/friendRequestPrompts";
 
 const notificationId = (n: NotificationItem) => n.notification_id;
 
@@ -41,8 +42,21 @@ let leaveReadAllTimer: ReturnType<typeof setTimeout> | null = null;
 export function Notifications() {
   const { t } = useTranslation();
   const loc = useLocation();
+  const nav = useNavigate();
   const qc = useQueryClient();
   const entry = (loc.state as { filter?: Filter } | null) ?? null;
+
+  // Cards are informational, except a friend notification: a friend request's
+  // link names the request, and tapping it raises that request's sheet
+  // (LEG-021) through the FriendRequestGate — which also defers it inside a
+  // lecture, waits for an open popup, and lands on the Received tab when the
+  // request is no longer pending. Other friend links (a request accepted)
+  // open the friend screens.
+  function openFriendLink(link: string) {
+    const requestId = friendRequestIdFromLink(link);
+    if (requestId) openFriendRequestPrompt(requestId);
+    else nav(link);
+  }
 
   const [filter, setFilter] = useState<Filter>(entry?.filter ?? "all");
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -193,30 +207,42 @@ export function Notifications() {
                 <ul className="ntf__cards" role="list">
                   {g.items.map((n) => (
                     <li key={n.notification_id}>
-                      {/* Informational only — non-interactive (no tap, no navigation). */}
-                      <div
-                        className={`ntf__card ${n.read ? "is-read" : "is-unread"}`}
-                        role="article"
-                        aria-label={t("notifications.cardA11y", {
+                      {(() => {
+                        const label = t("notifications.cardA11y", {
                           newFlag: n.read ? "" : t("notifications.newPrefix"),
                           group: t(GROUP_LABEL_KEYS[n.group]),
                           readState: t(n.read ? "notifications.read" : "notifications.unread"),
                           title: n.title,
                           body: n.body ?? "",
                           time: relativeTime(n.created_at, t),
-                        })}
-                      >
-                        <div className="ntf__card-top">
-                          <span className="ntf__badge" style={{ background: BADGE_BG[n.group], color: BADGE_FG[n.group] }}>
-                            {t(GROUP_LABEL_KEYS[n.group])}
-                          </span>
-                          <span className="ntf__time">{relativeTime(n.created_at, t)}</span>
-                        </div>
-                        <div className="ntf__card-text">
-                          <div className="ntf__card-title">{n.title}</div>
-                          {n.body && <div className="ntf__card-body">{n.body}</div>}
-                        </div>
-                      </div>
+                        });
+                        const content = (
+                          <>
+                            <div className="ntf__card-top">
+                              <span className="ntf__badge" style={{ background: BADGE_BG[n.group], color: BADGE_FG[n.group] }}>
+                                {t(GROUP_LABEL_KEYS[n.group])}
+                              </span>
+                              <span className="ntf__time">{relativeTime(n.created_at, t)}</span>
+                            </div>
+                            <div className="ntf__card-text">
+                              <div className="ntf__card-title">{n.title}</div>
+                              {n.body && <div className="ntf__card-body">{n.body}</div>}
+                            </div>
+                          </>
+                        );
+                        const cls = `ntf__card ${n.read ? "is-read" : "is-unread"}`;
+                        // A friend notification opens its request; every other
+                        // card is informational only (no tap, no navigation).
+                        return isSocialLink(n.deep_link) ? (
+                          <button type="button" className={`${cls} ntf__card--tap`} aria-label={label} onClick={() => openFriendLink(n.deep_link as string)}>
+                            {content}
+                          </button>
+                        ) : (
+                          <div className={cls} role="article" aria-label={label}>
+                            {content}
+                          </div>
+                        );
+                      })()}
                     </li>
                   ))}
                 </ul>

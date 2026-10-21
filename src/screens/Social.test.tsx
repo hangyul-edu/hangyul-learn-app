@@ -24,11 +24,12 @@ vi.mock("../api/endpoints", () => ({
   },
 }));
 let mockLang: "ko" | "en" = "ko";
-vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: mockLang } }) }));
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { user_id: "me1", app_language: mockLang } }) }));
 
 import { friendApi } from "../api/endpoints";
 import { Social } from "./Social";
 import { I18nProvider } from "../i18n";
+import { resetShownFriendRequests, shownFriendRequests, subscribeFriendRequestPrompts } from "../lib/friendRequestPrompts";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -158,6 +159,29 @@ describe("Friend Management (Social)", () => {
     expect(await screen.findByRole("dialog", { name: "친구 요청" })).toBeInTheDocument();
     expect(await screen.findByText("Hana님이 친구를 신청했어요")).toBeInTheDocument();
     await waitFor(() => expect(api.getRequest).toHaveBeenCalledWith("r1"));
+  });
+
+  it("a row-opened request counts as shown, so the gate will not raise it on its own", async () => {
+    resetShownFriendRequests();
+    renderSocial();
+    await userEvent.click(await screen.findByRole("tab", { name: "받은 요청 1" }));
+    const row = (await screen.findByText("Hana")).closest("li")!;
+    await userEvent.click(within(row).getByRole("button", { name: /요청 열기/ }));
+    await screen.findByRole("dialog", { name: "친구 요청" });
+    expect(shownFriendRequests("me1").has("r1")).toBe(true);
+    resetShownFriendRequests();
+  });
+
+  it("hands a ?request=<id> deep link to the FriendRequestGate and clears it from the address", async () => {
+    const asked = vi.fn();
+    const unsubscribe = subscribeFriendRequestPrompts(asked);
+    renderSocial("/social?tab=received&request=r1");
+    await waitFor(() => expect(asked).toHaveBeenCalledWith("r1"));
+    expect(asked).toHaveBeenCalledTimes(1);
+    // The screen itself opens no sheet; the gate owns the one raised by a link.
+    expect(screen.queryByRole("dialog", { name: "친구 요청" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "받은 요청 1" })).toHaveAttribute("aria-selected", "true");
+    unsubscribe();
   });
 
   it("received tab: shows requester, relative time, and orange Accept + Reject", async () => {

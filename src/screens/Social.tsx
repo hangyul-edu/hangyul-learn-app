@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation, type Translate } from "../i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +17,8 @@ import { DetailHeader } from "../components/DetailHeader";
 import { PlusIcon } from "../components/PlusIcon";
 import { SOCIAL_KEYS, useRefreshSocial } from "../api/queries";
 import { useBusyKeys } from "../hooks/useBusyKeys";
+import { useAuth } from "../hooks/auth";
+import { openFriendRequestPrompt, rememberShownFriendRequest } from "../lib/friendRequestPrompts";
 
 type Tab = "friends" | "received" | "sent";
 
@@ -147,7 +149,7 @@ export function Social() {
   const toast = useToast();
   const copy = useFmCopy();
 
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const initialTab = params.get("tab");
   const [tab, setTab] = useState<Tab>(
     initialTab === "received" || initialTab === "sent" ? initialTab : "friends",
@@ -155,10 +157,31 @@ export function Social() {
   const [deleteTarget, setDeleteTarget] = useState<Friend | null>(null);
   const { busy, run } = useBusyKeys();
   // Add Friend opens from the header / empty states / a ?add=1 or ?tab=find deep
-  // link. The incoming-request sheet opens
-  // from a received-tab row or a ?request=<id> deep link.
+  // link. The incoming-request sheet opens from a received-tab row here; a
+  // ?request=<id> deep link (a friend-request notification) hands the id to the
+  // FriendRequestGate, which raises the one sheet shared by every screen.
   const [addOpen, setAddOpen] = useState(initialTab === "find" || params.get("add") === "1");
-  const [incomingId, setIncomingId] = useState<string | null>(params.get("request"));
+  const [incomingId, setIncomingId] = useState<string | null>(null);
+  const deepLinked = params.get("request");
+  useEffect(() => {
+    if (!deepLinked) return;
+    openFriendRequestPrompt(deepLinked);
+    // Consumed: a later visit to this address must not raise it again.
+    setParams(
+      (prev) => {
+        prev.delete("request");
+        return prev;
+      },
+      { replace: true },
+    );
+  }, [deepLinked, setParams]);
+  // A sheet opened from a row counts as shown: the gate will not raise that
+  // request on its own later.
+  const { me } = useAuth();
+  const openIncoming = (requestId: string) => {
+    if (me?.user_id) rememberShownFriendRequest(me.user_id, requestId);
+    setIncomingId(requestId);
+  };
 
   // All three lists power the tab counts; they stay small and authoritative.
   const friends = useQuery({ queryKey: SOCIAL_KEYS.friends, queryFn: friendApi.list });
@@ -272,7 +295,7 @@ export function Social() {
                   req={r}
                   copy={copy}
                   busy={busy.has(r.request_id)}
-                  onOpen={() => setIncomingId(r.request_id)}
+                  onOpen={() => openIncoming(r.request_id)}
                   actions={[
                     { label: copy.reject, onClick: () => act(r.request_id, () => friendApi.reject(r.request_id), copy.toastRejected, "notice") },
                     { label: copy.accept, primary: true, onClick: () => act(r.request_id, () => friendApi.accept(r.request_id), copy.toastAccepted(nameOf(r, t)), "notice") },

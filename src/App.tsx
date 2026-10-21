@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { useAuth } from "./hooks/auth";
 import { useAccountLanguage } from "./hooks/useAccountLanguage";
 import { AppShell } from "./components/layout/AppShell";
+import { FriendRequestGate } from "./components/social/FriendRequestGate";
 
 import { Splash } from "./screens/Splash";
 import { Welcome } from "./screens/Welcome";
@@ -116,6 +117,10 @@ function AppFrame() {
   return (
     <div className="app-frame">
       <Outlet />
+      {/* Raises an incoming friend request's sheet over whichever screen is
+          showing (deferred inside lectures and learning sessions); inside the
+          router so it knows the screen. */}
+      <FriendRequestGate />
     </div>
   );
 }

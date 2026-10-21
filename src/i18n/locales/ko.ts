@@ -996,6 +996,9 @@ export const ko = {
     loadError: "요청을 불러오지 못했어요.",
     accepted: "{name}님과 친구가 되었어요!",
     rejected: "요청을 거절했어요",
+    /** A notification tapped after its request was accepted, declined or
+     *  cancelled: the Received tab opens with this notice. */
+    noLongerPending: "이미 처리된 친구 요청이에요",
   },
 
   /** Friend management / LEG social screens. */

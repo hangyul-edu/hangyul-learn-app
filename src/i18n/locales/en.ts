@@ -972,6 +972,9 @@ export const en: Catalog = {
     loadError: "Couldn't load the request.",
     accepted: "You're now friends with {name}!",
     rejected: "Request rejected",
+    /** A notification tapped after its request was accepted, declined or
+     *  cancelled: the Received tab opens with this notice. */
+    noLongerPending: "This friend request has already been handled",
   },
 
   /** Friend management / LEG social screens. */

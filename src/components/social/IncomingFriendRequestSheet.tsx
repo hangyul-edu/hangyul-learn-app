@@ -10,6 +10,7 @@ import { useRefreshSocial } from "../../api/queries";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
 import { InfoBox, SheetHeader, nameOf } from "./sheetParts";
+import icClose from "../../assets/brand/ic-sheet-close.svg";
 
 /** Incoming friend-request sheet copy (`incomingRequest.*`). */
 function useIncomingCopy() {
@@ -28,7 +29,15 @@ function useIncomingCopy() {
   };
 }
 
-/** A friend request someone sent: who, and 거절 / 수락. */
+/**
+ * A friend request someone sent: who, and 거절 / 수락 — Figma LEG-021
+ * (3096:30318). The sheet (438:8534) is a white-to-#FFF8F1 gradient with 16px
+ * top corners, no grip; the header is Body 5 with the frame's own 2px X
+ * (438:8535); the info box and the 138-tall card are both r8; 거절 is
+ * cp_C_01_primaryBtn on Gray 4 and 수락 on Brand 1, 160 wide each with 15
+ * between. Raised by `FriendRequestGate` when a request arrives and from the
+ * Received tab's rows.
+ */
 export function IncomingFriendRequestSheet({
   requestId,
   open,
@@ -74,9 +83,14 @@ export function IncomingFriendRequestSheet({
   }
 
   return (
-    <Sheet open={open} onClose={onClose} bare contained label={copy.title}>
+    <Sheet open={open} onClose={onClose} bare contained label={copy.title} className="sheet--friend-request">
       <div className="afs afs--incoming">
-        <SheetHeader title={copy.title} closeLabel={copy.close} onClose={onClose} />
+        <SheetHeader
+          title={copy.title}
+          closeLabel={copy.close}
+          onClose={onClose}
+          closeIcon={<img src={icClose} alt="" aria-hidden="true" width={19} height={19} />}
+        />
 
         {q.isLoading && !request ? (
           <div className="afs__recs">
@@ -93,13 +107,15 @@ export function IncomingFriendRequestSheet({
           <>
             <InfoBox lines={[copy.infoRequested(requesterName), copy.infoVisibility]} />
             <div className="afs__result">
-              {/* 893:32778 — 60px in LEG-020. */}
+              {/* 438:8544 — the 60px disc with its 1px Gray 3 edge. */}
               <RankAvatar entry={request} size={60} />
               <div className="afs__result-name">{requesterName}</div>
             </div>
             <div className="afs__actions">
+              {/* I438:8558;3180:58389 — cp_C_01_primaryBtn filled Gray 4. */}
               <Button
-                variant="secondary"
+                variant="ghost"
+                className="afs__reject"
                 block
                 disabled={busy}
                 onClick={() => respond(() => friendApi.reject(requestId as string), copy.rejected, true)}

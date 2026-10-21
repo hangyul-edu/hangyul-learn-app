@@ -129,8 +129,8 @@ let promptListener: PromptListener | null = null;
 let queuedBeforeMount: string[] = [];
 
 /**
- * Ask for `requestId`'s sheet explicitly — a notification tap, or the
- * `?request=` deep link. Unlike an arriving request this may raise a request
+ * Ask for `requestId`'s sheet explicitly — the `?request=` deep link a
+ * friend-request notification opens the Received tab with. Unlike an arriving request this may raise a request
  * that was already shown once; the gate still defers it on a lecture or behind
  * another popup, and never opens it twice. Before the gate mounts the ask is
  * kept and delivered when it does.
@@ -152,14 +152,6 @@ export function subscribeFriendRequestPrompts(fn: PromptListener): () => void {
 }
 
 /* ----------------------------- deep links ----------------------------- */
-
-/** The request a notification's deep link names (`/social?…&request=<id>`). */
-export function friendRequestIdFromLink(link: string | null | undefined): string | null {
-  if (!link || !isSocialLink(link)) return null;
-  const query = link.split("?")[1];
-  if (!query) return null;
-  return new URLSearchParams(query.split("#")[0]).get("request");
-}
 
 /** A deep link into the friend screens (`/social`, with or without a query). */
 export function isSocialLink(link: string | null | undefined): boolean {

@@ -10,7 +10,7 @@ import { DetailHeader } from "../components/DetailHeader";
 import { Spinner } from "../components/ui/Spinner";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
 import { uniqueBy } from "../lib/collections";
-import { friendRequestIdFromLink, isSocialLink, openFriendRequestPrompt } from "../lib/friendRequestPrompts";
+import { isSocialLink } from "../lib/friendRequestPrompts";
 import { USER_EVENT, subscribeUserEvents } from "../lib/userEvents";
 
 const notificationId = (n: NotificationItem) => n.notification_id;
@@ -47,18 +47,13 @@ export function Notifications() {
   const qc = useQueryClient();
   const entry = (loc.state as { filter?: Filter } | null) ?? null;
 
-  // Cards are informational, except a friend notification: a friend request's
-  // link names the request, and tapping it raises that request's sheet
-  // (LEG-021) through the FriendRequestGate — which also defers it inside a
-  // lecture, waits for an open popup, and lands on the Received tab when the
-  // request is no longer pending. Other friend links (a request accepted)
-  // open the friend screens.
-  function openFriendLink(link: string) {
-    const requestId = friendRequestIdFromLink(link);
-    if (requestId) openFriendRequestPrompt(requestId);
-    else nav(link);
-  }
-
+  // Cards are informational, except a friend notification, which opens the
+  // friend screens at its link. A friend request's link is the Received
+  // Requests tab naming the request (`/social?tab=received&request=<id>`):
+  // the Social screen hands that id to the FriendRequestGate, which raises
+  // the request's sheet (LEG-021) over the tab, or shows a notice there when
+  // the request is no longer pending. A request accepted links to the
+  // Friends tab.
   const [filter, setFilter] = useState<Filter>(entry?.filter ?? "all");
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -244,10 +239,10 @@ export function Notifications() {
                           </>
                         );
                         const cls = `ntf__card ${n.read ? "is-read" : "is-unread"}`;
-                        // A friend notification opens its request; every other
-                        // card is informational only (no tap, no navigation).
+                        // A friend notification opens the friend screens; every
+                        // other card is informational only (no tap, no navigation).
                         return isSocialLink(n.deep_link) ? (
-                          <button type="button" className={`${cls} ntf__card--tap`} aria-label={label} onClick={() => openFriendLink(n.deep_link as string)}>
+                          <button type="button" className={`${cls} ntf__card--tap`} aria-label={label} onClick={() => nav(n.deep_link as string)}>
                             {content}
                           </button>
                         ) : (

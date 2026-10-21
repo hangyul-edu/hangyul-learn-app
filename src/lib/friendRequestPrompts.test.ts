@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MAX_REMEMBERED_REQUESTS,
-  friendRequestIdFromLink,
   isSocialLink,
   openFriendRequestPrompt,
   promptEligiblePath,
@@ -76,12 +75,6 @@ describe("explicit opens", () => {
 });
 
 describe("deep links", () => {
-  it("reads the request a friend-request notification names", () => {
-    expect(friendRequestIdFromLink("/social?tab=received&request=freq_1")).toBe("freq_1");
-    expect(friendRequestIdFromLink("/social")).toBeNull();
-    expect(friendRequestIdFromLink("/points?request=x")).toBeNull();
-    expect(friendRequestIdFromLink(null)).toBeNull();
-  });
   it("tells a friend-screen link from the rest", () => {
     expect(isSocialLink("/social")).toBe(true);
     expect(isSocialLink("/social?tab=received")).toBe(true);

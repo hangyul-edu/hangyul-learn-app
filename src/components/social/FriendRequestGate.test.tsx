@@ -8,6 +8,7 @@ import { ToastProvider } from "../../hooks/toast";
 import { ApiError } from "../../lib/http";
 import { SOCIAL_KEYS } from "../../api/queries";
 import { openFriendRequestPrompt, resetShownFriendRequests, shownFriendRequests } from "../../lib/friendRequestPrompts";
+import { emitUserEvent, resetUserEvents, setRealtimeStatus } from "../../lib/userEvents";
 
 vi.mock("../../api/endpoints", () => ({
   friendApi: {
@@ -116,7 +117,10 @@ beforeEach(() => {
   api.accept.mockResolvedValue({});
   api.reject.mockResolvedValue(undefined);
 });
-afterEach(() => qc.clear());
+afterEach(() => {
+  qc.clear();
+  resetUserEvents();
+});
 
 describe("FriendRequestGate", () => {
   it("cold start: raises a pending request over the home screen once the session is ready, and remembers it", async () => {
@@ -260,6 +264,31 @@ describe("FriendRequestGate", () => {
     expect(await screen.findByTestId("route")).toHaveTextContent("/social?tab=received");
     expect(screen.getByText("이미 처리된 친구 요청이에요")).toBeInTheDocument();
     expect(sheet()).not.toBeInTheDocument();
+  });
+
+  it("a request withdrawn while its sheet is open closes it with a notice and is not raised again", async () => {
+    api.received.mockResolvedValue({ requests: [R1, R2], count: 2 });
+    renderAt("/home");
+    const first = await screen.findByRole("dialog", { name: "친구 요청" });
+    expect(within(first).getByText("Hana님이 친구를 신청했어요")).toBeInTheDocument();
+    act(() => emitUserEvent({ id: "9-0", type: "friend.request.cancelled", data: { request_id: "r1" } }));
+    await waitFor(() => expect(screen.queryByText("Hana님이 친구를 신청했어요")).not.toBeInTheDocument());
+    expect(screen.getByText("이미 처리된 친구 요청이에요")).toBeInTheDocument();
+    // The next one follows; r1 (still in the stale list) is skipped.
+    const second = await screen.findByRole("dialog", { name: "친구 요청" });
+    expect(within(second).getByText("Jun님이 친구를 신청했어요")).toBeInTheDocument();
+    expect(api.accept).not.toHaveBeenCalled();
+    expect(api.reject).not.toHaveBeenCalled();
+  });
+
+  it("polls the received list only while the realtime stream is down", async () => {
+    renderAt("/home");
+    await waitFor(() => expect(api.received).toHaveBeenCalledTimes(1));
+    const query = () => qc.getQueryCache().find({ queryKey: SOCIAL_KEYS.received })!;
+    // Disconnected (the default): the observer asks for an interval.
+    expect(query().observers.some((o) => o.options.refetchInterval === 20_000)).toBe(true);
+    act(() => setRealtimeStatus("connected"));
+    await waitFor(() => expect(query().observers.every((o) => !o.options.refetchInterval)).toBe(true));
   });
 
   it("accepting from the sheet uses the shared action and closes it", async () => {

@@ -16,11 +16,14 @@ import {
   subscribeFriendRequestPrompts,
   useShownFriendRequests,
 } from "../../lib/friendRequestPrompts";
+import { USER_EVENT, subscribeUserEvents, useRealtimeConnected } from "../../lib/userEvents";
 import { IncomingFriendRequestSheet } from "./IncomingFriendRequestSheet";
 
 /**
- * How often a foreground app asks for new requests. The list is tiny and the
- * poll stops while the tab is hidden; a focus / visibility change asks at once.
+ * Requests arrive over the realtime stream (`friend.request.received`, see
+ * RealtimeSync). Only while that stream is down does a foreground app fall
+ * back to asking this often; the poll stops while the tab is hidden, and a
+ * focus / visibility change asks at once.
  */
 export const FRIEND_REQUEST_POLL_MS = 20_000;
 /**
@@ -73,12 +76,14 @@ export function FriendRequestGate() {
   const userId = ready ? me.user_id : null;
 
   // Shares the Received tab's cache, so the tab count and the prompt always
-  // agree; the poll runs only here.
+  // agree. The stream invalidates it as requests arrive; the poll is the
+  // fallback while the stream is down, and runs only here.
+  const connected = useRealtimeConnected();
   const received = useQuery({
     queryKey: SOCIAL_KEYS.received,
     queryFn: friendApi.received,
     enabled: !!userId,
-    refetchInterval: FRIEND_REQUEST_POLL_MS,
+    refetchInterval: connected ? false : FRIEND_REQUEST_POLL_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: "always",
     refetchOnReconnect: "always",
@@ -121,6 +126,7 @@ export function FriendRequestGate() {
     setActive(null);
     goneRef.current.clear();
   }, [userId]);
+
 
   const eligible = !!userId && promptEligiblePath(loc.pathname) && !overlay && !active && !cooldown;
   const explicitId = explicitQueue[0] ?? null;
@@ -191,6 +197,24 @@ export function FriendRequestGate() {
       setCooldown(false);
     }, NEXT_PROMPT_DELAY_MS);
   }, []);
+
+  // A request withdrawn by its sender leaves the queue — and the screen, if
+  // its sheet is the one open — before anyone answers a request that is gone.
+  useEffect(
+    () =>
+      subscribeUserEvents((event) => {
+        if (event.type !== USER_EVENT.friendRequestCancelled) return;
+        const id = event.data.request_id;
+        if (typeof id !== "string") return;
+        goneRef.current.add(id);
+        setExplicitQueue((q) => q.filter((x) => x !== id));
+        if (activeRef.current?.id === id) {
+          toast.show(t("incomingRequest.noLongerPending"), "notice");
+          close();
+        }
+      }),
+    [toast, t, close],
+  );
 
   if (!userId) return null;
   return <IncomingFriendRequestSheet open={!!active} requestId={active?.id ?? null} onClose={close} />;

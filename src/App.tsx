@@ -12,6 +12,7 @@ import { useAuth } from "./hooks/auth";
 import { useAccountLanguage } from "./hooks/useAccountLanguage";
 import { AppShell } from "./components/layout/AppShell";
 import { FriendRequestGate } from "./components/social/FriendRequestGate";
+import { RealtimeSync } from "./components/RealtimeSync";
 
 import { Splash } from "./screens/Splash";
 import { Welcome } from "./screens/Welcome";
@@ -270,6 +271,10 @@ export function App() {
     <OfflineGate>
       <LanguageSync />
       <TimezoneSync />
+      {/* The member's realtime event stream: bell, friend lists, the
+          friend-request gate and the league lifecycle update as the server
+          announces changes (components/RealtimeSync). */}
+      <RealtimeSync />
       <RouterProvider router={router} />
       {/* App-root daily attendance: fires the check-in once per signed-in
           session and shows the completion modal for a fresh, points-awarding

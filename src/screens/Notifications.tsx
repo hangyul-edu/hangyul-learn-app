@@ -11,6 +11,7 @@ import { Spinner } from "../components/ui/Spinner";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
 import { uniqueBy } from "../lib/collections";
 import { friendRequestIdFromLink, isSocialLink, openFriendRequestPrompt } from "../lib/friendRequestPrompts";
+import { USER_EVENT, subscribeUserEvents } from "../lib/userEvents";
 
 const notificationId = (n: NotificationItem) => n.notification_id;
 
@@ -98,6 +99,18 @@ export function Notifications() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, reloadTick]);
+
+  // A notification that arrives while the inbox is open (realtime stream), or
+  // a reconnection that may have missed some, reloads the first page.
+  useEffect(
+    () =>
+      subscribeUserEvents((event) => {
+        if (event.type === USER_EVENT.notificationCreated || event.type === USER_EVENT.resync) {
+          setReloadTick((n) => n + 1);
+        }
+      }),
+    [],
+  );
 
   async function loadMore() {
     if (moreLoadingRef.current || cursor == null) return;

@@ -121,6 +121,34 @@ function refreshTokens(refreshToken: string): Promise<RefreshOutcome> {
   return refreshInFlight;
 }
 
+/** The current access token, for callers that open their own connection
+ *  (the realtime event stream) rather than going through `apiFetch`. */
+export function getAccessToken(): string | null {
+  return handlers?.getAccessToken() ?? null;
+}
+
+/**
+ * A 401 outside `apiFetch`: refresh the session once, the same way a request
+ * would, and return the token to retry with — or null when the session is over
+ * (the app is signed out, as after any rejected refresh) or the refresh could
+ * not be answered (retry later).
+ */
+export async function refreshAccessToken(): Promise<string | null> {
+  if (!handlers) return null;
+  const sentToken = handlers.getAccessToken();
+  const refreshToken = handlers.getRefreshToken();
+  if (!refreshToken) return null;
+  const outcome = await refreshTokens(refreshToken);
+  if (outcome.kind === "refreshed") return handlers.getAccessToken();
+  if (outcome.kind === "unavailable") return null;
+  // Rejected — unless another tab rotated the pair first (then it is current).
+  if (handlers.getRefreshToken() !== refreshToken || handlers.getAccessToken() !== sentToken) {
+    return handlers.getAccessToken();
+  }
+  handlers.onExpired();
+  return null;
+}
+
 interface RequestOptions {
   method?: string;
   body?: unknown;

@@ -8,6 +8,7 @@ import imgWaiting from "../assets/brand/llc-waiting.svg";
 import { gameApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { localeFor } from "../lib/format";
+import { useRealtimeConnected } from "../lib/userEvents";
 import { errorMessage } from "../lib/http";
 import type { LeagueLifecycleResponse } from "../lib/types";
 import { Spinner } from "../components/ui/Spinner";
@@ -27,11 +28,15 @@ export const LIFECYCLE_KEY = ["league-lifecycle"] as const;
  *  modal is not waiting on a tick. They are sent Home, and the push that
  *  announces their new league brings them back. */
 export function useLeagueLifecycle() {
+  // The new league is announced over the realtime stream (its `league`
+  // notification invalidates this query — RealtimeSync); the interval is the
+  // fallback while that stream is down.
+  const connected = useRealtimeConnected();
   const query = useQuery({
     queryKey: LIFECYCLE_KEY,
     queryFn: gameApi.leagueLifecycle,
     refetchInterval: (q) =>
-      q.state.data?.state === "RESULT_VIEWED_WAITING_NEXT_LEAGUE" ? 60_000 : false,
+      q.state.data?.state === "RESULT_VIEWED_WAITING_NEXT_LEAGUE" && !connected ? 60_000 : false,
   });
   const waiting = query.data?.state === "RESULT_VIEWED_WAITING_NEXT_LEAGUE";
   const refetch = query.refetch;

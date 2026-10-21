@@ -83,7 +83,7 @@ describe("RequireAuth — launch check without an answer", () => {
           </MemoryRouter>
         </I18nProvider>,
       );
-      expect(screen.getByRole("alert")).toHaveTextContent("연결이 원활하지 않아요");
+      expect(screen.getByRole("alert")).toHaveTextContent("인터넷 연결을 확인해주세요");
       expect(screen.queryByTestId("where")).not.toBeInTheDocument();
       screen.getByRole("button", { name: "다시 시도" }).click();
       expect(retryStartup).toHaveBeenCalledTimes(1);

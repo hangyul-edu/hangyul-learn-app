@@ -17466,30 +17466,43 @@ input[type="tel"] {
 }
 
 /* ============================ Offline (SYS-001) ============================
-   Figma 1567:25122 / 1567:25152 — a 375x812 frame minus the 44px status bar,
-   so every top below is `figma-y − 44`. */
+   Figma 1567:25122 (KO) / 1567:25152 (EN) — a 375x812 frame; as on the
+   splash, the app frame stands in for the whole of it, so each `top` is the
+   Figma y as a share of 812. The description and the button are fixed; the
+   title hangs 7px above the description and grows upward when it wraps (KO
+   one line at 368, EN two lines at 330), the art above the title. */
 .sysoff {
   position: relative;
   background: #fff;
   overflow: hidden;
   min-height: 620px;
+  --sysoff-art-gap: 24px; /* art 221 → title 368 */
 }
-/* Group 1410118951 — 123x123 at (126, 221) */
-.sysoff__art {
-  position: absolute;
-  left: 33.6%;
-  top: 23.05%;
-  width: 32.8%;
-  height: 16.02%;
+.sysoff:lang(en) {
+  --sysoff-art-gap: 6px; /* art 201 → title 330 */
 }
-.sysoff__title {
+.sysoff__head {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 42.19%;
+  bottom: calc(100% - 51.35%); /* the description's top, 417 */
   width: 335px;
   max-width: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sysoff-art-gap);
+  padding-bottom: 7px;
+}
+/* Group 1410118951 — 123x123 */
+.sysoff__art {
+  display: block;
+  width: 123px;
+  height: 123px;
+}
+.sysoff__title {
   margin: 0;
+  width: 100%;
   color: var(--ink);
   font-weight: 600;
   font-size: 30px;
@@ -17501,7 +17514,7 @@ input[type="tel"] {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 48.57%;
+  top: 51.35%; /* 417 */
   width: 335px;
   max-width: calc(100% - 40px);
   margin: 0;
@@ -17511,19 +17524,21 @@ input[type="tel"] {
   line-height: 21.5px;
   text-align: center;
 }
-/* cp_C_02_secondaryBtn — 335 wide at (20, 483) */
+/* cp_C_02_secondaryBtn — 335x45 at (20, 483): r12, Gray 4 border and label,
+   Body 4 (Bold 15 / 20.3), dy4 / blur 4 / black 10% shadow. */
 .sysoff__retry {
   position: absolute;
   left: 20px;
   right: 20px;
-  top: 57.16%;
+  top: 59.48%; /* 483 */
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px 10px;
   border: 1px solid var(--gray-4);
   border-radius: 12px;
-  background: none;
+  background: #fff;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
   color: var(--gray-4);
   font-family: var(--font-body);
   font-weight: 700;

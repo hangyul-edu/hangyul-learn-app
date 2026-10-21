@@ -4,29 +4,30 @@ import offlineArt from "../assets/brand/sys-offline.svg";
 
 /**
  * Full-screen "no connection" state — Figma SYS-001 (KO 1567:25122, EN
- * 1567:25152). The frame is 375x812 with a 44px status bar the web app does not
- * draw, so each position below is `figma-y − 44`:
+ * 1567:25152), shown both when the browser reports no network and when the
+ * launch check got no answer from the server. The frame is 375x812 and, like
+ * the splash, the app frame stands in for the whole of it, so each offset is
+ * the Figma y as a share of 812:
  *
- *   art     Group 1410118951 — 123x123 at (126, 221)
- *   title   SemiBold 30 / 1.38, tracking -0.3, centred, top 368
- *   desc    Medium 15 / 21.5, Gray 6, centred, top 417
- *   retry   cp_C_02_secondaryBtn — 335 wide at (20, 483)
+ *   desc    Medium 15 / 21.5, Gray 6, centred, top 417 — fixed
+ *   retry   cp_C_02_secondaryBtn — 335 wide at (20, 483) — fixed
+ *   title   SemiBold 30 / 1.38, tracking -0.3, centred, its bottom 7px above
+ *           the description (KO one line at 368, EN two lines at 330)
+ *   art     Group 1410118951 — 123x123, above the title: 24px in KO (221),
+ *           6px in EN (201)
  */
-export function OfflineScreen({ onRetry, cause = "offline" }: { onRetry: () => void; cause?: "offline" | "unreachable" }) {
+export function OfflineScreen({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
-  // The same layout says "no connection" when the browser is offline, and
-  // "couldn't reach the server" when the app's launch check got no answer.
-  const copy = cause === "offline"
-    ? { title: t("offline.title"), line1: t("offline.line1"), line2: t("offline.line2") }
-    : { title: t("offline.unreachableTitle"), line1: t("offline.unreachableLine1"), line2: t("offline.unreachableLine2") };
   return (
     <div className="screen sysoff" role="alert">
-      <img className="sysoff__art" src={offlineArt} alt="" aria-hidden="true" />
-      <h1 className="sysoff__title">{copy.title}</h1>
+      <div className="sysoff__head">
+        <img className="sysoff__art" src={offlineArt} alt="" aria-hidden="true" />
+        <h1 className="sysoff__title">{t("offline.title")}</h1>
+      </div>
       <p className="sysoff__desc">
-        {copy.line1}
+        {t("offline.line1")}
         <br />
-        {copy.line2}
+        {t("offline.line2")}
       </p>
       <button type="button" className="sysoff__retry" onClick={onRetry}>
         {t("offline.retry")}

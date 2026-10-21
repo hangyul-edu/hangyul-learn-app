@@ -6,7 +6,7 @@ import { QuestionCard } from "./QuestionCard";
 import { SpeakingCard } from "./SpeakingCard";
 
 /** How long 완벽해요! stays up before the video carries on. */
-export const PASS_HOLD_MS = 1200;
+const PASS_HOLD_MS = 1200;
 
 /**
  * The card a checkpoint opens over the paused video: a dim, blurred scrim

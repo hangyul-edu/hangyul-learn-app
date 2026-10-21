@@ -11,6 +11,7 @@ import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
 import type { LeagueResultOutcome, LeagueResultSummary } from "../lib/types";
 import { LIFECYCLE_KEY, useLeagueLifecycle } from "./LeagueLifecycleModals";
+import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------------- icon --------------------------------- */
 function ResultBadge({ tier }: { tier: string }) {
@@ -73,8 +74,8 @@ export function LeagueResult() {
     mutationFn: (seasonId: string) => gameApi.ackLeagueResult(seasonId),
     onSuccess: (next) => {
       qc.setQueryData(LIFECYCLE_KEY, next);
-      qc.invalidateQueries({ queryKey: ["league-me"] });
-      qc.invalidateQueries({ queryKey: ["league-rankings"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueMe });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueRankings });
       nav("/league");
     },
     onError: (error) => toast.error(errorMessage(error)),

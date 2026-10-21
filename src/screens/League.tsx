@@ -12,6 +12,7 @@ import { MyPoints } from "./MyPoints";
 import { LeagueCarousel } from "./league/LeagueCarousel";
 import { RankingList } from "./league/RankingList";
 import { SeasonTimer } from "./league/SeasonTimer";
+import { QUERY_KEYS } from "../api/queries";
 
 type Tab = "regular" | "friend" | "points";
 const TABS: [Tab, TranslationKey][] = [
@@ -40,9 +41,9 @@ export function League() {
   // every state that is not simply "you are in a league". See
   // LeagueLifecycleModals.tsx.
   const lifecycle = useLeagueLifecycle();
-  const mine = useQuery({ queryKey: ["league-me"], queryFn: gameApi.myLeague });
-  const season = useQuery({ queryKey: ["league-season"], queryFn: gameApi.currentSeason });
-  const regular = useQuery({ queryKey: ["league-rankings", "regular"], queryFn: gameApi.currentRankings, enabled: tab === "regular" });
+  const mine = useQuery({ queryKey: QUERY_KEYS.leagueMe, queryFn: gameApi.myLeague });
+  const season = useQuery({ queryKey: QUERY_KEYS.leagueSeason, queryFn: gameApi.currentSeason });
+  const regular = useQuery({ queryKey: [...QUERY_KEYS.leagueRankings, "regular"], queryFn: gameApi.currentRankings, enabled: tab === "regular" });
 
   // `dormant` from /leagues/me means "no seat", which is also true of a member
   // waiting for allocation. They never see the invitation below — the

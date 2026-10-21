@@ -10,6 +10,7 @@ import { errorMessage } from "../../lib/http";
 import { QUIZ_REVIEW_DRAFT_PREFIX } from "../../lib/learningDrafts";
 import type { Quiz, QuizAttemptResult } from "../../lib/types";
 import { randomUuid } from "../../lib/uuid";
+import { QUERY_KEYS } from "../../api/queries";
 
 /**
  * One saved TOPIK question under review: the item (from the URL, so a refresh
@@ -139,7 +140,7 @@ export function useQuestionReview(quizId: string) {
         setRewardPoints(res.points_earned ?? 0);
         setSessionPoints((p) => p + (res.points_earned ?? 0));
         // A review award creates a points notification — refresh the badge.
-        qc.invalidateQueries({ queryKey: ["notif-unread"] });
+        qc.invalidateQueries({ queryKey: QUERY_KEYS.notifUnread });
         try {
           sessionStorage.removeItem(draftKey);
         } catch {

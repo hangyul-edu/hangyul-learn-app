@@ -13,7 +13,8 @@
  */
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { countdownLabel, mmss, useVerification } from "./verification";
+import { countdownLabel, useVerification } from "./verification";
+import { mmss } from "../lib/format";
 import type { VerificationConfirm, VerificationStart } from "../lib/types";
 import { ApiError } from "../lib/http";
 import { resolveMessage } from "../i18n/current";

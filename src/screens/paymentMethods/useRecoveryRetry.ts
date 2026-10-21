@@ -6,8 +6,8 @@ import { useToast } from "../../hooks/toast";
 import { useTranslation } from "../../i18n";
 import { ApiError, errorMessage, isNotFound } from "../../lib/http";
 import { formatRetryAt, retryBlockedKey, retryRefusal } from "../../lib/paymentRecovery";
+import { QUERY_KEYS } from "../../api/queries";
 
-export const METHODS_QK = ["payment-methods"] as const;
 const RECOVERY_QK = ["payment-recovery"] as const;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -28,7 +28,7 @@ export function useRecoveryRetry() {
   const recoveryQ = useQuery({ queryKey: RECOVERY_QK, queryFn: billingApi.recovery });
   const [resultModal, setResultModal] = useState<ResultModal>(null);
 
-  const invalidateMethods = () => qc.invalidateQueries({ queryKey: METHODS_QK });
+  const invalidateMethods = () => qc.invalidateQueries({ queryKey: QUERY_KEYS.paymentMethods });
   const invalidateRecovery = () => qc.invalidateQueries({ queryKey: RECOVERY_QK });
 
   const recovery = recoveryQ.data;
@@ -95,7 +95,7 @@ export function useRecoveryRetry() {
         setResultModal({ kind: "success" });
         // The paid invoice restores premium: the subscription card, the
         // dashboard's paywall flag and the payment history all changed.
-        for (const key of [["sub-me"], ["dashboard"], ["invoices-inf"]]) {
+        for (const key of [QUERY_KEYS.subscription, QUERY_KEYS.dashboard, QUERY_KEYS.invoices]) {
           qc.invalidateQueries({ queryKey: key });
         }
       } else if (result?.kind === "failure") {

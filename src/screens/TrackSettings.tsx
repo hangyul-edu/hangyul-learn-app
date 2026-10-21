@@ -12,7 +12,7 @@ import { errorMessage } from "../lib/http";
 import { CONVERSATION_LEVEL_MAX, TOPIK_GRADE_MAX } from "../lib/levels";
 import { Spinner } from "../components/ui/Spinner";
 import { AcctHeader } from "../components/layout/AcctHeader";
-import { useLearningPrefs } from "../api/queries";
+import { useLearningPrefs, QUERY_KEYS } from "../api/queries";
 import { useUnsavedGuard } from "../hooks/useUnsavedGuard";
 
 const CFG = {
@@ -106,8 +106,8 @@ export function TrackSettings() {
         daily_goal: draftGoal,
       });
       if (mySeq !== seqRef.current) return; // superseded
-      qc.setQueryData(["learning-prefs"], res);
-      qc.invalidateQueries({ queryKey: ["dashboard"] }); // Home + Custom Learning
+      qc.setQueryData(QUERY_KEYS.learningPrefs, res);
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard }); // Home + Custom Learning
       origRef.current = { level: draftLevel, goal: draftGoal }; // clear dirty
       guard.allowLeave(); // deliberate exit — don't trip the blocker
       // Success feedback is the cp_G_01_modals dialog; returning to the list

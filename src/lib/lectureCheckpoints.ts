@@ -18,7 +18,7 @@ export function isExcluded(type: CheckpointInteractionType, trackId: string, exc
  * Browsers fire `timeupdate` every ~250ms, so anything above this is a seek
  * (or the 5-second skip buttons): checkpoints jumped over are not fired.
  */
-export const MAX_PLAY_STEP_SECONDS = 1.5;
+const MAX_PLAY_STEP_SECONDS = 1.5;
 
 /**
  * The checkpoint playback just reached, if any.

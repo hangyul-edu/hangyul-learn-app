@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 /**
  * Close a backdrop-less popup (a dropdown) on a press outside `ref` or on
@@ -7,13 +7,17 @@ import { useEffect, type RefObject } from "react";
  * than being closed here and immediately reopened by the click that follows.
  */
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  // `close` is a fresh closure each render; the listeners are tied to `open`
+  // alone and always call the latest one.
+  const closeRef = useRef(close);
+  closeRef.current = close;
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) close();
+      if (ref.current && !ref.current.contains(e.target as Node)) closeRef.current();
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") closeRef.current();
     }
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -21,8 +25,5 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, cl
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-    // `close` is a fresh closure each render; the listeners only need the
-    // latest open state, which re-subscribes them.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, ref]);
 }

@@ -12,6 +12,7 @@ import { useRealtimeConnected } from "../lib/userEvents";
 import { errorMessage } from "../lib/http";
 import type { LeagueLifecycleResponse } from "../lib/types";
 import { Spinner } from "../components/ui/Spinner";
+import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------- lifecycle hook ----------------------------- */
 export const LIFECYCLE_KEY = ["league-lifecycle"] as const;
@@ -153,9 +154,9 @@ function NewLeagueModal() {
     onSuccess: (next) => {
       // Atomic transition — seed the new state so no stale modal flashes.
       qc.setQueryData(LIFECYCLE_KEY, next);
-      qc.invalidateQueries({ queryKey: ["league-me"] });
-      qc.invalidateQueries({ queryKey: ["league-season"] });
-      qc.invalidateQueries({ queryKey: ["league-rankings"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueMe });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueSeason });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueRankings });
     },
     onError: (error) => {
       toast.error(errorMessage(error));

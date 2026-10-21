@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 /**
  * Pointer drag-to-reorder for a vertical list whose children are the rows.
@@ -47,8 +47,21 @@ export function useDragReorder({
     setTargetIndex(target);
   }
 
-  function onUp() {
-    window.removeEventListener("pointermove", onMove);
+  // The listeners a drag registered, so the render that ends it (a later
+  // one, after the drag's own state updates) removes exactly those.
+  const listenersRef = useRef<{ move: (e: PointerEvent) => void; up: () => void; cancel: () => void } | null>(null);
+
+  function detach() {
+    const l = listenersRef.current;
+    if (!l) return;
+    listenersRef.current = null;
+    window.removeEventListener("pointermove", l.move);
+    window.removeEventListener("pointerup", l.up);
+    window.removeEventListener("pointercancel", l.cancel);
+  }
+
+  function reset(): { di: number | null; target: number | null } {
+    detach();
     const di = dragIdxRef.current;
     const target = targetRef.current;
     dragIdxRef.current = null;
@@ -56,9 +69,25 @@ export function useDragReorder({
     setDragIndex(null);
     setTargetIndex(null);
     setDragDy(0);
+    return { di, target };
+  }
+
+  function onUp() {
+    const { di, target } = reset();
     if (di == null || target == null || target === di) handlers.current.onCancel();
     else handlers.current.onDrop(di, target);
   }
+
+  // The browser took the pointer away (a touch turned into a scroll, the
+  // window lost it): the rows go back where they were, nothing is dropped.
+  function onCancelled() {
+    const { di } = reset();
+    if (di != null) handlers.current.onCancel();
+  }
+
+  // Unmounting mid-drag (the screen navigates away) must not leave the window
+  // listeners behind, updating state that no longer exists.
+  useEffect(() => detach, []);
 
   function beginDrag(e: React.PointerEvent, index: number) {
     if (!enabled || (e.button != null && e.button !== 0)) return;
@@ -71,8 +100,11 @@ export function useDragReorder({
     setDragIndex(index);
     setTargetIndex(index);
     setDragDy(0);
+    detach();
+    listenersRef.current = { move: onMove, up: onUp, cancel: onCancelled };
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp, { once: true });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancelled);
   }
 
   /** The vertical offset (px) row `i` is drawn at right now. */

@@ -6,6 +6,7 @@ import { AttendanceModal } from "./AttendanceModal";
 import { localDay } from "../lib/timezone";
 import { syncDeviceTimezone } from "../lib/timezoneSync";
 import type { AttendanceCheckIn } from "../lib/types";
+import { QUERY_KEYS } from "../api/queries";
 
 // How often an open tab looks for a new local day (focus and visibility
 // changes also check).
@@ -109,13 +110,13 @@ export function AttendanceGate() {
           });
           // Refresh points/streak/league/notification views so the award shows.
           for (const key of [
-            ["dashboard"],
-            ["streak"],
-            ["points"],
-            ["league-me"],
-            ["league-season"],
-            ["league-rankings"],
-            ["notif-unread"],
+            QUERY_KEYS.dashboard,
+            QUERY_KEYS.streak,
+            QUERY_KEYS.points,
+            QUERY_KEYS.leagueMe,
+            QUERY_KEYS.leagueSeason,
+            QUERY_KEYS.leagueRankings,
+            QUERY_KEYS.notifUnread,
           ]) {
             qc.invalidateQueries({ queryKey: key });
           }

@@ -167,12 +167,17 @@ export const authApi = {
     http.post<VerificationConfirm>("/auth/email/change/verification/confirm", { verification_id, code }),
   changeEmail: (email: string, email_verification_token: string) =>
     http.post<{ email: string }>("/auth/email/change", { email, email_verification_token }),
+  /** Revoke the session server-side (its refresh token); the app clears its
+   *  own copy separately (hooks/auth `hardSignOut`). */
+  logout: (refresh_token: string) => http.post<void>("/auth/logout", { refresh_token }),
   deletionMethods: () => http.get<AccountDeletionMethods>("/auth/account/deletion-methods"),
   deleteAccount: (body: AccountDeletionBody) => http.del<void>("/auth/account", { body }),
 };
 
 /* ------------------------------- User ------------------------------- */
 export const userApi = {
+  /** The signed-in member's profile — the launch check and every sign-in read it. */
+  me: (opts?: { signal?: AbortSignal }) => http.get<Me>("/users/me", undefined, opts),
   checkNickname: (nickname: string) =>
     http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
   registerProfile: (body: Record<string, unknown>) => http.post<Me>("/users/me/profile", body),

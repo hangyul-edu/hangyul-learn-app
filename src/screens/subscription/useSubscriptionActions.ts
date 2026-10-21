@@ -8,6 +8,7 @@ import { useTranslation, type Translate } from "../../i18n";
 import { formatYmd } from "../../lib/format";
 import { ApiError, errorMessage } from "../../lib/http";
 import type { CancellationReason, CouponRedemption } from "../../lib/types";
+import { QUERY_KEYS } from "../../api/queries";
 
 /**
  * The success modal's detail, straight from the redemption. A grant that is
@@ -47,9 +48,9 @@ export function useSubscriptionActions() {
   const [reasonOpen, setReasonOpen] = useState(false);
 
   function refresh() {
-    qc.invalidateQueries({ queryKey: ["sub-me"] });
-    qc.invalidateQueries({ queryKey: ["dashboard"] });
-    qc.invalidateQueries({ queryKey: ["invoices-inf"] });
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.invoices });
     // Premium gates read the profile's membership: re-read it too, or a new
     // grant stays treated as free until a reload (best-effort; the server
     // stays the source of truth).

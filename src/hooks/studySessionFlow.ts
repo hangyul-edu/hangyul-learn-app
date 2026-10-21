@@ -7,7 +7,7 @@ import { isOpenActivity, visibleActivities } from "../lib/studySession";
 import { randomUuid } from "../lib/uuid";
 import type { StudySession } from "../lib/types";
 import { useToast } from "./toast";
-import { useDashboard } from "../api/queries";
+import { useDashboard, QUERY_KEYS } from "../api/queries";
 
 /**
  * The pieces the two daily study screens (conversation, TOPIK) share: today's
@@ -15,7 +15,7 @@ import { useDashboard } from "../api/queries";
  */
 
 /** The most activities one adaptive session plans (server limit). */
-export const MAX_SESSION_ACTIVITIES = 20;
+const MAX_SESSION_ACTIVITIES = 20;
 
 /** The adaptive session behind a set: its id and the plan revision a
  * customization is made against. */
@@ -112,18 +112,18 @@ export function useExitSession(category: DailyTrack, clearSnapshot: () => void) 
       void studyApi.complete(id).catch(() => studyApi.abandon(id).catch(() => undefined));
     }
     if (!attempted) {
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
       nav(-1);
       return;
     }
     const duration_seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
     try {
       await learnApi.recordSession({ session_type: "sentence", category, duration_seconds });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      qc.invalidateQueries({ queryKey: ["notif-unread"] });
-      qc.invalidateQueries({ queryKey: ["management"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.notifUnread });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.management });
     } catch {
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     }
     nav(-1);
   };

@@ -46,7 +46,7 @@ export type RegistrationReturn =
   | { kind: "failed"; code: string | null; message: string | null };
 
 /** Query parameters Toss adds; stripped from the URL once handled. */
-export const RETURN_PARAMS = ["authKey", "customerKey", "code", "message"] as const;
+const RETURN_PARAMS = ["authKey", "customerKey", "code", "message"] as const;
 
 /** Whether the query looks like a Toss window's return. */
 export function hasReturnParams(search: string): boolean {

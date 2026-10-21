@@ -7,15 +7,50 @@ import { dashboardApi, settingsApi, subApi } from "./endpoints";
  * stay in step (an invalidation by key reaches every reader).
  */
 
+/**
+ * Cache keys that are read in one place and invalidated or written from
+ * another (a mutation, the attendance check-in, the realtime stream). A key
+ * used by a single screen stays with that screen; a composite key extends one
+ * of these (`[...QUERY_KEYS.management, period]`), so invalidating the prefix
+ * reaches every variant.
+ */
+export const QUERY_KEYS = {
+  /** Today's tracks, goals and streak flags (`useDashboard`). */
+  dashboard: ["dashboard"],
+  streak: ["streak"],
+  points: ["points"],
+  notifUnread: ["notif-unread"],
+  learningPrefs: ["learning-prefs"],
+  /** Learning Management stats, by period. */
+  management: ["management"],
+  subscription: ["sub-me"],
+  offers: ["sub-offers"],
+  /** The paged payment history. */
+  invoices: ["invoices-inf"],
+  paymentMethods: ["payment-methods"],
+  leagueMe: ["league-me"],
+  leagueSeason: ["league-season"],
+  /** Regular and friend leaderboards, by kind. */
+  leagueRankings: ["league-rankings"],
+  /** The lecture catalog, by course, by series and by lecture (+ language);
+   *  a completed lecture invalidates the first three. */
+  course: ["course"],
+  courses: ["courses"],
+  series: ["series"],
+  lecture: ["lecture"],
+  /** The notice list, by language; opening a notice clears its `is_new`. */
+  notices: ["notices"],
+} as const;
+
 /** Today's dashboard: tracks and goals, streak flags, premium access. */
 export function useDashboard({ enabled = true }: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: ["dashboard"], queryFn: dashboardApi.summary, enabled });
+  return useQuery({ queryKey: QUERY_KEYS.dashboard, queryFn: dashboardApi.summary, enabled });
 }
 
 /** Whether any notification is unread (the bell's dot). */
 export function useUnreadNotifications() {
   return useQuery({
-    queryKey: ["notif-unread"],
+    queryKey: QUERY_KEYS.notifUnread,
     queryFn: () => http.get<{ has_unread: boolean }>("/notifications/unread"),
     staleTime: 30_000,
   });
@@ -23,12 +58,12 @@ export function useUnreadNotifications() {
 
 /** The member's subscription (null when there is none). */
 export function useMySubscription() {
-  return useQuery({ queryKey: ["sub-me"], queryFn: subApi.mine });
+  return useQuery({ queryKey: QUERY_KEYS.subscription, queryFn: subApi.mine });
 }
 
 /** Per-track learning preferences (level, daily goal, order). */
 export function useLearningPrefs() {
-  return useQuery({ queryKey: ["learning-prefs"], queryFn: settingsApi.learning });
+  return useQuery({ queryKey: QUERY_KEYS.learningPrefs, queryFn: settingsApi.learning });
 }
 
 /** The friend lists Social and the friend league read. */
@@ -42,7 +77,7 @@ export const SOCIAL_KEYS = {
 export function useRefreshSocial() {
   const qc = useQueryClient();
   return () =>
-    [SOCIAL_KEYS.friends, SOCIAL_KEYS.received, SOCIAL_KEYS.sent, ["league-rankings"]].forEach((key) =>
+    [SOCIAL_KEYS.friends, SOCIAL_KEYS.received, SOCIAL_KEYS.sent, QUERY_KEYS.leagueRankings].forEach((key) =>
       qc.invalidateQueries({ queryKey: key }),
     );
 }

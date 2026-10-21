@@ -11,6 +11,7 @@ import { DetailHeader } from "../components/DetailHeader";
 import noticeNewBadge from "../assets/brand/ic-notice-new.svg";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
 import { flattenPages } from "../lib/collections";
+import { QUERY_KEYS } from "../api/queries";
 
 /** Remembers the list scroll offset per language so returning from a detail
  * restores it. Module-scoped so it survives the screen unmounting. */
@@ -27,7 +28,7 @@ export function NoticeList() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const list = useInfiniteQuery({
-    queryKey: ["notices", lang],
+    queryKey: [...QUERY_KEYS.notices, lang],
     queryFn: ({ pageParam }) => supportApi.notices({ cursor: pageParam, lang }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,

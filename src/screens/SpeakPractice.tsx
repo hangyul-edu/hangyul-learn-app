@@ -14,6 +14,7 @@ import { learnApi, sentenceApi } from "../api/endpoints";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
 import { errorMessage } from "../lib/http";
+import { QUERY_KEYS } from "../api/queries";
 
 /**
  * Repeat-after-me practice for one lecture — COU-014 (511:8840), perfect
@@ -41,7 +42,7 @@ export function SpeakPractice() {
 
   // A refusal (402: a premium lecture without premium access) is final.
   const retry = (n: number, e: unknown) => !isSubscriptionRequired(e) && n < 2;
-  const lecture = useQuery({ queryKey: ["lecture", lectureId, language], queryFn: () => learnApi.lecture(lectureId, language), retry });
+  const lecture = useQuery({ queryKey: [...QUERY_KEYS.lecture, lectureId, language], queryFn: () => learnApi.lecture(lectureId, language), retry });
   const items = useQuery({ queryKey: ["speak-practice", lectureId], queryFn: () => learnApi.speakPractice(lectureId), retry });
   // A premium lecture's checkpoint sentences reached by a direct link: leave
   // with the subscription notice, as the series page's tap would have.

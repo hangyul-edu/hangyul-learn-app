@@ -70,7 +70,7 @@ export function currencyMismatchText(
  * member registers — a domestic card when billed in KRW (a +82 phone
  * number), an overseas card otherwise. Returns null for any other error.
  */
-export function registrationNotOfferedMessage(e: unknown, t: Translate = tNow): string | null {
+function registrationNotOfferedMessage(e: unknown, t: Translate = tNow): string | null {
   if (!(e instanceof ApiError) || e.code !== "payment_method.registration_not_offered") return null;
   return e.details?.card_region === "domestic"
     ? t("paymentMethods.registerDomesticOnly")

@@ -37,7 +37,7 @@ export function pickRecordingMimeType(
 }
 
 /** A file extension matching a recording's MIME type. */
-export function recordingExtension(mimeType: string | undefined | null): string {
+function recordingExtension(mimeType: string | undefined | null): string {
   const base = (mimeType ?? "").split(";")[0].trim().toLowerCase();
   if (base === "audio/ogg" || base === "audio/opus") return "ogg";
   if (base === "audio/mp4" || base === "audio/aac" || base === "audio/x-m4a" || base === "video/mp4") return "m4a";

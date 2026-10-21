@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "./http";
 
 /** The free plan's daily chatbot questions when the server does not say. */
-export const AI_DAILY_QUESTION_LIMIT = 5;
+const AI_DAILY_QUESTION_LIMIT = 5;
 
 /**
  * The day's limit when `e` is the server refusing a chatbot question because

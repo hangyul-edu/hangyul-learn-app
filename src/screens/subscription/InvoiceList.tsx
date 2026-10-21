@@ -7,6 +7,7 @@ import { useLoadMoreSentinel } from "../../hooks/useLoadMoreSentinel";
 import { useTranslation, type TranslationKey } from "../../i18n";
 import { uniqueBy } from "../../lib/collections";
 import { formatLongDate, formatMoney, formatYmd } from "../../lib/format";
+import { QUERY_KEYS } from "../../api/queries";
 
 /** An invoice that is not a payment: the list says so under its period
  *  (`open` awaits its charge or a retry, `void` will never be charged —
@@ -32,7 +33,7 @@ export function InvoiceList() {
   /** Bound to the active language so dates re-render when it changes. */
   const longDate = (iso?: string | null) => formatLongDate(iso, language);
   const inv = useInfiniteQuery({
-    queryKey: ["invoices-inf"],
+    queryKey: QUERY_KEYS.invoices,
     queryFn: ({ pageParam }) => billingApi.invoices(pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,

@@ -6,7 +6,7 @@ import { CloseIcon } from "./brand/Glyphs";
 
 /** The extra-batch sizes offered after the daily goal is complete. Matches the
  * backend's EXTRA_LEARNING_COUNTS (5 / 10 / 15 / 20). */
-export const ADDITIONAL_COUNTS = [5, 10, 15, 20] as const;
+const ADDITIONAL_COUNTS = [5, 10, 15, 20] as const;
 export type AdditionalCount = (typeof ADDITIONAL_COUNTS)[number];
 
 /**

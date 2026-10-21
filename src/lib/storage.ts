@@ -27,10 +27,24 @@ export function loadSession(): StoredSession | null {
   }
 }
 
+/**
+ * Best-effort, like every other storage write in the app: with storage
+ * unavailable (private mode, blocked site data, a full quota) the session
+ * still lives in memory for this tab — a sign-in or a token refresh that just
+ * succeeded must not fail over the copy that would have survived a reload.
+ */
 export function saveSession(s: StoredSession): void {
-  localStorage.setItem(KEY, JSON.stringify(s));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(KEY);
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* storage unavailable */
+  }
 }

@@ -58,7 +58,7 @@ const BY_CODE = new Map(PHONE_COUNTRIES.map((c) => [c.code as string, c]));
 /** The pickers' default, and the fallback for an unknown/legacy stored code. */
 export const DEFAULT_PHONE_COUNTRY: CountryCode = "KR";
 
-export function isPhoneCountry(code: string | null | undefined): code is CountryCode {
+function isPhoneCountry(code: string | null | undefined): code is CountryCode {
   return !!code && BY_CODE.has(code);
 }
 
@@ -228,7 +228,7 @@ export function normalizeE164(country: string, raw: string): string {
 }
 
 /** Lowercase SHA-256 hex digest via Web Crypto (matches the server's hash_phone). */
-export async function sha256Hex(input: string): Promise<string> {
+async function sha256Hex(input: string): Promise<string> {
   const bytes = new TextEncoder().encode(input);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))

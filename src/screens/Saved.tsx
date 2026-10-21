@@ -30,6 +30,7 @@ import {
 import { PickMenu, QuizRow, SentenceRow } from "./saved/SavedRows";
 import { useSavedAudio } from "./saved/useSavedAudio";
 import { useSavedFeed } from "./saved/useSavedFeed";
+import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------------- icons -------------------------------- */
 const Chevron = ({ dir = "down", color = "#9aa0a7", size = 18 }: { dir?: "down" | "left"; color?: string; size?: number }) => (
@@ -68,13 +69,13 @@ export function Saved() {
 
   // Which track opens first is the user's Practice Settings priority, not a
   // fixed default. The dashboard's tracks are already in that order —
-  // PersonalizedSettings persists the order and invalidates ["dashboard"] — and
+  // PersonalizedSettings persists the order and invalidates the dashboard query — and
   // every route into Saved comes from a screen that has already loaded it, so
   // this reads straight from the cache: no extra request and no flash of the
   // wrong tab. A cold cache falls back to Sentences, as before.
   const qc = useQueryClient();
   const preferredMode: Mode =
-    qc.getQueryData<DashboardSummary>(["dashboard"])?.tracks?.[0]?.category === "topik"
+    qc.getQueryData<DashboardSummary>(QUERY_KEYS.dashboard)?.tracks?.[0]?.category === "topik"
       ? "problem"
       : "sentence";
 

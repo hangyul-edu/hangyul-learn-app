@@ -15,7 +15,7 @@ export const SUN_COPY_KEYS = {
 
 /**
  * The single, server-backed daily-learning sun. Every mounted instance reads the
- * shared ["dashboard"] query, so when `studied_today` flips (e.g. after the first
+ * shared dashboard query (`QUERY_KEYS.dashboard`), so when `studied_today` flips (e.g. after the first
  * qualifying view records an activity) all suns across the app re-render together
  * — one source of truth, no page-local state.
  *

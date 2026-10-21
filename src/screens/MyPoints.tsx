@@ -7,6 +7,7 @@ import { localeFor } from "../lib/format";
 import type { AppLanguage } from "../lib/language";
 import type { PointTransaction } from "../lib/types";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
+import { QUERY_KEYS } from "../api/queries";
 
 type Phase = "loading" | "ready" | "error";
 type More = "idle" | "loading" | "done" | "error";
@@ -146,7 +147,7 @@ export function MyPoints() {
   // Current weekly-league total — refetch on entry/focus so it reflects newly
   // awarded points and the weekly reset without an app restart.
   const bal = useQuery({
-    queryKey: ["points"],
+    queryKey: QUERY_KEYS.points,
     queryFn: gameApi.points,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,

@@ -267,27 +267,40 @@ refresh.
 ```
 hangyul-learn-app/
 ├─ index.html
-├─ vite.config.ts          # dev server + /api → backend proxy
+├─ vite.config.ts          # dev server + /api → backend proxy; fails a Vercel build without VITE_API_BASE_URL
+├─ vitest.config.ts        # test runner (jsdom + Testing Library; setup in src/test/setup.ts)
+├─ vercel.json             # build command, output dir, SPA rewrite
+├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check)
 ├─ .env.example
 └─ src/
    ├─ main.tsx             # providers: QueryClient, I18n, Toast, Auth
-   ├─ App.tsx              # router (createBrowserRouter) + auth gating (RequireAuth / RequireGuest)
-   ├─ styles/              # design system (orange theme tokens + components)
-   ├─ i18n/                # typed ko/en catalogs, t() and <T>, language context
-   ├─ lib/                 # config, http client (+refresh), storage, types, format
+   ├─ App.tsx              # router (createBrowserRouter), auth gating (RequireAuth / RequireGuest),
+   │                       #   retired-address redirects, app-root gates (attendance, realtime, timezone)
+   ├─ styles/              # theme.css (tokens) + global.css (every screen's rules, Figma node ids in comments)
+   ├─ i18n/                # typed ko/en catalogs (+ API error catalogs), t() and <T>, language context
+   ├─ lib/                 # framework-free logic: config, http client (+refresh), storage, types,
+   │                       #   format, phone, payments, speech, session snapshots, realtime stream
    ├─ api/endpoints.ts     # typed API layer — one place, grouped by domain
-   ├─ hooks/               # auth context, toast, login + social-login flow,
-   │                       #   verification timers, voice recorder
-   ├─ components/ui/       # kit.tsx (Button, Card, Chip, Badge, Avatar…),
-   │                       #   Field, Modal, CountrySelect, states
-   ├─ components/layout/   # Screen, TopBar, AppShell (bottom nav)
-   ├─ components/          # session, topik, faq, social, brand — per-domain pieces
-   └─ screens/             # one flat file per journey screen
+   ├─ api/queries.ts       # shared react-query hooks and the cache keys more than one screen touches
+   ├─ hooks/               # auth context, toast, login + social-login flow, verification timers,
+   │                       #   voice recorder / speech input, timezone sync, modal focus, drag reorder
+   ├─ components/ui/       # kit.tsx (Button, Avatar, OptionCard), Field, Modal (Sheet / Dialog /
+   │                       #   ConfirmDialog), Spinner, CountrySelect, TwoButtonAlert, states (Async…)
+   ├─ components/layout/   # Screen, AcctHeader, AppShell (bottom nav)
+   ├─ components/          # app-wide modals and gates, plus per-domain folders:
+   │                       #   brand, faq, lecture, profile, session, social, topik
+   ├─ screens/             # one file per journey screen; a screen with several parts keeps
+   │                       #   them in a folder of its own name (league/, lecture/, subscription/, …)
+   └─ test/setup.ts        # jsdom shims (Request, Web Storage, IntersectionObserver)
 ```
 
 Design principles: a single typed API layer (`api/endpoints.ts`), a reusable UI
 kit + consistent design tokens, `@tanstack/react-query` for
 loading/error/retry/caching, and central token/refresh handling in `lib/http.ts`.
+
+Checks: `npm run typecheck` (tsc, unused locals/parameters are errors) and
+`npm test` (vitest; tests mock the API boundary and never hit a backend).
+There is no linter.
 
 ---
 

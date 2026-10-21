@@ -19,7 +19,7 @@ import { checkpointAtResume, dueCheckpoint, isExcluded } from "../lib/lectureChe
 import type { LectureCheckpoint, LectureDetail as Lec } from "../lib/types";
 import icClose from "../assets/brand/ic-24-close-white.svg";
 import { AskMascot } from "../components/lecture/AskMascot";
-import { useDashboard } from "../api/queries";
+import { useDashboard, QUERY_KEYS } from "../api/queries";
 import { PlayerControls } from "./lecture/PlayerControls";
 import { useLectureStream } from "./lecture/useLectureStream";
 import {
@@ -99,7 +99,7 @@ export function Lecture() {
   // The app-wide 15s staleTime used to hand a reopened lecture its cached
   // position from the previous visit, so it started over from the beginning.
   const q = useQuery({
-    queryKey: ["lecture", lectureId, language],
+    queryKey: [...QUERY_KEYS.lecture, lectureId, language],
     queryFn: async () => {
       await pendingSaves.get(lectureId);
       return learnApi.lecture(lectureId, language);
@@ -216,7 +216,7 @@ export function Lecture() {
       // The series page's started/done markers come from the progress just
       // written. (This screen's own ["lecture", id] is left alone: refetching
       // it would re-request the playback URL and reload the video mid-play.)
-      void qc.invalidateQueries({ queryKey: ["series"] });
+      void qc.invalidateQueries({ queryKey: QUERY_KEYS.series });
     } catch {
       // The next beat carries the position again.
     }
@@ -262,10 +262,10 @@ export function Lecture() {
     try {
       const done = await learnApi.completeLecture(lectureId);
       setFinished({ points: done.points_earned });
-      void qc.invalidateQueries({ queryKey: ["dashboard"] });
-      void qc.invalidateQueries({ queryKey: ["course"] });
-      void qc.invalidateQueries({ queryKey: ["courses"] });
-      void qc.invalidateQueries({ queryKey: ["series"] });
+      void qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      void qc.invalidateQueries({ queryKey: QUERY_KEYS.course });
+      void qc.invalidateQueries({ queryKey: QUERY_KEYS.courses });
+      void qc.invalidateQueries({ queryKey: QUERY_KEYS.series });
     } catch (e) {
       // 409: skipped through rather than watched — nothing to celebrate.
       if (!(e instanceof ApiError && e.status === 409)) toast.error(errorMessage(e));

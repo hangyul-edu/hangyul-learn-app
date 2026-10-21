@@ -16,6 +16,7 @@ import { isSubscriptionRequired, useLeaveLockedLecture, usePremiumLectureGate } 
 import { errorMessage } from "../lib/http";
 import type { Quiz } from "../lib/types";
 import { randomUuid } from "../lib/uuid";
+import { QUERY_KEYS } from "../api/queries";
 
 /**
  * TOPIK practice for one lecture: COU-003's count picker (1464:21369), then
@@ -51,7 +52,7 @@ export function Practice() {
   // COU-018's nav carries the lesson name; the practice payload does not include
   // it, so it comes from the lecture the practice set belongs to.
   const lecture = useQuery({
-    queryKey: ["lecture", lectureId, language],
+    queryKey: [...QUERY_KEYS.lecture, lectureId, language],
     queryFn: () => learnApi.lecture(lectureId, language),
     enabled: !!lectureId,
     retry: (n, e) => !isSubscriptionRequired(e) && n < 2,

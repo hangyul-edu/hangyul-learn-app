@@ -12,10 +12,10 @@ const OPTIONS: { value: TopikSection; label: TranslationKey }[] = [
 ];
 
 /** TOPIK I (grades 1–2) has no writing section; writing starts with TOPIK II (grade 3). */
-export const TOPIK_WRITING_MIN_GRADE = 3;
+const TOPIK_WRITING_MIN_GRADE = 3;
 
 /** The parts a learner at TOPIK `grade` can pick. Unknown grade → all parts. */
-export function topikSectionsFor(grade: number | null | undefined): TopikSection[] {
+function topikSectionsFor(grade: number | null | undefined): TopikSection[] {
   return OPTIONS.map((o) => o.value).filter(
     (v) => v !== "writing" || grade == null || grade >= TOPIK_WRITING_MIN_GRADE,
   );

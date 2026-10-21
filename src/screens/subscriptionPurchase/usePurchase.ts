@@ -9,6 +9,7 @@ import { ApiError } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import type { Plan } from "../../lib/types";
 import { pricing } from "./PlanCard";
+import { QUERY_KEYS } from "../../api/queries";
 
 export type ScreenStatus = "loading" | "ready" | "submitting" | "missing_plans" | "failed";
 
@@ -44,8 +45,8 @@ export function usePurchase() {
   // What this member is offered: one plan per interval, priced for them (the
   // plan's new-member price where it applies), and their one free trial —
   // both decided by the server.
-  const offersQ = useQuery({ queryKey: ["sub-offers"], queryFn: subApi.offers });
-  const methodsQ = useQuery({ queryKey: ["payment-methods"], queryFn: payApi.methods });
+  const offersQ = useQuery({ queryKey: QUERY_KEYS.offers, queryFn: subApi.offers });
+  const methodsQ = useQuery({ queryKey: QUERY_KEYS.paymentMethods, queryFn: payApi.methods });
 
   const plans: Plan[] = offersQ.data?.plans ?? [];
   const methods = methodsQ.data?.methods ?? [];
@@ -123,9 +124,9 @@ export function usePurchase() {
         // Charge not decided yet: no access until it settles, so say so.
         if (res?.subscription?.status === "payment_pending") toast.show(t("subscription.subPending"));
       }
-      qc.invalidateQueries({ queryKey: ["sub-me"] });
-      qc.invalidateQueries({ queryKey: ["sub-offers"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.offers });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
       // Premium gates read the profile's membership, so re-read it now rather
       // than leave a new trial or subscriber treated as free until a reload.
       await bootstrapMe().catch(() => undefined);

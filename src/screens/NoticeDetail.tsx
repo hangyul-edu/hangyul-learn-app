@@ -11,6 +11,7 @@ import { Button } from "../components/ui/kit";
 import { ErrorState, EmptyState } from "../components/ui/states";
 import type { Notice, NoticeSummary } from "../lib/types";
 import { BackChevronIcon } from "../components/brand/Glyphs";
+import { QUERY_KEYS } from "../api/queries";
 
 type NoticesPage = { items: NoticeSummary[]; next_cursor: string | null };
 
@@ -29,7 +30,7 @@ export function NoticeDetail() {
   // while the full detail request is in flight — the body still comes from the
   // detail API (it may be omitted from list summaries in the future).
   const placeholderSummary = useMemo(() => {
-    const lists = qc.getQueriesData<InfiniteData<NoticesPage>>({ queryKey: ["notices"] });
+    const lists = qc.getQueriesData<InfiniteData<NoticesPage>>({ queryKey: QUERY_KEYS.notices });
     for (const [, data] of lists) {
       for (const page of data?.pages ?? []) {
         const hit = page.items.find((n) => n.notice_id === noticeId);
@@ -54,7 +55,7 @@ export function NoticeDetail() {
   const markRead = useMutation({
     mutationFn: (id: string) => supportApi.markNoticeRead(id),
     onSuccess: (_res, id) => {
-      qc.setQueriesData<InfiniteData<NoticesPage>>({ queryKey: ["notices"] }, (old) =>
+      qc.setQueriesData<InfiniteData<NoticesPage>>({ queryKey: QUERY_KEYS.notices }, (old) =>
         old
           ? {
               ...old,
@@ -66,7 +67,7 @@ export function NoticeDetail() {
           : old,
       );
       qc.setQueryData<Notice>(["notice", id, lang], (old) => (old ? { ...old, is_new: false } : old));
-      qc.invalidateQueries({ queryKey: ["notices"] });
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.notices });
     },
   });
 

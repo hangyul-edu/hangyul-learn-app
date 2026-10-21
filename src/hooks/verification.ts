@@ -149,8 +149,6 @@ export function useVerification(opts: {
   };
 }
 
-export { mmss };
-
 /**
  * The countdown label to render, or `null` when there is no countdown.
  *

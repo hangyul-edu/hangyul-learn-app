@@ -26,6 +26,7 @@ import { CountrySelect } from "../../components/ui/CountrySelect";
 import { Spinner } from "../../components/ui/Spinner";
 import { AcctHeader } from "../../components/layout/AcctHeader";
 import { CodeTimer, useOtpClock } from "./otp";
+import { QUERY_KEYS } from "../../api/queries";
 
 /**
  * Phone-number change — single screen matching the reference. Reuses the
@@ -190,7 +191,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
       // card the member may register. A replacement stays in its country, but
       // an account's first number can move both (from the next billing date
       // for a running subscription): drop what was read for the old one.
-      for (const key of [["payment-methods"], ["sub-offers"], ["sub-me"], INTL_OPTIONS_QK]) {
+      for (const key of [QUERY_KEYS.paymentMethods, QUERY_KEYS.offers, QUERY_KEYS.subscription, INTL_OPTIONS_QK]) {
         void qc.invalidateQueries({ queryKey: key });
       }
       if (setup) {

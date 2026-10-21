@@ -1,9 +1,9 @@
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./Spinner";
 import { CheckIcon } from "../brand/Glyphs";
 
 /* ---------------- Button ---------------- */
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost";
 export function Button({
   variant = "primary",
   size,
@@ -40,53 +40,6 @@ export function Button({
       {!loading && children}
     </button>
   );
-}
-
-/* ---------------- Card ---------------- */
-export function Card({
-  children,
-  className = "",
-  onClick,
-  variant,
-  padLg,
-  style,
-}: {
-  children: ReactNode;
-  className?: string;
-  onClick?: () => void;
-  variant?: "brand" | "soft" | "flat";
-  padLg?: boolean;
-  style?: CSSProperties;
-}) {
-  const cls = [
-    "card",
-    variant === "brand" && "card--brand",
-    variant === "soft" && "card--soft",
-    variant === "flat" && "card--flat",
-    padLg && "card--pad-lg",
-    onClick && "card-btn",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  if (onClick)
-    return (
-      <button className={cls} onClick={onClick} type="button" style={style}>
-        {children}
-      </button>
-    );
-  return <div className={cls} style={style}>{children}</div>;
-}
-
-/* ---------------- Badge ---------------- */
-export function Badge({
-  children,
-  tone,
-}: {
-  children: ReactNode;
-  tone?: "brand" | "success" | "danger" | "premium";
-}) {
-  return <span className={`badge ${tone ? `badge--${tone}` : ""}`}>{children}</span>;
 }
 
 /* ---------------- Avatar ---------------- */

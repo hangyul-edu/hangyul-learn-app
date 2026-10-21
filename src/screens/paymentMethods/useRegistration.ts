@@ -15,7 +15,7 @@ import {
 } from "../../lib/paymentReturn";
 import { isUserCancel, requestEasyPayBillingAuth, requestTossBillingAuth } from "../../lib/tossPayments";
 import { PURCHASE_PATH, rememberReturnTo, takeReturnTo, type ReturnTo } from "./returnTo";
-import { METHODS_QK } from "./useRecoveryRetry";
+import { QUERY_KEYS } from "../../api/queries";
 
 const RETURN_URL = () => window.location.origin + "/account/payment";
 
@@ -65,7 +65,7 @@ export function useRegistration() {
   const [registered, setRegistered] = useState<Registered | null>(null);
   const [failed, setFailed] = useState<Failed | null>(null);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: METHODS_QK });
+  const invalidate = () => qc.invalidateQueries({ queryKey: QUERY_KEYS.paymentMethods });
   /** After a registration: back to the purchase screen when that is where the
    *  member came from. Without a window in between, its history entry is the
    *  one right behind this (it keeps the plan there), so step back rather than

@@ -13,7 +13,7 @@ import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
 import type { CategoryPref, LearningPreferences } from "../lib/types";
 import { AcctHeader } from "../components/layout/AcctHeader";
-import { useLearningPrefs } from "../api/queries";
+import { useLearningPrefs, QUERY_KEYS } from "../api/queries";
 import { useDragReorder } from "../hooks/useDragReorder";
 
 const CAT_LABEL_KEYS: Record<string, TranslationKey> = {
@@ -112,18 +112,18 @@ export function PersonalizedSettings() {
   async function persist(next: CategoryPref[]) {
     const mySeq = ++seqRef.current;
     const categories = next.map((c, i) => ({ ...c, order: i }));
-    const prev = qc.getQueryData<LearningPreferences>(["learning-prefs"]);
-    qc.setQueryData(["learning-prefs"], { categories }); // optimistic
+    const prev = qc.getQueryData<LearningPreferences>(QUERY_KEYS.learningPrefs);
+    qc.setQueryData(QUERY_KEYS.learningPrefs, { categories }); // optimistic
     try {
       // Order-only update — sends just the ordered ids, not the full objects.
       const res = await settingsApi.updateLearningOrder(next.map((c) => c.category));
       if (mySeq !== seqRef.current) return; // a newer reorder superseded this one
-      qc.setQueryData(["learning-prefs"], res);
-      qc.invalidateQueries({ queryKey: ["dashboard"] }); // Home reorders
+      qc.setQueryData(QUERY_KEYS.learningPrefs, res);
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard }); // Home reorders
     } catch (e) {
       if (mySeq !== seqRef.current) return;
       if (prev) {
-        qc.setQueryData(["learning-prefs"], prev);
+        qc.setQueryData(QUERY_KEYS.learningPrefs, prev);
         setItems(sortByOrder(prev));
       }
       toast.error(errorMessage(e) || t("personalizedSettings.reorderError"));

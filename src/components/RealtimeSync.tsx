@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/auth";
 import { API_BASE_URL } from "../lib/config";
 import { getAccessToken, refreshAccessToken } from "../lib/http";
 import { UserEventStream, type RealtimeEvent } from "../lib/realtime";
-import { SOCIAL_KEYS } from "../api/queries";
+import { SOCIAL_KEYS, QUERY_KEYS } from "../api/queries";
 import { LIFECYCLE_KEY } from "../screens/LeagueLifecycleModals";
 import { USER_EVENT, emitUserEvent, setRealtimeStatus } from "../lib/userEvents";
 
@@ -14,7 +14,7 @@ export const EVENTS_STREAM_PATH = "/events/stream";
  *  us about while it was down. Cheap, and each one is read by an open screen
  *  anyway. */
 export const LIVE_QUERY_KEYS: readonly (readonly string[])[] = [
-  ["notif-unread"],
+  QUERY_KEYS.notifUnread,
   SOCIAL_KEYS.received,
   SOCIAL_KEYS.friends,
   SOCIAL_KEYS.sent,
@@ -50,21 +50,21 @@ export function RealtimeSync() {
           invalidate(LIVE_QUERY_KEYS);
           break;
         case USER_EVENT.notificationCreated:
-          invalidate([["notif-unread"]]);
-          if (event.data.category === "league") invalidate([LIFECYCLE_KEY, ["league-me"], ["league-season"]]);
+          invalidate([QUERY_KEYS.notifUnread]);
+          if (event.data.category === "league") invalidate([LIFECYCLE_KEY, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
           break;
         case USER_EVENT.friendRequestReceived:
         case USER_EVENT.friendRequestCancelled:
           invalidate([SOCIAL_KEYS.received]);
           break;
         case USER_EVENT.friendRequestAccepted:
-          invalidate([SOCIAL_KEYS.friends, SOCIAL_KEYS.sent, ["league-rankings"]]);
+          invalidate([SOCIAL_KEYS.friends, SOCIAL_KEYS.sent, QUERY_KEYS.leagueRankings]);
           break;
         case USER_EVENT.friendRequestRejected:
           invalidate([SOCIAL_KEYS.sent]);
           break;
         case USER_EVENT.friendRemoved:
-          invalidate([SOCIAL_KEYS.friends, ["league-rankings"]]);
+          invalidate([SOCIAL_KEYS.friends, QUERY_KEYS.leagueRankings]);
           break;
         default:
           break;

@@ -13,6 +13,7 @@ import drop1232 from "../assets/brand/fl-podium-drop1232.svg";
 import drop1233 from "../assets/brand/fl-podium-drop1233.svg";
 import drop1235 from "../assets/brand/fl-podium-drop1235.svg";
 import drop1236 from "../assets/brand/fl-podium-drop1236.svg";
+import { QUERY_KEYS } from "../api/queries";
 
 /** "Green League" / "Green 리그" — the suffix differs per language. */
 const useTierLabel = () => {
@@ -202,7 +203,7 @@ export function FriendLeague() {
   // Refetch on (re)entry + when the tab regains focus so eligibility refreshes
   // after the user returns from friend search / management.
   const q = useQuery({
-    queryKey: ["league-rankings", "friend"],
+    queryKey: [...QUERY_KEYS.leagueRankings, "friend"],
     queryFn: gameApi.friendRankings,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,

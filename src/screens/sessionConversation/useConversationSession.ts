@@ -49,6 +49,7 @@ import { randomUuid } from "../../lib/uuid";
 import { withKey, withoutEntry, withoutKey } from "../../lib/collections";
 import { isSubscriptionRequired } from "../../hooks/premiumLecture";
 import { blankToSpeech, type AttemptMode, type HintStage } from "./attempts";
+import { QUERY_KEYS } from "../../api/queries";
 
 /**
  * The conversation session's state machine: the set (adaptive session, or the
@@ -403,7 +404,7 @@ export function useConversationSession() {
     if (res.correct) {
       // A correct review answer awards points server-side and creates a points
       // notification — refresh the unread badge (normal sessions do this on exit).
-      if (isReview) qc.invalidateQueries({ queryKey: ["notif-unread"] });
+      if (isReview) qc.invalidateQueries({ queryKey: QUERY_KEYS.notifUnread });
       // Only a correct answer resolves the item and unlocks progression. An
       // item that ran out of tries is resolved but never counted as correct.
       setAnswered((a) => withKey(a, s.sentence_id));

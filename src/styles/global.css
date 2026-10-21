@@ -91,9 +91,6 @@
 .muted {
   color: var(--ink-2);
 }
-.dim {
-  color: var(--ink-3);
-}
 .center {
   text-align: center;
 }
@@ -262,10 +259,6 @@
   background: var(--surface-2);
   color: var(--ink);
 }
-.btn--danger {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
 .btn--sm {
   /* Figma cp_C_04_followBtn (node 1244:30531) — 8/20 padding, r8,
      Caption 1 (Pretendard Bold 13 / 18.75). */
@@ -285,6 +278,7 @@
 }
 
 /* ============================ Cards ============================ */
+/* The question card's surface (components/QuestionView). */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -298,92 +292,6 @@
 .card--pad-lg {
   padding: 20px;
 }
-.card--brand {
-  background: var(--brand-gradient);
-  color: #fff;
-  border: none;
-  box-shadow: var(--shadow-brand);
-}
-.card--soft {
-  background: var(--brand-gradient-soft);
-  border-color: var(--brand-200);
-}
-.card-btn {
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-  transition: transform 0.08s, box-shadow 0.15s;
-}
-.card-btn:active {
-  transform: scale(0.985);
-}
-
-/* ============================ Chips / badges ============================ */
-.chip {
-  /* Figma comp_btn_choiceChip_round (node 935:20007) — outlined, r24,
-     7/15 padding, Pretendard Medium 14. */
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 15px;
-  border-radius: 24px;
-  background: transparent;
-  color: #27272a;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 21.5px;
-  border: 1.5px solid #f4f4f5;
-  cursor: pointer;
-  transition: all 0.12s;
-  white-space: nowrap;
-}
-.chip.is-active {
-  /* Figma "selected": outlined in Main Color, not filled. */
-  background: transparent;
-  border-color: #ff7327;
-  color: #ff7327;
-  font-weight: 600;
-  letter-spacing: -0.42px;
-}
-.chiprow {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 0 4px;
-  scrollbar-width: none;
-}
-.chiprow::-webkit-scrollbar {
-  display: none;
-}
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: var(--r-full);
-  font-size: 11.5px;
-  font-weight: 800;
-  background: var(--surface-3);
-  color: var(--ink-2);
-}
-.badge--brand {
-  background: var(--brand-100);
-  color: var(--brand-700);
-}
-.badge--success {
-  background: var(--success-bg);
-  color: var(--success);
-}
-.badge--danger {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-.badge--premium {
-  background: linear-gradient(135deg, #ffdc7e, #ff9900);
-  color: #7c2d12;
-}
-
 /* ============================ Avatar ============================ */
 .avatar {
   border-radius: var(--r-full);

@@ -6,7 +6,7 @@ import tabIcGear from "../assets/brand/tab-ic-gear.svg";
 import type { DashboardTrack } from "../lib/types";
 
 /* The learning-mode tabs and the track card, shared verbatim by Home (MAI-002)
- * and Personalized (TAL-001). Both screens read the same ["dashboard"] query,
+ * and Personalized (TAL-001). Both screens read the same dashboard query (`QUERY_KEYS.dashboard`),
  * so keeping one implementation is what keeps them identical (two copies'
  * gauges drift apart). */
 
@@ -82,7 +82,7 @@ function trackIcon(category: string, selected: boolean) {
  *  so the display title comes from the track's stable category instead —
  *  MAI-002's English frame reads "Real Conversation". Anything without a known
  *  category still falls back to whatever the server called it. */
-export function useTrackTitle() {
+function useTrackTitle() {
   const { t } = useTranslation();
   return (track: DashboardTrack) => {
     if (track.category === "conversation") return t("personalized.conversationTrack");

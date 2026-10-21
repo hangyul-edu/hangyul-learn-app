@@ -60,7 +60,7 @@ export function Streak() {
   const streak = q.data?.current_streak;
 
   // The banner's active/inactive state — and today's calendar marker — are
-  // driven by the SAME shared ["dashboard"] query (and the same `studied_today`
+  // driven by the SAME shared dashboard query (`QUERY_KEYS.dashboard`) (and the same `studied_today`
   // field) as the global sun, so they can never disagree. While it's first
   // loading we treat the state as not-yet-studied, matching the sun's dimmed
   // off state.

@@ -21,7 +21,7 @@ export const CARD_BRAND_NAMES: Record<CardBrand, string> = {
 };
 
 /** The longest PAN the API accepts. */
-export const CARD_NUMBER_MAX_DIGITS = 19;
+const CARD_NUMBER_MAX_DIGITS = 19;
 const CARD_NUMBER_MIN_DIGITS = 12;
 
 /** Digits only (spaces, hyphens and anything else dropped), capped at 19. */

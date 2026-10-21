@@ -10,6 +10,7 @@ import icNickArrow from "../../assets/brand/ic-16-arrow-right-dark.svg";
 import statTotalDays from "../../assets/brand/stat-total-days.svg";
 import statBestStreak from "../../assets/brand/stat-best-streak.svg";
 import statCurrentStreak from "../../assets/brand/stat-current-streak.svg";
+import { QUERY_KEYS } from "../../api/queries";
 
 /**
  * The More-page avatar. `me` (from /users/me, which EditProfile writes through
@@ -71,7 +72,7 @@ function Stat({ kind, label, days }: { kind: StatKind; label: string; days: numb
 export function ProfileSummary({ me }: { me: Me | null }) {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const streak = useQuery({ queryKey: ["streak"], queryFn: dashboardApi.streak });
+  const streak = useQuery({ queryKey: QUERY_KEYS.streak, queryFn: dashboardApi.streak });
   const nickname = me?.nickname ?? me?.name ?? t("home.defaultNickname");
   return (
     <section className="more__profile">

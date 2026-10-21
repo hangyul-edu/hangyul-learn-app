@@ -12,6 +12,7 @@ import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
 import { uniqueBy } from "../lib/collections";
 import { isSocialLink } from "../lib/friendRequestPrompts";
 import { USER_EVENT, subscribeUserEvents } from "../lib/userEvents";
+import { QUERY_KEYS } from "../api/queries";
 
 const notificationId = (n: NotificationItem) => n.notification_id;
 
@@ -142,13 +143,13 @@ export function Notifications() {
     return () => {
       leaveReadAllTimer = setTimeout(() => {
         leaveReadAllTimer = null;
-        qc.setQueryData(["notif-unread"], { has_unread: false }); // clear bell dot
+        qc.setQueryData(QUERY_KEYS.notifUnread, { has_unread: false }); // clear bell dot
         notifApi
           .readAll()
           .catch(() => {
             /* best-effort */
           })
-          .finally(() => qc.invalidateQueries({ queryKey: ["notif-unread"] }));
+          .finally(() => qc.invalidateQueries({ queryKey: QUERY_KEYS.notifUnread }));
       }, 0);
     };
   }, [qc]);

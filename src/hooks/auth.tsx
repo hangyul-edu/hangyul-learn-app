@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { http, setAuthHandlers, ApiError, NetworkError } from "../lib/http";
+import { setAuthHandlers, ApiError, NetworkError } from "../lib/http";
+import { authApi, userApi } from "../api/endpoints";
 import { resetChannelTalkUser } from "../lib/channelTalk";
 import { clearLearningDrafts } from "../lib/learningDrafts";
 import { clearSession, loadSession, saveSession } from "../lib/storage";
@@ -103,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function bootstrapMe(): Promise<Me> {
-    const profile = await http.get<Me>("/users/me");
+    const profile = await userApi.me();
     setMeState(profile);
     setStatus("signed-in");
     return profile;
@@ -135,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refresh = sessionRef.current?.refreshToken;
     if (!refresh) return; // nothing to revoke → treat as done
     try {
-      await http.post("/auth/logout", { refresh_token: refresh });
+      await authApi.logout(refresh);
     } catch (e) {
       if (isTransient(e)) throw e;
       /* 4xx / already-revoked → normalize as effectively logged out (done) */
@@ -168,7 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       timer = setTimeout(() => resolve(TIMED_OUT), STARTUP_TIMEOUT_MS);
     });
     try {
-      const answer = await Promise.race([http.get<Me>("/users/me", undefined, { signal: abort.signal }), timeout]);
+      const answer = await Promise.race([userApi.me({ signal: abort.signal }), timeout]);
       if (!current()) return;
       if (answer === TIMED_OUT) {
         setStatus("unreachable");

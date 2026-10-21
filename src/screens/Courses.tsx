@@ -15,6 +15,7 @@ import icCheck from "../assets/brand/ic-16-check.svg";
 import icBack from "../assets/brand/ic-topnav-back.svg";
 import { mmss } from "../lib/format";
 import { usePremiumLectureGate } from "../hooks/premiumLecture";
+import { QUERY_KEYS } from "../api/queries";
 
 /** mm:ss — COU-002 prints every lesson's length as a zero-padded clock. */
 // The lecture tab (LectureHome) is the catalog browser; this file holds the
@@ -82,7 +83,7 @@ function LessonRow({
 export function CourseRedirect() {
   const { courseId = "" } = useParams();
   // Only the first series' id is used, so no language is needed here.
-  const q = useQuery({ queryKey: ["course", courseId], queryFn: () => learnApi.course(courseId), retry: false });
+  const q = useQuery({ queryKey: [...QUERY_KEYS.course, courseId], queryFn: () => learnApi.course(courseId), retry: false });
   if (q.isLoading) return <div className="screen cdet" aria-busy="true" />;
   const first = q.data?.series?.[0];
   return <Navigate to={first ? `/series/${first.series_id}` : "/courses"} replace />;
@@ -99,7 +100,7 @@ export function SeriesPage() {
   // still be in flight when this page mounts, and a read that beat it kept
   // pointing 바로 학습하기 at the lesson watched before.
   const q = useQuery({
-    queryKey: ["series", seriesId, language],
+    queryKey: [...QUERY_KEYS.series, seriesId, language],
     queryFn: async () => {
       await progressSavesSettled();
       return learnApi.series(seriesId, language);

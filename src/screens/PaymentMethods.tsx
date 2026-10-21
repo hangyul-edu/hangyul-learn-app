@@ -5,7 +5,7 @@ import { Button } from "../components/ui/kit";
 import { TextField } from "../components/ui/Field";
 import { SkeletonList } from "../components/ui/states";
 import { payApi } from "../api/endpoints";
-import { useMySubscription } from "../api/queries";
+import { useMySubscription, QUERY_KEYS } from "../api/queries";
 import { useToast } from "../hooks/toast";
 import { currencyLabel, currencyMismatchText, paymentErrorMessage } from "../lib/paymentErrors";
 import { InternationalCardSheet } from "../components/InternationalCardSheet";
@@ -14,7 +14,7 @@ import type { PaymentMethod, PaymentMethodList } from "../lib/types";
 import { isPayLaunched } from "../lib/launch";
 import { DetailHeader } from "../components/DetailHeader";
 import { AddMethodButton, CardGlyph, CardRegisteredModal, EASY_PAY, MethodRow, PaymentResultModal, RecoveryNotice } from "./paymentMethods/parts";
-import { METHODS_QK as QK, useRecoveryRetry } from "./paymentMethods/useRecoveryRetry";
+import { useRecoveryRetry } from "./paymentMethods/useRecoveryRetry";
 import { useRegistration } from "./paymentMethods/useRegistration";
 
 function cardName(m: PaymentMethod): string {
@@ -33,7 +33,7 @@ export function PaymentMethods() {
   const { t } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: QK, queryFn: payApi.methods });
+  const q = useQuery({ queryKey: QUERY_KEYS.paymentMethods, queryFn: payApi.methods });
   const methods = q.data?.methods ?? [];
   const cards = methods.filter((m) => m.kind === "card");
   // The one kind of method this member may add (the server decides it from
@@ -69,23 +69,23 @@ export function PaymentMethods() {
   const rec = useRecoveryRetry();
   const { retry } = rec;
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: QK });
+  const invalidate = () => qc.invalidateQueries({ queryKey: QUERY_KEYS.paymentMethods });
   const scrollToCards = () => cardsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   /* --- primary selection (optimistic, single-flight, reconciled) --- */
   const setDefault = useMutation({
     mutationFn: (id: string) => payApi.setDefault(id),
     onMutate: async (id) => {
-      await qc.cancelQueries({ queryKey: QK });
-      const prev = qc.getQueryData<PaymentMethodList>(QK);
+      await qc.cancelQueries({ queryKey: QUERY_KEYS.paymentMethods });
+      const prev = qc.getQueryData<PaymentMethodList>(QUERY_KEYS.paymentMethods);
       // Keep `registration`: the add-card and wallet sections are drawn from it.
-      qc.setQueryData<PaymentMethodList>(QK, (old) =>
+      qc.setQueryData<PaymentMethodList>(QUERY_KEYS.paymentMethods, (old) =>
         old ? { ...old, methods: old.methods.map((m) => ({ ...m, is_default: m.method_id === id })) } : old,
       );
       return { prev };
     },
     onError: (e, _id, ctx) => {
-      if (ctx?.prev) qc.setQueryData(QK, ctx.prev);
+      if (ctx?.prev) qc.setQueryData(QUERY_KEYS.paymentMethods, ctx.prev);
       toast.error(paymentErrorMessage(e));
     },
     onSettled: invalidate,

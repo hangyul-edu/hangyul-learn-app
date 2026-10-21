@@ -37,9 +37,10 @@ const KEYS: ReadonlySet<string> = (() => {
 /**
  * True when a string is one of our message keys rather than display text.
  *
- * `errorMessage()` returns a mix: the server's own `detail` sentence when it
- * sends one, and a catalog key when it doesn't. This tells them apart so a raw
- * key never reaches the screen.
+ * `resolveMessage()` receives a mix — the `message` of a thrown `Error`, which
+ * the app's own code sets to a catalog key (`NetworkError`, the http layer's
+ * status fallbacks) and third-party code to English text. This tells them
+ * apart so a raw key never reaches the screen.
  */
 export function isMessageKey(value: string): boolean {
   return KEYS.has(value);

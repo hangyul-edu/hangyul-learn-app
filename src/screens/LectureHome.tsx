@@ -7,7 +7,7 @@ import { StreakChip } from "../components/StreakChip";
 import { FeatureCarousel } from "./lectureHome/FeatureCarousel";
 import { CourseSection } from "./lectureHome/CourseSection";
 import { learnApi } from "../api/endpoints";
-import { useDashboard } from "../api/queries";
+import { useDashboard, QUERY_KEYS } from "../api/queries";
 
 // The Classes tab (COU-001) shows the FULL catalog — every course, each with
 // its series, conversation and TOPIK together, with an optional track filter
@@ -32,7 +32,7 @@ export function LectureHome() {
   // sits in a series, so nothing is left out. The track filter is a
   // server-side query param.
   const track = filter === "all" ? undefined : filter;
-  const catalog = useQuery({ queryKey: ["courses", filter, language], queryFn: () => learnApi.courses(track, language) });
+  const catalog = useQuery({ queryKey: [...QUERY_KEYS.courses, filter, language], queryFn: () => learnApi.courses(track, language) });
   const courses = useMemo(
     () => (catalog.data?.items ?? []).filter((course) => (course.series ?? []).length > 0),
     [catalog.data],

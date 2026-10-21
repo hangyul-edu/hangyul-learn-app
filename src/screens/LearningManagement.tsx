@@ -12,6 +12,7 @@ import type { ManagementPeriod } from "../lib/types";
 import { Chart } from "./learningManagement/Chart";
 import { fmtHHMM } from "./learningManagement/format";
 import { PeriodDropdown } from "./learningManagement/PeriodDropdown";
+import { QUERY_KEYS } from "../api/queries";
 
 /** One figure of a summary row: its label and value. */
 function Figure({ className, label, value, testId }: { className: string; label: string; value: string; testId?: string }) {
@@ -34,7 +35,7 @@ export function LearningManagement() {
   const [sel, setSel] = useState<{ period: ManagementPeriod; key: string } | null>(null);
 
   const q = useQuery({
-    queryKey: ["management", period],
+    queryKey: [...QUERY_KEYS.management, period],
     // Days are the member's local days in the device timezone the app syncs.
     queryFn: () => learnApi.management(period),
     placeholderData: keepPreviousData,

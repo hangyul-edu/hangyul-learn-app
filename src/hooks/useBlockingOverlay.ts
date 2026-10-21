@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
  * share, so a popup that must not stack on another — the friend-request sheet
  * — watches the document for it instead of each modal reporting itself.
  */
-export const BLOCKING_OVERLAY_SELECTOR = ".overlay";
+const BLOCKING_OVERLAY_SELECTOR = ".overlay";
 
 /** Whether any blocking popup is on screen right now. */
-export function hasBlockingOverlay(root: ParentNode = document): boolean {
+function hasBlockingOverlay(root: ParentNode = document): boolean {
   return root.querySelector(BLOCKING_OVERLAY_SELECTOR) !== null;
 }
 

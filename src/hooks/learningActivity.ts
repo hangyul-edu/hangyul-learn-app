@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { learnApi } from "../api/endpoints";
 import { localDay } from "../lib/timezone";
 import type { DashboardSummary } from "../lib/types";
+import { QUERY_KEYS } from "../api/queries";
 
 type Activity = "conversation" | "topik" | "lecture";
 
@@ -18,12 +19,12 @@ type Activity = "conversation" | "topik" | "lecture";
  * answer (answers still feed the per-category counts and the goal through
  * their own endpoints).
  *
- * It optimistically lights the sun everywhere by patching the shared
- * ["dashboard"] cache, then records the activity on the server. The record is
- * idempotent per day (the member's local day, in the device timezone), so this
- * fires the network call at most once per mount per local day — later items,
- * re-renders and StrictMode re-runs are
- * no-ops. Failures are silent (studying is never blocked); a failed call
+ * It optimistically lights the sun everywhere by patching the shared dashboard
+ * cache (`QUERY_KEYS.dashboard`), then records the activity on the server. The
+ * record is idempotent per day (the member's local day, in the device
+ * timezone), so this fires the network call at most once per mount per local
+ * day — later items, re-renders and StrictMode re-runs are no-ops. Failures
+ * are silent (studying is never blocked); a failed call
  * re-arms so the next item retries, and reconciles the sun with the server
  * (invalidate) so it never lies about persisted state.
  */
@@ -36,18 +37,18 @@ export function useMarkStudied() {
       const day = localDay();
       if (firedDayRef.current === day) return;
       firedDayRef.current = day;
-      qc.setQueryData<DashboardSummary>(["dashboard"], (prev) =>
+      qc.setQueryData<DashboardSummary>(QUERY_KEYS.dashboard, (prev) =>
         prev ? { ...prev, studied_today: true } : prev,
       );
       // Issued inside the chain so even a synchronous throw lands in `catch`:
       // recording must never break the screen that displays the item.
       Promise.resolve()
         .then(() => learnApi.recordActivity(activityType, contentId))
-        .then(() => qc.invalidateQueries({ queryKey: ["dashboard"] }))
+        .then(() => qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard }))
         .catch(() => {
           // Let a later item retry, and re-sync the sun with server truth.
           if (firedDayRef.current === day) firedDayRef.current = null;
-          qc.invalidateQueries({ queryKey: ["dashboard"] });
+          qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
         });
     },
     [qc],

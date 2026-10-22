@@ -124,6 +124,27 @@ describe("UserEventStream", () => {
     expect(events.map((e) => e.type)).toEqual(["x", "hello"]);
   });
 
+  it("backs off when a server keeps asking to reconnect as soon as it connects", async () => {
+    // A worker being replaced answers every connection with hello + reconnect.
+    const { impl, calls } = fakeFetch([
+      { frames: ['event: hello\ndata: {"resumed":false}\n\n', "event: reconnect\ndata: {}\n\n"] },
+    ]);
+    stream = new UserEventStream({
+      url: "/s",
+      getToken: () => "tok",
+      refreshToken: async () => null,
+      onEvent: () => {},
+      fetchImpl: impl,
+      minDelayMs: 20,
+      healthyAfterMs: 1_000,
+    });
+    stream.start();
+    await tick(100);
+    // 20, 40, 80 ms (jittered) between attempts instead of a connection every few ms.
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.length).toBeLessThanOrEqual(5);
+  });
+
   it("refreshes the token once on 401 and reconnects with the new one", async () => {
     const { impl, calls } = fakeFetch([{ status: 401 }, { frames: ["event: hello\ndata: {}\n\n"], hold: true }]);
     let token = "old";

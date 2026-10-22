@@ -217,7 +217,6 @@ export class UserEventStream {
     if (!res.ok || !res.body) return "failed";
     const startedAt = Date.now();
     this.setStatus("connected");
-    this.attempt = 0;
     let reconnectAsked = false;
     try {
       const reader = res.body.getReader();
@@ -244,8 +243,15 @@ export class UserEventStream {
       this.controller = null;
       this.setStatus("disconnected");
     }
-    if (reconnectAsked) return "retry-now";
-    return Date.now() - startedAt >= this.opts.healthyAfterMs ? "healthy" : "failed";
+    // A `reconnect` right after opening is a server draining (its worker is
+    // being replaced): reconnecting at once would just hit it again, many
+    // times a second, until the new worker answers. Only a session that
+    // lived long enough to be healthy reconnects immediately (the token
+    // expired) and resets the backoff.
+    const healthy = Date.now() - startedAt >= this.opts.healthyAfterMs;
+    if (healthy) this.attempt = 0;
+    if (reconnectAsked) return healthy ? "retry-now" : "failed";
+    return healthy ? "healthy" : "failed";
   }
 
   private dispatch(frame: SseFrame): void {

@@ -27,6 +27,14 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: "dist",
       sourcemap: mode !== "production",
+      // The app's own chunks are all under 150 kB (screens load on demand,
+      // App.tsx). Only two third-party libraries exceed Vite's 500 kB
+      // default, each already fetched only when first needed and not
+      // splittable further: hls.js (~593 kB, lecture video on browsers
+      // without native HLS) and livekit-client (~577 kB, the speaking
+      // sessions). The limit sits just above them so a new oversized app
+      // chunk still warns.
+      chunkSizeWarningLimit: 600,
     },
   };
 });

@@ -458,17 +458,15 @@ describe("SessionTopik — adaptive session", () => {
   });
 
   it("a second wrong answer shows the correct option and moves on, crediting nothing", async () => {
-    study.attempt
-      .mockResolvedValueOnce(studyRes({}))
-      .mockResolvedValueOnce(
-        studyRes({
-          attempt_no: 2,
-          activity_status: "completed",
-          attempts_left: 0,
-          reveal: QUIZ_REVEAL,
-          evidence_policy: "retry",
-        }),
-      );
+    study.attempt.mockResolvedValueOnce(studyRes({})).mockResolvedValueOnce(
+      studyRes({
+        attempt_no: 2,
+        activity_status: "completed",
+        attempts_left: 0,
+        reveal: QUIZ_REVEAL,
+        evidence_policy: "retry",
+      }),
+    );
     renderScreen();
     await screen.findByText("문제 A");
     await userEvent.click(option("1"));

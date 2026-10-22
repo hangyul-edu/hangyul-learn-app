@@ -770,17 +770,15 @@ describe("SessionConversation — adaptive session", () => {
   });
 
   it("after the second wrong answer shows the answer, and a typed practice answer moves on without credit", async () => {
-    study.attempt
-      .mockResolvedValueOnce(studyResult({}))
-      .mockResolvedValueOnce(
-        studyResult({
-          attempt_no: 2,
-          activity_status: "completed",
-          attempts_left: 0,
-          reveal: REVEAL,
-          evidence_policy: "retry",
-        }),
-      );
+    study.attempt.mockResolvedValueOnce(studyResult({})).mockResolvedValueOnce(
+      studyResult({
+        attempt_no: 2,
+        activity_status: "completed",
+        attempts_left: 0,
+        reveal: REVEAL,
+        evidence_policy: "retry",
+      }),
+    );
     renderScreen();
     await screen.findByText(/덕분에 잘/);
     await typeAnswer("몰라");

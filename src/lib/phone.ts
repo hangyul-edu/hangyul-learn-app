@@ -204,11 +204,24 @@ export function hasCallingCodeOf(country: string, e164: string): boolean {
   return !!parsed && `+${parsed.countryCallingCode}` === phoneCountry(country).dial;
 }
 
+// One `Intl.DisplayNames` per language: constructing one is the expensive
+// part, and the country picker asks for ~245 names twice over when it opens.
+const regionNames = new Map<string, Intl.DisplayNames | null>();
+
 /** A country's name in `language` (`Intl.DisplayNames`), or its ISO code
  *  where the runtime lacks region names. */
 export function countryName(code: string, language: string): string {
+  let names = regionNames.get(language);
+  if (names === undefined) {
+    try {
+      names = new Intl.DisplayNames([language], { type: "region" });
+    } catch {
+      names = null;
+    }
+    regionNames.set(language, names);
+  }
   try {
-    return new Intl.DisplayNames([language], { type: "region" }).of(code) ?? code;
+    return names?.of(code) ?? code;
   } catch {
     return code;
   }

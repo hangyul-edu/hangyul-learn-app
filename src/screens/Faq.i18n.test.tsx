@@ -63,16 +63,11 @@ beforeEach(() => {
     const q = (params.q ?? "").trim().toLowerCase();
     // Mirrors the server: the keyword only matches the served language's text.
     const items = q
-      ? all.filter(
-          (f) =>
-            f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q),
-        )
+      ? all.filter((f) => f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q))
       : all;
     return Promise.resolve({ items, next_cursor: null });
   });
-  faq.mockImplementation((id: string, lang?: string) =>
-    Promise.resolve(CATALOG[lang ?? "en"][id]),
-  );
+  faq.mockImplementation((id: string, lang?: string) => Promise.resolve(CATALOG[lang ?? "en"][id]));
 });
 
 function client() {
@@ -127,40 +122,30 @@ describe("FAQ list localization", () => {
 
     rerender(listTree("en", "/faq?category=getting_started"));
     expect(await screen.findByText("My streak broke.")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByText("연속 학습이 끊겼어요.")).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByText("연속 학습이 끊겼어요.")).not.toBeInTheDocument());
   });
 
   it("searches the selected language's text", async () => {
     render(listTree("en", "/faq?q=freeze"));
     expect(await screen.findByText("My streak broke.")).toBeInTheDocument();
-    expect(faqs).toHaveBeenCalledWith(
-      expect.objectContaining({ q: "freeze", lang: "en" }),
-    );
+    expect(faqs).toHaveBeenCalledWith(expect.objectContaining({ q: "freeze", lang: "en" }));
   });
 
   it("shows no results for a Korean keyword while in English mode", async () => {
     render(listTree("en", "/faq?q=프리즈"));
     await waitFor(() => expect(faqs).toHaveBeenCalled());
-    await waitFor(() =>
-      expect(screen.queryByText("My streak broke.")).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByText("My streak broke.")).not.toBeInTheDocument());
   });
 });
 
 describe("FAQ detail localization", () => {
   it("renders the language the app is in, and follows a switch", async () => {
     const { rerender } = render(detailTree("ko"));
-    expect(
-      await screen.findByText("프리즈 토큰을 사용하면 하루 결석을 보호할 수 있습니다."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("프리즈 토큰을 사용하면 하루 결석을 보호할 수 있습니다.")).toBeInTheDocument();
     expect(faq).toHaveBeenCalledWith("faq_1", "ko");
 
     rerender(detailTree("en"));
-    expect(
-      await screen.findByText("A freeze token protects a single missed day."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("A freeze token protects a single missed day.")).toBeInTheDocument();
     expect(faq).toHaveBeenCalledWith("faq_1", "en");
   });
 });

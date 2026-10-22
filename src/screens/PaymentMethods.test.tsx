@@ -160,7 +160,11 @@ describe("PaymentMethods screen", () => {
 
   it("does not flash the empty layout before the initial fetch resolves", async () => {
     let resolve!: (v: { methods: PaymentMethod[]; registration: typeof DOMESTIC }) => void;
-    api.methods.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.methods.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderScreen();
     expect(screen.queryByLabelText("국내 카드 추가")).not.toBeInTheDocument();
     resolve({ methods: [], registration: DOMESTIC });
@@ -176,7 +180,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("3. + 4. renders multiple cards with exactly one primary radio", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card (1111********2222)", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card (1111********2222)",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     renderScreen();
     await screen.findByText("Shinhan Card");
     expect(screen.getByRole("button", { name: /Shinhan Card.*선택됨/ })).toHaveAttribute("aria-pressed", "true");
@@ -187,7 +200,13 @@ describe("PaymentMethods screen", () => {
 
   it("5. changes the primary payment method through the API", async () => {
     const shinhan = card();
-    const kb = card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false });
+    const kb = card({
+      method_id: "pm_kb",
+      display_name: "KB Card",
+      issuer: "KB Card",
+      masked_card_number: "1111********2222",
+      is_default: false,
+    });
     setMethods(shinhan, kb);
     // The server promotes KB; the reconciling refetch must reflect that.
     api.setDefault.mockImplementation(async () => {
@@ -201,7 +220,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("6. restores the previous primary when the update fails", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     api.setDefault.mockRejectedValue(new Error("nope"));
     renderScreen();
     const kb = await screen.findByRole("button", { name: /KB Card.*선택 안 됨/ });
@@ -222,7 +250,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("8. deletes a non-primary card via the delete API", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     api.remove.mockResolvedValue(undefined);
     renderScreen();
     await userEvent.click(await screen.findByLabelText(/KB Card.*삭제/));
@@ -231,7 +268,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("9. deleting the primary hands it to a remaining method (replace)", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     api.replace.mockResolvedValue(undefined);
     renderScreen();
     await userEvent.click(await screen.findByLabelText(/Shinhan Card.*삭제/));
@@ -295,7 +341,11 @@ describe("PaymentMethods screen", () => {
 
   it("10c. without a client key the SDK is never opened; only the manual entry is offered", async () => {
     setMethods();
-    api.naverpayIntent.mockResolvedValue({ intent_id: "pmi_1", customer_key: "cus_1", window: walletWindow("NAVERPAY", "") });
+    api.naverpayIntent.mockResolvedValue({
+      intent_id: "pmi_1",
+      customer_key: "cus_1",
+      window: walletWindow("NAVERPAY", ""),
+    });
     api.naverpayConfirm.mockResolvedValue({ method: tossPay({ provider: "naver_pay", kind: "naver_pay" }) });
     renderScreen();
     await userEvent.click(await screen.findByLabelText("네이버페이 연결하기"));
@@ -326,7 +376,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("13. tapping the delete icon does not trigger row primary-selection", async () => {
-    setMethods(card({ is_default: false }), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: true }));
+    setMethods(
+      card({ is_default: false }),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: true,
+      }),
+    );
     renderScreen();
     await userEvent.click(await screen.findByLabelText(/Shinhan Card.*삭제/));
     expect(api.setDefault).not.toHaveBeenCalled();
@@ -334,7 +393,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("13b. Enter on the delete button deletes; it does not make the row the default", async () => {
-    setMethods(card({ is_default: false }), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: true }));
+    setMethods(
+      card({ is_default: false }),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: true,
+      }),
+    );
     renderScreen();
     (await screen.findByLabelText(/Shinhan Card.*삭제/)).focus();
     await userEvent.keyboard("{Enter}");
@@ -343,7 +411,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("13c. Enter on the row itself still makes it the default", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     api.setDefault.mockResolvedValue(undefined);
     renderScreen();
     (await screen.findByRole("button", { name: /KB Card.*선택 안 됨/ })).focus();
@@ -352,7 +429,16 @@ describe("PaymentMethods screen", () => {
   });
 
   it("13d. the add-card button stays while a new default is being saved", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     api.setDefault.mockReturnValue(new Promise(() => {})); // still saving
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: /KB Card.*선택 안 됨/ }));
@@ -365,7 +451,11 @@ describe("PaymentMethods screen", () => {
   it("14. refetches methods after a successful registration flow", async () => {
     setMethods();
     // No client key (card billing not configured): the manual entry is the flow.
-    api.cardIntent.mockResolvedValue({ intent_id: "pmi_c", customer_key: "ck", widget: { client_key: "", success_url: "https://w", fail_url: "https://w", card_region: "domestic" } });
+    api.cardIntent.mockResolvedValue({
+      intent_id: "pmi_c",
+      customer_key: "ck",
+      widget: { client_key: "", success_url: "https://w", fail_url: "https://w", card_region: "domestic" },
+    });
     api.cardConfirm.mockResolvedValue({ method: card() });
     renderScreen();
     await screen.findByLabelText("국내 카드 추가");
@@ -383,7 +473,12 @@ describe("PaymentMethods screen", () => {
 
   it("14b. opens Toss's card window through the SDK with the intent's keys", async () => {
     setMethods();
-    const widget = { client_key: "test_ck_x", success_url: "https://app/account/payment", fail_url: "https://app/account/payment", card_region: "domestic" };
+    const widget = {
+      client_key: "test_ck_x",
+      success_url: "https://app/account/payment",
+      fail_url: "https://app/account/payment",
+      card_region: "domestic",
+    };
     api.cardIntent.mockResolvedValue({ intent_id: "pmi_c", customer_key: "cus_1", widget });
     requestTossBillingAuth.mockResolvedValue(undefined);
     renderScreen();
@@ -407,7 +502,10 @@ describe("PaymentMethods screen", () => {
 
   it("14c. confirms a card when Toss returns with an authKey and the same customerKey", async () => {
     setMethods();
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }));
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+    );
     api.cardConfirm.mockResolvedValue({ method: card() });
     renderScreen("/account/payment?customerKey=cus_1&authKey=ak_1");
     await waitFor(() =>
@@ -424,7 +522,10 @@ describe("PaymentMethods screen", () => {
 
   it("14d. shows Toss's failure message and confirms nothing", async () => {
     setMethods();
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }));
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+    );
     renderScreen("/account/payment?code=REJECT_CARD_COMPANY&message=%EA%B1%B0%EC%A0%88%EB%90%A8");
     // SET-011 (1332:22415) with Toss's reason under its copy, one 확인 to close.
     const failed = await screen.findByRole("dialog", { name: "신용/체크카드 등록 실패" });
@@ -438,7 +539,10 @@ describe("PaymentMethods screen", () => {
   it("14e. a window the member cancelled returns quietly", async () => {
     launch.tossPay = true; // exercises the kept Toss Pay flow
     setMethods();
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "toss_pay", intentId: "pmi_t", customerKey: "cus_1" }));
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_pay", intentId: "pmi_t", customerKey: "cus_1" }),
+    );
     renderScreen("/account/payment?code=PAY_PROCESS_CANCELED&message=%EC%B7%A8%EC%86%8C%EB%90%A8");
     await screen.findByLabelText("토스페이 연결하기");
     expect(screen.queryByText("취소됨")).not.toBeInTheDocument();
@@ -459,9 +563,16 @@ describe("PaymentMethods screen", () => {
 
   it("14h. says so while the window's authKey is being exchanged", async () => {
     setMethods();
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }));
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+    );
     let resolve!: (v: { method: PaymentMethod }) => void;
-    api.cardConfirm.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.cardConfirm.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderScreen("/account/payment?customerKey=cus_1&authKey=ak_1");
     expect(await screen.findByText("결제수단 등록을 확인하고 있어요")).toHaveAttribute("role", "status");
     resolve({ method: card() });
@@ -480,7 +591,10 @@ describe("PaymentMethods screen", () => {
 
   it("14g. refuses a return for another customerKey than the window was opened with", async () => {
     setMethods();
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "naver_pay", intentId: "pmi_n", customerKey: "cus_mine" }));
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "naver_pay", intentId: "pmi_n", customerKey: "cus_mine" }),
+    );
     renderScreen("/account/payment?customerKey=cus_someone_else&authKey=ak_x");
     expect(await screen.findByText("결제수단을 등록하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     expect(api.naverpayConfirm).not.toHaveBeenCalled();
@@ -493,7 +607,12 @@ describe("PaymentMethods screen", () => {
 
     function Loc() {
       const l = useLocation();
-      return <div data-testid="loc">{l.pathname}{JSON.stringify(l.state ?? null)}</div>;
+      return (
+        <div data-testid="loc">
+          {l.pathname}
+          {JSON.stringify(l.state ?? null)}
+        </div>
+      );
     }
     type Entry = { pathname: string; search?: string; state?: unknown };
     function renderAt(entry: Entry, behind: Entry[] = []) {
@@ -548,7 +667,12 @@ describe("PaymentMethods screen", () => {
     });
 
     it("keeps the way back across Toss's window, which drops the history state", async () => {
-      const widget = { client_key: "test_ck_x", success_url: "https://w", fail_url: "https://w", card_region: "domestic" };
+      const widget = {
+        client_key: "test_ck_x",
+        success_url: "https://w",
+        fail_url: "https://w",
+        card_region: "domestic",
+      };
       api.cardIntent.mockResolvedValue({ intent_id: "pmi_c", customer_key: "cus_1", widget });
       requestTossBillingAuth.mockResolvedValue(undefined);
       const { unmount } = renderAt({ pathname: "/account/payment", state: FROM_PURCHASE });
@@ -560,7 +684,9 @@ describe("PaymentMethods screen", () => {
       // Toss redirects back to a fresh page load: no history state.
       api.cardConfirm.mockResolvedValue({ method: card() });
       renderAt({ pathname: "/account/payment", search: "?customerKey=cus_1&authKey=ak_1" });
-      await waitFor(() => expect(api.cardConfirm).toHaveBeenCalledWith("pmi_c", { authKey: "ak_1", customerKey: "cus_1" }));
+      await waitFor(() =>
+        expect(api.cardConfirm).toHaveBeenCalledWith("pmi_c", { authKey: "ak_1", customerKey: "cus_1" }),
+      );
       await acknowledgeRegistered();
       await waitFor(() =>
         expect(screen.getByTestId("loc")).toHaveTextContent('/subscription/start{"selectedPlanId":"p_month"}'),
@@ -569,7 +695,10 @@ describe("PaymentMethods screen", () => {
     });
 
     it("does not leave the page when the window's registration failed", async () => {
-      sessionStorage.setItem(PENDING_KEY, JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }));
+      sessionStorage.setItem(
+        PENDING_KEY,
+        JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+      );
       sessionStorage.setItem(RETURN_TO_KEY, JSON.stringify(FROM_PURCHASE));
       api.cardConfirm.mockRejectedValue(new Error("declined"));
       renderAt({ pathname: "/account/payment", search: "?customerKey=cus_1&authKey=ak_1" });
@@ -579,7 +708,17 @@ describe("PaymentMethods screen", () => {
   });
 
   it("9b. deleting the primary never hands it to a revoked method", async () => {
-    setMethods(card(), card({ method_id: "pm_old", status: "revoked", is_default: false, display_name: "Old", issuer: "Old", masked_card_number: "0000********0000" }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_old",
+        status: "revoked",
+        is_default: false,
+        display_name: "Old",
+        issuer: "Old",
+        masked_card_number: "0000********0000",
+      }),
+    );
     api.remove.mockResolvedValue(undefined);
     renderScreen();
     await userEvent.click(await screen.findByLabelText(/Shinhan Card.*삭제/));
@@ -591,7 +730,11 @@ describe("PaymentMethods screen", () => {
   it("15. prevents duplicate delete submissions while one is in-flight", async () => {
     setMethods(card({ is_default: false }));
     let resolve!: () => void;
-    api.remove.mockReturnValue(new Promise<void>((r) => { resolve = () => r(); }));
+    api.remove.mockReturnValue(
+      new Promise<void>((r) => {
+        resolve = () => r();
+      }),
+    );
     renderScreen();
     await userEvent.click(await screen.findByLabelText(/Shinhan Card.*삭제/));
     const del = screen.getByRole("button", { name: "삭제" });
@@ -658,9 +801,7 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     setRecovery({ ...RECOVERY, failure_class: "card_expired" });
     renderScreen();
-    expect(
-      await screen.findByText(/유효기간이 만료되어 결제가 되지 않았어요/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/유효기간이 만료되어 결제가 되지 않았어요/)).toBeInTheDocument();
     // never leaks the raw code
     expect(screen.queryByText(/DECLINED/)).not.toBeInTheDocument();
   });
@@ -691,10 +832,23 @@ describe("PaymentMethods recovery flow", () => {
   });
 
   it("R7. blocks retry while a primary-method change is pending", async () => {
-    setMethods(card(), card({ method_id: "pm_kb", display_name: "KB Card", issuer: "KB Card", masked_card_number: "1111********2222", is_default: false }));
+    setMethods(
+      card(),
+      card({
+        method_id: "pm_kb",
+        display_name: "KB Card",
+        issuer: "KB Card",
+        masked_card_number: "1111********2222",
+        is_default: false,
+      }),
+    );
     setRecovery(RECOVERY);
     let resolveSet!: () => void;
-    api.setDefault.mockReturnValue(new Promise<void>((r) => { resolveSet = () => r(); }));
+    api.setDefault.mockReturnValue(
+      new Promise<void>((r) => {
+        resolveSet = () => r();
+      }),
+    );
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: /KB Card.*선택 안 됨/ }));
     // retry button is disabled while the primary change is in flight
@@ -707,7 +861,11 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     setRecovery(RECOVERY);
     let resolve!: () => void;
-    billing.retryInvoice.mockReturnValue(new Promise((r) => { resolve = () => r({ attempt_id: "pa", queued_at: "x" }); }));
+    billing.retryInvoice.mockReturnValue(
+      new Promise((r) => {
+        resolve = () => r({ attempt_id: "pa", queued_at: "x" });
+      }),
+    );
     renderScreen();
     const btn = await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" });
     await userEvent.click(btn);
@@ -720,7 +878,11 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     setRecovery(RECOVERY);
     let resolve!: () => void;
-    billing.retryInvoice.mockReturnValue(new Promise((r) => { resolve = () => r({ attempt_id: "pa", queued_at: "x" }); }));
+    billing.retryInvoice.mockReturnValue(
+      new Promise((r) => {
+        resolve = () => r({ attempt_id: "pa", queued_at: "x" });
+      }),
+    );
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     expect(await screen.findByText("결제 중...")).toBeInTheDocument();
@@ -738,9 +900,7 @@ describe("PaymentMethods recovery flow", () => {
     await userEvent.click(await screen.findByRole("button", { name: "결제 완료 확인" }));
     await waitFor(() => expect(bootstrapMe).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "결제 완료" })).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(screen.queryByRole("alert", { name: "자동 결제 실패 안내" })).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.queryByRole("alert", { name: "자동 결제 실패 안내" })).not.toBeInTheDocument());
   });
 
   it("R13b. a recovered payment refreshes the premium-gated data", async () => {

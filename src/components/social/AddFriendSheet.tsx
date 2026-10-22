@@ -170,7 +170,10 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
     const label = shownName(u);
     switch (u.relationship) {
       case "none":
-        return { text: copy.sendRequest, onClick: () => act(u.user_id, () => friendApi.request(u.user_id), copy.requestSent) };
+        return {
+          text: copy.sendRequest,
+          onClick: () => act(u.user_id, () => friendApi.request(u.user_id), copy.requestSent),
+        };
       case "request_sent":
         // Confirmed first (CancelRequestDialog), never cancelled on the first tap.
         return { text: copy.cancelRequest, onClick: () => u.request_id && setCancelTarget(u) };
@@ -206,32 +209,32 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
         <div className="afs__search">
           <CountrySelect value={country} onChange={setCountry} className="afs__dial" />
           <div className={`afs__phone-field ${phone ? "is-filled" : ""}`}>
-          <input
-            className="afs__phone"
-            inputMode="tel"
-            type="tel"
-            aria-label={copy.searchAria}
-            placeholder={phoneExample(country)}
-            value={phone}
-            onChange={(e) => {
-              // A pasted "+44 …" moves the picker to that country.
-              const next = applyPhoneInput(country, e.target.value);
-              setCountry(next.country);
-              setPhone(next.input);
-              // The result belonged to the number as searched; editing it
-              // brings the suggestions back until the next search.
-              setResult(null);
-            }}
-            onKeyDown={(e) => e.key === "Enter" && runSearch()}
-          />
-          <button
-            className="afs__search-btn"
-            aria-label={copy.search}
-            disabled={!isLikelyPhone(phone) || searchState === "searching"}
-            onClick={runSearch}
-          >
-            <SearchIcon />
-          </button>
+            <input
+              className="afs__phone"
+              inputMode="tel"
+              type="tel"
+              aria-label={copy.searchAria}
+              placeholder={phoneExample(country)}
+              value={phone}
+              onChange={(e) => {
+                // A pasted "+44 …" moves the picker to that country.
+                const next = applyPhoneInput(country, e.target.value);
+                setCountry(next.country);
+                setPhone(next.input);
+                // The result belonged to the number as searched; editing it
+                // brings the suggestions back until the next search.
+                setResult(null);
+              }}
+              onKeyDown={(e) => e.key === "Enter" && runSearch()}
+            />
+            <button
+              className="afs__search-btn"
+              aria-label={copy.search}
+              disabled={!isLikelyPhone(phone) || searchState === "searching"}
+              onClick={runSearch}
+            >
+              <SearchIcon />
+            </button>
           </div>
         </div>
 

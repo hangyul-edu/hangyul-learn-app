@@ -52,10 +52,16 @@ export function SuccessModal({
           <img src={icon} alt="" />
         </div>
 
-        <h2 className="wdd__title" id="succ-title">{title}</h2>
-        <p className="wdd__copy" id="succ-desc">{description}</p>
+        <h2 className="wdd__title" id="succ-title">
+          {title}
+        </h2>
+        <p className="wdd__copy" id="succ-desc">
+          {description}
+        </p>
 
-        <button className="wdd__btn" onClick={onClose}>{confirmLabel ?? t("common.ok")}</button>
+        <button className="wdd__btn" onClick={onClose}>
+          {confirmLabel ?? t("common.ok")}
+        </button>
       </div>
     </div>
   );

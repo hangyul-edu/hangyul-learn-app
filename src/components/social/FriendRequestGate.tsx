@@ -127,7 +127,6 @@ export function FriendRequestGate() {
     goneRef.current.clear();
   }, [userId]);
 
-
   const eligible = !!userId && promptEligiblePath(loc.pathname) && !overlay && !active && !cooldown;
   const explicitId = explicitQueue[0] ?? null;
   const nextAuto = explicitId

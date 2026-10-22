@@ -34,17 +34,15 @@ export function FaqDetail() {
           {faq.isLoading ? (
             <FaqDetailSkeleton />
           ) : notFound ? (
-            <EmptyState
-              emoji="🗑️"
-              title={t("faq.notFoundTitle")}
-              text={t("faq.notFoundBody")}
-            />
+            <EmptyState emoji="🗑️" title={t("faq.notFoundTitle")} text={t("faq.notFoundBody")} />
           ) : faq.isError ? (
             <ErrorState message={errorMessage(faq.error)} onRetry={() => faq.refetch()} />
           ) : faq.data ? (
             <>
               <h2 className="faq__detail-q">
-                <span className="faq__detail-q-prefix" aria-hidden="true">Q.</span>
+                <span className="faq__detail-q-prefix" aria-hidden="true">
+                  Q.
+                </span>
                 <span>{faq.data.question}</span>
               </h2>
               <div className="faq__answer">

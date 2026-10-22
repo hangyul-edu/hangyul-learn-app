@@ -27,7 +27,12 @@ export function AccountFlowModals({
   );
   return (
     <>
-      <LogoutModal open={logout.confirmOpen} loading={logout.loading} onCancel={logout.cancel} onConfirm={logout.confirm} />
+      <LogoutModal
+        open={logout.confirmOpen}
+        loading={logout.loading}
+        onCancel={logout.cancel}
+        onConfirm={logout.confirm}
+      />
 
       <SuccessModal
         open={logout.doneOpen}

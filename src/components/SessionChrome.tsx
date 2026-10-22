@@ -142,7 +142,14 @@ export function SessionChrome({
 
           {/* Session progress bar — omitted in single-item review mode. */}
           {!minimal && (
-            <div className="sess__progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("session.progressA11y")}>
+            <div
+              className="sess__progress"
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={t("session.progressA11y")}
+            >
               <div className="sess__progress-fill" style={{ width: `${pct}%` }} />
             </div>
           )}

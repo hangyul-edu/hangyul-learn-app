@@ -93,7 +93,13 @@ export function SessionTopik() {
             ? null
             : isStudyItem(cur) && s.study
               ? // The grounded tutor: hints while the item is open, explanations after.
-                { contextKind: "study_activity", sessionId: s.study.sessionId, contextId: cur.activity_id, autoExplain: explain, bubble: explain }
+                {
+                  contextKind: "study_activity",
+                  sessionId: s.study.sessionId,
+                  contextId: cur.activity_id,
+                  autoExplain: explain,
+                  bubble: explain,
+                }
               : phase === "incorrect" && result
                 ? { contextKind: "quiz_attempt", contextId: result.attempt_id, autoExplain: true, bubble: true }
                 : { contextKind: "quiz", contextId: cur.quiz_id, autoExplain: false, bubble: false }

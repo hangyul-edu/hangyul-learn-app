@@ -82,11 +82,13 @@ function useRecorderUnderTest(handlers: {
 }
 
 /** Mounts the hook and exposes its API to the test. */
-function mountRecorder(handlers: {
-  onRecorded?: (audio: Blob, take: RecordingInfo) => void;
-  onUnavailable?: () => void;
-  maxDurationMs?: number;
-} = {}) {
+function mountRecorder(
+  handlers: {
+    onRecorded?: (audio: Blob, take: RecordingInfo) => void;
+    onUnavailable?: () => void;
+    maxDurationMs?: number;
+  } = {},
+) {
   const api: { current: VoiceRecorder | null } = { current: null };
   function Screen() {
     api.current = useRecorderUnderTest({
@@ -107,8 +109,7 @@ async function startRecording(api: { current: VoiceRecorder | null }) {
 }
 
 const microphoneTracks = () => openedStreams.flatMap((stream) => stream.getTracks());
-const allTracksStopped = () =>
-  microphoneTracks().every((track) => track.stop.mock.calls.length > 0);
+const allTracksStopped = () => microphoneTracks().every((track) => track.stop.mock.calls.length > 0);
 
 beforeEach(() => {
   FakeMediaRecorder.instances = [];

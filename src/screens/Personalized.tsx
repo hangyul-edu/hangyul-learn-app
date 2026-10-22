@@ -16,10 +16,7 @@ import { TrackDashboard } from "../components/TrackDashboard";
 import { ChatbotLauncher } from "../components/ChatbotLauncher";
 import { StreakChip } from "../components/StreakChip";
 import { TopikPartSelectionModal } from "../components/TopikPartSelectionModal";
-import {
-  AdditionalLearningCountModal,
-  type AdditionalCount,
-} from "../components/AdditionalLearningCountModal";
+import { AdditionalLearningCountModal, type AdditionalCount } from "../components/AdditionalLearningCountModal";
 import type { DashboardSummary, DashboardTrack, TopikSection } from "../lib/types";
 import { settingsOrigin } from "../lib/settingsNav";
 import { useDashboard } from "../api/queries";
@@ -72,7 +69,10 @@ export function Personalized() {
         <header className="plearn__header">
           <h1 className="plearn__title">{t("personalized.title")}</h1>
           {q.data && (
-            <StreakChip days={q.data.streak_days} label={t("personalized.streakCalendarA11y", { days: q.data.streak_days })} />
+            <StreakChip
+              days={q.data.streak_days}
+              label={t("personalized.streakCalendarA11y", { days: q.data.streak_days })}
+            />
           )}
         </header>
 
@@ -86,81 +86,89 @@ export function Personalized() {
         {/* Block wrapper so the tab/card/review margins keep collapsing as they
             did before the body became a flex column. */}
         <div className="plearn__stack">
-        <Async
-          loading={q.isLoading}
-          error={q.error}
-          data={q.data}
-          onRetry={() => q.refetch()}
-          skeleton={<SkeletonList rows={3} height={130} />}
-        >
-          {(d: DashboardSummary) => {
-            const tracks = d.tracks;
-            const shownTab = tab ?? Math.max(0, tracks.findIndex((tr) => tr.category === requestedTrack));
-            const active: DashboardTrack | undefined = tracks[Math.min(shownTab, tracks.length - 1)];
-            const target = active?.goal.target ?? 0;
-            const cur = active?.goal.current ?? 0;
-            const done = !!active && target > 0 && (active.goal.achieved || cur >= target);
-            // Show the true count, including additional-learning overage past the
-            // goal (e.g. 7/5) — only the gauge fill (ratio→pct) is clamped to 100%.
-            const shown = cur;
-            const ratio = target ? cur / target : 0;
+          <Async
+            loading={q.isLoading}
+            error={q.error}
+            data={q.data}
+            onRetry={() => q.refetch()}
+            skeleton={<SkeletonList rows={3} height={130} />}
+          >
+            {(d: DashboardSummary) => {
+              const tracks = d.tracks;
+              const shownTab =
+                tab ??
+                Math.max(
+                  0,
+                  tracks.findIndex((tr) => tr.category === requestedTrack),
+                );
+              const active: DashboardTrack | undefined = tracks[Math.min(shownTab, tracks.length - 1)];
+              const target = active?.goal.target ?? 0;
+              const cur = active?.goal.current ?? 0;
+              const done = !!active && target > 0 && (active.goal.achieved || cur >= target);
+              // Show the true count, including additional-learning overage past the
+              // goal (e.g. 7/5) — only the gauge fill (ratio→pct) is clamped to 100%.
+              const shown = cur;
+              const ratio = target ? cur / target : 0;
 
-            return (
-              <>
+              return (
+                <>
+                  {tracks.length > 0 && active && (
+                    <TrackDashboard
+                      tracks={tracks}
+                      active={active}
+                      tab={shownTab}
+                      onTab={setTab}
+                      onSettings={() => nav("/recommend/settings", { state: settingsOrigin("/recommend") })}
+                      ratio={ratio}
+                      current={shown}
+                      target={target}
+                      done={done}
+                      onStart={() => {
+                        if (active.category === "topik") {
+                          setTopikAdditional(done);
+                          setTopikPartOpen(true);
+                        } else if (done) {
+                          setCountKind("conversation");
+                        } else {
+                          nav("/session/conversation", { state: { from: "/recommend" } });
+                        }
+                      }}
+                    />
+                  )}
 
-                {tracks.length > 0 && active && (
-                  <TrackDashboard
-                    tracks={tracks}
-                    active={active}
-                    tab={shownTab}
-                    onTab={setTab}
-                    onSettings={() => nav("/recommend/settings", { state: settingsOrigin("/recommend") })}
-                    ratio={ratio}
-                    current={shown}
-                    target={target}
-                    done={done}
-                    onStart={() => {
-                      if (active.category === "topik") {
-                        setTopikAdditional(done);
-                        setTopikPartOpen(true);
-                      } else if (done) {
-                        setCountKind("conversation");
-                      } else {
-                        nav("/session/conversation", { state: { from: "/recommend" } });
-                      }
-                    }}
-                  />
-                )}
-
-                {/* Review card */}
-                <section className="plearn__review">
-                  <ReviewShortcutArt />
-                  <span className="plearn__review-title">{t("personalized.review")}</span>
-                  <div className="plearn__review-actions">
-                    <button
-                      className="plearn__review-pill"
-                      /* No `tab` — Saved opens on the Practice Settings priority. */
-                      onClick={() => nav("/saved", { state: { filter: "auto_wrong" } })}
-                      aria-label={t("personalized.retryWrong")}
-                    >
-                      <img className="plearn__review-icon" src={icRepeat} alt="" aria-hidden="true" />
-                      <img className="plearn__review-arrow" src={icArrowRight} alt="" aria-hidden="true" />
-                    </button>
-                    <button
-                      className="plearn__review-pill"
-                      onClick={() => nav("/saved", { state: { filter: "favorite" } })}
-                      aria-label={t("personalized.reviewFavorites")}
-                    >
-                      <img className="plearn__review-icon plearn__review-icon--star" src={icStar} alt="" aria-hidden="true" />
-                      <img className="plearn__review-arrow" src={icArrowRight} alt="" aria-hidden="true" />
-                    </button>
-                  </div>
-                </section>
-
-              </>
-            );
-          }}
-        </Async>
+                  {/* Review card */}
+                  <section className="plearn__review">
+                    <ReviewShortcutArt />
+                    <span className="plearn__review-title">{t("personalized.review")}</span>
+                    <div className="plearn__review-actions">
+                      <button
+                        className="plearn__review-pill"
+                        /* No `tab` — Saved opens on the Practice Settings priority. */
+                        onClick={() => nav("/saved", { state: { filter: "auto_wrong" } })}
+                        aria-label={t("personalized.retryWrong")}
+                      >
+                        <img className="plearn__review-icon" src={icRepeat} alt="" aria-hidden="true" />
+                        <img className="plearn__review-arrow" src={icArrowRight} alt="" aria-hidden="true" />
+                      </button>
+                      <button
+                        className="plearn__review-pill"
+                        onClick={() => nav("/saved", { state: { filter: "favorite" } })}
+                        aria-label={t("personalized.reviewFavorites")}
+                      >
+                        <img
+                          className="plearn__review-icon plearn__review-icon--star"
+                          src={icStar}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                        <img className="plearn__review-arrow" src={icArrowRight} alt="" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </section>
+                </>
+              );
+            }}
+          </Async>
         </div>
 
         {/* Decorative band — the exported Figma artwork (TAL-001 Group 1410118913,

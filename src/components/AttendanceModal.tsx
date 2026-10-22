@@ -66,8 +66,12 @@ export function AttendanceModal({
           <span className="attn__badge">{copy.points(pointsAwarded)}</span>
         </div>
 
-        <h2 className="attn__title" id="attn-title">{copy.title}</h2>
-        <p className="attn__streak" id="attn-streak">{copy.streak(streakDays)}</p>
+        <h2 className="attn__title" id="attn-title">
+          {copy.title}
+        </h2>
+        <p className="attn__streak" id="attn-streak">
+          {copy.streak(streakDays)}
+        </p>
 
         <button ref={confirmRef} className="attn__confirm" onClick={onClose} aria-label={copy.confirmA11y}>
           {copy.confirm}

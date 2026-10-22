@@ -31,7 +31,12 @@ export interface AvatarSubject {
  */
 export function withSelfProfile<T extends AvatarSubject>(
   entry: T,
-  me: { user_id: string; profile_image_type?: string; profile_image_url?: string | null; avatar_key?: string | null } | null,
+  me: {
+    user_id: string;
+    profile_image_type?: string;
+    profile_image_url?: string | null;
+    avatar_key?: string | null;
+  } | null,
 ): T {
   if (!me || !entry.user_id || entry.user_id !== me.user_id) return entry;
   return {
@@ -104,11 +109,7 @@ export function DefaultProfile({ size = 50 }: { size?: number }) {
       style={{ width: size, height: size, background: "var(--border)" }}
       aria-hidden="true"
     >
-      <img
-        src={profileDefault}
-        alt=""
-        className="rank-avatar__placeholder"
-      />
+      <img src={profileDefault} alt="" className="rank-avatar__placeholder" />
     </span>
   );
 }

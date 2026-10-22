@@ -4,20 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { AttendanceModal } from "./AttendanceModal";
 import { I18nProvider } from "../i18n";
 
-function renderModal(
-  props: Partial<Parameters<typeof AttendanceModal>[0]> = {},
-  language: "ko" | "en" = "ko",
-) {
+function renderModal(props: Partial<Parameters<typeof AttendanceModal>[0]> = {}, language: "ko" | "en" = "ko") {
   const onClose = vi.fn();
   render(
     <I18nProvider language={language}>
-      <AttendanceModal
-        pointsAwarded={5}
-        streakDays={3}
-        onClose={onClose}
-        {...props}
-      />
-    </I18nProvider>,);
+      <AttendanceModal pointsAwarded={5} streakDays={3} onClose={onClose} {...props} />
+    </I18nProvider>,
+  );
   return { onClose };
 }
 
@@ -61,7 +54,8 @@ describe("AttendanceModal", () => {
     const { unmount } = render(
       <I18nProvider language="ko">
         <AttendanceModal pointsAwarded={5} streakDays={1} onClose={() => {}} />
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(document.body.style.overflow).toBe("hidden");

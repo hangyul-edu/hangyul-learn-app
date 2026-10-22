@@ -5,7 +5,11 @@ import { I18nProvider } from "../i18n";
 
 describe("HangyulAiMessage (shared 한귤AI response)", () => {
   it("renders the avatar, default sender name, and bubble content", () => {
-    const { container } = render(<I18nProvider language="ko"><HangyulAiMessage>무엇이든 물어보세요!</HangyulAiMessage></I18nProvider>);
+    const { container } = render(
+      <I18nProvider language="ko">
+        <HangyulAiMessage>무엇이든 물어보세요!</HangyulAiMessage>
+      </I18nProvider>,
+    );
     expect(screen.getByText("한귤AI")).toBeInTheDocument();
     expect(screen.getByText("무엇이든 물어보세요!")).toBeInTheDocument();
     // avatar (aria-hidden) + bubble are present
@@ -19,7 +23,8 @@ describe("HangyulAiMessage (shared 한귤AI response)", () => {
         <HangyulAiMessage bubbleClassName="askai__msg--loading" bubbleAriaLabel="답변을 불러오는 중">
           <span />
         </HangyulAiMessage>
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     const bubble = container.querySelector(".askai__msg--ai");
     expect(bubble).toHaveClass("askai__msg--loading");
     expect(bubble).toHaveAttribute("aria-label", "답변을 불러오는 중");

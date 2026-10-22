@@ -403,7 +403,9 @@ export function Lecture() {
             ) : playFailed && !premiumLocked ? (
               <div className="lecp__gate" role="alert">
                 <div className="lecp__gate-title">{t("courses.videoLoadError")}</div>
-                <Button size="sm" onClick={requestPlay}>{t("common.retry")}</Button>
+                <Button size="sm" onClick={requestPlay}>
+                  {t("common.retry")}
+                </Button>
               </div>
             ) : (
               // While the playback URL loads the stage stays black: the video
@@ -442,25 +444,25 @@ export function Lecture() {
 
         {l && (
           <>
-              {/* 230:7051 / 230:7053 — the tutor prompt and the 45px mascot open
+            {/* 230:7051 / 230:7053 — the tutor prompt and the 45px mascot open
                   the 물어보기 sheet over the paused video (COU-010). */}
-              <button
-                {...hoverHold}
-                className="lecp__ask"
-                onClick={() => {
-                  videoRef.current?.pause();
-                  setAskOpen(true);
-                }}
-                aria-label={t("courses.chatbotA11y")}
-              >
-                {prompt === "showing" && (
-                  <span className="lecp__ask-bubble" aria-hidden="true" onAnimationEnd={() => setPrompt("done")}>
-                    {t("courses.askBubble")}
-                  </span>
-                )}
-                {/* 230:7053 — a white 45px disc with a 3px gradient ring. */}
-                <AskMascot />
-              </button>
+            <button
+              {...hoverHold}
+              className="lecp__ask"
+              onClick={() => {
+                videoRef.current?.pause();
+                setAskOpen(true);
+              }}
+              aria-label={t("courses.chatbotA11y")}
+            >
+              {prompt === "showing" && (
+                <span className="lecp__ask-bubble" aria-hidden="true" onAnimationEnd={() => setPrompt("done")}>
+                  {t("courses.askBubble")}
+                </span>
+              )}
+              {/* 230:7053 — a white 45px disc with a 3px gradient ring. */}
+              <AskMascot />
+            </button>
 
             <PlayerControls
               hoverHold={hoverHold}
@@ -490,7 +492,9 @@ export function Lecture() {
       {/* 235:8047, or 1616:25224 once today's goal is already met. */}
       <ConfirmDialog
         open={quitOpen}
-        title={<span className="dialog__title-lines">{t(goalMet ? "courses.quitGoalTitle" : "courses.quitTitle")}</span>}
+        title={
+          <span className="dialog__title-lines">{t(goalMet ? "courses.quitGoalTitle" : "courses.quitTitle")}</span>
+        }
         text={t(goalMet ? "courses.quitGoalText" : "courses.quitText")}
         cancelLabel={t("courses.keepGoing")}
         confirmLabel={t("courses.quitNow")}

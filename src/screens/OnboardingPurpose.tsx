@@ -70,13 +70,7 @@ export function OnboardingPurpose({
       {/* Group 1410118328 (67:6211) — 140.48x130 at (117, 513). */}
       <img className="onbq__art onbq__art--ring" src={mascotRing} alt="" aria-hidden="true" />
 
-      <button
-        type="button"
-        className="onbq__next"
-        onClick={onNext}
-        disabled={!purpose}
-        aria-disabled={!purpose}
-      >
+      <button type="button" className="onbq__next" onClick={onNext} disabled={!purpose} aria-disabled={!purpose}>
         {t("onboarding.next")}
       </button>
     </OnboardingShell>

@@ -56,7 +56,8 @@ function renderGate() {
       <QueryClientProvider client={qc}>
         <AttendanceGate />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 const dialog = () => screen.queryByRole("dialog");
@@ -66,7 +67,7 @@ beforeEach(() => {
   calls.length = 0;
   resetTimezoneSync();
   clock.today = "2026-07-22";
-  authState ={ status: "signed-in", me: { app_language: "ko", onboarding_completed: true } };
+  authState = { status: "signed-in", me: { app_language: "ko", onboarding_completed: true } };
   checkIn.mockImplementation(async () => {
     calls.push("checkIn");
     return FRESH;

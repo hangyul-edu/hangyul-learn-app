@@ -51,7 +51,8 @@ export function RealtimeSync() {
           break;
         case USER_EVENT.notificationCreated:
           invalidate([QUERY_KEYS.notifUnread]);
-          if (event.data.category === "league") invalidate([LIFECYCLE_KEY, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
+          if (event.data.category === "league")
+            invalidate([LIFECYCLE_KEY, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
           break;
         case USER_EVENT.friendRequestReceived:
         case USER_EVENT.friendRequestCancelled:

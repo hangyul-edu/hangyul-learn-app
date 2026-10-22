@@ -62,8 +62,7 @@ export function Faq() {
   // than reuse the previous language's cached pages.
   const categoryList = useInfiniteQuery({
     queryKey: ["faqs", "category", categorySlug, language],
-    queryFn: ({ pageParam }) =>
-      supportApi.faqs({ category: categorySlug, cursor: pageParam, lang: language }),
+    queryFn: ({ pageParam }) => supportApi.faqs({ category: categorySlug, cursor: pageParam, lang: language }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled: mode === "category" && !!categorySlug,
@@ -71,8 +70,7 @@ export function Faq() {
 
   const searchList = useInfiniteQuery({
     queryKey: ["faqs", "search", urlQuery, language],
-    queryFn: ({ pageParam }) =>
-      supportApi.faqs({ q: urlQuery, cursor: pageParam, lang: language }),
+    queryFn: ({ pageParam }) => supportApi.faqs({ q: urlQuery, cursor: pageParam, lang: language }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled: mode === "search",
@@ -101,8 +99,7 @@ export function Faq() {
 
   // Only a settled, successful, empty result is FAQ-(empty); loading and
   // failure are their own states and keep the heading.
-  const categoryEmpty =
-    !categoryList.isLoading && !categoryList.error && items.length === 0;
+  const categoryEmpty = !categoryList.isLoading && !categoryList.error && items.length === 0;
 
   const hasText = input.trim().length > 0;
   const searchActive = focused || hasText;
@@ -118,7 +115,9 @@ export function Faq() {
       <div className="faq__scroll" ref={scrollRef}>
         {/* Search area — warm cream band behind a white search field. */}
         <div className="faq__searchbar">
-          <div className={`faq__search ${searchActive ? "faq__search--active" : ""} ${hasText ? "faq__search--filled" : ""}`}>
+          <div
+            className={`faq__search ${searchActive ? "faq__search--active" : ""} ${hasText ? "faq__search--filled" : ""}`}
+          >
             <input
               className="faq__search-input"
               type="search"
@@ -153,7 +152,9 @@ export function Faq() {
                   className="faq__cat-card"
                   onClick={() => setParams({ category: c.slug })}
                 >
-                  <span className="faq__cat-emoji" aria-hidden="true">{c.emoji}</span>
+                  <span className="faq__cat-emoji" aria-hidden="true">
+                    {c.emoji}
+                  </span>
                   <span className="faq__cat-label">{t(c.label)}</span>
                   {/* Comp (568:19568) — the Gray 4 chevron, 16px box. */}
                   <span className="faq__cat-chevron" aria-hidden="true">
@@ -250,8 +251,7 @@ function ListBody({
   loadMore: () => void;
 }) {
   if (loading && items.length === 0) return <SkeletonList rows={6} height={62} />;
-  if (error && items.length === 0)
-    return <ErrorState message={errorMessage(error)} onRetry={onRetry} />;
+  if (error && items.length === 0) return <ErrorState message={errorMessage(error)} onRetry={onRetry} />;
   if (items.length === 0) return <>{empty}</>;
   return (
     <div className="faq__list">

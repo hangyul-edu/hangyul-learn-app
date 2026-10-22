@@ -24,13 +24,38 @@ function renderPage(language: "ko" | "en" = "ko") {
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/learning-management"]}>
           <Routes>
-            <Route path="/learning-management" element={<><LearningManagement /><Loc /></>} />
-            <Route path="/recommend" element={<><div>PERSONALIZED</div><Loc /></>} />
-            <Route path="/home" element={<><div>HOME</div><Loc /></>} />
+            <Route
+              path="/learning-management"
+              element={
+                <>
+                  <LearningManagement />
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/recommend"
+              element={
+                <>
+                  <div>PERSONALIZED</div>
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/home"
+              element={
+                <>
+                  <div>HOME</div>
+                  <Loc />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 function stats(period: ManagementPeriod, over: Partial<ManagementStats> = {}): ManagementStats {
@@ -41,8 +66,24 @@ function stats(period: ManagementPeriod, over: Partial<ManagementStats> = {}): M
     has_any_eligible_learning_record: true,
     today: { study_seconds: 3600, conversation_sentence_count: 3, topik_question_count: 2 },
     buckets: [
-      { key: "d1", start_date: "2026-07-20", end_date: "2026-07-20", study_seconds: 1200, conversation_sentence_count: 4, topik_question_count: 1, is_current: false },
-      { key: "d2", start_date: "2026-07-23", end_date: "2026-07-23", study_seconds: 3600, conversation_sentence_count: 3, topik_question_count: 2, is_current: true },
+      {
+        key: "d1",
+        start_date: "2026-07-20",
+        end_date: "2026-07-20",
+        study_seconds: 1200,
+        conversation_sentence_count: 4,
+        topik_question_count: 1,
+        is_current: false,
+      },
+      {
+        key: "d2",
+        start_date: "2026-07-23",
+        end_date: "2026-07-23",
+        study_seconds: 3600,
+        conversation_sentence_count: 3,
+        topik_question_count: 2,
+        is_current: true,
+      },
     ],
     period_totals: { conversation_sentence_count: 7, topik_question_count: 3 },
     ...over,
@@ -51,9 +92,33 @@ function stats(period: ManagementPeriod, over: Partial<ManagementStats> = {}): M
 
 /** One bucket per calendar month, as the 3m/1y periods return. */
 const monthBuckets: ManagementStats["buckets"] = [
-  { key: "2026-05-01", start_date: "2026-05-01", end_date: "2026-05-31", study_seconds: 600, conversation_sentence_count: 1, topik_question_count: 0, is_current: false },
-  { key: "2026-06-01", start_date: "2026-06-01", end_date: "2026-06-30", study_seconds: 900, conversation_sentence_count: 2, topik_question_count: 1, is_current: false },
-  { key: "2026-07-01", start_date: "2026-07-01", end_date: "2026-07-31", study_seconds: 3600, conversation_sentence_count: 3, topik_question_count: 2, is_current: true },
+  {
+    key: "2026-05-01",
+    start_date: "2026-05-01",
+    end_date: "2026-05-31",
+    study_seconds: 600,
+    conversation_sentence_count: 1,
+    topik_question_count: 0,
+    is_current: false,
+  },
+  {
+    key: "2026-06-01",
+    start_date: "2026-06-01",
+    end_date: "2026-06-30",
+    study_seconds: 900,
+    conversation_sentence_count: 2,
+    topik_question_count: 1,
+    is_current: false,
+  },
+  {
+    key: "2026-07-01",
+    start_date: "2026-07-01",
+    end_date: "2026-07-31",
+    study_seconds: 3600,
+    conversation_sentence_count: 3,
+    topik_question_count: 2,
+    is_current: true,
+  },
 ];
 
 /** Open the period menu and pick an option by its visible label.
@@ -161,8 +226,12 @@ describe("LearningManagement", () => {
         stats("7d", {
           buckets: [
             {
-              key: "d1", start_date: "not-a-date", end_date: "not-a-date",
-              study_seconds: 1200, conversation_sentence_count: 4, topik_question_count: 1,
+              key: "d1",
+              start_date: "not-a-date",
+              end_date: "not-a-date",
+              study_seconds: 1200,
+              conversation_sentence_count: 4,
+              topik_question_count: 1,
               is_current: true,
             },
           ],
@@ -235,7 +304,17 @@ describe("LearningManagement", () => {
       stats("7d", {
         has_any_eligible_learning_record: true,
         today: { study_seconds: 0, conversation_sentence_count: 0, topik_question_count: 0 },
-        buckets: [{ key: "d", start_date: "2026-07-23", end_date: "2026-07-23", study_seconds: 0, conversation_sentence_count: 0, topik_question_count: 0, is_current: true }],
+        buckets: [
+          {
+            key: "d",
+            start_date: "2026-07-23",
+            end_date: "2026-07-23",
+            study_seconds: 0,
+            conversation_sentence_count: 0,
+            topik_question_count: 0,
+            is_current: true,
+          },
+        ],
         period_totals: { conversation_sentence_count: 0, topik_question_count: 0 },
       }),
     );
@@ -252,7 +331,21 @@ describe("LearningManagement", () => {
     for (const label of ["최근 7일", "이번 달", "최근 3개월", "최근 1년"]) {
       expect(screen.getByRole("menuitem", { name: label })).toBeInTheDocument();
     }
-    management.mockResolvedValue(stats("1m", { buckets: [{ key: "w1", start_date: "2026-07-01", end_date: "2026-07-05", study_seconds: 600, conversation_sentence_count: 1, topik_question_count: 0, is_current: true }] }));
+    management.mockResolvedValue(
+      stats("1m", {
+        buckets: [
+          {
+            key: "w1",
+            start_date: "2026-07-01",
+            end_date: "2026-07-05",
+            study_seconds: 600,
+            conversation_sentence_count: 1,
+            topik_question_count: 0,
+            is_current: true,
+          },
+        ],
+      }),
+    );
     await userEvent.click(screen.getByRole("menuitem", { name: "이번 달" }));
     // Only the period: days follow the device timezone the app syncs.
     await waitFor(() => expect(management).toHaveBeenCalledWith("1m"));

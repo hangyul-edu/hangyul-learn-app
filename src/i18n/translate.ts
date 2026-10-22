@@ -48,9 +48,7 @@ export function resolve(language: AppLanguage, key: string): string {
 /** Substitute `{placeholder}` slots. Unknown placeholders are left untouched. */
 export function interpolate(message: string, vars?: MessageVars): string {
   if (!vars) return message;
-  return message.replace(/\{(\w+)\}/g, (full, name: string) =>
-    name in vars ? String(vars[name]) : full,
-  );
+  return message.replace(/\{(\w+)\}/g, (full, name: string) => (name in vars ? String(vars[name]) : full));
 }
 
 /** Look up and format a message in one step. */

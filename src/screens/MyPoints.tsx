@@ -43,10 +43,7 @@ function usePointsCopy() {
  * Reward reason → detail line. A stable enum mapping over the catalog; never
  * parses server text. `t` is passed in since this runs outside React.
  */
-function describe(
-  tx: PointTransaction,
-  t: Translate,
-): string {
+function describe(tx: PointTransaction, t: Translate): string {
   const d = tx.detail ?? {};
   const isQuestion = d.item_type === "question";
   switch (tx.reason) {
@@ -204,7 +201,11 @@ export function MyPoints() {
     }
   }
 
-  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootMargin: "300px" }, [more, cursor, items.length]);
+  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootMargin: "300px" }, [
+    more,
+    cursor,
+    items.length,
+  ]);
 
   // Gate on the authoritative total so we never flash 0 p (or 0 on error).
   if (bal.isLoading && bal.data === undefined) return <LoadingState />;
@@ -247,7 +248,13 @@ export function MyPoints() {
           <div className="mp__foot" ref={sentinel}>
             {more === "loading" && <Spinner />}
             {more === "error" && (
-              <button className="mp__more-retry" onClick={() => { setMore("idle"); void loadMore(); }}>
+              <button
+                className="mp__more-retry"
+                onClick={() => {
+                  setMore("idle");
+                  void loadMore();
+                }}
+              >
                 {copy.loadMore}
               </button>
             )}

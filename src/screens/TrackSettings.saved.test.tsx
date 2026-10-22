@@ -36,8 +36,24 @@ function Path() {
 function renderTrack(language: AppLanguage = "ko") {
   const router = createMemoryRouter(
     [
-      { path: "/recommend/settings", element: <><div>LIST</div><Path /></> },
-      { path: "/recommend/settings/:category", element: <><TrackSettings /><Path /></> },
+      {
+        path: "/recommend/settings",
+        element: (
+          <>
+            <div>LIST</div>
+            <Path />
+          </>
+        ),
+      },
+      {
+        path: "/recommend/settings/:category",
+        element: (
+          <>
+            <TrackSettings />
+            <Path />
+          </>
+        ),
+      },
     ],
     { initialEntries: ["/recommend/settings", "/recommend/settings/conversation"], initialIndex: 1 },
   );

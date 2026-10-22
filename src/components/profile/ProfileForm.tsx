@@ -53,7 +53,12 @@ export function ProfileImagePicker({
             <span className="setupp__preview-char">
               {/* Same ink-centred placement as the 80px picker, scaled to the
                   120 preview frame. */}
-              <img src={characterArtSrc(avatarKey)} alt="" aria-hidden="true" style={characterArtStyle(avatarKey, 120)} />
+              <img
+                src={characterArtSrc(avatarKey)}
+                alt=""
+                aria-hidden="true"
+                style={characterArtStyle(avatarKey, 120)}
+              />
             </span>
           ) : (
             <ProfilePlaceholder />
@@ -136,11 +141,21 @@ export function NicknameField({
           {...inputProps}
           onChange={(e) => onChange(e.target.value)}
         />
-        <button type="button" className="setupp__nick-btn" onClick={onCheck} disabled={checkDisabled} aria-label={t(checkA11y)}>
+        <button
+          type="button"
+          className="setupp__nick-btn"
+          onClick={onCheck}
+          disabled={checkDisabled}
+          aria-label={t(checkA11y)}
+        >
           {checking ? <Spinner size={18} stroke={2} /> : t(checkLabel)}
         </button>
       </div>
-      <p className={`setupp__nick-msg ${message ? (message.ok ? "is-ok" : "is-err") : ""}`} role="status" aria-live="polite">
+      <p
+        className={`setupp__nick-msg ${message ? (message.ok ? "is-ok" : "is-err") : ""}`}
+        role="status"
+        aria-live="polite"
+      >
         {message?.text ?? ""}
       </p>
     </>

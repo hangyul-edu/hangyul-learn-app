@@ -29,7 +29,11 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { user_id: "me1", app_la
 import { friendApi } from "../api/endpoints";
 import { Social } from "./Social";
 import { I18nProvider } from "../i18n";
-import { resetShownFriendRequests, shownFriendRequests, subscribeFriendRequestPrompts } from "../lib/friendRequestPrompts";
+import {
+  resetShownFriendRequests,
+  shownFriendRequests,
+  subscribeFriendRequestPrompts,
+} from "../lib/friendRequestPrompts";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -58,7 +62,8 @@ function renderSocial(initial = "/social") {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -88,11 +93,23 @@ describe("Friend Management (Social)", () => {
     // The server's `relative_time` is English prose; using it put
     // "Sent 1 day ago 요청" on the Korean list.
     api.received.mockResolvedValue({
-      requests: [{ ...request("r9", "u9", "Ravi"), created_at: new Date(Date.now() - 5 * 3600_000).toISOString(), relative_time: "Received 5 hours ago" }],
+      requests: [
+        {
+          ...request("r9", "u9", "Ravi"),
+          created_at: new Date(Date.now() - 5 * 3600_000).toISOString(),
+          relative_time: "Received 5 hours ago",
+        },
+      ],
       count: 1,
     });
     api.sent.mockResolvedValue({
-      requests: [{ ...request("s9", "u8", "Tom"), created_at: new Date(Date.now() - 30 * 60_000).toISOString(), relative_time: "Sent 30 minutes ago" }],
+      requests: [
+        {
+          ...request("s9", "u8", "Tom"),
+          created_at: new Date(Date.now() - 30 * 60_000).toISOString(),
+          relative_time: "Sent 30 minutes ago",
+        },
+      ],
       count: 1,
     });
     renderSocial();
@@ -306,7 +323,11 @@ describe("Friend Management (Social)", () => {
 
   it("blocks duplicate taps on an action (only one request)", async () => {
     let resolve!: () => void;
-    api.reject.mockReturnValue(new Promise<void>((r) => { resolve = () => r(); }));
+    api.reject.mockReturnValue(
+      new Promise<void>((r) => {
+        resolve = () => r();
+      }),
+    );
     renderSocial();
     await userEvent.click(await screen.findByRole("tab", { name: "받은 요청 1" }));
     const reject = await screen.findByRole("button", { name: "거절" });
@@ -319,7 +340,11 @@ describe("Friend Management (Social)", () => {
 
   it("does not flash an empty state while loading", async () => {
     let resolve!: (v: unknown) => void;
-    api.list.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.list.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderSocial();
     expect(screen.queryByText("아직 친구가 없어요")).not.toBeInTheDocument();
     resolve({ friends: [friend("f1", "Tara")], count: 1 });

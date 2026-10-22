@@ -44,7 +44,6 @@ export function LearningSectionSwitcher({ current }: { current: LearningSection 
   const navigatingRef = useRef(false);
   const pushedRef = useRef(false);
 
-
   useEffect(() => {
     if (!open) return;
     // Push a history entry so hardware/browser back closes the menu instead of

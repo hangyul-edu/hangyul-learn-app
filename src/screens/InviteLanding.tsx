@@ -72,7 +72,9 @@ export function InviteLanding() {
           <div className="afs__panel afs__panel--empty afs__panel--invite">
             <p className="afs__panel-title">{t("invite.invalid")}</p>
             <p className="afs__panel-sub">{t("invite.invalidSub")}</p>
-            <Button variant="secondary" onClick={() => nav("/home")}>{t("invite.goHome")}</Button>
+            <Button variant="secondary" onClick={() => nav("/home")}>
+              {t("invite.goHome")}
+            </Button>
           </div>
         ) : (
           <div className="afs afs--invite">
@@ -83,14 +85,20 @@ export function InviteLanding() {
               {q.data?.is_self ? (
                 <>
                   <p className="afs__panel-sub">{t("invite.isSelf")}</p>
-                  <Button block variant="secondary" onClick={() => nav("/home")}>{t("invite.goHome")}</Button>
+                  <Button block variant="secondary" onClick={() => nav("/home")}>
+                    {t("invite.goHome")}
+                  </Button>
                 </>
               ) : done ? (
-                <Button block onClick={() => nav("/social")}>{t("invite.goToFriends")}</Button>
+                <Button block onClick={() => nav("/social")}>
+                  {t("invite.goToFriends")}
+                </Button>
               ) : inviter.relationship === "friends" ? (
                 <>
                   <p className="afs__panel-sub">{t("invite.alreadyFriends")}</p>
-                  <Button block onClick={() => nav("/social")}>{t("invite.goToFriends")}</Button>
+                  <Button block onClick={() => nav("/social")}>
+                    {t("invite.goToFriends")}
+                  </Button>
                 </>
               ) : inviter.relationship === "request_received" && inviter.request_id ? (
                 <Button
@@ -106,9 +114,15 @@ export function InviteLanding() {
                   {t("invite.accept")}
                 </Button>
               ) : inviter.relationship === "request_sent" ? (
-                <Button block disabled onClick={() => nav("/social")}>{t("invite.requested")}</Button>
+                <Button block disabled onClick={() => nav("/social")}>
+                  {t("invite.requested")}
+                </Button>
               ) : (
-                <Button block loading={busy} onClick={() => run(() => friendApi.request(inviter.user_id), t("invite.requestSent"))}>
+                <Button
+                  block
+                  loading={busy}
+                  onClick={() => run(() => friendApi.request(inviter.user_id), t("invite.requestSent"))}
+                >
                   {t("invite.sendRequest")}
                 </Button>
               )}

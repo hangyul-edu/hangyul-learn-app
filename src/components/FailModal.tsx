@@ -38,13 +38,21 @@ export function FailModal({
         aria-describedby="wfa-desc"
       >
         {/* SET-007 draws the failure mark as the ⚠ character, not a vector. */}
-        <div className="wfa__icon" aria-hidden="true">⚠</div>
+        <div className="wfa__icon" aria-hidden="true">
+          ⚠
+        </div>
 
-        <h2 className="wfa__title" id="wfa-title">{title}</h2>
-        <p className="wfa__body" id="wfa-desc">{description}</p>
+        <h2 className="wfa__title" id="wfa-title">
+          {title}
+        </h2>
+        <p className="wfa__body" id="wfa-desc">
+          {description}
+        </p>
 
         {/* 2231:24634 / 2165:24873 / 1542:23318 label this OK, not Confirm. */}
-        <button className="wfa__btn" onClick={onClose}>{t("common.ok")}</button>
+        <button className="wfa__btn" onClick={onClose}>
+          {t("common.ok")}
+        </button>
       </div>
     </div>
   );

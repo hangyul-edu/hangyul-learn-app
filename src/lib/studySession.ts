@@ -22,7 +22,9 @@ export type StudyQuiz = Quiz & { activity_id: string; reveal: StudyReveal | null
 
 const OPEN = new Set(["pending", "presented", "attempted"]);
 
-export function isStudyItem<T extends object>(item: T | null | undefined): item is T & { activity_id: string; reveal: StudyReveal | null } {
+export function isStudyItem<T extends object>(
+  item: T | null | undefined,
+): item is T & { activity_id: string; reveal: StudyReveal | null } {
   return !!item && "activity_id" in item;
 }
 
@@ -48,7 +50,9 @@ export function localizedMessage(message: { ko: string; en: string }, language: 
 
 /** Activities shown to the learner: the current plan minus withdrawn items. */
 export function visibleActivities(s: StudySession): StudyActivity[] {
-  return [...s.activities].filter((a) => a.status !== "withdrawn" && a.status !== "replaced").sort((x, y) => x.position - y.position);
+  return [...s.activities]
+    .filter((a) => a.status !== "withdrawn" && a.status !== "replaced")
+    .sort((x, y) => x.position - y.position);
 }
 
 export function answeredCorrectly(a: StudyActivity): boolean {
@@ -119,7 +123,12 @@ export function activityToQuiz(a: StudyActivity, level: number): StudyQuiz {
     prompt: c.prompt ?? "",
     prompt_translation: c.prompt_translation ?? null,
     level,
-    material: { kind: c.material_kind ?? "text", html: c.content_html ?? null, image_url: c.image_url ?? null, audio: null },
+    material: {
+      kind: c.material_kind ?? "text",
+      html: c.content_html ?? null,
+      image_url: c.image_url ?? null,
+      audio: null,
+    },
     answer: {
       format: c.answer_format ?? "single_choice",
       choices: (c.choices ?? []).map((text, i) => ({ key: keys[i] ?? String(i + 1), text })),
@@ -153,7 +162,10 @@ export function revealedChoiceKey(reveal: StudyReveal | null | undefined): strin
 }
 
 function norm(text: string): string {
-  return text.normalize("NFC").replace(/[\s.,!?·'"“”‘’~…-]/g, "").toLowerCase();
+  return text
+    .normalize("NFC")
+    .replace(/[\s.,!?·'"“”‘’~…-]/g, "")
+    .toLowerCase();
 }
 
 /**
@@ -181,7 +193,12 @@ export function studyToSpeech(res: StudyAttemptResult, activityId: string, typed
     feedback_code: res.correct ? "correct" : "missed_words",
     points_earned: res.points_earned,
     daily_progress: res.daily_progress
-      ? { track_id: res.daily_progress.track_id, target: res.daily_progress.target, current: res.daily_progress.current, achieved: res.daily_progress.achieved }
+      ? {
+          track_id: res.daily_progress.track_id,
+          target: res.daily_progress.target,
+          current: res.daily_progress.current,
+          achieved: res.daily_progress.achieved,
+        }
       : null,
   };
 }

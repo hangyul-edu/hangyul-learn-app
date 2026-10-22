@@ -74,9 +74,28 @@ const unallocated: LeagueLifecycleResponse = {
   state: "WAITING_FOR_ALLOCATION",
 };
 
-const position = { season_id: "2026-W28", tier: "lime", tier_label: "Lime 리그", dormant: false, group_id: "g", group_size: 30, rank: 3, season_points: 100 };
-const seasonInfo = { season_id: "2026-W28", starts_at: "2026-07-13T04:00:00Z", ends_at: "2026-07-19T21:00:00Z", is_current: true };
-const rankings = { season_id: "2026-W28", group_id: "g", entries: [{ rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" }], me: { rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" } };
+const position = {
+  season_id: "2026-W28",
+  tier: "lime",
+  tier_label: "Lime 리그",
+  dormant: false,
+  group_id: "g",
+  group_size: 30,
+  rank: 3,
+  season_points: 100,
+};
+const seasonInfo = {
+  season_id: "2026-W28",
+  starts_at: "2026-07-13T04:00:00Z",
+  ends_at: "2026-07-19T21:00:00Z",
+  is_current: true,
+};
+const rankings = {
+  season_id: "2026-W28",
+  group_id: "g",
+  entries: [{ rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" }],
+  me: { rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" },
+};
 
 function renderLeague(path = "/league") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -95,7 +114,8 @@ function renderLeague(path = "/league") {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -129,7 +149,10 @@ describe.each(noRegularLeague)("with no regular league (%s)", (_label, state) =>
     api.friendRankings.mockResolvedValue({
       ...rankings,
       league_kind: "friend",
-      entries: [...rankings.entries, { rank: 2, user_id: "u2", nickname: "나", points: 50, profile_image_type: "NONE", tier: null }],
+      entries: [
+        ...rankings.entries,
+        { rank: 2, user_id: "u2", nickname: "나", points: 50, profile_image_type: "NONE", tier: null },
+      ],
     });
   });
 
@@ -178,7 +201,11 @@ describe("League lifecycle gate", () => {
 
   it("does not flash the ranking/empty screen before lifecycle is known", async () => {
     let resolve!: (v: LeagueLifecycleResponse) => void;
-    api.leagueLifecycle.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.leagueLifecycle.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderLeague();
     // Body gated → no ranking rows yet.
     expect(screen.queryByText("2000P")).not.toBeInTheDocument();
@@ -200,7 +227,11 @@ describe("League lifecycle gate", () => {
   it("바로 참여하기 calls join once (dedup) and closes the modal on success", async () => {
     api.leagueLifecycle.mockResolvedValue(newLeague);
     let resolveJoin!: (v: LeagueLifecycleResponse) => void;
-    api.joinCurrentLeague.mockReturnValue(new Promise((r) => { resolveJoin = r; }));
+    api.joinCurrentLeague.mockReturnValue(
+      new Promise((r) => {
+        resolveJoin = r;
+      }),
+    );
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     const btn = within(dialog).getByRole("button", { name: "바로 참여하기" });
@@ -289,12 +320,8 @@ describe("League lifecycle gate", () => {
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     // 3451:27236 (KO), verbatim.
-    expect(
-      within(dialog).getByRole("heading", { name: "리그 배정을 기다리고 있어요!" }),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText("함께할 학습자가 모이면 리그가 시작돼요"),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "리그 배정을 기다리고 있어요!" })).toBeInTheDocument();
+    expect(within(dialog).getByText("함께할 학습자가 모이면 리그가 시작돼요")).toBeInTheDocument();
   });
 
   it("does not present the allocation wait as an error", async () => {
@@ -325,9 +352,7 @@ describe("League lifecycle gate", () => {
     api.leagueLifecycle.mockResolvedValue(waiting);
     renderLeague();
     dialog = await screen.findByRole("dialog");
-    expect(
-      within(dialog).queryByRole("heading", { name: "리그 배정을 기다리고 있어요!" }),
-    ).toBeNull();
+    expect(within(dialog).queryByRole("heading", { name: "리그 배정을 기다리고 있어요!" })).toBeNull();
     expect(within(dialog).getByText(/\(ET\)에 시작됩니다/)).toBeInTheDocument();
   });
 
@@ -335,9 +360,7 @@ describe("League lifecycle gate", () => {
     api.leagueLifecycle.mockResolvedValue(unallocated);
     renderLeague();
     const dialog = await screen.findByRole("dialog");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "홈화면으로 돌아가기" }),
-    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "홈화면으로 돌아가기" }));
     expect(await screen.findByText("HOME_SCREEN")).toBeInTheDocument();
   });
 

@@ -56,6 +56,8 @@ describe("Practice — listening clip", () => {
     await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
     await userEvent.click(await screen.findByRole("button", { name: "듣기 재생" }));
     await waitFor(() => expect(audio).toHaveBeenCalledWith("q1"));
-    await waitFor(() => expect(document.querySelector("audio")?.getAttribute("src")).toBe("https://cdn.example/clip.mp3"));
+    await waitFor(() =>
+      expect(document.querySelector("audio")?.getAttribute("src")).toBe("https://cdn.example/clip.mp3"),
+    );
   });
 });

@@ -269,7 +269,8 @@ export const en: Catalog = {
     reasonMethodRevoked: "Your saved payment method can no longer be used.",
     reasonProviderOutage: "A temporary payment error stopped the automatic charge.",
     reasonGeneric: "The automatic charge to your saved payment method didn't go through.",
-    reasonCurrencyMismatch: "Your saved card is charged in a different currency than your plan. Add a card charged in the plan's currency.",
+    reasonCurrencyMismatch:
+      "Your saved card is charged in a different currency than your plan. Add a card charged in the plan's currency.",
     failCurrencyTitle: "Your card's currency doesn't match the plan",
     failCurrencySub: "Add a card charged in the plan's currency",
     noticeGuidance: "You can retry with a different payment method below.", // 1492:21668
@@ -284,7 +285,8 @@ export const en: Catalog = {
     today: "Today at {time}",
     tomorrow: "Tomorrow at {time}",
     /** app-authored: why "Pay now" is unavailable (retry limits). */
-    blockedCooldown: "Your card was just tried. You can try it again from {time}, or pay now with a different payment method.",
+    blockedCooldown:
+      "Your card was just tried. You can try it again from {time}, or pay now with a different payment method.",
     blockedDailyLimit: "You've retried this payment several times today. You can try again from {time}.",
     blockedAttemptCap: "This payment has been tried the maximum number of times. Please contact support.",
     blockedInProgress: "Your last payment is still being processed. Check back in a few minutes.",
@@ -353,7 +355,8 @@ export const en: Catalog = {
     connectA11y: "Connect {name}",
     connect: "Connect",
     deleteA11y: "Delete {name}",
-    flowHint: "Finish verification in the payment window and you'll come back here with registration complete. If you don't, paste the value it issued.",
+    flowHint:
+      "Finish verification in the payment window and you'll come back here with registration complete. If you don't, paste the value it issued.",
     delete: "Delete",
     retryingStatus: "Processing your payment",
     changingDefaultStatus: "Changing default payment method",
@@ -369,17 +372,23 @@ export const en: Catalog = {
       USD: "US dollars (USD)",
       JPY: "Japanese yen (JPY)",
     },
-    currencyMismatchKrwCard: "This card can only be charged in Korean won (KRW). For a plan billed in {plan}, add an international card.",
-    currencyMismatch: "This card can only be charged in {card}. Pay for a plan billed in {plan} with a card charged in {plan}.",
-    currencyMismatchGeneric: "This card's billing currency doesn't match the plan's. Please choose another payment method.",
-    registerDomesticOnly: "Members with a +82 phone number pay in Korean won (KRW) and can register only a Korean card.",
-    registerInternationalOnly: "Members with a phone number outside +82 pay in {currency} and can register only an international card.",
+    currencyMismatchKrwCard:
+      "This card can only be charged in Korean won (KRW). For a plan billed in {plan}, add an international card.",
+    currencyMismatch:
+      "This card can only be charged in {card}. Pay for a plan billed in {plan} with a card charged in {plan}.",
+    currencyMismatchGeneric:
+      "This card's billing currency doesn't match the plan's. Please choose another payment method.",
+    registerDomesticOnly:
+      "Members with a +82 phone number pay in Korean won (KRW) and can register only a Korean card.",
+    registerInternationalOnly:
+      "Members with a phone number outside +82 pay in {currency} and can register only an international card.",
     intl: {
       intro: "Register a card issued outside Korea.",
       currencyLabel: "Billing currency",
       currencyHint: "You'll be charged in this currency. This card can only pay for plans billed in {currency}.",
       currencyRequired: "You're billed in {currency}, so the card can only be registered in {currency}.",
-      requiredUnavailable: "You're billed in {currency}, but {currency} international cards can't be registered right now. Please try again later.",
+      requiredUnavailable:
+        "You're billed in {currency}, but {currency} international cards can't be registered right now. Please try again later.",
       cardNumberLabel: "Card number",
       cardNumberPlaceholder: "0000 0000 0000 0000",
       brandDetected: "{brand} card",
@@ -388,9 +397,12 @@ export const en: Catalog = {
       expiryPlaceholder: "MM/YY",
       birthLabel: "Cardholder's date of birth (YYMMDD)",
       birthPlaceholder: "e.g. 900101",
-      security: "We never ask for the CVC or card PIN. Your card details are used only for this registration and aren't saved on this device.",
-      verificationCharge: "To verify the card, ₩100 (or the same amount in your currency) is charged when you register it and cancelled right away.",
-      consent: "I agree that my subscription fee is charged to this card automatically every billing period until I cancel.",
+      security:
+        "We never ask for the CVC or card PIN. Your card details are used only for this registration and aren't saved on this device.",
+      verificationCharge:
+        "To verify the card, ₩100 (or the same amount in your currency) is charged when you register it and cancelled right away.",
+      consent:
+        "I agree that my subscription fee is charged to this card automatically every billing period until I cancel.",
       consentRequired: "Please agree to automatic payments to register the card.",
       submit: "Register",
       unavailableTitle: "International cards can't be registered right now",
@@ -414,7 +426,8 @@ export const en: Catalog = {
         unsupportedCurrency: "That currency isn't available right now. Please choose another.",
         currencyMismatch: "Your subscription is billed in {currency}. Please register the card in {currency}.",
         retryFresh: "The registration didn't finish. Check your card details and try again.",
-        providerUnavailable: "We couldn't reach the payment provider. Please try again shortly — retrying won't register the card twice.",
+        providerUnavailable:
+          "We couldn't reach the payment provider. Please try again shortly — retrying won't register the card twice.",
         rateLimited: "Too many attempts. Please wait a moment and try again.",
         generic: "We couldn't register the card. Please try again.",
       },
@@ -489,8 +502,7 @@ export const en: Catalog = {
     scheduleAnnounce: "(results announced Sunday at 21:00)",
     scheduleTimezone: "* League times are US Eastern Time (ET)",
     promotionHeadline: "Only the top 20% move up a league",
-    promotionAria:
-      "Only the top 20% move up a league; Green League has no demotion, Golden League has no promotion",
+    promotionAria: "Only the top 20% move up a league; Green League has no demotion, Golden League has no promotion",
     emptyLine1: "Start learning", // LEG-000 1681:27530
     emptyLine2: "and join the league!",
     // Matches guideTitle above — the sheet's accessible name has to be the
@@ -818,8 +830,10 @@ export const en: Catalog = {
     /* The free-plan notice above the options (784:53665 / 1803:24464). The
        English TOPIK frame reuses the sentence wording; the Korean frames say
        문장 / 문제, so the question branch follows the Korean split. */
-    goalNoticeSentences: "Free plan caps at 5 sentences a day — your goal applies automatically once you upgrade to Premium.",
-    goalNoticeQuestions: "Free plan caps at 5 questions a day — your goal applies automatically once you upgrade to Premium.",
+    goalNoticeSentences:
+      "Free plan caps at 5 sentences a day — your goal applies automatically once you upgrade to Premium.",
+    goalNoticeQuestions:
+      "Free plan caps at 5 questions a day — your goal applies automatically once you upgrade to Premium.",
   },
 
   /** Conversation session — incorrect/retry/pronunciation states. */
@@ -1324,8 +1338,7 @@ export const en: Catalog = {
     completeTitle: "Session complete!",
     completeA11y: "Session complete",
     completeCloseA11y: "Close session complete dialog",
-    completeSummaryA11y:
-      "Session complete. You studied {count} {unit} and earned {points} points this session.",
+    completeSummaryA11y: "Session complete. You studied {count} {unit} and earned {points} points this session.",
     unitSentence: "sentences",
     unitQuestion: "questions",
     /* The level-up card labels its own stat rather than reusing the generic
@@ -1660,8 +1673,7 @@ export const en: Catalog = {
     noticeTitle: "Before you go", // 893:33234
     /** 893:33235 — same three bullets; the last is Negative-coloured. */
     notice1: "If you sign up again, you'll start over with a new account. Nothing carries over from this one.",
-    notice2:
-      "Study & course history cannot be recovered, and all login-required features will be disabled.",
+    notice2: "Study & course history cannot be recovered, and all login-required features will be disabled.",
     notice3: "Deleting your account cancels all subscriptions with no refund.",
     cancel: "Cancel",
     confirm: "Delete",

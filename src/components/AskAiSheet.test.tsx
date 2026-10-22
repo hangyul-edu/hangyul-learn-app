@@ -67,7 +67,11 @@ describe("AskAiSheet — session activity (grounded tutor)", () => {
     await userEvent.type(screen.getByPlaceholderText("채팅을 입력하세요."), "이 표현은 언제 써요?");
     await userEvent.click(screen.getByRole("button", { name: "메시지 보내기" }));
     await waitFor(() =>
-      expect(tutor.askTutor).toHaveBeenCalledWith("ss_1", "act_1", expect.objectContaining({ question: "이 표현은 언제 써요?" })),
+      expect(tutor.askTutor).toHaveBeenCalledWith(
+        "ss_1",
+        "act_1",
+        expect.objectContaining({ question: "이 표현은 언제 써요?" }),
+      ),
     );
     expect(tutor.askTutor).toHaveBeenCalledTimes(1);
     expect(await screen.findByText("이 표현은 언제 써요?")).toBeInTheDocument();

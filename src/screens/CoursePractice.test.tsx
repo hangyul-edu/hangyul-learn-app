@@ -17,7 +17,11 @@ const api = vi.hoisted(() => ({
   speechAttempt: vi.fn(),
   start: vi.fn(),
   attempt: vi.fn(),
-  recorder: { options: null as null | { onSpoken: (spoken: { audio: Blob; take: { filename: string; durationMs: number } }) => Promise<void> | void } },
+  recorder: {
+    options: null as null | {
+      onSpoken: (spoken: { audio: Blob; take: { filename: string; durationMs: number } }) => Promise<void> | void;
+    },
+  },
   // Each time a card starts listening.
   listen: vi.fn(() => Promise.resolve()),
 }));
@@ -29,7 +33,13 @@ vi.mock("../api/endpoints", () => ({
     speakPractice: api.speakPractice,
     recordActivity: api.recordActivity,
   },
-  sentenceApi: { get: api.getSentence, speechAttempt: api.speechAttempt, audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
+  sentenceApi: {
+    get: api.getSentence,
+    speechAttempt: api.speechAttempt,
+    audio: vi.fn(),
+    bookmark: vi.fn(),
+    unbookmark: vi.fn(),
+  },
   practiceApi: { start: api.start },
   quizApi: { attempt: api.attempt, bookmark: vi.fn(), unbookmark: vi.fn(), audio: vi.fn() },
   aiApi: {},
@@ -92,7 +102,13 @@ const sentence = (id: string, korean: string) => ({ sentence_id: id, korean, tra
 const QUIZ = (id: string) => ({
   quiz_id: id,
   prompt: `문제 ${id}`,
-  answer: { format: "single_choice", choices: [{ key: "1", text: "덕분에" }, { key: "2", text: "동안" }] },
+  answer: {
+    format: "single_choice",
+    choices: [
+      { key: "1", text: "덕분에" },
+      { key: "2", text: "동안" },
+    ],
+  },
 });
 
 beforeEach(() => {
@@ -101,7 +117,10 @@ beforeEach(() => {
   api.lecture.mockResolvedValue(lesson("L1", "track_conversation"));
 });
 
-const series = (lessons: ReturnType<typeof lesson>[], resume: { lecture_id: string; position_seconds: number } | null) => ({
+const series = (
+  lessons: ReturnType<typeof lesson>[],
+  resume: { lecture_id: string; position_seconds: number } | null,
+) => ({
   series_id: "S1",
   course_id: "C1",
   course_title: "Speak Korean Instantly",
@@ -119,7 +138,9 @@ const series = (lessons: ReturnType<typeof lesson>[], resume: { lecture_id: stri
 
 describe("SeriesPage", () => {
   it("shows the series' own key art over its lessons", async () => {
-    api.series.mockResolvedValue(series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }));
+    api.series.mockResolvedValue(
+      series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }),
+    );
     renderAt("/series/S1");
     expect(await screen.findByRole("img", { name: "KOREAN SURVIVAL KIT" })).toHaveAttribute(
       "src",
@@ -130,7 +151,10 @@ describe("SeriesPage", () => {
 
   it("sends the mic to speaking practice and the TOPIK notebook to question practice", async () => {
     api.series.mockResolvedValue(
-      series([lesson("L1", "track_conversation"), lesson("T1", "track_topik")], { lecture_id: "L1", position_seconds: 0 }),
+      series([lesson("L1", "track_conversation"), lesson("T1", "track_topik")], {
+        lecture_id: "L1",
+        position_seconds: 0,
+      }),
     );
     api.speakPractice.mockResolvedValue({ lecture_id: "L1", items: [] });
     const first = renderAt("/series/S1");
@@ -165,14 +189,18 @@ describe("SeriesPage", () => {
       completed_lesson_count: 0,
       series: [series([], null), { ...series([], null), series_id: "S2" }],
     });
-    api.series.mockResolvedValue(series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }));
+    api.series.mockResolvedValue(
+      series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }),
+    );
     renderAt("/courses/C1");
     expect(await screen.findByRole("img", { name: "KOREAN SURVIVAL KIT" })).toBeInTheDocument();
     expect(api.series).toHaveBeenCalledWith("S1", "ko");
   });
 
   it("opens lessons marked as coming from this series, and shows a reward handed back on stepping back", async () => {
-    api.series.mockResolvedValue(series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }));
+    api.series.mockResolvedValue(
+      series([lesson("L1", "track_conversation")], { lecture_id: "L1", position_seconds: 0 }),
+    );
     sessionStorage.setItem("hangyul.seriesReward:S1", "100");
     renderAt("/series/S1");
     // The player stepped back here with the points (no route state).
@@ -219,7 +247,10 @@ describe("SpeakPractice", () => {
 
     await waitFor(() => expect(api.recorder.options).not.toBeNull());
     await act(async () => {
-      await api.recorder.options!.onSpoken({ audio: new Blob(["x"]), take: { filename: "attempt.webm", durationMs: 1500 } });
+      await api.recorder.options!.onSpoken({
+        audio: new Blob(["x"]),
+        take: { filename: "attempt.webm", durationMs: 1500 },
+      });
     });
     expect(screen.getByText("완벽해요!")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));
@@ -240,7 +271,10 @@ describe("SpeakPractice", () => {
     await waitFor(() => expect(api.recorder.options).not.toBeNull());
     await waitFor(() => expect(api.listen).toHaveBeenCalledTimes(1));
     await act(async () => {
-      await api.recorder.options!.onSpoken({ audio: new Blob(["x"]), take: { filename: "attempt.webm", durationMs: 1500 } });
+      await api.recorder.options!.onSpoken({
+        audio: new Blob(["x"]),
+        take: { filename: "attempt.webm", durationMs: 1500 },
+      });
     });
     expect(screen.getByText("다시 한 번 말해보세요!")).toBeInTheDocument();
 
@@ -252,7 +286,10 @@ describe("SpeakPractice", () => {
     await waitFor(() => expect(api.listen).toHaveBeenCalledTimes(2));
     // …and the new take is graded like the first.
     await act(async () => {
-      await api.recorder.options!.onSpoken({ audio: new Blob(["y"]), take: { filename: "attempt.webm", durationMs: 1500 } });
+      await api.recorder.options!.onSpoken({
+        audio: new Blob(["y"]),
+        take: { filename: "attempt.webm", durationMs: 1500 },
+      });
     });
     expect(api.speechAttempt).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("button", { name: "다시 시작" })).toBeInTheDocument();
@@ -266,7 +303,10 @@ describe("SpeakPractice", () => {
     expect(await screen.findByText("감사합니다")).toBeInTheDocument();
     await waitFor(() => expect(api.recorder.options).not.toBeNull());
     await act(async () => {
-      await api.recorder.options!.onSpoken({ audio: new Blob(["x"]), take: { filename: "attempt.webm", durationMs: 1500 } });
+      await api.recorder.options!.onSpoken({
+        audio: new Blob(["x"]),
+        take: { filename: "attempt.webm", durationMs: 1500 },
+      });
     });
     const before = api.listen.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "다시 시작" }));

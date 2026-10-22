@@ -27,10 +27,9 @@ const CATEGORIES = [
 ];
 
 function renderTrack(category: string, language: AppLanguage = "ko") {
-  const router = createMemoryRouter(
-    [{ path: "/recommend/settings/:category", element: <TrackSettings /> }],
-    { initialEntries: [`/recommend/settings/${category}`] },
-  );
+  const router = createMemoryRouter([{ path: "/recommend/settings/:category", element: <TrackSettings /> }], {
+    initialEntries: [`/recommend/settings/${category}`],
+  });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <I18nProvider language={language}>

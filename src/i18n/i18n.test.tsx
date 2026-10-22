@@ -30,9 +30,7 @@ describe("catalogs", () => {
   it("uses the same placeholder set for a key in both languages", () => {
     const slots = (s: string) => (s.match(/\{(\w+)\}/g) ?? []).sort();
     for (const key of leaves(ko as CatalogNode)) {
-      expect(slots(resolve("en", key)), `placeholders differ for ${key}`).toEqual(
-        slots(resolve("ko", key)),
-      );
+      expect(slots(resolve("en", key)), `placeholders differ for ${key}`).toEqual(slots(resolve("ko", key)));
     }
   });
 

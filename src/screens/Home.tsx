@@ -2,24 +2,15 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Async, SkeletonList } from "../components/ui/states";
 import { useAuth } from "../hooks/auth";
-import {
-  BellIcon,
-  LectureShortcutArt,
-  ReviewShortcutArt,
-  TopNavChevron,
-} from "../components/brand/HomeIcons";
+import { BellIcon, LectureShortcutArt, ReviewShortcutArt, TopNavChevron } from "../components/brand/HomeIcons";
 import { DailyLearningSun } from "../components/DailyLearningSun";
 import { TrackDashboard } from "../components/TrackDashboard";
 import { T, useTranslation } from "../i18n";
 import { TopikPartSelectionModal } from "../components/TopikPartSelectionModal";
-import {
-  AdditionalLearningCountModal,
-  type AdditionalCount,
-} from "../components/AdditionalLearningCountModal";
+import { AdditionalLearningCountModal, type AdditionalCount } from "../components/AdditionalLearningCountModal";
 import type { DashboardSummary, DashboardTrack, TopikSection } from "../lib/types";
 import { settingsOrigin } from "../lib/settingsNav";
 import { useDashboard, useUnreadNotifications } from "../api/queries";
-
 
 /**
  * Greeting — Figma KO 1825:26666 / EN 1825:28613.
@@ -116,9 +107,7 @@ export function Home() {
                 {/* Streak */}
                 <button className="home__streak" onClick={() => nav("/streak")}>
                   <DailyLearningSun size={50} />
-                  <span className="home__streak-text">
-                    {t("home.streak", { days: d.streak_days })}
-                  </span>
+                  <span className="home__streak-text">{t("home.streak", { days: d.streak_days })}</span>
                   <TopNavChevron />
                 </button>
 
@@ -165,8 +154,7 @@ export function Home() {
                 {d.paywall_required && (
                   <button className="home__upsell" onClick={() => nav("/subscription/start")}>
                     <span className="home__upsell-text">
-                      {t("home.promoQuestion")}{" "}
-                      <b className="home__upsell-hl">{t("home.promoCta")}</b>
+                      {t("home.promoQuestion")} <b className="home__upsell-hl">{t("home.promoCta")}</b>
                     </span>
                     <TopNavChevron tone="gold" />
                   </button>

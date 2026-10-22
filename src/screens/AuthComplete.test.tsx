@@ -91,7 +91,10 @@ describe("social login browser binding", () => {
   it("sends a first sign-in that matched no account to the phone step, with no session", async () => {
     window.localStorage.setItem("hg-social-verifier", "my-verifier");
     exchange.mockResolvedValue({
-      signup_token: "ticket-1", provider: "line", expires_in: 1800, next_step: "phone_verification",
+      signup_token: "ticket-1",
+      provider: "line",
+      expires_in: 1800,
+      next_step: "phone_verification",
     });
     renderAt("/auth/complete?login_code=code-2");
     expect(await screen.findByText("phone step")).toBeInTheDocument();
@@ -108,10 +111,7 @@ describe("social login browser binding", () => {
   it.each([
     ["provider_unavailable", "We can't reach the login service right now. Please try again in a moment."],
     ["email_registered", "An account with this email already exists. Please log in the way you originally signed up."],
-    [
-      "account_inactive",
-      "This account has been deleted or suspended.",
-    ],
+    ["account_inactive", "This account has been deleted or suspended."],
     ["something_new", "Couldn't complete login. Please try again."],
   ])("shows a message for social_error=%s and drops the verifier", async (code, text) => {
     window.localStorage.setItem("hg-social-verifier", "v");

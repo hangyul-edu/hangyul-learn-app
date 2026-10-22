@@ -75,9 +75,7 @@ describe("More → FAQ-001", () => {
   it("lands on the category list, not on a deeper screen", async () => {
     faqs.mockResolvedValue(empty());
     const { container } = mount(LANDING);
-    await waitFor(() =>
-      expect(container.querySelectorAll(".faq__cat-card").length).toBe(5),
-    );
+    await waitFor(() => expect(container.querySelectorAll(".faq__cat-card").length).toBe(5));
     // FAQ-001 is where the flow starts: no question list, no empty line.
     expect(screen.queryByText(KO_EMPTY)).not.toBeInTheDocument();
     expect(container.querySelectorAll(".faq__q-card")).toHaveLength(0);
@@ -88,9 +86,7 @@ describe("More → FAQ-001", () => {
     // API reported nothing, so More jumped straight to the empty screen.
     faqs.mockResolvedValue(empty());
     const { container } = mount(LANDING);
-    await waitFor(() =>
-      expect(container.querySelectorAll(".faq__cat-card").length).toBe(5),
-    );
+    await waitFor(() => expect(container.querySelectorAll(".faq__cat-card").length).toBe(5));
     expect(screen.queryByText(KO_EMPTY)).not.toBeInTheDocument();
   });
 
@@ -115,9 +111,7 @@ describe("More → FAQ-001", () => {
     await userEvent.click(await screen.findByText("🚀"));
     // FAQ-002: the category's questions.
     expect(await screen.findByText("가입은 어떻게 하나요?")).toBeInTheDocument();
-    expect(faqs).toHaveBeenCalledWith(
-      expect.objectContaining({ category: "getting_started" }),
-    );
+    expect(faqs).toHaveBeenCalledWith(expect.objectContaining({ category: "getting_started" }));
   });
 });
 

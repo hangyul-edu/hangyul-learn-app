@@ -181,7 +181,9 @@ export function Dialog({
         onKeyDown={escapeCloses(onClose)}
       >
         {emoji && <div className="dialog__emoji">{emoji}</div>}
-        <div className="dialog__title" id={titleId}>{title}</div>
+        <div className="dialog__title" id={titleId}>
+          {title}
+        </div>
         {warn && <div className="dialog__warn">{warn}</div>}
         {text && <div className="dialog__text">{text}</div>}
         {children}

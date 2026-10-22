@@ -36,11 +36,7 @@ export function DetailHeader({
   const nav = useNavigate();
   return (
     <header className={`topnav${className ? ` ${className}` : ""}`}>
-      <button
-        className="topnav__back"
-        onClick={onBack ?? (() => nav(-1))}
-        aria-label={backLabel ?? t("common.back")}
-      >
+      <button className="topnav__back" onClick={onBack ?? (() => nav(-1))} aria-label={backLabel ?? t("common.back")}>
         <img src={icBack} alt="" aria-hidden="true" />
       </button>
       <h1 className="topnav__title">{title}</h1>

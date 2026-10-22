@@ -59,10 +59,7 @@ export function IncomingFriendRequestSheet({
     enabled: open && !!requestId,
   });
   const request = q.data;
-  const requesterName = useMemo(
-    () => (request ? nameOf(request, t("home.defaultNickname")) : ""),
-    [request, t],
-  );
+  const requesterName = useMemo(() => (request ? nameOf(request, t("home.defaultNickname")) : ""), [request, t]);
 
   async function respond(fn: () => Promise<unknown>, done: string, notice = false) {
     if (busy || !requestId) return;

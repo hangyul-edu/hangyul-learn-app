@@ -8,7 +8,11 @@ import { TopikPartSelectionModal } from "./TopikPartSelectionModal";
 function setup(overrides: Partial<Parameters<typeof TopikPartSelectionModal>[0]> = {}) {
   const onClose = vi.fn();
   const onStart = vi.fn();
-  render(<I18nProvider language="ko"><TopikPartSelectionModal open onClose={onClose} onStart={onStart} {...overrides} /></I18nProvider>);
+  render(
+    <I18nProvider language="ko">
+      <TopikPartSelectionModal open onClose={onClose} onStart={onStart} {...overrides} />
+    </I18nProvider>,
+  );
   return { onClose, onStart };
 }
 
@@ -83,7 +87,11 @@ describe("TopikPartSelectionModal", () => {
   it("renders nothing when closed", () => {
     const onClose = vi.fn();
     const onStart = vi.fn();
-    render(<I18nProvider language="ko"><TopikPartSelectionModal open={false} onClose={onClose} onStart={onStart} /></I18nProvider>);
+    render(
+      <I18nProvider language="ko">
+        <TopikPartSelectionModal open={false} onClose={onClose} onStart={onStart} />
+      </I18nProvider>,
+    );
     expect(screen.queryByText("학습할 파트를 선택하세요")).not.toBeInTheDocument();
   });
 });

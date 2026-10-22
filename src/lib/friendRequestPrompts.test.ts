@@ -15,12 +15,31 @@ afterEach(() => resetShownFriendRequests());
 
 describe("promptEligiblePath", () => {
   it("allows the main screens and every other ordinary screen", () => {
-    for (const p of ["/home", "/courses", "/recommend", "/league", "/social", "/profile", "/notifications", "/settings", "/series/s1"]) {
+    for (const p of [
+      "/home",
+      "/courses",
+      "/recommend",
+      "/league",
+      "/social",
+      "/profile",
+      "/notifications",
+      "/settings",
+      "/series/s1",
+    ]) {
       expect(promptEligiblePath(p), p).toBe(true);
     }
   });
   it("defers inside a lecture, a learning session, a review and the invite landing", () => {
-    for (const p of ["/lectures/l1", "/lectures/l1/practice", "/lectures/l1/speak", "/session/conversation", "/session/topik", "/review/question/q1", "/review/sentence/s1", "/friend/invite/tok"]) {
+    for (const p of [
+      "/lectures/l1",
+      "/lectures/l1/practice",
+      "/lectures/l1/speak",
+      "/session/conversation",
+      "/session/topik",
+      "/review/question/q1",
+      "/review/sentence/s1",
+      "/friend/invite/tok",
+    ]) {
       expect(promptEligiblePath(p), p).toBe(false);
     }
   });

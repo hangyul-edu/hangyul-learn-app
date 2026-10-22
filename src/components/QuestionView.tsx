@@ -45,15 +45,25 @@ export function QuestionView({
   return (
     <div className="stack" style={{ gap: 14 }}>
       {material?.html && (
-        <div className="card card--flat" style={{ background: "var(--surface-2)", fontSize: 14, lineHeight: 1.6 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(material.html) }} />
+        <div
+          className="card card--flat"
+          style={{ background: "var(--surface-2)", fontSize: 14, lineHeight: 1.6 }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(material.html) }}
+        />
       )}
       {material?.image_url && <img src={material.image_url} alt="" style={{ width: "100%", borderRadius: 14 }} />}
       {material?.audio && <QuizAudio key={quiz.quiz_id} quizId={quiz.quiz_id} />}
 
       <div className="card card--pad-lg">
-        <div className="eyebrow" style={{ marginBottom: 8 }}>{t("session.questionLabel")}</div>
+        <div className="eyebrow" style={{ marginBottom: 8 }}>
+          {t("session.questionLabel")}
+        </div>
         <div style={{ fontSize: 16.5, fontWeight: 600, lineHeight: 1.55 }}>{quiz.prompt}</div>
-        {quiz.prompt_translation && <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>{quiz.prompt_translation}</div>}
+        {quiz.prompt_translation && (
+          <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>
+            {quiz.prompt_translation}
+          </div>
+        )}
       </div>
 
       {answer.format === "single_choice" &&
@@ -93,7 +103,11 @@ export function QuestionView({
           onChange={(e) => onChange({ text: e.target.value })}
         />
       )}
-      {quiz.hint && <div className="muted" style={{ fontSize: 12.5 }}>💡 {t("session.hint")}: {quiz.hint}</div>}
+      {quiz.hint && (
+        <div className="muted" style={{ fontSize: 12.5 }}>
+          💡 {t("session.hint")}: {quiz.hint}
+        </div>
+      )}
     </div>
   );
 }

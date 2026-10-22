@@ -32,7 +32,9 @@ vi.mock("../components/SessionChrome", () => ({
 }));
 vi.mock("../components/SessionCompleteModal", () => ({
   SessionCompleteModal: ({ correctCount, points }: { correctCount: number; points: number }) => (
-    <div data-testid="complete">완료 {correctCount} {points}P</div>
+    <div data-testid="complete">
+      완료 {correctCount} {points}P
+    </div>
   ),
 }));
 const { questions, topikTypes, summary, attempt, recordSession, toastShow, study } = vi.hoisted(() => ({
@@ -116,7 +118,8 @@ function renderScreen(qc = new QueryClient({ defaultOptions: { queries: { retry:
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 const submitBtn = () => screen.getByRole("button", { name: "제출" });
@@ -458,7 +461,13 @@ describe("SessionTopik — adaptive session", () => {
     study.attempt
       .mockResolvedValueOnce(studyRes({}))
       .mockResolvedValueOnce(
-        studyRes({ attempt_no: 2, activity_status: "completed", attempts_left: 0, reveal: QUIZ_REVEAL, evidence_policy: "retry" }),
+        studyRes({
+          attempt_no: 2,
+          activity_status: "completed",
+          attempts_left: 0,
+          reveal: QUIZ_REVEAL,
+          evidence_policy: "retry",
+        }),
       );
     renderScreen();
     await screen.findByText("문제 A");
@@ -483,7 +492,11 @@ describe("SessionTopik — adaptive session", () => {
   it("resumes the server session at its first open question", async () => {
     study.start.mockResolvedValue(
       topikSession([
-        quizActivity("A", { status: "completed", attempts: [{ attempt_no: 1, correct: true, graded_at: "" }], reveal: QUIZ_REVEAL }),
+        quizActivity("A", {
+          status: "completed",
+          attempts: [{ attempt_no: 1, correct: true, graded_at: "" }],
+          reveal: QUIZ_REVEAL,
+        }),
         quizActivity("B"),
         quizActivity("C"),
       ]),

@@ -97,8 +97,7 @@ export const authApi = {
     http.post<VerificationStart>("/auth/email/verification", { email, language: activeLanguage() }, { auth: false }),
   confirmEmail: (verification_id: string, code: string) =>
     http.post<VerificationConfirm>("/auth/email/verification/confirm", { verification_id, code }, { auth: false }),
-  signup: (body: Record<string, unknown>) =>
-    http.post<SignupResponse>("/auth/signup/email", body, { auth: false }),
+  signup: (body: Record<string, unknown>) => http.post<SignupResponse>("/auth/signup/email", body, { auth: false }),
   /** Social signup's terms step: the same agreements as email signup. */
   agreeSocialTerms: (body: Record<string, boolean>) =>
     http.post<{ next_step: NextStep }>("/auth/signup/social/agreements", body),
@@ -178,8 +177,7 @@ export const authApi = {
 export const userApi = {
   /** The signed-in member's profile — the launch check and every sign-in read it. */
   me: (opts?: { signal?: AbortSignal }) => http.get<Me>("/users/me", undefined, opts),
-  checkNickname: (nickname: string) =>
-    http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
+  checkNickname: (nickname: string) => http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
   registerProfile: (body: Record<string, unknown>) => http.post<Me>("/users/me/profile", body),
   updateProfile: (body: Record<string, unknown>) => http.patch<Me>("/users/me/profile", body),
   uploadImage: (file: File) => {
@@ -189,8 +187,7 @@ export const userApi = {
   },
   /** Tell the server the device's IANA timezone — the clock for every daily
    * boundary. Idempotent; see `lib/timezoneSync.ts` for when it is called. */
-  syncTimezone: (timezone: string) =>
-    http.put<TimezoneSync>("/users/me/timezone", { timezone }),
+  syncTimezone: (timezone: string) => http.put<TimezoneSync>("/users/me/timezone", { timezone }),
 };
 
 /* ---------------------------- Onboarding ---------------------------- */
@@ -202,17 +199,25 @@ export const onboardingApi = {
 /* ---------------------------- Dashboard ----------------------------- */
 export const dashboardApi = {
   summary: () => http.get<DashboardSummary>("/dashboard/summary"),
-  streak: () => http.get<{ current: number; best: number; freeze_tokens: number; last_study_date: string | null; total_days: number }>(
-    "/dashboard/streak",
-  ),
+  streak: () =>
+    http.get<{
+      current: number;
+      best: number;
+      freeze_tokens: number;
+      last_study_date: string | null;
+      total_days: number;
+    }>("/dashboard/streak"),
 };
 
 /* ------------------------------ Speech ------------------------------ */
 /** The live microphone path: a LiveKit room per session, transcripts by the STT agent. */
 export const speechApi = {
   availability: () => http.get<SpeechAvailability>("/speech/availability"),
-  openSession: (body: { purpose: "sentence" | "blank" | "study_session" | "conversation"; context?: Record<string, unknown>; language?: string }) =>
-    http.post<SpeechSessionOpened>("/speech/sessions", body),
+  openSession: (body: {
+    purpose: "sentence" | "blank" | "study_session" | "conversation";
+    context?: Record<string, unknown>;
+    language?: string;
+  }) => http.post<SpeechSessionOpened>("/speech/sessions", body),
   endSession: (sessionId: string) => http.post<void>(`/speech/sessions/${sessionId}/end`),
   // Transcribe-only, for practice re-answers checked on the device; never a graded answer.
   transcribe: (audio: Blob, take?: RecordingInfo) => {
@@ -329,8 +334,12 @@ export const learnApi = {
    *  personalized (custom) session's time to its track and, when it earned
    *  points, creates the "학습 완료! +Np 적립" notification. Never changes a
    *  level (`leveled_up` is always false). */
-  recordSession: (body: { session_type: "sentence" | "review" | "lecture"; duration_seconds: number; category?: "conversation" | "topik"; lecture_id?: string }) =>
-    http.post<SessionFinalizeResult>("/learning/sessions", body),
+  recordSession: (body: {
+    session_type: "sentence" | "review" | "lecture";
+    duration_seconds: number;
+    category?: "conversation" | "topik";
+    lecture_id?: string;
+  }) => http.post<SessionFinalizeResult>("/learning/sessions", body),
   // Catalog reads take the app language as `lang`: course, series and lesson
   // titles/descriptions come back in it where the admin wrote it, else English.
   course: (courseId: string, lang?: string) => http.get<Course>(`/courses/${courseId}`, { lang }),
@@ -347,7 +356,9 @@ export const learnApi = {
   series: (seriesId: string, lang?: string) => http.get<SeriesDetail>(`/series/${seriesId}`, { lang }),
   lecture: (lectureId: string, lang?: string) => http.get<LectureDetail>(`/lectures/${lectureId}`, { lang }),
   lecturePlay: (lectureId: string) =>
-    http.get<{ video: { url: string; duration_seconds: number; captions_url: string | null } }>(`/lectures/${lectureId}/play`),
+    http.get<{ video: { url: string; duration_seconds: number; captions_url: string | null } }>(
+      `/lectures/${lectureId}/play`,
+    ),
   /** A fresh signed playback URL only — for when the one from `lecturePlay` ran out mid-watch. */
   lectureVideo: (lectureId: string) =>
     http.get<{ lecture_id: string; video_url: string; expires_at: string }>(`/lectures/${lectureId}/video`),
@@ -356,20 +367,27 @@ export const learnApi = {
     http.get<CheckpointInteraction>(`/lectures/${lectureId}/checkpoints/${checkpointId}/interaction`),
   /** Mark a fully watched lecture complete: +100 points the first time (409 if not watched through). */
   completeLecture: (lectureId: string) =>
-    http.post<{ lecture_id: string; completed: boolean; already_completed: boolean; xp_earned: number; points_earned: number }>(
-      `/lectures/${lectureId}/complete`,
-    ),
+    http.post<{
+      lecture_id: string;
+      completed: boolean;
+      already_completed: boolean;
+      xp_earned: number;
+      points_earned: number;
+    }>(`/lectures/${lectureId}/complete`),
   /** The lecture's repeat-after-me checkpoints, in playback order (COU-014). */
   speakPractice: (lectureId: string) =>
     http.get<{ lecture_id: string; items: { checkpoint_id: string; at_second: number; sentence_id: string }[] }>(
       `/lectures/${lectureId}/speak-practice`,
     ),
   progress: (lectureId: string, position_seconds: number) =>
-    http.post<{ position_seconds: number; max_watched_seconds: number; completed: boolean }>(`/lectures/${lectureId}/progress`, { position_seconds }),
-  streakCalendar: (year?: number, month?: number) => http.get<StreakCalendarResp>("/learning/streak-calendar", { year, month }),
+    http.post<{ position_seconds: number; max_watched_seconds: number; completed: boolean }>(
+      `/lectures/${lectureId}/progress`,
+      { position_seconds },
+    ),
+  streakCalendar: (year?: number, month?: number) =>
+    http.get<StreakCalendarResp>("/learning/streak-calendar", { year, month }),
   /** Learning Management dashboard: today's summary + period chart + totals. */
-  management: (period: ManagementPeriod) =>
-    http.get<ManagementStats>("/learning/management", { period }),
+  management: (period: ManagementPeriod) => http.get<ManagementStats>("/learning/management", { period }),
   /**
    * Record a qualifying learning activity so today counts as a learning day and
    * the sun lights up. Idempotent per day (the member's local day, in the
@@ -413,8 +431,11 @@ export const studyApi = {
   }) => http.post<StudySession>("/study-sessions", body),
   present: (sessionId: string, activityId: string) =>
     http.post<void>(`/study-sessions/${sessionId}/activities/${activityId}/present`),
-  attempt: (sessionId: string, activityId: string, body: { answer: string; client_request_id: string; duration_ms?: number }) =>
-    http.post<StudyAttemptResult>(`/study-sessions/${sessionId}/activities/${activityId}/attempts`, body),
+  attempt: (
+    sessionId: string,
+    activityId: string,
+    body: { answer: string; client_request_id: string; duration_ms?: number },
+  ) => http.post<StudyAttemptResult>(`/study-sessions/${sessionId}/activities/${activityId}/attempts`, body),
   voiceAttempt: (
     sessionId: string,
     activityId: string,
@@ -428,7 +449,9 @@ export const studyApi = {
     return http.upload<StudyAttemptResult>(`/study-sessions/${sessionId}/activities/${activityId}/voice-attempts`, fd);
   },
   hint: (sessionId: string, activityId: string) =>
-    http.post<{ hint: string | null; revealed_text: string | null }>(`/study-sessions/${sessionId}/activities/${activityId}/hint`),
+    http.post<{ hint: string | null; revealed_text: string | null }>(
+      `/study-sessions/${sessionId}/activities/${activityId}/hint`,
+    ),
   reveal: (sessionId: string, activityId: string) =>
     http.post<StudyReveal>(`/study-sessions/${sessionId}/activities/${activityId}/reveal`),
   customize: (sessionId: string, body: { prompt: string; expected_revision: number; client_request_id: string }) =>
@@ -441,8 +464,7 @@ export const studyApi = {
     sessionId: string,
     activityId: string,
     body: { question: string; client_request_id: string; language: "ko" | "en"; automatic?: boolean },
-  ) =>
-    http.post<TutorAnswer>(`/study-sessions/${sessionId}/activities/${activityId}/tutor`, body),
+  ) => http.post<TutorAnswer>(`/study-sessions/${sessionId}/activities/${activityId}/tutor`, body),
 };
 
 export const practiceApi = {
@@ -529,8 +551,7 @@ export const payApi = {
       return_url,
       card_region: "domestic",
     }),
-  internationalCardOptions: () =>
-    http.get<InternationalCardOptions>("/payment-methods/cards/international/options"),
+  internationalCardOptions: () => http.get<InternationalCardOptions>("/payment-methods/cards/international/options"),
   /** Card data travels only in this JSON body; never cache, log or persist it. */
   registerInternationalCard: (body: InternationalCardRegistration) =>
     http.post<{ method: PaymentMethod }>("/payment-methods/cards/international", body),
@@ -551,16 +572,15 @@ export const payApi = {
   naverpayConfirm: (intent_id: string, ret: WindowReturn) =>
     http.post<{ method: PaymentMethod }>("/payment-methods/naverpay/confirm", confirmBody(intent_id, ret)),
   setDefault: (id: string) => http.post<void>(`/payment-methods/${id}/set-default`, {}),
-  replace: (id: string, new_method_id: string) =>
-    http.put<void>(`/payment-methods/${id}/replace`, { new_method_id }),
+  replace: (id: string, new_method_id: string) => http.put<void>(`/payment-methods/${id}/replace`, { new_method_id }),
   remove: (id: string) => http.del<void>(`/payment-methods/${id}`),
 };
 export const billingApi = {
-  invoices: (cursor?: string) => http.get<{ invoices: Invoice[]; next_cursor: string | null }>("/billing/invoices", { cursor, limit: 20 }),
+  invoices: (cursor?: string) =>
+    http.get<{ invoices: Invoice[]; next_cursor: string | null }>("/billing/invoices", { cursor, limit: 20 }),
   /** Consolidated failed-automatic-payment recovery state (single source of truth). */
   recovery: () => http.get<PaymentRecovery>("/billing/recovery"),
-  invoice: (invoiceId: string) =>
-    http.get<{ invoice: Invoice; payments: unknown[] }>(`/billing/invoices/${invoiceId}`),
+  invoice: (invoiceId: string) => http.get<{ invoice: Invoice; payments: unknown[] }>(`/billing/invoices/${invoiceId}`),
   /** Retry the outstanding invoice against the user's current default method.
    *  The invoice id is the idempotency anchor — a paid invoice returns 409. */
   retryInvoice: (invoiceId: string) =>
@@ -574,23 +594,21 @@ export const aiApi = {
     auto_assistant_reply?: boolean;
     context?: Record<string, unknown>;
   }) =>
-    http.post<{ conversation: { conversation_id: string; title: string }; first_assistant_message: ChatMessage | null }>(
-      "/ai/conversations",
-      body,
-    ),
+    http.post<{
+      conversation: { conversation_id: string; title: string };
+      first_assistant_message: ChatMessage | null;
+    }>("/ai/conversations", body),
   /** Follow-up message in an existing conversation. */
   sendMessage: (id: string, content: string) =>
-    http.post<{ user_message: ChatMessage; assistant_message: ChatMessage }>(
-      `/ai/conversations/${id}/messages`,
-      { content },
-    ),
+    http.post<{ user_message: ChatMessage; assistant_message: ChatMessage }>(`/ai/conversations/${id}/messages`, {
+      content,
+    }),
 };
 
 /* ---------------------------- Gamification -------------------------- */
 export const gameApi = {
   points: () => http.get<PointsBalance>("/points/me"),
-  pointsHistory: (cursor?: string) =>
-    http.get<PointsHistoryResponse>("/points/history", { cursor, limit: 30 }),
+  pointsHistory: (cursor?: string) => http.get<PointsHistoryResponse>("/points/history", { cursor, limit: 30 }),
   myLeague: () => http.get<LeaguePosition>("/leagues/me"),
   currentSeason: () => http.get<LeagueSeason>("/leagues/current"),
   // The user's live regular-league leaderboard for the CURRENT season. Safe to
@@ -625,14 +643,12 @@ export const friendApi = {
   // Cancel a pending outgoing request (by request id). Distinct from remove().
   cancel: (id: string) => http.del<void>(`/friends/requests/${id}`),
   // Privacy-first discovery — the client sends SHA-256 phone hashes, never raw numbers.
-  searchPhone: (phone_hash: string) =>
-    http.post<PhoneSearchResult>("/friends/search/phone", { phone_hash }),
+  searchPhone: (phone_hash: string) => http.post<PhoneSearchResult>("/friends/search/phone", { phone_hash }),
   recommendations: (phone_hashes: string[]) =>
     http.post<ContactRecommendationsResponse>("/friends/recommendations/contacts", { phone_hashes }),
   remove: (id: string) => http.del<void>(`/friends/${id}`),
   createInvitation: () => http.post<FriendInvitationResponse>("/friend-invitations"),
-  resolveInvitation: (token: string) =>
-    http.get<ResolvedInvitationResponse>(`/friend-invitations/${token}`),
+  resolveInvitation: (token: string) => http.get<ResolvedInvitationResponse>(`/friend-invitations/${token}`),
 };
 
 /* --------------------------- Notifications -------------------------- */
@@ -684,8 +700,7 @@ export const settingsApi = {
   updateLearningCategory: (category: string, body: { level: number; daily_goal: number }) =>
     http.patch<LearningPreferences>(`/settings/me/learning/${category}`, body),
   // Reorder: main-screen display order only (ordered category ids).
-  updateLearningOrder: (order: string[]) =>
-    http.put<LearningPreferences>("/settings/me/learning/order", { order }),
+  updateLearningOrder: (order: string[]) => http.put<LearningPreferences>("/settings/me/learning/order", { order }),
 };
 
 export const bannerApi = {
@@ -711,10 +726,8 @@ export const supportApi = {
     }),
   notice: (noticeId: string, lang?: string) =>
     http.get<Notice>(`/support/notices/${encodeURIComponent(noticeId)}`, { lang }),
-  markNoticeRead: (noticeId: string) =>
-    http.post<void>(`/support/notices/${encodeURIComponent(noticeId)}/read`),
+  markNoticeRead: (noticeId: string) => http.post<void>(`/support/notices/${encodeURIComponent(noticeId)}/read`),
   // Server-signed identity for verified ChannelTalk identification. Auth
   // required; member_hash is null when no verification secret is configured.
-  channelTalkIdentity: () =>
-    http.get<ChannelTalkIdentity>("/support/channel-talk/identity"),
+  channelTalkIdentity: () => http.get<ChannelTalkIdentity>("/support/channel-talk/identity"),
 };

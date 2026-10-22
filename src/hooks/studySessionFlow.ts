@@ -64,7 +64,10 @@ export function usePresentActivity(study: StudyRef | null, activityId: string | 
 }
 
 /** Optimistic bookmark toggles keyed by item id, rolled back on failure. */
-export function useBookmarks(api: { bookmark: (id: string) => Promise<unknown>; unbookmark: (id: string) => Promise<unknown> }) {
+export function useBookmarks(api: {
+  bookmark: (id: string) => Promise<unknown>;
+  unbookmark: (id: string) => Promise<unknown>;
+}) {
   const toast = useToast();
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   async function toggle(id: string) {

@@ -11,8 +11,13 @@ export function useUnsavedGuard(dirty: boolean) {
   const leavingRef = useRef(false);
   const blocker = useBlocker(
     useCallback(
-      ({ currentLocation, nextLocation }: { currentLocation: { pathname: string }; nextLocation: { pathname: string } }) =>
-        dirty && !leavingRef.current && currentLocation.pathname !== nextLocation.pathname,
+      ({
+        currentLocation,
+        nextLocation,
+      }: {
+        currentLocation: { pathname: string };
+        nextLocation: { pathname: string };
+      }) => dirty && !leavingRef.current && currentLocation.pathname !== nextLocation.pathname,
       [dirty],
     ),
   );

@@ -40,8 +40,7 @@ function useLhCopy() {
     listAria: t("leagueHistory.listAria"),
     seasonPickerAria: t("leagueHistory.seasonPickerAria"),
     heroName: (q: Quarter) => t("leagueHistory.heroName", { quarter: t(QUARTER_KEYS[q]) }),
-    optionLabel: (year: number, q: Quarter) =>
-      t("leagueHistory.optionLabel", { year, quarter: t(QUARTER_KEYS[q]) }),
+    optionLabel: (year: number, q: Quarter) => t("leagueHistory.optionLabel", { year, quarter: t(QUARTER_KEYS[q]) }),
     selectAria: (label: string) => t("leagueHistory.selectAria", { label }),
   };
 }
@@ -50,20 +49,14 @@ function useLhCopy() {
 // ISO date "2026-04-27" → "04.27".
 const mmdd = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
 /** ISO date spoken for screen readers, in the active language. */
-const spokenDate = (
-  iso: string,
-  t: Translate,
-) => {
+const spokenDate = (iso: string, t: Translate) => {
   const [, m, d] = iso.split("-");
   return t("leagueHistory.spokenDate", { m: Number(m), d: Number(d) });
 };
 
-function rowAria(
-  item: LeagueHistoryItem,
-  t: Translate,
-): string {
+function rowAria(item: LeagueHistoryItem, t: Translate): string {
   const meta = TIER_META[item.tier as LeagueTier];
-  const tier = meta ? t("league.tierLabel", { tier: meta.name }) : item.tier_label ?? "";
+  const tier = meta ? t("league.tierLabel", { tier: meta.name }) : (item.tier_label ?? "");
   const range = t("leagueHistory.rangeA11y", {
     from: spokenDate(item.week_start, t),
     to: spokenDate(item.week_end, t),
@@ -206,7 +199,11 @@ export function LeagueHistory() {
   }
 
   // Fetch the next page as the sentinel nears the viewport.
-  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" }, [more, cursor, items.length, selectedId]);
+  useLoadMoreSentinel(
+    sentinel,
+    { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
+    [more, cursor, items.length, selectedId],
+  );
 
   const selectedSeason = seasons.data?.seasons.find((s) => s.season_id === selectedId);
 
@@ -244,13 +241,31 @@ export function LeagueHistory() {
                   <span className="lh__season-year">{selectedSeason.year}</span>
                   <span className="lh__season-name">
                     {copy.heroName(selectedSeason.quarter as Quarter)}
-                    <svg className={`lh__chevron ${dropOpen ? "is-open" : ""}`} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M6 9l6 6 6-6" stroke="#262c31" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    <svg
+                      className={`lh__chevron ${dropOpen ? "is-open" : ""}`}
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M6 9l6 6 6-6"
+                        stroke="#262c31"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </span>
                 </button>
                 {dropOpen && seasons.data && (
-                  <ul className="lh-drop__panel" role="listbox" aria-label={copy.seasonPickerAria} onClick={(e) => e.stopPropagation()}>
+                  <ul
+                    className="lh-drop__panel"
+                    role="listbox"
+                    aria-label={copy.seasonPickerAria}
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {seasons.data.seasons.map((season) => {
                       const active = season.season_id === selectedSeason.season_id;
                       return (
@@ -300,7 +315,13 @@ export function LeagueHistory() {
                   <div className="lh__foot" ref={sentinel}>
                     {more === "loading" && <Spinner />}
                     {more === "error" && (
-                      <button className="lh__more-retry" onClick={() => { setMore("idle"); void loadMore(); }}>
+                      <button
+                        className="lh__more-retry"
+                        onClick={() => {
+                          setMore("idle");
+                          void loadMore();
+                        }}
+                      >
                         {copy.loadMore}
                       </button>
                     )}

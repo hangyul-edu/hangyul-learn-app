@@ -31,9 +31,7 @@ export function FindEmailResult() {
           {/* An account without an email (a social sign-up) is shown as not
               registered — never its placeholder address. */}
           <h1 className="feres__title">{t(email ? "findEmailResult.title" : "findEmailResult.noEmailTitle")}</h1>
-          <p className="feres__subtitle">
-            {t(email ? "findEmailResult.subtitle" : "findEmailResult.noEmailSubtitle")}
-          </p>
+          <p className="feres__subtitle">{t(email ? "findEmailResult.subtitle" : "findEmailResult.noEmailSubtitle")}</p>
 
           <p className="feres__email" aria-label={email ? t("findEmailResult.emailA11y", { email }) : undefined}>
             {email ?? t("common.notRegistered")}

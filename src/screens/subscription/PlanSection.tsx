@@ -59,7 +59,9 @@ export function PlanSection({
       ) : query.isError ? (
         <div className="subm__err">
           <span>{t("subscription.loadError")}</span>
-          <button className="subm__retry" onClick={() => query.refetch()}>{t("common.retry")}</button>
+          <button className="subm__retry" onClick={() => query.refetch()}>
+            {t("common.retry")}
+          </button>
         </div>
       ) : hasSub ? (
         <div className="subm__sub">
@@ -72,12 +74,8 @@ export function PlanSection({
               <span className="subm__value">{endDate}</span>
             </div>
           )}
-          {renewal && (
-            <Row label={t("subscription.renewalLabel")} value={renewal} />
-          )}
-          {scheduledCancel && (
-            <Row label={t("subscription.statusLabel")} value={t("subscription.statusCanceling")} />
-          )}
+          {renewal && <Row label={t("subscription.renewalLabel")} value={renewal} />}
+          {scheduledCancel && <Row label={t("subscription.statusLabel")} value={t("subscription.statusCanceling")} />}
           {/* Every state the server lets a member cancel from (not expired
               or suspended): `trial_ending` is a trial in its last 72h —
               exactly when a member most wants to cancel before the first
@@ -85,7 +83,9 @@ export function PlanSection({
               coupon pass (status `active`, no provider) renews nothing, so
               there is nothing to cancel. */}
           {!scheduledCancel && !m?.coupon_backed && isCancelableStatus(status) && (
-            <button className="subm__cancel" onClick={onCancel}>{t("subscription.cancel")}</button>
+            <button className="subm__cancel" onClick={onCancel}>
+              {t("subscription.cancel")}
+            </button>
           )}
         </div>
       ) : (
@@ -94,7 +94,9 @@ export function PlanSection({
             <p className="subm__nosub-1">{t("subscription.noPlanTitle")}</p>
             <p className="subm__nosub-2">{t("subscription.noPlanSub")}</p>
           </div>
-          <button className="subm__subscribe" onClick={() => nav("/subscription/start")}>{t("subscription.subscribe")}</button>
+          <button className="subm__subscribe" onClick={() => nav("/subscription/start")}>
+            {t("subscription.subscribe")}
+          </button>
         </div>
       )}
 

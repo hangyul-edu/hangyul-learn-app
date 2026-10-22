@@ -30,10 +30,7 @@ export function takePendingRegistration(): PendingRegistration | null {
     sessionStorage.removeItem(KEY);
     if (!raw) return null;
     const p = JSON.parse(raw) as PendingRegistration;
-    return p &&
-      typeof p.intentId === "string" &&
-      typeof p.provider === "string" &&
-      typeof p.customerKey === "string"
+    return p && typeof p.intentId === "string" && typeof p.provider === "string" && typeof p.customerKey === "string"
       ? p
       : null;
   } catch {
@@ -59,10 +56,7 @@ export function hasReturnParams(search: string): boolean {
  * when it is not a window's return. A `customerKey` other than the one the
  * window was opened with is refused (a mixed-up tab or a tampered redirect).
  */
-export function parseRegistrationReturn(
-  pending: PendingRegistration,
-  search: string,
-): RegistrationReturn | null {
+export function parseRegistrationReturn(pending: PendingRegistration, search: string): RegistrationReturn | null {
   const q = new URLSearchParams(search);
   const get = (name: string) => q.get(name) || null;
   const authKey = get("authKey");

@@ -136,7 +136,11 @@ describe("LanguageSettings screen", () => {
 
   it("prevents duplicate save submissions and shows a loading state", async () => {
     let resolve!: (v: unknown) => void;
-    api.setLanguage.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.setLanguage.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderScreen();
     await userEvent.click(card("한국어"));
     const saveBtn = screen.getByRole("button", { name: "Save language setting" });

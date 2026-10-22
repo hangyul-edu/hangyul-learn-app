@@ -73,11 +73,7 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div
-      className={`lgg-overlay ${closing ? "is-closing" : ""}`}
-      role="presentation"
-      onClick={requestClose}
-    >
+    <div className={`lgg-overlay ${closing ? "is-closing" : ""}`} role="presentation" onClick={requestClose}>
       <div
         className={`lgg ${closing ? "is-closing" : ""}`}
         role="dialog"
@@ -129,7 +125,9 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
                       <CitrusBadge tier={tier} />
                     </span>
                     <span className="lgg__tier-name">{tierName(tier)}</span>
-                    <span className="lgg__tier-note">{LEAGUE_TIER_NOTE_KEYS[tier] ? t(LEAGUE_TIER_NOTE_KEYS[tier]!) : " "}</span>
+                    <span className="lgg__tier-note">
+                      {LEAGUE_TIER_NOTE_KEYS[tier] ? t(LEAGUE_TIER_NOTE_KEYS[tier]!) : " "}
+                    </span>
                   </div>
                 ))}
               </div>

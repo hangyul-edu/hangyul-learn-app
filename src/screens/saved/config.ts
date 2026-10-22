@@ -58,8 +58,16 @@ export const SORT_LABEL_KEYS: Record<Sort, TranslationKey> = {
   most_wrong: "saved.sortMostWrong",
   least_reviewed: "saved.sortLeastRecent",
 };
-export const SENT_SORT: Record<Sort, string> = { latest: "latest", most_wrong: "most_wrong", least_reviewed: "least_recently_viewed" };
-export const QUIZ_SORT: Record<Sort, string> = { latest: "recent", most_wrong: "most_incorrect", least_reviewed: "longest_not_reviewed" };
+export const SENT_SORT: Record<Sort, string> = {
+  latest: "latest",
+  most_wrong: "most_wrong",
+  least_reviewed: "least_recently_viewed",
+};
+export const QUIZ_SORT: Record<Sort, string> = {
+  latest: "recent",
+  most_wrong: "most_incorrect",
+  least_reviewed: "longest_not_reviewed",
+};
 export const SKILLS: { v: Skill; l: TranslationKey }[] = [
   { v: "all", l: "saved.filterAll" },
   { v: "reading", l: "saved.filterReading" },
@@ -78,10 +86,7 @@ export const isSentence = (it: SavedSentenceItem | Quiz): it is SavedSentenceIte
 export const itemId = (it: SavedSentenceItem | Quiz) => (isSentence(it) ? it.sentence_id : it.quiz_id);
 /** "[TOPIK 3급 · 읽기]" — the section in the app language. `topik_question_type`
  * is a raw taxonomy code (`reading_03`), never display text. */
-export function quizTitle(
-  q: Quiz,
-  t: Translate,
-): string {
+export function quizTitle(q: Quiz, t: Translate): string {
   const skillKey = q.topik_section ? SKILL_LABEL_KEYS[q.topik_section] : undefined;
   return t("saved.quizTitle", { level: q.level, skill: skillKey ? ` · ${t(skillKey)}` : "" });
 }

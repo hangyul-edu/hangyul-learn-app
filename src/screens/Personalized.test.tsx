@@ -13,7 +13,13 @@ import { I18nProvider } from "../i18n";
 
 function Loc() {
   const l = useLocation();
-  return <div data-testid="loc">{l.pathname}{l.search}{JSON.stringify((l.state as unknown) ?? null)}</div>;
+  return (
+    <div data-testid="loc">
+      {l.pathname}
+      {l.search}
+      {JSON.stringify((l.state as unknown) ?? null)}
+    </div>
+  );
 }
 
 const track = (category: "conversation" | "topik", name: string) => ({
@@ -34,13 +40,38 @@ function renderPage(entry = "/recommend") {
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
-            <Route path="/recommend" element={<><Personalized /><Loc /></>} />
-            <Route path="/session/topik" element={<><div>TOPIK SESSION</div><Loc /></>} />
-            <Route path="/session/conversation" element={<><div>CONVERSATION SESSION</div><Loc /></>} />
+            <Route
+              path="/recommend"
+              element={
+                <>
+                  <Personalized />
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/session/topik"
+              element={
+                <>
+                  <div>TOPIK SESSION</div>
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/session/conversation"
+              element={
+                <>
+                  <div>CONVERSATION SESSION</div>
+                  <Loc />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {

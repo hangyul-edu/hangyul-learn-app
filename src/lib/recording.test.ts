@@ -3,7 +3,10 @@ import { ApiError, errorMessage } from "./http";
 import { needsRetake, pickRecordingMimeType, recordingFilename, speechErrorMessage } from "./recording";
 
 describe("pickRecordingMimeType", () => {
-  const only = (...types: string[]) => (type: string) => types.includes(type);
+  const only =
+    (...types: string[]) =>
+    (type: string) =>
+      types.includes(type);
 
   it("prefers WebM/Opus, then Ogg/Opus, then MP4", () => {
     expect(pickRecordingMimeType(only("audio/webm;codecs=opus", "audio/mp4"))).toBe("audio/webm;codecs=opus");

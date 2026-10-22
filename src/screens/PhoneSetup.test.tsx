@@ -92,7 +92,10 @@ describe("ChangePhone in setup mode", () => {
 
   it("saves the verified number and continues to the profile", async () => {
     auth.bootstrapMe.mockResolvedValue({
-      phone: "+821012345678", nickname: null, phone_verification_pending: false, terms_agreement_pending: false,
+      phone: "+821012345678",
+      nickname: null,
+      phone_verification_pending: false,
+      terms_agreement_pending: false,
     });
     renderStep();
     await verifyAndSave("01012345678");
@@ -105,7 +108,10 @@ describe("ChangePhone in setup mode", () => {
 
   it("goes home when the profile and onboarding are already done", async () => {
     auth.bootstrapMe.mockResolvedValue({
-      phone: "+821012345678", nickname: "me", onboarding_completed: true, phone_verification_pending: false,
+      phone: "+821012345678",
+      nickname: "me",
+      onboarding_completed: true,
+      phone_verification_pending: false,
     });
     renderStep();
     await verifyAndSave("01012345678");
@@ -124,8 +130,15 @@ describe("ChangePhone in setup mode", () => {
 
 describe("ChangePhone in sign-up mode (no account yet)", () => {
   const session = (overrides: Record<string, unknown>) => ({
-    access_token: "a1", refresh_token: "r1", token_type: "bearer", expires_in: 900,
-    user_id: "user_x", is_new_user: true, next_step: "terms_agreement", membership: null, ...overrides,
+    access_token: "a1",
+    refresh_token: "r1",
+    token_type: "bearer",
+    expires_in: 900,
+    user_id: "user_x",
+    is_new_user: true,
+    next_step: "terms_agreement",
+    membership: null,
+    ...overrides,
   });
 
   beforeEach(() => {
@@ -148,10 +161,16 @@ describe("ChangePhone in sign-up mode (no account yet)", () => {
   });
 
   it("a member's number signs in to their account", async () => {
-    api.completeSocialSignup.mockResolvedValue(session({ is_new_user: false, next_step: "home", user_id: "user_member" }));
+    api.completeSocialSignup.mockResolvedValue(
+      session({ is_new_user: false, next_step: "home", user_id: "user_member" }),
+    );
     auth.bootstrapMe.mockResolvedValue({
-      user_id: "user_member", phone: "+821012345678", nickname: "member", onboarding_completed: true,
-      phone_verification_pending: false, terms_agreement_pending: false,
+      user_id: "user_member",
+      phone: "+821012345678",
+      nickname: "member",
+      onboarding_completed: true,
+      phone_verification_pending: false,
+      terms_agreement_pending: false,
     });
     renderStep("/signup/phone");
     await verifyAndSave("01012345678");

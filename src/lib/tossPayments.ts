@@ -90,16 +90,14 @@ export async function requestTossBillingAuth(opts: {
   failUrl: string;
 }): Promise<void> {
   const TossPayments = await loadSdk<TossPaymentsV2>(SDK_V2);
-  await TossPayments(opts.clientKey)
-    .payment({ customerKey: opts.customerKey })
-    .requestBillingAuth({
-      method: "CARD",
-      successUrl: opts.successUrl,
-      failUrl: opts.failUrl,
-      // The return is handled by this page (see paymentReturn.ts), so the
-      // window replaces it rather than opening in an iframe.
-      windowTarget: "self",
-    });
+  await TossPayments(opts.clientKey).payment({ customerKey: opts.customerKey }).requestBillingAuth({
+    method: "CARD",
+    successUrl: opts.successUrl,
+    failUrl: opts.failUrl,
+    // The return is handled by this page (see paymentReturn.ts), so the
+    // window replaces it rather than opening in an iframe.
+    windowTarget: "self",
+  });
 }
 
 /**

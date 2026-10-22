@@ -60,9 +60,7 @@ function renderSignup() {
 
 /** Every MM:SS label currently on screen. */
 function timerLabels(): string[] {
-  return Array.from(document.querySelectorAll(".signup__timer")).map(
-    (el) => el.textContent?.trim() ?? "",
-  );
+  return Array.from(document.querySelectorAll(".signup__timer")).map((el) => el.textContent?.trim() ?? "");
 }
 
 async function verifyPhone(user: ReturnType<typeof userEvent.setup>, expiresIn = 180) {

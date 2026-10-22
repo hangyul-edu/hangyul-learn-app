@@ -43,7 +43,10 @@ vi.mock("../api/endpoints", () => ({
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: api.show }) }));
 vi.mock("../hooks/auth", () => ({
   useAuthOptional: () => ({
-    me: { app_language: "ko", membership: { tier: api.auth.premium ? "premium" : "free", is_premium: api.auth.premium, expires_at: null } },
+    me: {
+      app_language: "ko",
+      membership: { tier: api.auth.premium ? "premium" : "free", is_premium: api.auth.premium, expires_at: null },
+    },
   }),
 }));
 

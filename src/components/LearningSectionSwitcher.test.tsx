@@ -35,7 +35,8 @@ function renderAt(current: LearningSection, path = "/streak") {
           />
         </Routes>
       </MemoryRouter>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
   // Guard against an unused-var lint when current isn't the route default.
   void current;
 }
@@ -93,10 +94,19 @@ describe("LearningSectionSwitcher", () => {
       <I18nProvider language="ko">
         <MemoryRouter initialEntries={["/streak"]}>
           <Routes>
-            <Route path="/streak" element={<><LearningSectionSwitcher current="streak" /><Loc /></>} />
+            <Route
+              path="/streak"
+              element={
+                <>
+                  <LearningSectionSwitcher current="streak" />
+                  <Loc />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     await userEvent.click(trigger());
     const overlay = container.querySelector(".lsw__overlay")!;
     await userEvent.click(overlay);

@@ -9,7 +9,10 @@ export type ReturnTo = { from?: string; selectedPlanId?: string | null };
 export function rememberReturnTo(state: ReturnTo | null): void {
   try {
     if (state?.from === PURCHASE_PATH) {
-      sessionStorage.setItem(RETURN_TO_KEY, JSON.stringify({ from: state.from, selectedPlanId: state.selectedPlanId ?? null }));
+      sessionStorage.setItem(
+        RETURN_TO_KEY,
+        JSON.stringify({ from: state.from, selectedPlanId: state.selectedPlanId ?? null }),
+      );
     } else {
       sessionStorage.removeItem(RETURN_TO_KEY);
     }

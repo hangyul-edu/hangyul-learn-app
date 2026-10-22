@@ -11,11 +11,7 @@ import type { TopikQuestionType } from "../../lib/types";
  * as the fallback for a code the map does not know yet — a question type added
  * server-side still renders rather than vanishing.
  */
-function typeLabel(
-  item: TopikQuestionType,
-  language: string,
-  t: Translate,
-): string {
+function typeLabel(item: TopikQuestionType, language: string, t: Translate): string {
   const ko = language === "ko";
   const fromFigma = (ko ? TOPIK_TYPE_LABEL_KO : TOPIK_TYPE_LABEL_EN)[item.code];
   if (fromFigma) return fromFigma;
@@ -53,12 +49,23 @@ export function TopikTypeDropdown({
   const selected = value ? options.find((x) => x.code === value) : undefined;
   return (
     <div className="sess__dropdown" ref={panelRef}>
-      <button className="sess__dropdown-field" onClick={() => onOpenChange(!open)} aria-expanded={open} aria-haspopup="listbox">
+      <button
+        className="sess__dropdown-field"
+        onClick={() => onOpenChange(!open)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+      >
         <span className={value ? "sess__dropdown-val" : "sess__dropdown-ph"}>
           {value ? (selected ? typeLabel(selected, language, t) : t("session.selected")) : t("session.topikTypePrompt")}
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} stroke="#8a929a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"}
+            stroke="#8a929a"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
       {open && (

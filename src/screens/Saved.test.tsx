@@ -99,7 +99,8 @@ function renderRoundTrip(
           <RouterProvider router={router} />
         </StrictMode>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 async function switchToQuestionsAndOpenReview() {

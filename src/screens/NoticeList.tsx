@@ -53,7 +53,15 @@ export function NoticeList() {
 
   // Load the next page when the sentinel scrolls into view.
   const sentinelRef = useRef<HTMLLIElement>(null);
-  useLoadMoreSentinel(sentinelRef, { enabled: !!list.hasNextPage && !list.isFetchingNextPage, onHit: () => void list.fetchNextPage(), rootMargin: "280px" }, [list.hasNextPage, list.isFetchingNextPage]);
+  useLoadMoreSentinel(
+    sentinelRef,
+    {
+      enabled: !!list.hasNextPage && !list.isFetchingNextPage,
+      onHit: () => void list.fetchNextPage(),
+      rootMargin: "280px",
+    },
+    [list.hasNextPage, list.isFetchingNextPage],
+  );
 
   // No in-app history (deep link / refresh) → fall back to More rather than
   // popping out of the app.
@@ -100,7 +108,13 @@ export function NoticeList() {
                     {/* Group 7189 — a 14px disc whose "N" is a stroked path, not
                         a text glyph, so it comes from the export. */}
                     {n.is_new && (
-                      <img className="ntc__badge" src={noticeNewBadge} alt="" role="img" aria-label={copy.newBadgeLabel} />
+                      <img
+                        className="ntc__badge"
+                        src={noticeNewBadge}
+                        alt=""
+                        role="img"
+                        aria-label={copy.newBadgeLabel}
+                      />
                     )}
                   </span>
                   <span className="ntc__row-date">{formatNoticeListDate(n.published_at)}</span>
@@ -126,4 +140,3 @@ export function NoticeList() {
     </div>
   );
 }
-

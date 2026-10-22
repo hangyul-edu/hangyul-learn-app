@@ -96,7 +96,11 @@ describe("AuthProvider with a session shared across tabs", () => {
   // took that for a different sign-in and dropped the answer — the app
   // stayed on the splash screen until a reload.
   it("signs in when the launch check has to refresh an expired access token", async () => {
-    const refreshed = { access_token: jwt({ sid: "s1", jti: "a2" }), refresh_token: jwt({ sid: "s1", jti: "r2" }), expires_in: 900 };
+    const refreshed = {
+      access_token: jwt({ sid: "s1", jti: "a2" }),
+      refresh_token: jwt({ sid: "s1", jti: "r2" }),
+      expires_in: 900,
+    };
     fetchMock.mockImplementation(async (url: string, init: { headers: Record<string, string> }) => {
       if (String(url).includes("/auth/token/refresh")) return res(200, refreshed);
       return init.headers.authorization === `Bearer ${refreshed.access_token}`
@@ -152,7 +156,11 @@ describe("AuthProvider when a sign-in finishes during the cold-start check", () 
   // it wiped the new session from memory: every next request went out without
   // a token and the phone step answered "Please sign in again".
   const old = { access: jwt({ sid: "s-old", jti: "a1" }), refresh: jwt({ sid: "s-old", jti: "r1" }) };
-  const fresh = { access_token: jwt({ sid: "s-new", jti: "a2" }), refresh_token: jwt({ sid: "s-new", jti: "r2" }), expires_in: 900 };
+  const fresh = {
+    access_token: jwt({ sid: "s-new", jti: "a2" }),
+    refresh_token: jwt({ sid: "s-new", jti: "r2" }),
+    expires_in: 900,
+  };
   let releaseOld: (r: ReturnType<typeof res>) => void = () => {};
   let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -238,7 +246,14 @@ describe("AuthProvider when the launch check gets no answer", () => {
         <button onClick={retryStartup}>retry</button>
         <button
           onClick={async () => {
-            applyTokens({ access_token: jwt({ sid: "s-new", jti: "a9" }), refresh_token: jwt({ sid: "s-new", jti: "r9" }), expires_in: 900 }, true);
+            applyTokens(
+              {
+                access_token: jwt({ sid: "s-new", jti: "a9" }),
+                refresh_token: jwt({ sid: "s-new", jti: "r9" }),
+                expires_in: 900,
+              },
+              true,
+            );
             await bootstrapMe();
           }}
         >
@@ -352,7 +367,11 @@ describe("AuthProvider when the launch check gets no answer", () => {
   it("keeps a stalled token refresh running and lets the retry use its answer", async () => {
     // The stored access token has expired: the profile load is refused and a
     // refresh starts, which then hangs.
-    const refreshed = { access_token: jwt({ sid: "s1", jti: "a2" }), refresh_token: jwt({ sid: "s1", jti: "r2" }), expires_in: 900 };
+    const refreshed = {
+      access_token: jwt({ sid: "s1", jti: "a2" }),
+      refresh_token: jwt({ sid: "s1", jti: "r2" }),
+      expires_in: 900,
+    };
     fetchMock.mockImplementation((url: string, init: { headers: Record<string, string>; signal?: AbortSignal }) => {
       if (String(url).includes("/auth/token/refresh")) {
         return new Promise((resolve) => pending.push({ url: String(url), signal: init.signal, resolve }));
@@ -420,7 +439,8 @@ describe("AuthProvider when two launch checks overlap", () => {
       "fetch",
       vi.fn(() => {
         calls += 1;
-        if (calls === 1) return new Promise((_resolve, reject) => (failFirst = () => reject(new TypeError("Failed to fetch"))));
+        if (calls === 1)
+          return new Promise((_resolve, reject) => (failFirst = () => reject(new TypeError("Failed to fetch"))));
         return Promise.resolve(res(200, { user_id: "u1", nickname: "n" }));
       }),
     );

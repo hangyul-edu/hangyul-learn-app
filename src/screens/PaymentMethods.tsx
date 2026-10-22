@@ -13,7 +13,15 @@ import { useTranslation } from "../i18n";
 import type { PaymentMethod, PaymentMethodList } from "../lib/types";
 import { isPayLaunched } from "../lib/launch";
 import { DetailHeader } from "../components/DetailHeader";
-import { AddMethodButton, CardGlyph, CardRegisteredModal, EASY_PAY, MethodRow, PaymentResultModal, RecoveryNotice } from "./paymentMethods/parts";
+import {
+  AddMethodButton,
+  CardGlyph,
+  CardRegisteredModal,
+  EASY_PAY,
+  MethodRow,
+  PaymentResultModal,
+  RecoveryNotice,
+} from "./paymentMethods/parts";
 import { useRecoveryRetry } from "./paymentMethods/useRecoveryRetry";
 import { useRegistration } from "./paymentMethods/useRegistration";
 
@@ -25,7 +33,15 @@ function cardName(m: PaymentMethod): string {
 
 /* Subscription states whose plan currency binds the default method — the
    server's _RENEWING_STATES plus the derived `trial_ending`. */
-const RENEWING = new Set(["trial", "trial_ending", "active", "payment_pending", "payment_failed", "grace_period", "suspended"]);
+const RENEWING = new Set([
+  "trial",
+  "trial_ending",
+  "active",
+  "payment_pending",
+  "payment_failed",
+  "grace_period",
+  "suspended",
+]);
 
 /** 결제 수단 관리: methods on file, the primary choice, registration, and
  * recovering a failed automatic payment. */
@@ -50,7 +66,7 @@ export function PaymentMethods() {
 
   /* --- currency binding: a card charged in one currency pays only plans in it --- */
   const sub = useMySubscription().data;
-  const liveCurrency = sub && RENEWING.has(sub.status) ? sub.plan_currency?.toUpperCase() ?? null : null;
+  const liveCurrency = sub && RENEWING.has(sub.status) ? (sub.plan_currency?.toUpperCase() ?? null) : null;
   const currencyLocked = (m: PaymentMethod) =>
     !!liveCurrency && !!m.billing_currency && m.billing_currency.toUpperCase() !== liveCurrency;
   const methodTag = (m: PaymentMethod): string | null => {
@@ -160,11 +176,15 @@ export function PaymentMethods() {
 
       <div className="pm__scroll">
         {q.isLoading ? (
-          <div className="pm__section"><SkeletonList rows={3} height={64} /></div>
+          <div className="pm__section">
+            <SkeletonList rows={3} height={64} />
+          </div>
         ) : q.isError ? (
           <div className="pm__state">
             <span>{t("paymentMethods.loadError")}</span>
-            <button className="pm__retry" onClick={() => q.refetch()}>{t("common.retry")}</button>
+            <button className="pm__retry" onClick={() => q.refetch()}>
+              {t("common.retry")}
+            </button>
           </div>
         ) : (
           <>
@@ -194,7 +214,9 @@ export function PaymentMethods() {
                       <MethodRow
                         selected={m.is_default}
                         locked={locked}
-                        label={locked ? t("paymentMethods.currencyLockedA11y", { name }) : selectionA11y(name, m.is_default)}
+                        label={
+                          locked ? t("paymentMethods.currencyLockedA11y", { name }) : selectionA11y(name, m.is_default)
+                        }
                         deleteLabel={t("paymentMethods.deleteA11y", { name: m.display_name })}
                         onSelect={() => selectPrimary(m)}
                         onDelete={() => setRemoveTarget(m)}
@@ -207,7 +229,11 @@ export function PaymentMethods() {
                           {m.masked_card_number && <span className="pm__row-masked">({m.masked_card_number})</span>}
                           {/* Region + the only currency it can be charged in, so
                               two cards of the same issuer stay distinguishable. */}
-                          {tag && <span className={`pm__row-tag ${m.card_region === "international" ? "is-intl" : ""}`}>{tag}</span>}
+                          {tag && (
+                            <span className={`pm__row-tag ${m.card_region === "international" ? "is-intl" : ""}`}>
+                              {tag}
+                            </span>
+                          )}
                         </div>
                       </MethodRow>
                     </li>
@@ -258,11 +284,15 @@ export function PaymentMethods() {
                             onSelect={() => selectPrimary(connected)}
                             onDelete={() => setRemoveTarget(connected)}
                           >
-                            <div className="pm__row-main pm__row-main--logo"><Logo /></div>
+                            <div className="pm__row-main pm__row-main--logo">
+                              <Logo />
+                            </div>
                           </MethodRow>
                         ) : (
                           <div className="pm__row pm__row--connect pm__ez">
-                            <div className="pm__row-main pm__row-main--logo"><Logo /></div>
+                            <div className="pm__row-main pm__row-main--logo">
+                              <Logo />
+                            </div>
                             <button
                               className="pm__connect"
                               onClick={() => reg.startWallet(provider as "toss_pay" | "naver_pay")}
@@ -328,7 +358,12 @@ export function PaymentMethods() {
           <Button variant="ghost" block disabled={remove.isPending} onClick={() => setRemoveTarget(null)}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" block loading={remove.isPending} onClick={() => removeTarget && remove.mutate(removeTarget)}>
+          <Button
+            variant="primary"
+            block
+            loading={remove.isPending}
+            onClick={() => removeTarget && remove.mutate(removeTarget)}
+          >
             {t("paymentMethods.delete")}
           </Button>
         </div>
@@ -366,11 +401,15 @@ export function PaymentMethods() {
       )}
 
       {(selectDisabled || retry.isPending) && (
-        <span className="pm__sr" role="status">{t(retry.isPending ? "paymentMethods.retryingStatus" : "paymentMethods.changingDefaultStatus")}</span>
+        <span className="pm__sr" role="status">
+          {t(retry.isPending ? "paymentMethods.retryingStatus" : "paymentMethods.changingDefaultStatus")}
+        </span>
       )}
       {/* Back from a registration window: the authKey is being exchanged. */}
       {reg.confirmingReturn && (
-        <span className="pm__sr" role="status" aria-live="polite">{t("paymentMethods.confirmingRegistration")}</span>
+        <span className="pm__sr" role="status" aria-live="polite">
+          {t("paymentMethods.confirmingRegistration")}
+        </span>
       )}
     </div>
   );

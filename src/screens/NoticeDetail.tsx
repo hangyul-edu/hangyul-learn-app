@@ -91,8 +91,7 @@ export function NoticeDetail() {
     else nav(-1);
   }, [loc.key, nav, goToList]);
 
-  const notFound =
-    !noticeId || isNotFound(detail.error);
+  const notFound = !noticeId || isNotFound(detail.error);
   const data = detail.data;
   const showBodySkeleton = detail.isLoading || detail.isPlaceholderData;
 

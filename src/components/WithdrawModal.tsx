@@ -41,7 +41,9 @@ export function WithdrawModal({
         aria-labelledby="wd-title"
         aria-describedby="wd-desc"
       >
-        <h2 className="wd__title" id="wd-title">{t("withdraw.title")}</h2>
+        <h2 className="wd__title" id="wd-title">
+          {t("withdraw.title")}
+        </h2>
         {/* Both frames break this over two lines at their own point, so the
             break travels in the message (`white-space: pre-line`). */}
         <p className="wd__guide" id="wd-desc">
@@ -62,7 +64,12 @@ export function WithdrawModal({
           <button className="wd__btn wd__btn--cancel" onClick={onCancel} disabled={loading}>
             {t("withdraw.cancel")}
           </button>
-          <button className="wd__btn wd__btn--go" onClick={onConfirm} disabled={loading} aria-label={t("withdraw.confirmA11y")}>
+          <button
+            className="wd__btn wd__btn--go"
+            onClick={onConfirm}
+            disabled={loading}
+            aria-label={t("withdraw.confirmA11y")}
+          >
             {loading ? <Spinner size={22} stroke={2.5} /> : t("withdraw.confirm")}
           </button>
         </div>

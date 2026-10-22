@@ -144,52 +144,48 @@ export function QuestionCard({
           card is held to the screen and this part scrolls, so a long passage
           or long choices never push the title or the button out of reach. */}
       <div className="pqz__scroll">
-      {quiz.material?.html && (
-        <div className="pqz__material" dangerouslySetInnerHTML={{ __html: sanitizeHtml(quiz.material.html) }} />
-      )}
-      {quiz.material?.image_url && <img className="pqz__material-img" src={quiz.material.image_url} alt="" />}
-      {/* The payload only says a clip exists; the signed URL is fetched on play. */}
-      {quiz.material?.audio && <QuizAudio key={quiz.quiz_id} quizId={quiz.quiz_id} />}
-
-      <p className="pqz__stem">{quiz.prompt}</p>
-      {quiz.prompt_translation && <p className="pqz__trans">{quiz.prompt_translation}</p>}
-
-      <div className="pqz__body">
-        {single ? (
-          <ul className="pqz__opts" role="radiogroup" aria-labelledby={`pqz-title-${quiz.quiz_id}`}>
-            {quiz.answer.choices.map((c, i) => {
-              const on = value.choiceKey === c.key;
-              return (
-                <li key={c.key}>
-                  <button
-                    role="radio"
-                    aria-checked={on}
-                    disabled={finished}
-                    className={`pqz__opt ${on ? "is-on" : ""} ${on ? state : ""}`}
-                    onClick={() => change({ choiceKey: c.key })}
-                  >
-                    <span className="pqz__num">{i + 1}</span>
-                    <span className="pqz__label">{c.text}</span>
-                    {on && <span className="pqz__check" aria-hidden="true" />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <QuestionView quiz={quiz} value={value} onChange={change} disabled={finished} />
+        {quiz.material?.html && (
+          <div className="pqz__material" dangerouslySetInnerHTML={{ __html: sanitizeHtml(quiz.material.html) }} />
         )}
-      </div>
+        {quiz.material?.image_url && <img className="pqz__material-img" src={quiz.material.image_url} alt="" />}
+        {/* The payload only says a clip exists; the signed URL is fetched on play. */}
+        {quiz.material?.audio && <QuizAudio key={quiz.quiz_id} quizId={quiz.quiz_id} />}
 
-      {finished && result.explanation && <p className="pqz__explain">{result.explanation}</p>}
+        <p className="pqz__stem">{quiz.prompt}</p>
+        {quiz.prompt_translation && <p className="pqz__trans">{quiz.prompt_translation}</p>}
+
+        <div className="pqz__body">
+          {single ? (
+            <ul className="pqz__opts" role="radiogroup" aria-labelledby={`pqz-title-${quiz.quiz_id}`}>
+              {quiz.answer.choices.map((c, i) => {
+                const on = value.choiceKey === c.key;
+                return (
+                  <li key={c.key}>
+                    <button
+                      role="radio"
+                      aria-checked={on}
+                      disabled={finished}
+                      className={`pqz__opt ${on ? "is-on" : ""} ${on ? state : ""}`}
+                      onClick={() => change({ choiceKey: c.key })}
+                    >
+                      <span className="pqz__num">{i + 1}</span>
+                      <span className="pqz__label">{c.text}</span>
+                      {on && <span className="pqz__check" aria-hidden="true" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <QuestionView quiz={quiz} value={value} onChange={change} disabled={finished} />
+          )}
+        </div>
+
+        {finished && result.explanation && <p className="pqz__explain">{result.explanation}</p>}
       </div>
 
       {!finished ? (
-        <button
-          className="pqz__cta"
-          disabled={busy || !isAnswered(quiz, value) || wrong}
-          onClick={() => void submit()}
-        >
+        <button className="pqz__cta" disabled={busy || !isAnswered(quiz, value) || wrong} onClick={() => void submit()}>
           {busy ? <Spinner size={18} stroke={2} /> : t("study.submitShort")}
         </button>
       ) : (

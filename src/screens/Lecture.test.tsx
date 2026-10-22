@@ -3,7 +3,17 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-const { lecture, lecturePlay, lectureVideo, progress, completeLecture, checkpointInteraction, recordActivity, summary, series } = vi.hoisted(() => ({
+const {
+  lecture,
+  lecturePlay,
+  lectureVideo,
+  progress,
+  completeLecture,
+  checkpointInteraction,
+  recordActivity,
+  summary,
+  series,
+} = vi.hoisted(() => ({
   series: vi.fn(),
   lecture: vi.fn(),
   lecturePlay: vi.fn(),
@@ -15,7 +25,16 @@ const { lecture, lecturePlay, lectureVideo, progress, completeLecture, checkpoin
   summary: vi.fn(),
 }));
 vi.mock("../api/endpoints", () => ({
-  learnApi: { lecture, lecturePlay, lectureVideo, progress, completeLecture, checkpointInteraction, recordActivity, series },
+  learnApi: {
+    lecture,
+    lecturePlay,
+    lectureVideo,
+    progress,
+    completeLecture,
+    checkpointInteraction,
+    recordActivity,
+    series,
+  },
   dashboardApi: { summary },
   aiApi: {},
   quizApi: { attempt: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
@@ -30,7 +49,13 @@ import { I18nProvider } from "../i18n";
 const QUESTION = {
   quiz_id: "q1",
   prompt: "알맞은 것을 고르십시오.",
-  answer: { format: "single_choice", choices: [{ key: "1", text: "덕분에" }, { key: "2", text: "동안" }] },
+  answer: {
+    format: "single_choice",
+    choices: [
+      { key: "1", text: "덕분에" },
+      { key: "2", text: "동안" },
+    ],
+  },
 };
 
 function detail(
@@ -103,7 +128,13 @@ beforeEach(() => {
   lecturePlay.mockResolvedValue({ video: { url: "http://x/v.mp4", duration_seconds: 300, captions_url: null } });
   lectureVideo.mockResolvedValue({ lecture_id: "L1", video_url: "http://x/v.mp4", expires_at: "2026-10-06T12:00:00Z" });
   progress.mockResolvedValue({ position_seconds: 0, max_watched_seconds: 0, completed: false });
-  completeLecture.mockResolvedValue({ lecture_id: "L1", completed: true, already_completed: false, xp_earned: 15, points_earned: 100 });
+  completeLecture.mockResolvedValue({
+    lecture_id: "L1",
+    completed: true,
+    already_completed: false,
+    xp_earned: 15,
+    points_earned: 100,
+  });
   recordActivity.mockResolvedValue({});
   summary.mockResolvedValue({ tracks: [{ track_id: "track_conversation", goal: { achieved: false } }] });
 });
@@ -443,9 +474,7 @@ describe("Lecture player", () => {
     video!.pause = vi.fn();
     video!.play = vi.fn(() => Promise.reject(new DOMException("blocked", "NotAllowedError")));
     fireEvent.loadedMetadata(video!);
-    await waitFor(() =>
-      expect((container.querySelector(".lecp") as HTMLElement).dataset.controls).toBe("shown"),
-    );
+    await waitFor(() => expect((container.querySelector(".lecp") as HTMLElement).dataset.controls).toBe("shown"));
     expect(screen.getByRole("button", { name: "재생" })).toBeInTheDocument();
   });
 
@@ -466,7 +495,11 @@ describe("Lecture player", () => {
     // The signed URL runs out mid-watch: the player asks for a new one and
     // picks up where the learner was, instead of a dead video.
     lecture.mockResolvedValue(detail({ last_position_seconds: 5, completed: false }));
-    lectureVideo.mockResolvedValue({ lecture_id: "L1", video_url: "http://x/fresh.mp4", expires_at: "2026-10-06T12:00:00Z" });
+    lectureVideo.mockResolvedValue({
+      lecture_id: "L1",
+      video_url: "http://x/fresh.mp4",
+      expires_at: "2026-10-06T12:00:00Z",
+    });
     const { container } = renderLecture();
     const video = await loadedVideo(container);
     playTo(video, 42);
@@ -480,7 +513,11 @@ describe("Lecture player", () => {
 
   it("stops asking for fresh URLs when the stream keeps failing", async () => {
     lecture.mockResolvedValue(detail(null));
-    lectureVideo.mockResolvedValue({ lecture_id: "L1", video_url: "http://x/v.mp4", expires_at: "2026-10-06T12:00:00Z" });
+    lectureVideo.mockResolvedValue({
+      lecture_id: "L1",
+      video_url: "http://x/v.mp4",
+      expires_at: "2026-10-06T12:00:00Z",
+    });
     const { container } = renderLecture();
     const video = await loadedVideo(container);
     for (let i = 0; i < 6; i++) fireEvent.error(video);

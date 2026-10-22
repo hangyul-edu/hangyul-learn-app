@@ -39,7 +39,9 @@ function Origin({ name }: { name: string }) {
     <>
       <div>ORIGIN[{name}]</div>
       {/* exactly how Home.tsx / Personalized.tsx open it */}
-      <button onClick={() => nav("/recommend/settings", { state: settingsOrigin(name === "home" ? "/home" : "/recommend") })}>
+      <button
+        onClick={() => nav("/recommend/settings", { state: settingsOrigin(name === "home" ? "/home" : "/recommend") })}
+      >
         open-settings
       </button>
     </>
@@ -54,9 +56,33 @@ function renderFlow(origin: "home" | "recommend") {
   const path = origin === "home" ? "/home" : "/recommend";
   const router = createMemoryRouter(
     [
-      { path, element: <><Origin name={origin} /><StackProbe /></> },
-      { path: "/recommend/settings", element: <><PersonalizedSettings /><StackProbe /></> },
-      { path: "/recommend/settings/:category", element: <><TrackSettings /><StackProbe /></> },
+      {
+        path,
+        element: (
+          <>
+            <Origin name={origin} />
+            <StackProbe />
+          </>
+        ),
+      },
+      {
+        path: "/recommend/settings",
+        element: (
+          <>
+            <PersonalizedSettings />
+            <StackProbe />
+          </>
+        ),
+      },
+      {
+        path: "/recommend/settings/:category",
+        element: (
+          <>
+            <TrackSettings />
+            <StackProbe />
+          </>
+        ),
+      },
     ],
     { initialEntries: [path] },
   );
@@ -128,9 +154,33 @@ describe("Practice Settings back — opened cold (no origin)", () => {
   it("a child opened directly replaces itself with the list, which then leaves settings", async () => {
     const router = createMemoryRouter(
       [
-        { path: "/home", element: <><div>ORIGIN[home]</div><StackProbe /></> },
-        { path: "/recommend/settings", element: <><PersonalizedSettings /><StackProbe /></> },
-        { path: "/recommend/settings/:category", element: <><TrackSettings /><StackProbe /></> },
+        {
+          path: "/home",
+          element: (
+            <>
+              <div>ORIGIN[home]</div>
+              <StackProbe />
+            </>
+          ),
+        },
+        {
+          path: "/recommend/settings",
+          element: (
+            <>
+              <PersonalizedSettings />
+              <StackProbe />
+            </>
+          ),
+        },
+        {
+          path: "/recommend/settings/:category",
+          element: (
+            <>
+              <TrackSettings />
+              <StackProbe />
+            </>
+          ),
+        },
       ],
       { initialEntries: ["/recommend/settings/conversation"] },
     );

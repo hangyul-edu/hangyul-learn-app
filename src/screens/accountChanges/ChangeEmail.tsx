@@ -127,7 +127,9 @@ export function ChangeEmail() {
           <AcctHeader title={t("accountChanges.emailTitle")} onBack={() => nav(-1)} />
 
           {/* Email */}
-          <div className="acct__label" id="echg-email-label">{t("accountChanges.emailLabel")}</div>
+          <div className="acct__label" id="echg-email-label">
+            {t("accountChanges.emailLabel")}
+          </div>
           <div className="pchg__row">
             <input
               className="echg__field"
@@ -168,37 +170,51 @@ export function ChangeEmail() {
               requested. `vid` is set from the server's verification_id inside
               the success path, so a failed request leaves this hidden and no
               timer running; re-requesting replaces expires_at and restarts it. */}
-          {vid && (<>
-          <div className="acct__label" id="echg-code-label">{t("findEmail.codeLabel")}</div>
-          <div className="pchg__row">
-            <div className="pchg__code-wrap">
-              <input
-                className="echg__field echg__field--code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder={t("findEmail.codePlaceholder")}
-                aria-labelledby="echg-code-label"
-                value={code}
-                maxLength={6}
-                disabled={!vid || verified}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
-              {countdown && <CodeTimer remaining={remaining} label={countdown} />}
-            </div>
-            <button
-              type="button"
-              className={`echg__action ${verified ? "is-done" : ""}`}
-              onClick={confirm}
-              disabled={verified ? true : !codeReady || confirming}
-              aria-label={t(verified ? "accountChanges.verifiedDoneA11y" : "findEmail.checkCodeA11y")}
-            >
-              {confirming ? <Spinner size={18} stroke={2} /> : verified ? t("findEmail.verified") : t("findEmail.check")}
-            </button>
-          </div>
-          <p className={`echg__msg ${verified ? "is-ok" : expired ? "is-err" : ""}`} role="status" aria-live="polite">
-            {verified ? t("accountChanges.verifiedPeriod") : expired ? t("accountChanges.codeExpired") : ""}
-          </p>
-          </>)}
+          {vid && (
+            <>
+              <div className="acct__label" id="echg-code-label">
+                {t("findEmail.codeLabel")}
+              </div>
+              <div className="pchg__row">
+                <div className="pchg__code-wrap">
+                  <input
+                    className="echg__field echg__field--code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder={t("findEmail.codePlaceholder")}
+                    aria-labelledby="echg-code-label"
+                    value={code}
+                    maxLength={6}
+                    disabled={!vid || verified}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  />
+                  {countdown && <CodeTimer remaining={remaining} label={countdown} />}
+                </div>
+                <button
+                  type="button"
+                  className={`echg__action ${verified ? "is-done" : ""}`}
+                  onClick={confirm}
+                  disabled={verified ? true : !codeReady || confirming}
+                  aria-label={t(verified ? "accountChanges.verifiedDoneA11y" : "findEmail.checkCodeA11y")}
+                >
+                  {confirming ? (
+                    <Spinner size={18} stroke={2} />
+                  ) : verified ? (
+                    t("findEmail.verified")
+                  ) : (
+                    t("findEmail.check")
+                  )}
+                </button>
+              </div>
+              <p
+                className={`echg__msg ${verified ? "is-ok" : expired ? "is-err" : ""}`}
+                role="status"
+                aria-live="polite"
+              >
+                {verified ? t("accountChanges.verifiedPeriod") : expired ? t("accountChanges.codeExpired") : ""}
+              </p>
+            </>
+          )}
 
           <div className="pchg__spacer" />
 

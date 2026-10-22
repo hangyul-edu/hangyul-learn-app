@@ -220,44 +220,44 @@ export function SpeakingCard({
       {/* Held to the screen over a lecture, this middle part scrolls when a
           long sentence and its romanization outgrow the card. */}
       <div className="lspk__scroll">
-      <div className="lspk__glyph">
-        {outcome === "prompt" ? (
-          <button
-            className={`lspk__speaker ${recorder.recording ? "is-listening" : ""}`}
-            onClick={() => void playModel()}
-            aria-label={t("courses.listenA11y")}
-          >
-            <img src={icSpeaker} alt="" aria-hidden="true" width={25} height={17.76} />
-          </button>
-        ) : outcome === "correct" ? (
-          <span className="badge-check lspk__badge" aria-hidden="true" />
-        ) : (
-          <img className="lspk__badge" src={icAlert} alt="" aria-hidden="true" width={36} height={36} />
-        )}
-      </div>
+        <div className="lspk__glyph">
+          {outcome === "prompt" ? (
+            <button
+              className={`lspk__speaker ${recorder.recording ? "is-listening" : ""}`}
+              onClick={() => void playModel()}
+              aria-label={t("courses.listenA11y")}
+            >
+              <img src={icSpeaker} alt="" aria-hidden="true" width={25} height={17.76} />
+            </button>
+          ) : outcome === "correct" ? (
+            <span className="badge-check lspk__badge" aria-hidden="true" />
+          ) : (
+            <img className="lspk__badge" src={icAlert} alt="" aria-hidden="true" width={36} height={36} />
+          )}
+        </div>
 
-      <div className="lspk__sentence-row">
-        {prev ? (
-          <button className="lspk__arrow lspk__arrow--prev" onClick={prev} aria-label={t("courses.prevSentence")}>
-            <img src={icChevron} alt="" aria-hidden="true" />
-          </button>
-        ) : (
-          <span className="lspk__arrow" aria-hidden="true" />
-        )}
-        <p className={`lspk__korean lspk__korean--${koreanSize(sentence.korean)}`} lang="ko">
-          {sentence.korean}
-        </p>
-        {next ? (
-          <button className="lspk__arrow" onClick={next} aria-label={t("courses.nextSentence")}>
-            <img src={icChevron} alt="" aria-hidden="true" />
-          </button>
-        ) : (
-          <span className="lspk__arrow" aria-hidden="true" />
-        )}
-      </div>
-      {sentence.romanization && <p className="lspk__roman">[{sentence.romanization}]</p>}
-      <p className="lspk__trans">{sentence.translation}</p>
-      {outcome === "wrong" && unrelated && <p className="lspk__note">{t("courses.speakUnrelated")}</p>}
+        <div className="lspk__sentence-row">
+          {prev ? (
+            <button className="lspk__arrow lspk__arrow--prev" onClick={prev} aria-label={t("courses.prevSentence")}>
+              <img src={icChevron} alt="" aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="lspk__arrow" aria-hidden="true" />
+          )}
+          <p className={`lspk__korean lspk__korean--${koreanSize(sentence.korean)}`} lang="ko">
+            {sentence.korean}
+          </p>
+          {next ? (
+            <button className="lspk__arrow" onClick={next} aria-label={t("courses.nextSentence")}>
+              <img src={icChevron} alt="" aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="lspk__arrow" aria-hidden="true" />
+          )}
+        </div>
+        {sentence.romanization && <p className="lspk__roman">[{sentence.romanization}]</p>}
+        <p className="lspk__trans">{sentence.translation}</p>
+        {outcome === "wrong" && unrelated && <p className="lspk__note">{t("courses.speakUnrelated")}</p>}
       </div>
 
       {outcome !== "prompt" && (
@@ -278,7 +278,9 @@ export function SpeakingCard({
       {micBlocked && (
         <div className="overlay overlay--center lspk__mic" role="presentation">
           <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="lspk-mic-title">
-            <div className="dialog__title" id="lspk-mic-title">{t("courses.micTitle")}</div>
+            <div className="dialog__title" id="lspk-mic-title">
+              {t("courses.micTitle")}
+            </div>
             <div className="dialog__text">{t("courses.micText")}</div>
             <div className="dialog__actions">
               <Button variant="ghost" block onClick={onMicDeclined}>

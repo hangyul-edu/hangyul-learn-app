@@ -16,7 +16,11 @@ function Where() {
 /** Open `path` behind the guard and report where the member ends up. */
 function landOn(path: string, me: Partial<Me>): string {
   auth.me = { nickname: null, onboarding_completed: false, ...me };
-  const page = <RequireAuth><Where /></RequireAuth>;
+  const page = (
+    <RequireAuth>
+      <Where />
+    </RequireAuth>
+  );
   const { unmount } = render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -44,15 +48,16 @@ describe("RequireAuth — social signup order", () => {
   );
 
   it("moves on to the terms once the phone is verified", () => {
-    expect(landOn("/setup/phone", { terms_agreement_pending: true, phone_verification_pending: false }))
-      .toBe("/signup/terms");
-    expect(landOn("/home", { terms_agreement_pending: true, phone_verification_pending: false }))
-      .toBe("/signup/terms");
+    expect(landOn("/setup/phone", { terms_agreement_pending: true, phone_verification_pending: false })).toBe(
+      "/signup/terms",
+    );
+    expect(landOn("/home", { terms_agreement_pending: true, phone_verification_pending: false })).toBe("/signup/terms");
   });
 
   it("sends an existing account that agreed long ago but has no phone straight to the phone step", () => {
-    expect(landOn("/home", { terms_agreement_pending: false, phone_verification_pending: true, nickname: "me" }))
-      .toBe("/setup/phone");
+    expect(landOn("/home", { terms_agreement_pending: false, phone_verification_pending: true, nickname: "me" })).toBe(
+      "/setup/phone",
+    );
   });
 });
 
@@ -78,7 +83,14 @@ describe("RequireAuth — launch check without an answer", () => {
         <I18nProvider language="ko">
           <MemoryRouter initialEntries={["/home"]}>
             <Routes>
-              <Route path="/home" element={<RequireAuth><Where /></RequireAuth>} />
+              <Route
+                path="/home"
+                element={
+                  <RequireAuth>
+                    <Where />
+                  </RequireAuth>
+                }
+              />
             </Routes>
           </MemoryRouter>
         </I18nProvider>,

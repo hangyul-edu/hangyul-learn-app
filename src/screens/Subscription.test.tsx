@@ -74,12 +74,12 @@ describe("Subscription — my plan", () => {
   it.each(["trial", "trial_ending", "active", "payment_pending", "payment_failed", "grace_period"])(
     "offers 해지하기 for a %s subscription",
     async (status) => {
-    // Regression: `trial_ending` (a trial in its last 72h) hid the button, so a
-    // member could not cancel right before the first charge — and so did the
-    // renewal-retry states, which the server cancels from just as well.
-    mine.mockResolvedValue(sub(status));
-    renderPage();
-    expect(await screen.findByRole("button", { name: "해지하기" })).toBeInTheDocument();
+      // Regression: `trial_ending` (a trial in its last 72h) hid the button, so a
+      // member could not cancel right before the first charge — and so did the
+      // renewal-retry states, which the server cancels from just as well.
+      mine.mockResolvedValue(sub(status));
+      renderPage();
+      expect(await screen.findByRole("button", { name: "해지하기" })).toBeInTheDocument();
     },
   );
 

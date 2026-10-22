@@ -357,7 +357,21 @@ export function useTopikSession() {
       300,
     );
     return () => clearTimeout(timer);
-  }, [items, idx, drafts, correctSet, attempted, points, typeCode, section, goalCurrent, goalTarget, additionalCount, retrying, study]);
+  }, [
+    items,
+    idx,
+    drafts,
+    correctSet,
+    attempted,
+    points,
+    typeCode,
+    section,
+    goalCurrent,
+    goalTarget,
+    additionalCount,
+    retrying,
+    study,
+  ]);
 
   // A question on screen counts as study: displaying it records today's
   // learning activity (streak + learning day + the sun), once per local day and
@@ -374,14 +388,23 @@ export function useTopikSession() {
     return JSON.stringify(value) !== JSON.stringify(submittedValue);
   }, [value, submittedValue]);
   const canSubmit =
-    !!cur && phase !== "submitting" && phase !== "correct" && phase !== "revealed" && canSubmitTopik(cur, value) && answerChanged;
+    !!cur &&
+    phase !== "submitting" &&
+    phase !== "correct" &&
+    phase !== "revealed" &&
+    canSubmitTopik(cur, value) &&
+    answerChanged;
 
   // One graded answer on an adaptive activity. A closed activity (다시 풀기)
   // is practice: checked against the revealed key here, nothing recorded.
   async function studyAttempt(q: StudyQuiz, submitted: AnswerValue, clientRequestId: string) {
     if (closed.has(q.quiz_id)) {
       return {
-        res: { attempt_id: `${q.activity_id}:practice`, correct: submitted.choiceKey === revealedChoiceKey(q.reveal), status: "graded" },
+        res: {
+          attempt_id: `${q.activity_id}:practice`,
+          correct: submitted.choiceKey === revealedChoiceKey(q.reveal),
+          status: "graded",
+        },
         closedNow: false,
         practice: true,
       };
@@ -392,7 +415,10 @@ export function useTopikSession() {
     });
     if (r.reveal) {
       const reveal = r.reveal;
-      setItems((list) => list?.map((it) => (isStudyItem(it) && it.activity_id === q.activity_id ? { ...it, reveal } : it)) ?? list);
+      setItems(
+        (list) =>
+          list?.map((it) => (isStudyItem(it) && it.activity_id === q.activity_id ? { ...it, reveal } : it)) ?? list,
+      );
     }
     const closedNow = isClosedStatus(r.activity_status);
     if (closedNow) setClosed((c) => withKey(c, q.quiz_id));

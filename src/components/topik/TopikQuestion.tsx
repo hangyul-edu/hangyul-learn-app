@@ -39,7 +39,14 @@ export function TopikQuestion({
       {quiz.prompt_translation && <p className="tq__instruction-sub">{quiz.prompt_translation}</p>}
 
       {kind === "reading_multiple_choice" && (
-        <MultipleChoice quiz={quiz} value={value} onChange={onChange} disabled={disabled} copy={copy} optionResult={optionResult} />
+        <MultipleChoice
+          quiz={quiz}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          copy={copy}
+          optionResult={optionResult}
+        />
       )}
       {kind === "listening_multiple_choice" && (
         <MultipleChoice

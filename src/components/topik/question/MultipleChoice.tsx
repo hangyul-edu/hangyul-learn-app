@@ -26,9 +26,7 @@ export function MultipleChoice({
       ) : (
         quiz.material.html && <Passage html={quiz.material.html} />
       )}
-      {quiz.material.image_url && (
-        <img className="tq__image" src={quiz.material.image_url} alt="" />
-      )}
+      {quiz.material.image_url && <img className="tq__image" src={quiz.material.image_url} alt="" />}
       <div className="tq-choices" role="radiogroup" aria-label={quiz.prompt}>
         {quiz.answer.choices.map((c) => {
           const selected = value.choiceKey === c.key;
@@ -45,11 +43,7 @@ export function MultipleChoice({
           // correct / coral wrong / orange in-progress); a screen-reader label
           // states it too, so colour is never the only signal.
           const marked = isCorrect || isWrong || isSelected;
-          const stateLabel = isCorrect
-            ? (copy?.correct ?? "")
-            : isWrong
-              ? (copy?.incorrect ?? "")
-              : "";
+          const stateLabel = isCorrect ? (copy?.correct ?? "") : isWrong ? (copy?.incorrect ?? "") : "";
           return (
             <button
               key={c.key}

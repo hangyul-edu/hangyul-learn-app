@@ -35,14 +35,7 @@ function ScoreRing({ percent }: { percent: number }) {
   const radius = 26;
   const circumference = 2 * Math.PI * radius;
   return (
-    <svg
-      className="sess__pron-ring"
-      width="63"
-      height="63"
-      viewBox="0 0 66 66"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg className="sess__pron-ring" width="63" height="63" viewBox="0 0 66 66" aria-hidden="true" focusable="false">
       <circle cx="33" cy="33" r={radius} fill="none" stroke="#ecedf0" strokeWidth="7" />
       <circle
         cx="33"
@@ -56,15 +49,7 @@ function ScoreRing({ percent }: { percent: number }) {
         strokeDashoffset={circumference * (1 - percent / 100)}
         transform="rotate(-90 33 33)"
       />
-      <text
-        x="33"
-        y="34"
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="15"
-        fontWeight="800"
-        fill="#262c31"
-      >
+      <text x="33" y="34" textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="800" fill="#262c31">
         {percent}%
       </text>
     </svg>

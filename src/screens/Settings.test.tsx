@@ -64,7 +64,11 @@ describe("Notification Settings (알림 설정)", () => {
 
   it("does not flash default values before the settings load", async () => {
     let resolve!: (v: unknown) => void;
-    api.settings.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.settings.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderSettings();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     resolve(settings());
@@ -96,7 +100,9 @@ describe("Notification Settings (알림 설정)", () => {
     expect(service).toHaveAttribute("aria-checked", "true");
     await userEvent.click(service);
     // Reverts to the server value and surfaces the error.
-    await waitFor(() => expect(screen.getByRole("switch", { name: "서비스 알림" })).toHaveAttribute("aria-checked", "true"));
+    await waitFor(() =>
+      expect(screen.getByRole("switch", { name: "서비스 알림" })).toHaveAttribute("aria-checked", "true"),
+    );
     expect(await screen.findByText("설정을 변경하지 못했어요.")).toBeInTheDocument();
   });
 
@@ -111,7 +117,11 @@ describe("Notification Settings (알림 설정)", () => {
 
   it("ignores rapid repeat taps on the same switch (one request)", async () => {
     let resolve!: () => void;
-    api.updateSettings.mockReturnValue(new Promise((r) => { resolve = () => r(settings({ service_notifications: false })); }));
+    api.updateSettings.mockReturnValue(
+      new Promise((r) => {
+        resolve = () => r(settings({ service_notifications: false }));
+      }),
+    );
     renderSettings();
     const service = await screen.findByRole("switch", { name: "서비스 알림" });
     await userEvent.click(service);
@@ -125,7 +135,11 @@ describe("Notification Settings (알림 설정)", () => {
     // Each save PUTs the whole object: a second one in flight could land
     // first and be overwritten by the first's stale copy of it.
     let resolve!: () => void;
-    api.updateSettings.mockReturnValueOnce(new Promise((r) => { resolve = () => r(settings({ service_notifications: false })); }));
+    api.updateSettings.mockReturnValueOnce(
+      new Promise((r) => {
+        resolve = () => r(settings({ service_notifications: false }));
+      }),
+    );
     renderSettings();
     const service = await screen.findByRole("switch", { name: "서비스 알림" });
     const marketing = screen.getByRole("switch", { name: "광고성 알림" });

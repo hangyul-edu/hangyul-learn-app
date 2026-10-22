@@ -9,15 +9,24 @@ function list(): HTMLElement {
   for (let i = 0; i < 3; i++) {
     const row = document.createElement("li");
     row.getBoundingClientRect = () =>
-      ({ top: i * 50, bottom: i * 50 + 50, height: 50, left: 0, right: 100, width: 100, x: 0, y: i * 50, toJSON() {} }) as DOMRect;
+      ({
+        top: i * 50,
+        bottom: i * 50 + 50,
+        height: 50,
+        left: 0,
+        right: 100,
+        width: 100,
+        x: 0,
+        y: i * 50,
+        toJSON() {},
+      }) as DOMRect;
     el.appendChild(row);
   }
   document.body.appendChild(el);
   return el;
 }
 
-const press = (clientY: number) =>
-  ({ button: 0, clientY, preventDefault() {} }) as unknown as ReactPointerEvent;
+const press = (clientY: number) => ({ button: 0, clientY, preventDefault() {} }) as unknown as ReactPointerEvent;
 const move = (clientY: number) => window.dispatchEvent(new MouseEvent("pointermove", { clientY }));
 const fire = (type: string) => window.dispatchEvent(new Event(type));
 

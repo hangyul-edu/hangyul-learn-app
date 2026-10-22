@@ -79,8 +79,12 @@ export function WithdrawPasswordModal({
         aria-labelledby="wdp-title"
         aria-describedby="wdp-desc"
       >
-        <h2 className="wd__title" id="wdp-title">{t("withdrawPassword.title")}</h2>
-        <p className="wd__guide" id="wdp-desc">{t("withdrawPassword.guide")}</p>
+        <h2 className="wd__title" id="wdp-title">
+          {t("withdrawPassword.title")}
+        </h2>
+        <p className="wd__guide" id="wdp-desc">
+          {t("withdrawPassword.guide")}
+        </p>
 
         <input
           ref={inputRef}
@@ -104,13 +108,20 @@ export function WithdrawPasswordModal({
             if (e.key === "Enter") submit();
           }}
         />
-        <p className="wdp__err" role="alert" aria-live="assertive">{shownError ?? ""}</p>
+        <p className="wdp__err" role="alert" aria-live="assertive">
+          {shownError ?? ""}
+        </p>
 
         <div className="wd__actions">
           <button className="wd__btn wd__btn--cancel" onClick={onCancel} disabled={loading}>
             {t("common.cancel")}
           </button>
-          <button className="wd__btn wd__btn--go" onClick={submit} disabled={loading} aria-label={t("withdraw.confirmA11y")}>
+          <button
+            className="wd__btn wd__btn--go"
+            onClick={submit}
+            disabled={loading}
+            aria-label={t("withdraw.confirmA11y")}
+          >
             {loading ? <Spinner size={22} stroke={2.5} /> : t("withdraw.confirm")}
           </button>
         </div>

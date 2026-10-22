@@ -60,7 +60,6 @@ export function Signup() {
     if (emailV.requested || emailV.verified) emailV.reset();
   }
 
-
   function requestPhone() {
     if (!phone.ok) {
       setErrors((x) => ({ ...x, phone: phoneMessage(country, phone.problem) }));
@@ -120,7 +119,6 @@ export function Signup() {
       setBusy(false);
     }
   }
-
 
   return (
     <div className="screen signup">
@@ -188,13 +186,22 @@ export function Signup() {
                 disabled={phoneV.sending || phoneV.cooldown > 0 || phoneV.verified}
                 aria-label={t("signup.phoneRequestA11y")}
               >
-                {phoneV.verified ? t("findEmail.verified") : phoneV.cooldown > 0 ? `${phoneV.cooldown}s` : t("findEmail.verify")}
+                {phoneV.verified
+                  ? t("findEmail.verified")
+                  : phoneV.cooldown > 0
+                    ? `${phoneV.cooldown}s`
+                    : t("findEmail.verify")}
               </button>
             </div>
             {errors.phone && <p className="signup__err">{errors.phone}</p>}
           </div>
 
-          <CodeField id="su-phone-code" verification={phoneV} label={t("signup.phoneCodeLabel")} confirmLabel={t("signup.phoneCodeA11y")} />
+          <CodeField
+            id="su-phone-code"
+            verification={phoneV}
+            label={t("signup.phoneCodeLabel")}
+            confirmLabel={t("signup.phoneCodeA11y")}
+          />
 
           {/* Email */}
           <div className="signup__field">
@@ -227,13 +234,22 @@ export function Signup() {
                 disabled={emailV.sending || emailV.cooldown > 0 || emailV.verified}
                 aria-label={t("signup.emailRequestA11y")}
               >
-                {emailV.verified ? t("findEmail.verified") : emailV.cooldown > 0 ? `${emailV.cooldown}s` : t("findEmail.verify")}
+                {emailV.verified
+                  ? t("findEmail.verified")
+                  : emailV.cooldown > 0
+                    ? `${emailV.cooldown}s`
+                    : t("findEmail.verify")}
               </button>
             </div>
             {errors.email && <p className="signup__err">{errors.email}</p>}
           </div>
 
-          <CodeField id="su-email-code" verification={emailV} label={t("signup.emailCodeLabel")} confirmLabel={t("signup.emailCodeA11y")} />
+          <CodeField
+            id="su-email-code"
+            verification={emailV}
+            label={t("signup.emailCodeLabel")}
+            confirmLabel={t("signup.emailCodeA11y")}
+          />
 
           {/* Password */}
           <div className="signup__field">
@@ -320,7 +336,13 @@ export function Signup() {
             {errors.agree && <p className="signup__err">{errors.agree}</p>}
           </div>
 
-          <button className="signup__submit" type="button" onClick={submitSignup} disabled={busy} aria-label={t("signup.submit")}>
+          <button
+            className="signup__submit"
+            type="button"
+            onClick={submitSignup}
+            disabled={busy}
+            aria-label={t("signup.submit")}
+          >
             {busy ? <Spinner size={20} stroke={2.5} /> : t("signup.submit")}
           </button>
         </div>

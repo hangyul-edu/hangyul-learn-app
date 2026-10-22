@@ -35,7 +35,11 @@ import { LIVE_QUERY_KEYS, RealtimeSync } from "./RealtimeSync";
 
 const emit = (event: RealtimeEvent) => act(() => instances[instances.length - 1].opts.onEvent(event));
 const status = (s: RealtimeStatus) => act(() => instances[instances.length - 1].opts.onStatus?.(s));
-const ev = (type: string, data: Record<string, unknown> = {}, id: string | null = "1-0"): RealtimeEvent => ({ id, type, data });
+const ev = (type: string, data: Record<string, unknown> = {}, id: string | null = "1-0"): RealtimeEvent => ({
+  id,
+  type,
+  data,
+});
 
 let qc: QueryClient;
 let invalidated: string[];

@@ -35,10 +35,7 @@ describe("bootChannelTalk", () => {
     const ch = (window as unknown as { ChannelIO?: { q?: unknown[][] } }).ChannelIO;
     expect(typeof ch).toBe("function");
     // The boot command is queued (replayed once the remote script loads).
-    expect(ch?.q).toContainEqual([
-      "boot",
-      { pluginKey: "test-plugin-key", hideChannelButtonOnBoot: true },
-    ]);
+    expect(ch?.q).toContainEqual(["boot", { pluginKey: "test-plugin-key", hideChannelButtonOnBoot: true }]);
     expect(document.querySelector('script[src*="ch-plugin-web.js"]')).not.toBeNull();
   });
 

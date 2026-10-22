@@ -132,14 +132,18 @@ export function TrackSettings() {
           {q.isError ? (
             <div className="clset__err clset__err--top">
               <span>{t("trackSettings.loadError")}</span>
-              <button className="clset__retry" onClick={() => q.refetch()}>{t("common.retry")}</button>
+              <button className="clset__retry" onClick={() => q.refetch()}>
+                {t("common.retry")}
+              </button>
             </div>
           ) : (
             <>
               {/* Section 1 — level */}
               <div className="trkset__section">
                 <div className="trkset__sec-head">
-                  <span className="trkset__num" aria-hidden="true">1</span>
+                  <span className="trkset__num" aria-hidden="true">
+                    1
+                  </span>
                   <span className="trkset__sec-label">{t("trackSettings.levelSection")}</span>
                 </div>
                 {loaded ? (
@@ -174,7 +178,9 @@ export function TrackSettings() {
               {/* Section 2 — daily goal */}
               <div className="trkset__section">
                 <div className="trkset__sec-head">
-                  <span className="trkset__num" aria-hidden="true">2</span>
+                  <span className="trkset__num" aria-hidden="true">
+                    2
+                  </span>
                   <span className="trkset__sec-label">{t("trackSettings.goalSection")}</span>
                 </div>
                 {loaded ? (
@@ -248,11 +254,7 @@ export function TrackSettings() {
         }}
       />
 
-      <UnsavedChangesModal
-        open={guard.blocked}
-        onContinue={guard.stay}
-        onLeave={guard.leave}
-      />
+      <UnsavedChangesModal open={guard.blocked} onContinue={guard.stay} onLeave={guard.leave} />
     </div>
   );
 }

@@ -131,10 +131,6 @@ export function AttendanceGate() {
 
   if (!data) return null;
   return (
-    <AttendanceModal
-      pointsAwarded={data.pointsAwarded}
-      streakDays={data.streakDays}
-      onClose={() => setData(null)}
-    />
+    <AttendanceModal pointsAwarded={data.pointsAwarded} streakDays={data.streakDays} onClose={() => setData(null)} />
   );
 }

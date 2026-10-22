@@ -65,7 +65,13 @@ export function SessionConversation() {
             ? null
             : isStudyItem(cur) && s.study
               ? // The grounded tutor: hints while the item is open, explanations after.
-                { contextKind: "study_activity", sessionId: s.study.sessionId, contextId: cur.activity_id, autoExplain: incorrect, bubble: incorrect }
+                {
+                  contextKind: "study_activity",
+                  sessionId: s.study.sessionId,
+                  contextId: cur.activity_id,
+                  autoExplain: incorrect,
+                  bubble: incorrect,
+                }
               : incorrect && result
                 ? { contextKind: "speech_attempt", contextId: result.attempt_id, autoExplain: true, bubble: true }
                 : { contextKind: "sentence", contextId: cur.sentence_id, autoExplain: false, bubble: false }
@@ -87,7 +93,9 @@ export function SessionConversation() {
             bookmark={bookmark}
             revealedText={hintShown ? (s.revealed[cur.sentence_id] ?? "") : ""}
             pronunciation={
-              showPron && result ? { score: result.pronunciation_score, message: pronunciationMessage(result, s.copy) } : null
+              showPron && result
+                ? { score: result.pronunciation_score, message: pronunciationMessage(result, s.copy) }
+                : null
             }
             hint={{
               stage: curStage,
@@ -145,7 +153,12 @@ export function SessionConversation() {
         />
       )}
       {s.completed && !isReview && (
-        <SessionCompleteModal mode="conversation" correctCount={s.correctCount} points={s.points} onConfirm={s.exitSession} />
+        <SessionCompleteModal
+          mode="conversation"
+          correctCount={s.correctCount}
+          points={s.points}
+          onConfirm={s.exitSession}
+        />
       )}
       {/* 1:5529 (KO) / 784:52243 (EN) — leaving with sentences still open. */}
       <ConfirmDialog

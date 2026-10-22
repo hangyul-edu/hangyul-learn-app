@@ -32,7 +32,9 @@ describe("Regular League guide sheet", () => {
     expect(dialog).toHaveClass("lgg");
     expect(document.querySelector(".lgg-overlay")).toBeInTheDocument();
     // Focus moved into the sheet (onto the close button).
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "정규 리그 안내 닫기" })));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "정규 리그 안내 닫기" })),
+    );
   });
 
   it("renders the orange hero (title, left-aligned description, banner)", () => {
@@ -88,9 +90,7 @@ describe("Regular League guide sheet", () => {
     LEAGUE_POINT_RULES.forEach((rule) => {
       const card = within(dialog).getByText(ko(rule.label)).closest(".lgg__pt") as HTMLElement;
       expect(within(card).getByText(rule.points)).toBeInTheDocument();
-      rule.details.forEach((detail) =>
-        expect(within(card).getByText(ko(detail))).toBeInTheDocument(),
-      );
+      rule.details.forEach((detail) => expect(within(card).getByText(ko(detail))).toBeInTheDocument());
       // Card announces the full activity for screen readers.
       expect(card).toHaveAttribute("aria-label", ko(rule.aria));
     });

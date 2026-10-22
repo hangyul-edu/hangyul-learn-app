@@ -44,7 +44,14 @@ function Gauge({ ratio, done }: { ratio: number; done: boolean }) {
           strokeLinecap="round"
         />
         {pct > 0 && (
-          <path d={GAUGE_ARC} fill="none" stroke={arcColor} strokeWidth="7.76103" strokeLinecap="round" strokeDasharray={`${filled} ${GAUGE_LEN}`} />
+          <path
+            d={GAUGE_ARC}
+            fill="none"
+            stroke={arcColor}
+            strokeWidth="7.76103"
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${GAUGE_LEN}`}
+          />
         )}
       </svg>
       <div className="home__gauge-val">
@@ -69,12 +76,7 @@ function Gauge({ ratio, done }: { ratio: number; done: boolean }) {
  *  The pencil and gear are deliberately state-independent: their TAL-001 and
  *  TAL-002 exports are identical, so one asset each is correct. */
 function trackIcon(category: string, selected: boolean) {
-  const src =
-    category === "topik"
-      ? tabIcPencil
-      : selected
-        ? tabIcSpeakingSelected
-        : tabIcSpeakingUnselected;
+  const src = category === "topik" ? tabIcPencil : selected ? tabIcSpeakingSelected : tabIcSpeakingUnselected;
   return <img className="home__tab-ic" src={src} alt="" aria-hidden="true" />;
 }
 
@@ -142,11 +144,7 @@ export function TrackDashboard({
             {trackIcon(tr.category, i === tab)}
           </button>
         ))}
-        <button
-          className="home__tab home__tab--muted"
-          onClick={onSettings}
-          aria-label={t("personalized.settings")}
-        >
+        <button className="home__tab home__tab--muted" onClick={onSettings} aria-label={t("personalized.settings")}>
           <img className="home__tab-ic" src={tabIcGear} alt="" aria-hidden="true" />
         </button>
       </div>

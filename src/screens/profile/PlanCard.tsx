@@ -40,7 +40,9 @@ export function PlanCard() {
       ) : sub.isError ? (
         <div className="more__sub-errrow" role="status">
           <span className="more__sub-empty">{t("more.subLoadError")}</span>
-          <button className="more__sub-retry" onClick={() => sub.refetch()}>{t("common.retry")}</button>
+          <button className="more__sub-retry" onClick={() => sub.refetch()}>
+            {t("common.retry")}
+          </button>
         </div>
       ) : subState === "none" ? (
         <>

@@ -77,9 +77,7 @@ export function CitrusBadge({
   className?: string;
 }) {
   const art = locked ? LOCKED_ART : (TIER_ART[tier as LeagueTier] ?? TIER_ART.green);
-  const a11y = label
-    ? { role: "img" as const, "aria-label": label }
-    : { "aria-hidden": true as const };
+  const a11y = label ? { role: "img" as const, "aria-label": label } : { "aria-hidden": true as const };
   return (
     <span className={`citrus${locked ? " citrus--locked" : ""}${className ? ` ${className}` : ""}`} {...a11y}>
       <img className="citrus__art" src={art} alt="" aria-hidden="true" />

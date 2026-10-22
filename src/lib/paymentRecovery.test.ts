@@ -37,8 +37,9 @@ describe("retryRefusal", () => {
   });
 
   it("covers the method and closed-invoice refusals", () => {
-    expect(retryRefusal(new ApiError(409, "billing.retry_needs_new_method", "x", { reason: "no_payment_method" })))
-      .toEqual({ reason: "no_payment_method", retryAfter: null });
+    expect(
+      retryRefusal(new ApiError(409, "billing.retry_needs_new_method", "x", { reason: "no_payment_method" })),
+    ).toEqual({ reason: "no_payment_method", retryAfter: null });
     expect(retryRefusal(new ApiError(409, "billing.invoice_not_retryable", "x"))).toEqual({
       reason: "closed",
       retryAfter: null,

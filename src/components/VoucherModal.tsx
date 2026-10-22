@@ -75,18 +75,14 @@ export function VoucherModal({
 
   return (
     <div className="overlay overlay--center wd__overlay">
-      <div
-        ref={dialogRef}
-        className="vou"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="vou-title"
-      >
+      <div ref={dialogRef} className="vou" role="dialog" aria-modal="true" aria-labelledby="vou-title">
         <button className="vou__close" onClick={onClose} aria-label={t("voucher.closeA11y")} disabled={loading}>
           <img src={closeIcon} alt="" aria-hidden="true" />
         </button>
 
-        <h2 className="vou__title" id="vou-title">{t("voucher.title")}</h2>
+        <h2 className="vou__title" id="vou-title">
+          {t("voucher.title")}
+        </h2>
         {subtitle && <p className="vou__subtitle">{subtitle}</p>}
 
         <input
@@ -116,7 +112,11 @@ export function VoucherModal({
             if (e.key === "Enter") submit();
           }}
         />
-        {shownError && <p className="vou__err" role="alert" aria-live="assertive">{shownError}</p>}
+        {shownError && (
+          <p className="vou__err" role="alert" aria-live="assertive">
+            {shownError}
+          </p>
+        )}
 
         <div className="wd__panel">
           <ul className="wd__list">

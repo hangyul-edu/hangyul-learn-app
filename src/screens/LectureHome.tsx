@@ -32,7 +32,10 @@ export function LectureHome() {
   // sits in a series, so nothing is left out. The track filter is a
   // server-side query param.
   const track = filter === "all" ? undefined : filter;
-  const catalog = useQuery({ queryKey: [...QUERY_KEYS.courses, filter, language], queryFn: () => learnApi.courses(track, language) });
+  const catalog = useQuery({
+    queryKey: [...QUERY_KEYS.courses, filter, language],
+    queryFn: () => learnApi.courses(track, language),
+  });
   const courses = useMemo(
     () => (catalog.data?.items ?? []).filter((course) => (course.series ?? []).length > 0),
     [catalog.data],
@@ -50,7 +53,9 @@ export function LectureHome() {
           <StreakChip
             className="lechome__streak"
             days={streak}
-            label={streak != null ? t("courses.streakCalendarA11y", { days: streak }) : t("courses.streakCalendarPlainA11y")}
+            label={
+              streak != null ? t("courses.streakCalendarA11y", { days: streak }) : t("courses.streakCalendarPlainA11y")
+            }
           />
         </header>
 
@@ -97,11 +102,7 @@ export function LectureHome() {
         ) : (
           <div className="lechome__sections">
             {courses.map((course) => (
-              <CourseSection
-                key={course.course_id}
-                course={course}
-                isPremium={entitlementKnown ? isPremium : true}
-              />
+              <CourseSection key={course.course_id} course={course} isPremium={entitlementKnown ? isPremium : true} />
             ))}
           </div>
         )}

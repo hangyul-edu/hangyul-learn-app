@@ -32,35 +32,47 @@ vi.mock("../components/SessionChrome", () => ({
 }));
 vi.mock("../components/SessionCompleteModal", () => ({ SessionCompleteModal: () => null }));
 
-const { recSentences, blankAttempt, blankHint, speechAttempt, summary, toastError, toastShow, toastSuccess, study, recordActivity } = vi.hoisted(
-  () => ({
-    recordActivity: vi.fn(),
-    recSentences: vi.fn(),
-    blankAttempt: vi.fn(),
-    blankHint: vi.fn(),
-    speechAttempt: vi.fn(),
-    summary: vi.fn(),
-    toastError: vi.fn(),
-    toastShow: vi.fn(),
-    toastSuccess: vi.fn(),
-    study: {
-      start: vi.fn(),
-      present: vi.fn(),
-      attempt: vi.fn(),
-      voiceAttempt: vi.fn(),
-      hint: vi.fn(),
-      reveal: vi.fn(),
-      customize: vi.fn(),
-      complete: vi.fn(),
-      abandon: vi.fn(),
-    },
-  }),
-);
+const {
+  recSentences,
+  blankAttempt,
+  blankHint,
+  speechAttempt,
+  summary,
+  toastError,
+  toastShow,
+  toastSuccess,
+  study,
+  recordActivity,
+} = vi.hoisted(() => ({
+  recordActivity: vi.fn(),
+  recSentences: vi.fn(),
+  blankAttempt: vi.fn(),
+  blankHint: vi.fn(),
+  speechAttempt: vi.fn(),
+  summary: vi.fn(),
+  toastError: vi.fn(),
+  toastShow: vi.fn(),
+  toastSuccess: vi.fn(),
+  study: {
+    start: vi.fn(),
+    present: vi.fn(),
+    attempt: vi.fn(),
+    voiceAttempt: vi.fn(),
+    hint: vi.fn(),
+    reveal: vi.fn(),
+    customize: vi.fn(),
+    complete: vi.fn(),
+    abandon: vi.fn(),
+  },
+}));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: toastError, success: toastSuccess, show: toastShow }) }));
 
 const PREMIUM = { tier: "premium", is_premium: true, expires_at: null } as const;
 const FREE = { tier: "free", is_premium: false, expires_at: null } as const;
-let mockMe: { app_language: string; membership?: typeof PREMIUM | typeof FREE } = { app_language: "ko", membership: PREMIUM };
+let mockMe: { app_language: string; membership?: typeof PREMIUM | typeof FREE } = {
+  app_language: "ko",
+  membership: PREMIUM,
+};
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: mockMe }), useAuthOptional: () => ({ me: mockMe }) }));
 
 vi.mock("../api/endpoints", () => ({
@@ -78,7 +90,9 @@ vi.mock("../api/endpoints", () => ({
   studyApi: study,
   // The live microphone path is off in these tests: takes are recorded and uploaded.
   speechApi: {
-    availability: vi.fn().mockResolvedValue({ realtime_available: false, livekit_configured: false, agent_online: false }),
+    availability: vi
+      .fn()
+      .mockResolvedValue({ realtime_available: false, livekit_configured: false, agent_online: false }),
     openSession: vi.fn(),
     endSession: vi.fn().mockResolvedValue(undefined),
     transcripts: vi.fn(),
@@ -125,7 +139,8 @@ function renderScreen() {
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -258,9 +273,7 @@ describe("SessionConversation — fill-in-the-blank", () => {
     await userEvent.click(screen.getByRole("button", { name: /힌트보기/ }));
     await waitFor(() => expect(blankHint).toHaveBeenCalledWith(SENTENCE.sentence_id, 0));
     // The revealed char shows in the blank — and only that char.
-    await waitFor(() =>
-      expect(container.querySelector(".sess__blank")?.textContent).toBe("지"),
-    );
+    await waitFor(() => expect(container.querySelector(".sess__blank")?.textContent).toBe("지"));
   });
 
   it("two-step reveal: 힌트보기 shows one char then becomes 정답보기; 정답보기 reveals the full answer and hides the chip", async () => {
@@ -569,8 +582,7 @@ describe("SessionConversation — voice incorrect state", () => {
   });
 
   it("renders long feedback in full without dropping text", async () => {
-    const long =
-      "발음 피드백이 매우 길어질 수 있으며 " + "여러 줄로 자연스럽게 줄바꿈되어야 합니다 ".repeat(4);
+    const long = "발음 피드백이 매우 길어질 수 있으며 " + "여러 줄로 자연스럽게 줄바꿈되어야 합니다 ".repeat(4);
     recSentences.mockResolvedValue({ items: [NON_BLANK] });
     speechAttempt.mockResolvedValue({ ...SPEECH_WRONG, tips: [long] });
     renderScreen();
@@ -761,7 +773,13 @@ describe("SessionConversation — adaptive session", () => {
     study.attempt
       .mockResolvedValueOnce(studyResult({}))
       .mockResolvedValueOnce(
-        studyResult({ attempt_no: 2, activity_status: "completed", attempts_left: 0, reveal: REVEAL, evidence_policy: "retry" }),
+        studyResult({
+          attempt_no: 2,
+          activity_status: "completed",
+          attempts_left: 0,
+          reveal: REVEAL,
+          evidence_policy: "retry",
+        }),
       );
     renderScreen();
     await screen.findByText(/덕분에 잘/);
@@ -806,7 +824,9 @@ describe("SessionConversation — adaptive session", () => {
   });
 
   it("the prompt panel customizes the rest of the session instead of regenerating it", async () => {
-    const replaced = activity("act_3", { content: { ...activity("act_3").content, display_text: "커피 ___ 주세요.", translation: "Coffee, please." } });
+    const replaced = activity("act_3", {
+      content: { ...activity("act_3").content, display_text: "커피 ___ 주세요.", translation: "Coffee, please." },
+    });
     study.customize.mockResolvedValue({
       customization_id: "cz_1",
       status: "applied",
@@ -878,13 +898,22 @@ describe("SessionConversation — adaptive session", () => {
     renderScreen();
     await screen.findByText(/덕분에 잘/);
     const ctx = JSON.parse(screen.getByTestId("ask-context").textContent!);
-    expect(ctx).toMatchObject({ contextKind: "study_activity", sessionId: "ss_1", contextId: "act_1", autoExplain: false });
+    expect(ctx).toMatchObject({
+      contextKind: "study_activity",
+      sessionId: "ss_1",
+      contextId: "act_1",
+      autoExplain: false,
+    });
   });
 
   it("a refresh resumes the same server session and keeps progress from the server", async () => {
     study.start.mockResolvedValue(
       sessionWith([
-        activity("act_1", { status: "completed", attempts: [{ attempt_no: 1, correct: true, graded_at: "" }], reveal: REVEAL }),
+        activity("act_1", {
+          status: "completed",
+          attempts: [{ attempt_no: 1, correct: true, graded_at: "" }],
+          reveal: REVEAL,
+        }),
         activity("act_2", { content: { ...activity("act_2").content, display_text: "내일 ___ 만나요." } }),
       ]),
     );

@@ -49,7 +49,9 @@ export function SubscriptionPurchase() {
 
       <div className={`subp__body${p.eligible ? " subp__body--trial" : ""}`}>
         {p.status === "loading" ? (
-          <div className="subp__loading" aria-busy="true">{t("purchase.loading")}</div>
+          <div className="subp__loading" aria-busy="true">
+            {t("purchase.loading")}
+          </div>
         ) : p.status === "failed" ? (
           <div className="subp__error">
             <p>{t("purchase.loadError")}</p>
@@ -87,19 +89,11 @@ export function SubscriptionPurchase() {
             )}
 
             <button className="subp__cta" onClick={p.start} disabled={ctaDisabled} aria-label={ctaLabel}>
-              {p.submitting ? (
-                <Spinner size={22} />
-              ) : (
-                <T k={ctaKey} vars={vars} strongClass="subp__cta-hl" />
-              )}
+              {p.submitting ? <Spinner size={22} /> : <T k={ctaKey} vars={vars} strongClass="subp__cta-hl" />}
             </button>
 
             <p className="subp__cancel">{t("purchase.cancelAnytime")}</p>
-            <p className="subp__note">
-              {p.eligible
-                ? t("purchase.trialNote", vars)
-                : t("purchase.paidNote")}
-            </p>
+            <p className="subp__note">{p.eligible ? t("purchase.trialNote", vars) : t("purchase.paidNote")}</p>
             <button className="subp__refund" onClick={() => nav("/policy/refund")}>
               {t("purchase.refundPolicy")}
             </button>

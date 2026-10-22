@@ -14,12 +14,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  detectLanguage,
-  loadStoredLanguage,
-  saveStoredLanguage,
-  type AppLanguage,
-} from "../lib/language";
+import { detectLanguage, loadStoredLanguage, saveStoredLanguage, type AppLanguage } from "../lib/language";
 import { parts, plain, translate, type TranslationKey } from "./translate";
 import { setCurrentLanguage } from "./current";
 import type { MessageVars } from "./types";
@@ -66,15 +61,9 @@ export function I18nProvider({
     setCurrentLanguage(language);
   }, [language]);
 
-  const t = useCallback(
-    (key: TranslationKey, vars?: MessageVars) => plain(translate(language, key, vars)),
-    [language],
-  );
+  const t = useCallback((key: TranslationKey, vars?: MessageVars) => plain(translate(language, key, vars)), [language]);
 
-  const value = useMemo<I18nCtx>(
-    () => ({ language, setLanguage, t }),
-    [language, setLanguage, t],
-  );
+  const value = useMemo<I18nCtx>(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

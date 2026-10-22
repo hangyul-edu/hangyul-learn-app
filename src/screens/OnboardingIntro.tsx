@@ -43,12 +43,7 @@ export function OnboardingIntro({ onStart }: { onStart: () => void }) {
       </p>
 
       <span className="onbi__shadow" aria-hidden="true" />
-      <img
-        className="onbi__art"
-        src={introArt}
-        role="img"
-        aria-label={t("onboarding.introArtA11y")}
-      />
+      <img className="onbi__art" src={introArt} role="img" aria-label={t("onboarding.introArtA11y")} />
 
       <p className="onbi__msg">
         {t("onboarding.introLine3")}

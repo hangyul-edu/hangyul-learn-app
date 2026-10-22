@@ -71,7 +71,9 @@ export function ChangePassword() {
 
           <h1 className="setupp__title">{t("accountChanges.passwordTitle")}</h1>
 
-          <label className="setupp__label" htmlFor="pwch-cur">{t("accountChanges.currentPassword")}</label>
+          <label className="setupp__label" htmlFor="pwch-cur">
+            {t("accountChanges.currentPassword")}
+          </label>
           <input
             id="pwch-cur"
             className="pwch__field"
@@ -84,7 +86,9 @@ export function ChangePassword() {
             onChange={(e) => setCur(e.target.value)}
           />
 
-          <label className="setupp__label" htmlFor="pwch-new">{t("accountChanges.newPassword")}</label>
+          <label className="setupp__label" htmlFor="pwch-new">
+            {t("accountChanges.newPassword")}
+          </label>
           <input
             id="pwch-new"
             className="pwch__field"
@@ -97,7 +101,9 @@ export function ChangePassword() {
             onChange={(e) => setPw(e.target.value)}
           />
 
-          <label className="setupp__label" htmlFor="pwch-confirm">{t("accountChanges.confirmPassword")}</label>
+          <label className="setupp__label" htmlFor="pwch-confirm">
+            {t("accountChanges.confirmPassword")}
+          </label>
           <input
             id="pwch-confirm"
             className="pwch__field"
@@ -110,7 +116,9 @@ export function ChangePassword() {
             onChange={(e) => setPw2(e.target.value)}
           />
 
-          <p className="pwch__msg" role="status" aria-live="polite">{msg}</p>
+          <p className="pwch__msg" role="status" aria-live="polite">
+            {msg}
+          </p>
 
           <div className="setupp__spacer" />
 
@@ -129,4 +137,3 @@ export function ChangePassword() {
     </div>
   );
 }
-

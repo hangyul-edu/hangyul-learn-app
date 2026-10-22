@@ -80,7 +80,8 @@ function renderReview() {
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -108,10 +109,7 @@ describe("SessionConversation — saved-sentence review mode", () => {
     await userEvent.click(screen.getByRole("button", { name: /키보드 모드/ }));
     await userEvent.type(screen.getByLabelText("빈칸에 들어갈 말"), "지내고{Enter}");
 
-    expect(blankAttempt).toHaveBeenCalledWith(
-      "sen_thanks_01",
-      expect.objectContaining({ source: "review" }),
-    );
+    expect(blankAttempt).toHaveBeenCalledWith("sen_thanks_01", expect.objectContaining({ source: "review" }));
     // Two-button review sheet; no next / session summary.
     expect(await screen.findByRole("button", { name: "완료" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다시 시작" })).toBeInTheDocument();

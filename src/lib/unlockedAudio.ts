@@ -15,7 +15,8 @@
 function silentWav(): string {
   const bytes = new Uint8Array(46);
   const view = new DataView(bytes.buffer);
-  const ascii = (offset: number, text: string) => [...text].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+  const ascii = (offset: number, text: string) =>
+    [...text].forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
   ascii(0, "RIFF");
   view.setUint32(4, 38, true);
   ascii(8, "WAVE");

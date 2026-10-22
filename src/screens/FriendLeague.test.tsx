@@ -66,7 +66,8 @@ function renderFriend() {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -270,7 +271,11 @@ describe("Friend League screen", () => {
 
   it("does not flash the empty state while loading", async () => {
     let resolve!: (v: RankingResponse) => void;
-    api.friendRankings.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.friendRankings.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderFriend();
     expect(screen.queryByText("아직 친구 리그에 참가한 친구가 없어요")).not.toBeInTheDocument();
     resolve(full);

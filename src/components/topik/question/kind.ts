@@ -46,9 +46,7 @@ export function canSubmitTopik(quiz: Quiz, v: AnswerValue): boolean {
   }
   if (kind === "writing_fill_blanks") {
     const blanks = v.blanks ?? [];
-    return Array.from({ length: blankCount(quiz) }).every(
-      (_, i) => (blanks[i] ?? "").trim().length > 0,
-    );
+    return Array.from({ length: blankCount(quiz) }).every((_, i) => (blanks[i] ?? "").trim().length > 0);
   }
   if (kind === "writing_data_response" || kind === "writing_opinion_essay") {
     const count = countTopikChars(v.text ?? "");

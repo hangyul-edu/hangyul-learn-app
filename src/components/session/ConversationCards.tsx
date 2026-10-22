@@ -44,13 +44,7 @@ export type VoiceControl = {
  *
  * The mic stays visible (sharp behind the intermediate sheet, blurred behind
  * the final one) but disabled — an answered item is never evaluated twice. */
-export function SolvedSentenceCard({
-  sentence,
-  bookmark,
-}: {
-  sentence: Sentence;
-  bookmark: Bookmark;
-}) {
+export function SolvedSentenceCard({ sentence, bookmark }: { sentence: Sentence; bookmark: Bookmark }) {
   const { t } = useTranslation();
   return (
     <>
@@ -65,11 +59,7 @@ export function SolvedSentenceCard({
           <SaveBookmarkButton
             saved={bookmark.saved}
             onToggle={bookmark.onToggle}
-            label={t(
-              bookmark.saved
-                ? "sessionConversation.bookmarkUnsave"
-                : "sessionConversation.bookmarkSave",
-            )}
+            label={t(bookmark.saved ? "sessionConversation.bookmarkUnsave" : "sessionConversation.bookmarkSave")}
           />
         </div>
         <div
@@ -170,11 +160,7 @@ export function AnswerSentenceCard({
             only) the pronunciation feedback panel. */}
         {incorrect && <hr className="sess__divider" />}
         {pronunciation && (
-          <PronunciationPanel
-            score={pronunciation.score}
-            message={pronunciation.message}
-            copy={copy}
-          />
+          <PronunciationPanel score={pronunciation.score} message={pronunciation.message} copy={copy} />
         )}
 
         <div className="sess__card-actions">
@@ -209,11 +195,7 @@ export function AnswerSentenceCard({
       {!typingIntoBlank && (
         <div className="sess__mic-wrap">
           {voice.recording ? (
-            <button
-              className="sess__mic is-rec"
-              onClick={voice.onStop}
-              aria-label={copy.stopRecordA11y}
-            >
+            <button className="sess__mic is-rec" onClick={voice.onStop} aria-label={copy.stopRecordA11y}>
               ■
             </button>
           ) : (

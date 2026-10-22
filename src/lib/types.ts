@@ -5,13 +5,7 @@ import type { ImageCrop } from "./imageCrop";
  *  has not yet accepted the signup agreements (the social signup's terms step).
  *  `phone_verification`: an older social account with no phone number, which
  *  verifies one by SMS next (the number sets the billing currency). */
-export type NextStep =
-  | "terms_agreement"
-  | "phone_verification"
-  | "profile_registration"
-  | "onboarding"
-  | "home"
-  | null;
+export type NextStep = "terms_agreement" | "phone_verification" | "profile_registration" | "onboarding" | "home" | null;
 export interface Membership {
   tier: "free" | "trial" | "premium";
   is_premium: boolean;
@@ -742,11 +736,7 @@ export interface FriendRequestsResponse {
 }
 
 /** The caller's relationship to a discovered user — drives the row CTA. */
-export type FriendRelationship =
-  | "none"
-  | "friends"
-  | "request_sent"
-  | "request_received";
+export type FriendRelationship = "none" | "friends" | "request_sent" | "request_received";
 
 /** A safe, discovery-time view of a user (phone search / recommendation / invite). */
 export interface RecommendedUser {
@@ -887,12 +877,7 @@ export interface MySubscription {
 }
 /** POST /subscriptions/cancel `reason` — the survey's choices, as the server
  *  names them. Free text for "other" goes in `reason_text`. */
-export type CancellationReason =
-  | "too_expensive"
-  | "low_usage"
-  | "missing_features"
-  | "using_other_service"
-  | "other";
+export type CancellationReason = "too_expensive" | "low_usage" | "missing_features" | "using_other_service" | "other";
 
 /* ---- Settings ---- */
 export interface CategoryPref {
@@ -1094,7 +1079,15 @@ export interface StudyAttemptResult {
 }
 export interface StudyCustomization {
   customization_id: string;
-  status: "applied" | "needs_clarification" | "rejected" | "conflicted" | "cancelled" | "undone" | "processing" | string;
+  status:
+    | "applied"
+    | "needs_clarification"
+    | "rejected"
+    | "conflicted"
+    | "cancelled"
+    | "undone"
+    | "processing"
+    | string;
   operation: string | null;
   interpreter_route: string | null;
   fallback_step: string | null;

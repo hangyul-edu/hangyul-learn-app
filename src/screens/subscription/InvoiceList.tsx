@@ -39,7 +39,11 @@ export function InvoiceList() {
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
   const rows = useMemo(
-    () => uniqueBy((inv.data?.pages ?? []).flatMap((page) => page.invoices ?? []), (it) => it.invoice_id),
+    () =>
+      uniqueBy(
+        (inv.data?.pages ?? []).flatMap((page) => page.invoices ?? []),
+        (it) => it.invoice_id,
+      ),
     [inv.data],
   );
 
@@ -47,7 +51,11 @@ export function InvoiceList() {
   const sentinel = useRef<HTMLDivElement>(null);
   useLoadMoreSentinel(
     sentinel,
-    { enabled: !!inv.hasNextPage && !inv.isFetchingNextPage, onHit: () => void inv.fetchNextPage(), rootMargin: "240px" },
+    {
+      enabled: !!inv.hasNextPage && !inv.isFetchingNextPage,
+      onHit: () => void inv.fetchNextPage(),
+      rootMargin: "240px",
+    },
     [inv.hasNextPage, inv.isFetchingNextPage],
   );
 
@@ -60,7 +68,9 @@ export function InvoiceList() {
       ) : inv.isError && rows.length === 0 ? (
         <div className="subm__err">
           <span>{t("subscription.billingLoadError")}</span>
-          <button className="subm__retry" onClick={() => inv.refetch()}>{t("common.retry")}</button>
+          <button className="subm__retry" onClick={() => inv.refetch()}>
+            {t("common.retry")}
+          </button>
         </div>
       ) : rows.length === 0 ? (
         <p className="subm__empty-pay">{t("subscription.noBilling")}</p>
@@ -80,32 +90,34 @@ export function InvoiceList() {
               const statusKey = invoiceStatusKey(r.status);
               const amount = formatMoney(r.total.amount_cents, r.total.currency);
               return (
-              <li
-                key={r.invoice_id}
-                className="subm__prow"
-                aria-label={t("subscription.invoiceA11y", {
-                  date: longDate(r.paid_at ?? r.period_start),
-                  plan: r.plan_name,
-                  from: longDate(r.period_start),
-                  to: longDate(r.period_end),
-                  amount: statusKey ? `${amount}, ${t(statusKey)}` : amount,
-                })}
-              >
-                {/* 624:9876 — date + description are one group 19 apart; the
+                <li
+                  key={r.invoice_id}
+                  className="subm__prow"
+                  aria-label={t("subscription.invoiceA11y", {
+                    date: longDate(r.paid_at ?? r.period_start),
+                    plan: r.plan_name,
+                    from: longDate(r.period_start),
+                    to: longDate(r.period_end),
+                    amount: statusKey ? `${amount}, ${t(statusKey)}` : amount,
+                  })}
+                >
+                  {/* 624:9876 — date + description are one group 19 apart; the
                     amount trails it by 66, not flushed to the right edge. */}
-                <div className="subm__pmain">
-                  <span className="subm__pdate">{formatYmd(r.paid_at ?? r.period_start, "/", { shortYear: true })}</span>
-                  <div className="subm__pdesc">
-                    <div className="subm__pname">{r.plan_name}</div>
-                    <div className="subm__pperiod">
-                      {formatYmd(r.period_start, "/")}
-                      <br />- {formatYmd(r.period_end, "/")}
+                  <div className="subm__pmain">
+                    <span className="subm__pdate">
+                      {formatYmd(r.paid_at ?? r.period_start, "/", { shortYear: true })}
+                    </span>
+                    <div className="subm__pdesc">
+                      <div className="subm__pname">{r.plan_name}</div>
+                      <div className="subm__pperiod">
+                        {formatYmd(r.period_start, "/")}
+                        <br />- {formatYmd(r.period_end, "/")}
+                      </div>
+                      {statusKey && <div className="subm__pperiod subm__pstatus">{t(statusKey)}</div>}
                     </div>
-                    {statusKey && <div className="subm__pperiod subm__pstatus">{t(statusKey)}</div>}
                   </div>
-                </div>
-                <span className="subm__pamt">{amount}</span>
-              </li>
+                  <span className="subm__pamt">{amount}</span>
+                </li>
               );
             })}
           </ul>
@@ -114,7 +126,9 @@ export function InvoiceList() {
             {inv.isFetchingNextPage ? (
               <Spinner size={22} stroke={2.5} />
             ) : inv.isFetchNextPageError ? (
-              <button className="subm__retry" onClick={() => inv.fetchNextPage()}>{t("subscription.loadMore")}</button>
+              <button className="subm__retry" onClick={() => inv.fetchNextPage()}>
+                {t("subscription.loadMore")}
+              </button>
             ) : null}
           </div>
         </>

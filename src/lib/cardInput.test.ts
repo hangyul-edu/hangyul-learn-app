@@ -92,7 +92,9 @@ describe("validateInternationalCard", () => {
 
   it("reports each field's problem", () => {
     expect(validateInternationalCard({ ...ok, cardNumber: "" }, false, now)).toEqual({ cardNumber: "required" });
-    expect(validateInternationalCard({ ...ok, cardNumber: "4242424242424241" }, false, now)).toEqual({ cardNumber: "invalid" });
+    expect(validateInternationalCard({ ...ok, cardNumber: "4242424242424241" }, false, now)).toEqual({
+      cardNumber: "invalid",
+    });
     expect(validateInternationalCard({ ...ok, expiry: "08/26" }, false, now)).toEqual({ expiry: "expired" });
     expect(validateInternationalCard({ ...ok, expiry: "7" }, false, now)).toEqual({ expiry: "invalid" });
     expect(validateInternationalCard({ ...ok, currency: "" }, false, now)).toEqual({ currency: "required" });

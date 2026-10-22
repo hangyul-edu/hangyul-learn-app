@@ -19,5 +19,9 @@ export function SeasonTimer({ endsAt }: { endsAt: string }) {
     return () => clearInterval(id);
   }, []);
   const left = countdown(endsAt, now);
-  return <p className="lg__timer">{left ? t("league.timeLeft", { time: t("league.countdown", left) }) : t("league.endingSoon")}</p>;
+  return (
+    <p className="lg__timer">
+      {left ? t("league.timeLeft", { time: t("league.countdown", left) }) : t("league.endingSoon")}
+    </p>
+  );
 }

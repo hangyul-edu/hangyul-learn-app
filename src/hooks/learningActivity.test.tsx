@@ -9,9 +9,7 @@ vi.mock("../api/endpoints", () => ({ learnApi: { recordActivity } }));
 import { useRecordDisplayedItem } from "./learningActivity";
 
 function wrapper(qc: QueryClient) {
-  return ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  );
+  return ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
 }
 
 type Props = { id: string | null | undefined; kind?: "conversation" | "topik" };

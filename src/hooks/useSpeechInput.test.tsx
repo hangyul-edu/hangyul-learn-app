@@ -63,9 +63,21 @@ function message(body: Record<string, unknown>): Uint8Array {
 
 function transcriptMessage(id: string | null, text: string, extra: Record<string, unknown> = {}): Uint8Array {
   return message({
-    type: "transcript", utterance_id: `u-${id ?? "x"}`, transcript_id: id, seq: 1, delivered: id !== null, text,
-    status: "ok", error: null, provider: "whisper_local", model: "large-v3-turbo", confidence: 0.9,
-    latency_ms: 1300, audio_duration_ms: 1800, speech_ms: 900, ...extra,
+    type: "transcript",
+    utterance_id: `u-${id ?? "x"}`,
+    transcript_id: id,
+    seq: 1,
+    delivered: id !== null,
+    text,
+    status: "ok",
+    error: null,
+    provider: "whisper_local",
+    model: "large-v3-turbo",
+    confidence: 0.9,
+    latency_ms: 1300,
+    audio_duration_ms: 1800,
+    speech_ms: 900,
+    ...extra,
   });
 }
 
@@ -143,7 +155,14 @@ describe("useSpeechInput — live path", () => {
     act(() => result.current.stop());
     await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
     expect(onSpoken).toHaveBeenCalledWith({
-      transcript: { transcriptIds: ["trn_1"], text: "안녕하세요", status: "ok", latencyMs: 1300, provider: "whisper_local", model: "large-v3-turbo" },
+      transcript: {
+        transcriptIds: ["trn_1"],
+        text: "안녕하세요",
+        status: "ok",
+        latencyMs: 1300,
+        provider: "whisper_local",
+        model: "large-v3-turbo",
+      },
     });
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
     expect(result.current.recording).toBe(false);
@@ -326,7 +345,11 @@ describe("useSpeechInput — live path", () => {
 
 describe("useSpeechInput — recorded fallback", () => {
   it("records with MediaRecorder when the live path is off", async () => {
-    speechApi.availability.mockResolvedValue({ realtime_available: false, livekit_configured: false, agent_online: false });
+    speechApi.availability.mockResolvedValue({
+      realtime_available: false,
+      livekit_configured: false,
+      agent_online: false,
+    });
     const { result, onSpoken } = setup();
     await act(async () => {
       await result.current.start();

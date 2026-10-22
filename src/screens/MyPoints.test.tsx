@@ -46,7 +46,8 @@ function renderPoints(uiLanguage: "ko" | "en" = mockLang) {
       <QueryClientProvider client={qc}>
         <MyPoints />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -127,7 +128,11 @@ describe("My Points screen", () => {
 
   it("does not flash 0 p while the total is loading", async () => {
     let resolve!: (v: { user_id: string; season_points: number }) => void;
-    api.points.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.points.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderPoints();
     expect(screen.queryByText("리그 포인트")).not.toBeInTheDocument();
     expect(screen.queryByText("0")).not.toBeInTheDocument();
@@ -178,7 +183,9 @@ describe("My Points screen", () => {
       observe() {}
       unobserve() {}
       disconnect() {}
-      takeRecords() { return []; }
+      takeRecords() {
+        return [];
+      }
     } as unknown as typeof IntersectionObserver;
 
     api.pointsHistory.mockReset();

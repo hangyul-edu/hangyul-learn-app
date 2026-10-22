@@ -64,11 +64,7 @@ export function characterArtSrc(variant: AvatarKey) {
  * instead, which is up to ~2px from the ink centre (the champion's character
  * sits 4.7px below the circle's centre there).
  */
-export function characterArtStyle(
-  variant: AvatarKey,
-  frame = 80,
-  placement: "ink" | "leg010" = "ink",
-): CSSProperties {
+export function characterArtStyle(variant: AvatarKey, frame = 80, placement: "ink" | "leg010" = "ink"): CSSProperties {
   const m = CHAR_META[variant];
   const k = frame / 80;
   const [dx, dy] =

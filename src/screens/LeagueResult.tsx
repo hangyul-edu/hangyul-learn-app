@@ -33,10 +33,7 @@ function ResultBadge({ tier }: { tier: string }) {
 
 /* ------------------------------- copy ----------------------------------- */
 /** Outcome copy. `t` is passed since this runs outside the component. */
-function resultCopy(
-  result: LeagueResultSummary,
-  t: Translate,
-): { title: string; desc: string } {
+function resultCopy(result: LeagueResultSummary, t: Translate): { title: string; desc: string } {
   const outcome: LeagueResultOutcome = result.outcome;
   // The server's `resulting_tier_label` is always English ("Lime League"), so
   // the label is composed in the app language like every other league screen;

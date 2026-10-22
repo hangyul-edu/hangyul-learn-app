@@ -195,7 +195,9 @@ export function InternationalCardSheet({
       // Under the field when it is on screen; otherwise (currency, or a birth
       // date this currency doesn't ask for) as the form-level message.
       const onScreen =
-        mapped.field === "cardNumber" || mapped.field === "expiry" || (mapped.field === "birthDate" && requiresBirthDate);
+        mapped.field === "cardNumber" ||
+        mapped.field === "expiry" ||
+        (mapped.field === "birthDate" && requiresBirthDate);
       if (mapped.field && onScreen) setFieldErrors({ [mapped.field]: mapped.message });
       else setFormError(mapped.message);
       setCleared(true);
@@ -217,7 +219,9 @@ export function InternationalCardSheet({
     content = (
       <div className="pm-intl__state">
         <p>{t("paymentMethods.intl.optionsError")}</p>
-        <Button variant="secondary" block onClick={() => optionsQ.refetch()}>{t("common.retry")}</Button>
+        <Button variant="secondary" block onClick={() => optionsQ.refetch()}>
+          {t("common.retry")}
+        </Button>
       </div>
     );
   } else if (showUnavailable) {
@@ -229,7 +233,9 @@ export function InternationalCardSheet({
             ? t("paymentMethods.intl.requiredUnavailable", { currency: currencyLabel(required, t) })
             : t("paymentMethods.intl.unavailableText")}
         </p>
-        <Button variant="secondary" block onClick={close}>{t("common.confirm")}</Button>
+        <Button variant="secondary" block onClick={close}>
+          {t("common.confirm")}
+        </Button>
       </div>
     );
   } else {
@@ -238,7 +244,9 @@ export function InternationalCardSheet({
         <p className="pm-intl__intro">{t("paymentMethods.intl.intro")}</p>
 
         <div className="field">
-          <span className="field__label" id="pm-intl-currency">{t("paymentMethods.intl.currencyLabel")}</span>
+          <span className="field__label" id="pm-intl-currency">
+            {t("paymentMethods.intl.currencyLabel")}
+          </span>
           <div className="chiprow" role="radiogroup" aria-labelledby="pm-intl-currency">
             {offered.map((o) => (
               <button
@@ -259,9 +267,7 @@ export function InternationalCardSheet({
           ) : currency ? (
             <span className="field__hint">
               {t("paymentMethods.intl.currencyHint", { currency: currencyLabel(currency, t) })}
-              {required && (
-                <> {t("paymentMethods.intl.currencyRequired", { currency: currencyLabel(currency, t) })}</>
-              )}
+              {required && <> {t("paymentMethods.intl.currencyRequired", { currency: currencyLabel(currency, t) })}</>}
             </span>
           ) : null}
         </div>
@@ -366,7 +372,9 @@ export function InternationalCardSheet({
           <span>{t("paymentMethods.intl.consent")}</span>
         </label>
         {consentError && (
-          <span className="field__error" id="pm-intl-consent-error">⚠ {consentError}</span>
+          <span className="field__error" id="pm-intl-consent-error">
+            ⚠ {consentError}
+          </span>
         )}
 
         <Button type="submit" block loading={submitting} disabled={submitting}>

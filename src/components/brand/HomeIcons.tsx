@@ -21,16 +21,7 @@ import topNavChevronGoldArt from "../../assets/brand/ic-12-chevron-gold.svg";
  * by `.home__bell-dot` at the same place (cx 22, cy 3, r 2, Brand color 1).
  */
 export function BellIcon({ size = 24 }: { size?: number }) {
-  return (
-    <img
-      src={bellArt}
-      alt=""
-      aria-hidden="true"
-      width={size}
-      height={size}
-      className="home-ic"
-    />
-  );
+  return <img src={bellArt} alt="" aria-hidden="true" width={size} height={size} className="home-ic" />;
 }
 
 /**
@@ -107,7 +98,10 @@ export function NavHome({ active }: { active: boolean }) {
       <g transform="translate(2.9 2.576)">
         <path
           d="M6.43333 16.7474V12.7474C6.43333 12.1952 6.88105 11.7474 7.43333 11.7474H10.7667C11.319 11.7474 11.7667 12.1952 11.7667 12.7474V16.7474C11.7667 17.2997 12.2144 17.7474 12.7667 17.7474H16.1C16.6523 17.7474 17.1 17.2997 17.1 16.7474V8.475C17.1 8.19356 16.9814 7.92516 16.7733 7.73566L9.77333 1.36066C9.39171 1.01311 8.80829 1.01311 8.42667 1.36066L1.42667 7.73566C1.21859 7.92516 1.1 8.19356 1.1 8.475V16.7474C1.1 17.2997 1.54772 17.7474 2.1 17.7474H5.43333C5.98562 17.7474 6.43333 17.2997 6.43333 16.7474Z"
-          stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
         />
       </g>
     </svg>
@@ -120,11 +114,30 @@ export function NavLecture({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <g transform="translate(2.459 2.9)">
-        <rect x="1.1" y="1.1" width="16.8817" height="16" rx="3" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" />
+        <rect
+          x="1.1"
+          y="1.1"
+          width="16.8817"
+          height="16"
+          rx="3"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
+        />
         <path d="M1.1 6.00714H17.9816" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" />
-        <path d="M7.27135 1.9498C7.09105 1.36966 6.46206 0.996457 5.86647 1.11623C5.27088 1.236 4.93423 1.80338 5.11453 2.38352L6.19294 2.16666L7.27135 1.9498ZM6.23997 6.00463C6.42028 6.58477 7.04927 6.95797 7.64486 6.8382C8.24045 6.71843 8.5771 6.15105 8.39679 5.57091L7.31838 5.78777L6.23997 6.00463ZM6.19294 2.16666L5.11453 2.38352L6.23997 6.00463L7.31838 5.78777L8.39679 5.57091L7.27135 1.9498L6.19294 2.16666Z" fill={c} />
-        <path d="M12.8416 1.9498C12.6613 1.36966 12.0323 0.996457 11.4368 1.11623C10.8412 1.236 10.5045 1.80338 10.6848 2.38352L11.7632 2.16666L12.8416 1.9498ZM11.8103 6.00463C11.9906 6.58477 12.6196 6.95797 13.2151 6.8382C13.8107 6.71843 14.1474 6.15105 13.9671 5.57091L12.8887 5.78777L11.8103 6.00463ZM11.7632 2.16666L10.6848 2.38352L11.8103 6.00463L12.8887 5.78777L13.9671 5.57091L12.8416 1.9498L11.7632 2.16666Z" fill={c} />
-        <path d="M12.0884 10.3547L9.01435 8.49002C8.4812 8.16663 7.79945 8.55046 7.79945 9.17402V12.9033C7.79945 13.5269 8.4812 13.9107 9.01435 13.5873L12.0884 11.7227C12.6019 11.4112 12.6019 10.6661 12.0884 10.3547Z" fill={c} />
+        <path
+          d="M7.27135 1.9498C7.09105 1.36966 6.46206 0.996457 5.86647 1.11623C5.27088 1.236 4.93423 1.80338 5.11453 2.38352L6.19294 2.16666L7.27135 1.9498ZM6.23997 6.00463C6.42028 6.58477 7.04927 6.95797 7.64486 6.8382C8.24045 6.71843 8.5771 6.15105 8.39679 5.57091L7.31838 5.78777L6.23997 6.00463ZM6.19294 2.16666L5.11453 2.38352L6.23997 6.00463L7.31838 5.78777L8.39679 5.57091L7.27135 1.9498L6.19294 2.16666Z"
+          fill={c}
+        />
+        <path
+          d="M12.8416 1.9498C12.6613 1.36966 12.0323 0.996457 11.4368 1.11623C10.8412 1.236 10.5045 1.80338 10.6848 2.38352L11.7632 2.16666L12.8416 1.9498ZM11.8103 6.00463C11.9906 6.58477 12.6196 6.95797 13.2151 6.8382C13.8107 6.71843 14.1474 6.15105 13.9671 5.57091L12.8887 5.78777L11.8103 6.00463ZM11.7632 2.16666L10.6848 2.38352L11.8103 6.00463L12.8887 5.78777L13.9671 5.57091L12.8416 1.9498L11.7632 2.16666Z"
+          fill={c}
+        />
+        <path
+          d="M12.0884 10.3547L9.01435 8.49002C8.4812 8.16663 7.79945 8.55046 7.79945 9.17402V12.9033C7.79945 13.5269 8.4812 13.9107 9.01435 13.5873L12.0884 11.7227C12.6019 11.4112 12.6019 10.6661 12.0884 10.3547Z"
+          fill={c}
+        />
       </g>
     </svg>
   );
@@ -137,8 +150,14 @@ export function NavFlag({ active }: { active: boolean }) {
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <g transform="translate(3.547 2.867)">
         <path d="M1.1 17.1664V2.57816" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" />
-        <path d="M4.47085 1.1C2.38229 1.1 1.3534 2.09134 1.10003 2.58701V12.5343C1.30932 12.0386 2.3492 11.0472 4.83435 11.0472C7.94078 11.0472 8.93593 13.5918 11.7743 13.7901C14.6126 13.9884 15.1451 12.9529 15.806 12.5343V2.1162C15.0432 2.98107 14.1537 4.07422 11.7743 4.07422C8.80001 4.07422 7.08156 1.1 4.47085 1.1Z"
-          stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M4.47085 1.1C2.38229 1.1 1.3534 2.09134 1.10003 2.58701V12.5343C1.30932 12.0386 2.3492 11.0472 4.83435 11.0472C7.94078 11.0472 8.93593 13.5918 11.7743 13.7901C14.6126 13.9884 15.1451 12.9529 15.806 12.5343V2.1162C15.0432 2.98107 14.1537 4.07422 11.7743 4.07422C8.80001 4.07422 7.08156 1.1 4.47085 1.1Z"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </g>
     </svg>
   );
@@ -150,8 +169,24 @@ export function NavMedal({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <g transform="translate(3.9 1.4)">
-        <path d="M4.1 20.1V12.1H12.1V20.1L8.1 18.6L4.1 20.1Z" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="8.1" cy="8.1" r="7" fill="var(--surface)" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" />
+        <path
+          d="M4.1 20.1V12.1H12.1V20.1L8.1 18.6L4.1 20.1Z"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="8.1"
+          cy="8.1"
+          r="7"
+          fill="var(--surface)"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
+        />
         <circle cx="8.1" cy="8.1" r="3" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" />
       </g>
     </svg>
@@ -164,7 +199,16 @@ export function NavMore({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <g transform="translate(1.9 1.9)">
-        <circle cx="10.1" cy="10.1" r="9" stroke={c} strokeWidth="2.2" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+        <circle
+          cx="10.1"
+          cy="10.1"
+          r="9"
+          stroke={c}
+          strokeWidth="2.2"
+          strokeMiterlimit="10"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
         <circle cx="5.86471" cy="10.1" r="1.58824" fill={c} />
         <circle cx="10.1" cy="10.1" r="1.58824" fill={c} />
         <circle cx="14.3353" cy="10.1" r="1.58824" fill={c} />
@@ -172,4 +216,3 @@ export function NavMore({ active }: { active: boolean }) {
     </svg>
   );
 }
-

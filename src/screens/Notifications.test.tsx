@@ -31,10 +31,19 @@ class ControllableIO {
     this.cb = cb;
     ioInstances.push({ cb, els: this.els, self: this as unknown as IntersectionObserver });
   }
-  observe(el: Element) { this.els.push(el); }
-  unobserve(el: Element) { this.els = this.els.filter((e) => e !== el); }
-  disconnect() { ioInstances = ioInstances.filter((i) => i.self !== (this as unknown)); this.els.length = 0; }
-  takeRecords() { return []; }
+  observe(el: Element) {
+    this.els.push(el);
+  }
+  unobserve(el: Element) {
+    this.els = this.els.filter((e) => e !== el);
+  }
+  disconnect() {
+    ioInstances = ioInstances.filter((i) => i.self !== (this as unknown));
+    this.els.length = 0;
+  }
+  takeRecords() {
+    return [];
+  }
 }
 globalThis.IntersectionObserver = ControllableIO as unknown as typeof IntersectionObserver;
 function fireScroll() {
@@ -68,7 +77,11 @@ function notif(over: Partial<NotificationItem> = {}): NotificationItem {
 
 /** Server returns a `sections` envelope; group items into one section for tests. */
 function page(items: NotificationItem[], next: string | null = null) {
-  return { sections: [{ key: "today", label: "Today", items }], unread_count: items.filter((i) => !i.read).length, next_cursor: next };
+  return {
+    sections: [{ key: "today", label: "Today", items }],
+    unread_count: items.filter((i) => !i.read).length,
+    next_cursor: next,
+  };
 }
 
 function LocationProbe() {
@@ -90,7 +103,8 @@ function renderScreen() {
           </ToastProvider>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -115,14 +129,10 @@ describe("Notifications screen", () => {
     renderScreen();
     await screen.findByText("제목");
     await userEvent.click(screen.getByRole("tab", { name: "학습 알림 보기" }));
-    await waitFor(() =>
-      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ group: "learning" })),
-    );
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ group: "learning" })));
     // 전체 sends no group filter.
     await userEvent.click(screen.getByRole("tab", { name: "전체 알림 보기" }));
-    await waitFor(() =>
-      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ group: undefined })),
-    );
+    await waitFor(() => expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ group: undefined })));
   });
 
   it("groups notifications by local date (오늘 / 어제)", async () => {
@@ -185,7 +195,8 @@ describe("Notifications screen", () => {
             </MemoryRouter>
           </QueryClientProvider>
         </StrictMode>
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     const card = (await screen.findByText("긴급 소식")).closest(".ntf__card") as HTMLElement;
     expect(card.className).toContain("is-unread"); // still highlighted after mount→unmount→mount
     // Give the (cancelled) fake-unmount timer a tick; it must have been cleared.
@@ -206,7 +217,14 @@ describe("Notifications screen", () => {
 
   it("a friend-request notification opens the Received Requests tab, naming its request", async () => {
     api.list.mockResolvedValue(
-      page([notif({ notification_id: "f1", group: "social", title: "Hana님이 친구 요청을 보냈어요", deep_link: "/social?tab=received&request=freq_9" })]),
+      page([
+        notif({
+          notification_id: "f1",
+          group: "social",
+          title: "Hana님이 친구 요청을 보냈어요",
+          deep_link: "/social?tab=received&request=freq_9",
+        }),
+      ]),
     );
     renderScreen();
     const card = (await screen.findByText("Hana님이 친구 요청을 보냈어요")).closest(".ntf__card") as HTMLElement;
@@ -217,9 +235,20 @@ describe("Notifications screen", () => {
   });
 
   it("a friend-accepted notification opens the friend screens", async () => {
-    api.list.mockResolvedValue(page([notif({ notification_id: "f2", group: "social", title: "Hana님이 친구 요청을 수락했어요", deep_link: "/social" })]));
+    api.list.mockResolvedValue(
+      page([
+        notif({
+          notification_id: "f2",
+          group: "social",
+          title: "Hana님이 친구 요청을 수락했어요",
+          deep_link: "/social",
+        }),
+      ]),
+    );
     renderScreen();
-    await userEvent.click((await screen.findByText("Hana님이 친구 요청을 수락했어요")).closest(".ntf__card") as HTMLElement);
+    await userEvent.click(
+      (await screen.findByText("Hana님이 친구 요청을 수락했어요")).closest(".ntf__card") as HTMLElement,
+    );
     expect(await screen.findByTestId("route")).toHaveTextContent("/social");
   });
 
@@ -241,7 +270,11 @@ describe("Notifications screen", () => {
 
   it("does not flash the empty state before the first fetch resolves", async () => {
     let resolve!: (v: unknown) => void;
-    api.list.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.list.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderScreen();
     expect(screen.queryByText("아직 새로운 알림이 없어요")).not.toBeInTheDocument();
     resolve(page([]));
@@ -251,7 +284,10 @@ describe("Notifications screen", () => {
   it("stale filter responses never replace the current filter's results", async () => {
     let resolveLearning!: (v: unknown) => void;
     api.list.mockImplementation((p: { group?: string }) => {
-      if (p.group === "learning") return new Promise((r) => { resolveLearning = r; });
+      if (p.group === "learning")
+        return new Promise((r) => {
+          resolveLearning = r;
+        });
       if (p.group === "announcement") return Promise.resolve(page([notif({ title: "공지 항목" })]));
       return Promise.resolve(page([notif({ title: "전체 항목" })]));
     });
@@ -268,8 +304,18 @@ describe("Notifications screen", () => {
 
   it("scroll near the bottom loads the next page, appending + deduping by id", async () => {
     api.list
-      .mockResolvedValueOnce(page([notif({ notification_id: "A", title: "카드 A" }), notif({ notification_id: "B", title: "카드 B" })], "cur1"))
-      .mockResolvedValueOnce(page([notif({ notification_id: "B", title: "카드 B" }), notif({ notification_id: "C", title: "카드 C" })], null));
+      .mockResolvedValueOnce(
+        page(
+          [notif({ notification_id: "A", title: "카드 A" }), notif({ notification_id: "B", title: "카드 B" })],
+          "cur1",
+        ),
+      )
+      .mockResolvedValueOnce(
+        page(
+          [notif({ notification_id: "B", title: "카드 B" }), notif({ notification_id: "C", title: "카드 C" })],
+          null,
+        ),
+      );
     renderScreen();
     await screen.findByText("카드 A");
     expect(api.list).toHaveBeenCalledTimes(1);

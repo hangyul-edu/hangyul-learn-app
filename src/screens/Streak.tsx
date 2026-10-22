@@ -189,18 +189,23 @@ export function Streak() {
               if (isDone) {
                 return (
                   <div key={i} className="strk__cell" role="gridcell">
-                    <div className="strk__done" aria-label={t("streak.dayDoneA11y", { y: view.y, m: view.m, d: c.day })}>
+                    <div
+                      className="strk__done"
+                      aria-label={t("streak.dayDoneA11y", { y: view.y, m: view.m, d: c.day })}
+                    >
                       <span className="strk__done-day">{c.day}</span>
                       <span className="strk__done-label">{t("streak.done")}</span>
                     </div>
                   </div>
                 );
               }
-              const cls =
-                c.weekday === 0 ? "strk__num--sun" : c.weekday === 6 ? "strk__num--sat" : "strk__num--wd";
+              const cls = c.weekday === 0 ? "strk__num--sun" : c.weekday === 6 ? "strk__num--sat" : "strk__num--wd";
               return (
                 <div key={i} className="strk__cell" role="gridcell">
-                  <span className={`strk__num ${cls}`} aria-label={t("streak.dayA11y", { y: view.y, m: view.m, d: c.day })}>
+                  <span
+                    className={`strk__num ${cls}`}
+                    aria-label={t("streak.dayA11y", { y: view.y, m: view.m, d: c.day })}
+                  >
                     {c.day}
                   </span>
                 </div>

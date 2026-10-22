@@ -10,7 +10,11 @@ import icTrash from "../../assets/brand/ic-trash.svg";
 function RemoveButton({ source, onRemove }: { source: Source; onRemove: () => void }) {
   const { t } = useTranslation();
   return (
-    <button className="rev__action" onClick={onRemove} aria-label={t(source === "wrong" ? "saved.removeFromWrong" : "saved.unbookmark")}>
+    <button
+      className="rev__action"
+      onClick={onRemove}
+      aria-label={t(source === "wrong" ? "saved.removeFromWrong" : "saved.unbookmark")}
+    >
       {source === "wrong" ? (
         /* 537:9628's delete control (572:23443) exports as one 12x14 path. */
         <img className="rev__action-ic" src={icTrash} alt="" aria-hidden="true" />

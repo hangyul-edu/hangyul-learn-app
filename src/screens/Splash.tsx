@@ -33,21 +33,21 @@ export function Splash() {
      widths, where the frame has no margin or border to duplicate. */
   return (
     <div className="splash" role="status" aria-label={t("splash.a11y")}>
-        <span className="splash__ring splash__ring--1" aria-hidden="true" />
-        <span className="splash__ring splash__ring--2" aria-hidden="true" />
-        <span className="splash__ring splash__ring--3" aria-hidden="true" />
-        <span className="splash__ring splash__ring--4" aria-hidden="true" />
-        <span className="splash__ring splash__ring--5" aria-hidden="true" />
+      <span className="splash__ring splash__ring--1" aria-hidden="true" />
+      <span className="splash__ring splash__ring--2" aria-hidden="true" />
+      <span className="splash__ring splash__ring--3" aria-hidden="true" />
+      <span className="splash__ring splash__ring--4" aria-hidden="true" />
+      <span className="splash__ring splash__ring--5" aria-hidden="true" />
 
-        <img className="splash__dots" src={dots} alt="" aria-hidden="true" />
+      <img className="splash__dots" src={dots} alt="" aria-hidden="true" />
 
-        <img className="splash__letter splash__letter--g" src={letterG} alt="" aria-hidden="true" />
-        <img className="splash__letter splash__letter--r" src={letterR} alt="" aria-hidden="true" />
-        <img className="splash__letter splash__letter--b" src={letterB} alt="" aria-hidden="true" />
-        <img className="splash__letter splash__letter--o" src={letterO} alt="" aria-hidden="true" />
-        <img className="splash__letter splash__letter--n" src={letterN} alt="" aria-hidden="true" />
+      <img className="splash__letter splash__letter--g" src={letterG} alt="" aria-hidden="true" />
+      <img className="splash__letter splash__letter--r" src={letterR} alt="" aria-hidden="true" />
+      <img className="splash__letter splash__letter--b" src={letterB} alt="" aria-hidden="true" />
+      <img className="splash__letter splash__letter--o" src={letterO} alt="" aria-hidden="true" />
+      <img className="splash__letter splash__letter--n" src={letterN} alt="" aria-hidden="true" />
 
-        <img className="splash__wordmark" src={wordmark} alt="" aria-hidden="true" />
+      <img className="splash__wordmark" src={wordmark} alt="" aria-hidden="true" />
       <p className="splash__tagline">{t("splash.tagline")}</p>
     </div>
   );

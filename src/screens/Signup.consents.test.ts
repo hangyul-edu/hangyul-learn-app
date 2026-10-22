@@ -63,11 +63,7 @@ describe("the consent payload", () => {
 
   it("sends none of the dead `_consent` names", () => {
     const keys = Object.keys(consentPayload({ ...NONE, serviceNotice: true }));
-    for (const dead of [
-      "marketing_consent",
-      "service_notification_consent",
-      "promotional_notification_consent",
-    ]) {
+    for (const dead of ["marketing_consent", "service_notification_consent", "promotional_notification_consent"]) {
       expect(keys).not.toContain(dead);
     }
   });

@@ -60,7 +60,13 @@ describe("InviteLanding", () => {
     // Regression: nothing was invalidated, so Social kept its pre-accept
     // friends / requests (and friend league) until the cache went stale.
     api.resolveInvitation.mockResolvedValue({
-      inviter: { user_id: "u2", nickname: "Beam", profile_image_type: "NONE", relationship: "request_received", request_id: "r1" },
+      inviter: {
+        user_id: "u2",
+        nickname: "Beam",
+        profile_image_type: "NONE",
+        relationship: "request_received",
+        request_id: "r1",
+      },
       is_self: false,
     });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });

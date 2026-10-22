@@ -12,7 +12,8 @@ function setup(mode: "next" | "complete", over = {}) {
   const utils = render(
     <I18nProvider language="ko">
       <CorrectAnswerSheet mode={mode} onRetry={onRetry} onNext={onNext} onComplete={onComplete} {...over} />
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
   return { onRetry, onNext, onComplete, ...utils };
 }
 

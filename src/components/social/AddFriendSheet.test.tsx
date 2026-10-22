@@ -27,12 +27,13 @@ import { I18nProvider } from "../../i18n";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-const rec = (
-  user_id: string,
-  nickname: string,
-  relationship: string,
-  request_id?: string,
-) => ({ user_id, nickname, profile_image_type: "NONE" as const, relationship, request_id });
+const rec = (user_id: string, nickname: string, relationship: string, request_id?: string) => ({
+  user_id,
+  nickname,
+  profile_image_type: "NONE" as const,
+  relationship,
+  request_id,
+});
 
 function wrap(node: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -42,7 +43,8 @@ function wrap(node: ReactNode) {
       <QueryClientProvider client={qc}>
         <ToastProvider>{node}</ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -136,7 +138,11 @@ describe("AddFriendSheet", () => {
 
   it("sends exactly one request and blocks duplicate taps", async () => {
     let resolve!: () => void;
-    api.request.mockReturnValue(new Promise<void>((r) => { resolve = () => r(); }));
+    api.request.mockReturnValue(
+      new Promise<void>((r) => {
+        resolve = () => r();
+      }),
+    );
     api.recommendations.mockResolvedValue({ recommendations: [rec("a", "Ann", "none")] });
     wrap(<AddFriendSheet open onClose={() => {}} />);
 
@@ -166,7 +172,9 @@ describe("AddFriendSheet", () => {
     api.recommendations.mockResolvedValue({ recommendations: [rec("b", "Bob", "request_sent", "req-b")] });
     wrap(<AddFriendSheet open onClose={() => {}} />);
     await userEvent.click(await screen.findByRole("button", { name: "요청 취소" }));
-    await userEvent.click(within(await screen.findByRole("dialog", { name: /Bob님에게/ })).getByRole("button", { name: "돌아가기" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog", { name: /Bob님에게/ })).getByRole("button", { name: "돌아가기" }),
+    );
     await waitFor(() => expect(screen.queryByRole("dialog", { name: /Bob님에게/ })).not.toBeInTheDocument());
     expect(api.cancel).not.toHaveBeenCalled();
   });
@@ -301,7 +309,11 @@ describe("IncomingFriendRequestSheet", () => {
   it("accepts the request (one call) and closes", async () => {
     api.getRequest.mockResolvedValue(request);
     let resolve!: () => void;
-    api.accept.mockReturnValue(new Promise((r) => { resolve = () => r({}); }));
+    api.accept.mockReturnValue(
+      new Promise((r) => {
+        resolve = () => r({});
+      }),
+    );
     const onClose = vi.fn();
     wrap(<IncomingFriendRequestSheet open requestId="r1" onClose={onClose} />);
     const acceptBtn = await screen.findByRole("button", { name: "수락" });

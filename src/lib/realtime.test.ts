@@ -4,9 +4,9 @@ import { SseParser, UserEventStream, isNewerEventId, parseEventId, type Realtime
 describe("SseParser", () => {
   it("parses frames across chunk boundaries, comments, retry and multi-line data", () => {
     const p = new SseParser();
-    expect(p.feed("retry: 3000\n\nevent: hello\ndata: {\"a\":1}\n")).toEqual([{ data: [], retry: 3000 }]);
+    expect(p.feed('retry: 3000\n\nevent: hello\ndata: {"a":1}\n')).toEqual([{ data: [], retry: 3000 }]);
     expect(p.feed("\n: ping\n\nid: 5-1\nevent: x\ndata: line1\ndata: line2\r\n\r\n")).toEqual([
-      { data: ["{\"a\":1}"], event: "hello" },
+      { data: ['{"a":1}'], event: "hello" },
       { data: [], comment: true },
       { data: ["line1", "line2"], id: "5-1", event: "x" },
     ]);
@@ -57,7 +57,8 @@ function fakeFetch(script: Served[]) {
 }
 
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
-const frame = (id: string, type: string, data: object) => `id: ${id}\nevent: ${type}\ndata: ${JSON.stringify({ data })}\n\n`;
+const frame = (id: string, type: string, data: object) =>
+  `id: ${id}\nevent: ${type}\ndata: ${JSON.stringify({ data })}\n\n`;
 
 let stream: UserEventStream | null = null;
 afterEach(() => stream?.stop());
@@ -69,7 +70,7 @@ describe("UserEventStream", () => {
     const { impl, calls } = fakeFetch([
       {
         frames: [
-          "retry: 3000\n\nevent: hello\ndata: {\"resumed\":false}\n\n",
+          'retry: 3000\n\nevent: hello\ndata: {"resumed":false}\n\n',
           frame("1-0", "friend.request.received", { request_id: "r1" }),
           ": ping\n\n",
           frame("1-0", "friend.request.received", { request_id: "r1" }), // a replayed duplicate
@@ -105,7 +106,7 @@ describe("UserEventStream", () => {
   it("reconnects after the server's reconnect event, resuming from the last id", async () => {
     const { impl, calls } = fakeFetch([
       { frames: [frame("7-0", "x", {}), "event: reconnect\ndata: {}\n\n"] },
-      { frames: ["event: hello\ndata: {\"resumed\":true}\n\n"], hold: true },
+      { frames: ['event: hello\ndata: {"resumed":true}\n\n'], hold: true },
     ]);
     const events: RealtimeEvent[] = [];
     stream = new UserEventStream({
@@ -130,7 +131,14 @@ describe("UserEventStream", () => {
       token = "new";
       return token;
     });
-    stream = new UserEventStream({ url: "/s", getToken: () => token, refreshToken, onEvent: () => {}, fetchImpl: impl, minDelayMs: 1 });
+    stream = new UserEventStream({
+      url: "/s",
+      getToken: () => token,
+      refreshToken,
+      onEvent: () => {},
+      fetchImpl: impl,
+      minDelayMs: 1,
+    });
     stream.start();
     await tick(50);
     expect(refreshToken).toHaveBeenCalledTimes(1);

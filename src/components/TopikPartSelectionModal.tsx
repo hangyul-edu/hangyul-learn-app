@@ -76,7 +76,9 @@ export function TopikPartSelectionModal({
         </button>
 
         <p className="tpart__eyebrow">{t("session.partTitle")}</p>
-        <h2 className="tpart__title" id="tpart-title">{t("session.partSubtitle")}</h2>
+        <h2 className="tpart__title" id="tpart-title">
+          {t("session.partSubtitle")}
+        </h2>
 
         <div className="tpart__options" role="radiogroup" aria-labelledby="tpart-title">
           {options.map((o) => {

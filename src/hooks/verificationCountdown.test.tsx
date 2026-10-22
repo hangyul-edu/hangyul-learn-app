@@ -59,10 +59,7 @@ function inSeconds(seconds: number): string {
 }
 
 /** Renders the hook and exposes its value, plus the code input it needs. */
-function mountVerification(opts: {
-  expiresInSeconds: number;
-  confirm?: () => Promise<VerificationConfirm>;
-}) {
+function mountVerification(opts: { expiresInSeconds: number; confirm?: () => Promise<VerificationConfirm> }) {
   const api: { current: ReturnType<typeof useVerification> | null } = { current: null };
   const start = vi.fn(
     async (): Promise<VerificationStart> => ({
@@ -71,8 +68,7 @@ function mountVerification(opts: {
       resend_available_at: inSeconds(0),
     }),
   );
-  const confirm =
-    opts.confirm ?? (async (): Promise<VerificationConfirm> => ({ verification_token: "tok" }));
+  const confirm = opts.confirm ?? (async (): Promise<VerificationConfirm> => ({ verification_token: "tok" }));
 
   function Screen() {
     api.current = useVerification({ start, confirm });
@@ -82,9 +78,7 @@ function mountVerification(opts: {
   return { api, view, start };
 }
 
-async function requestAndConfirm(api: {
-  current: ReturnType<typeof useVerification> | null;
-}) {
+async function requestAndConfirm(api: { current: ReturnType<typeof useVerification> | null }) {
   await act(async () => {
     await api.current!.request();
   });

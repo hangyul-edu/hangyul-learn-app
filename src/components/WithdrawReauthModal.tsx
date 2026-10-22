@@ -61,7 +61,9 @@ export function WithdrawReauthModal({
         aria-describedby="wdr-desc"
         aria-busy={loading}
       >
-        <h2 className="wd__title" id="wdr-title">{t("withdrawReauth.title")}</h2>
+        <h2 className="wd__title" id="wdr-title">
+          {t("withdrawReauth.title")}
+        </h2>
         <p className="wd__guide" id="wdr-desc">
           {providers.length > 0 ? t("withdrawReauth.guide") : t("withdrawReauth.unavailable")}
         </p>
@@ -79,7 +81,9 @@ export function WithdrawReauthModal({
             ))}
           </div>
         )}
-        <p className="wdp__err" role="alert" aria-live="assertive">{error ?? ""}</p>
+        <p className="wdp__err" role="alert" aria-live="assertive">
+          {error ?? ""}
+        </p>
 
         <div className="wd__actions">
           <button className="wd__btn wd__btn--cancel" onClick={onCancel} disabled={loading}>

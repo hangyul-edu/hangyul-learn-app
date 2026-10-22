@@ -117,9 +117,7 @@ describe("LectureHome — courses and their series (COU-001)", () => {
   });
 
   it("leaves out courses that have no series to show", async () => {
-    courses.mockResolvedValue(
-      page([...CATALOG.items, course("C3", "Empty course", "track_topik", [])]),
-    );
+    courses.mockResolvedValue(page([...CATALOG.items, course("C3", "Empty course", "track_topik", [])]));
     renderPage();
     await screen.findByRole("region", { name: "Speak Korean Instantly" });
     expect(screen.queryByRole("region", { name: "Empty course" })).toBeNull();

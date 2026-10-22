@@ -31,8 +31,6 @@ export function SocialSignupTerms() {
   const [policyOpen, setPolicyOpen] = useState<PolicyId | null>(null);
   const [busy, setBusy] = useState(false);
 
-
-
   async function submit() {
     if (!requiredDone || busy) return;
     setBusy(true);
@@ -73,13 +71,7 @@ export function SocialSignupTerms() {
       <div className="sterms__scroll">
         <h1 className="sterms__title">{t("socialTerms.title")}</h1>
 
-        <button
-          type="button"
-          className="sterms__all"
-          role="checkbox"
-          aria-checked={everyAgreed}
-          onClick={toggleAll}
-        >
+        <button type="button" className="sterms__all" role="checkbox" aria-checked={everyAgreed} onClick={toggleAll}>
           <span className={`sterms__all-mark ${everyAgreed ? "is-on" : ""}`} aria-hidden="true">
             <CheckIcon size={14} />
           </span>
@@ -111,7 +103,13 @@ export function SocialSignupTerms() {
                     aria-label={t("signup.viewDetailA11y", { name: t(a.label) })}
                   >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M6 3l4.5 5L6 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M6 3l4.5 5L6 13"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </button>
                 )}

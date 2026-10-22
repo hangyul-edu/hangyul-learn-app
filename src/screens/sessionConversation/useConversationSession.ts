@@ -344,7 +344,8 @@ export function useConversationSession() {
   // learner types it to move on (practice, not credited).
   function onStudyResult(res: StudyAttemptResult, s: StudySentence, mode: AttemptMode, typedText: string) {
     const key = s.sentence_id;
-    if (res.reveal) updateStudyItem(s.activity_id, { reveal: res.reveal, korean: revealedKorean(res.reveal) ?? s.korean });
+    if (res.reveal)
+      updateStudyItem(s.activity_id, { reveal: res.reveal, korean: revealedKorean(res.reveal) ?? s.korean });
     const closedNow = isClosedStatus(res.activity_status);
     if (closedNow) setClosed((c) => withKey(c, key));
     if (!res.correct && closedNow) {
@@ -386,7 +387,21 @@ export function useConversationSession() {
       additionalCount,
       studySessionId: study?.sessionId ?? null,
     });
-  }, [items, idx, points, correctSet, answered, saved, revealed, hintStage, prompt, keyboard, additionalCount, study, isReview]);
+  }, [
+    items,
+    idx,
+    points,
+    correctSet,
+    answered,
+    saved,
+    revealed,
+    hintStage,
+    prompt,
+    keyboard,
+    additionalCount,
+    study,
+    isReview,
+  ]);
 
   // A sentence on screen counts as study: displaying it records today's
   // learning activity (streak + learning day + the sun), once per local day and
@@ -520,7 +535,8 @@ export function useConversationSession() {
           // Revealing on the server means a later correct answer is not
           // counted as independent evidence and earns no credit.
           const reveal = closed.has(s.sentence_id) ? s.reveal : await studyApi.reveal(study!.sessionId, s.activity_id);
-          if (reveal && reveal !== s.reveal) updateStudyItem(s.activity_id, { reveal, korean: revealedKorean(reveal) ?? s.korean });
+          if (reveal && reveal !== s.reveal)
+            updateStudyItem(s.activity_id, { reveal, korean: revealedKorean(reveal) ?? s.korean });
           text = revealedBlankAnswer(reveal);
         } else {
           text = (await sentenceApi.blankHint(s.sentence_id, 0, true)).revealed_text;

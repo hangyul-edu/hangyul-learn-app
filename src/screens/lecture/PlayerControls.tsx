@@ -74,7 +74,11 @@ export function PlayerControls({
           <img src={playerBack5} alt="" aria-hidden="true" />
           <span>5</span>
         </button>
-        <button className="lecp__play" onClick={onTogglePlay} aria-label={t(playing ? "courses.pause" : "courses.play")}>
+        <button
+          className="lecp__play"
+          onClick={onTogglePlay}
+          aria-label={t(playing ? "courses.pause" : "courses.play")}
+        >
           {/* ic_64_play: Default (the triangle) while paused, Variant2
               (784:52239, two bars) while the video plays. */}
           {playing ? (
@@ -92,7 +96,11 @@ export function PlayerControls({
         </button>
       </div>
 
-      <button className="lecp__speed" onClick={onCycleSpeed} aria-label={t("courses.speedA11y", { rate: String(speed) })}>
+      <button
+        className="lecp__speed"
+        onClick={onCycleSpeed}
+        aria-label={t("courses.speedA11y", { rate: String(speed) })}
+      >
         {speed}x
       </button>
     </div>

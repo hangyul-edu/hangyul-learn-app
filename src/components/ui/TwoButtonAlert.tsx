@@ -51,7 +51,10 @@ export function TwoButtonAlert({
   });
   if (!open) return null;
   return (
-    <div className={`overlay overlay--center${raised ? " wd__overlay" : ""}`} onClick={backdropCancels ? onCancel : undefined}>
+    <div
+      className={`overlay overlay--center${raised ? " wd__overlay" : ""}`}
+      onClick={backdropCancels ? onCancel : undefined}
+    >
       <div
         ref={dialogRef}
         className="lgo"

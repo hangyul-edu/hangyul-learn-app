@@ -31,7 +31,10 @@ const Radio = ({ checked }: { checked: boolean }) => (
    the 4x export of 1488:21639, ink from (15.25, 27.75). */
 const WarnTriangle = () => (
   <svg className="pm__notice-fail-warn" width="17" height="14.25" viewBox="0 0 17 14.25" fill="none" aria-hidden="true">
-    <path d="M7.42 0.62a1.25 1.25 0 0 1 2.16 0l6.9 11.75a1.25 1.25 0 0 1-1.08 1.88H1.6a1.25 1.25 0 0 1-1.08-1.88L7.42.62Z" fill="#ff6700" />
+    <path
+      d="M7.42 0.62a1.25 1.25 0 0 1 2.16 0l6.9 11.75a1.25 1.25 0 0 1-1.08 1.88H1.6a1.25 1.25 0 0 1-1.08-1.88L7.42.62Z"
+      fill="#ff6700"
+    />
     <path d="M8.5 4.35v4.3" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
     <circle cx="8.5" cy="11.05" r="0.9" fill="#fff" />
   </svg>
@@ -225,15 +228,31 @@ export function PaymentResultModal({
       ]
     : (failureModalKeys(failureClass).map((k) => t(k)) as [string, string]);
   return (
-    <div className="overlay overlay--center pm-result-overlay" role="dialog" aria-modal="true" aria-label={t(success ? "paymentMethods.paySuccessA11y" : "paymentMethods.payFailA11y")}>
+    <div
+      className="overlay overlay--center pm-result-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t(success ? "paymentMethods.paySuccessA11y" : "paymentMethods.payFailA11y")}
+    >
       <div className="pm-result" onClick={(e) => e.stopPropagation()}>
         <div className={`pm-result__icon ${success ? "is-ok" : "is-fail"}`}>
           {/* SET-007 draws the failure mark as the ⚠ character, not a vector. */}
           {success ? <CheckMark /> : <span aria-hidden="true">⚠</span>}
         </div>
-        <h2 className="pm-result__title">{t(success ? "paymentMethods.paySuccessTitle" : "paymentMethods.payFailTitle")}</h2>
-        <p className="pm-result__desc">{l1}<br />{l2}</p>
-        <button ref={btnRef} className="pm-result__btn" onClick={onConfirm} aria-label={t(success ? "paymentMethods.paySuccessConfirmA11y" : "paymentMethods.payFailConfirmA11y")}>
+        <h2 className="pm-result__title">
+          {t(success ? "paymentMethods.paySuccessTitle" : "paymentMethods.payFailTitle")}
+        </h2>
+        <p className="pm-result__desc">
+          {l1}
+          <br />
+          {l2}
+        </p>
+        <button
+          ref={btnRef}
+          className="pm-result__btn"
+          onClick={onConfirm}
+          aria-label={t(success ? "paymentMethods.paySuccessConfirmA11y" : "paymentMethods.payFailConfirmA11y")}
+        >
           {/* 1542:23308 labels the success button OK; 1542:23318 "Try another method". */}
           {success ? t("common.ok") : t("paymentMethods.chooseAnother")}
         </button>
@@ -274,14 +293,20 @@ export function CardRegisteredModal({ method, onConfirm }: { method: PaymentMeth
         <div className="wdd__icon" aria-hidden="true">
           <CheckMark />
         </div>
-        <h2 className="wdd__title" id="crd-title">{t("paymentMethods.cardRegisteredTitle")}</h2>
-        <p className="wdd__copy" id="crd-desc">{t("paymentMethods.cardRegisteredDesc")}</p>
+        <h2 className="wdd__title" id="crd-title">
+          {t("paymentMethods.cardRegisteredTitle")}
+        </h2>
+        <p className="wdd__copy" id="crd-desc">
+          {t("paymentMethods.cardRegisteredDesc")}
+        </p>
         {/* Frame 427319206 — the card art and its name on Gray 1, r8. */}
         <div className="crd__panel">
           <CardGlyph />
           <span className="crd__name">{cardFace(method)}</span>
         </div>
-        <button className="wdd__btn" onClick={onConfirm}>{t("paymentMethods.cardRegisteredConfirm")}</button>
+        <button className="wdd__btn" onClick={onConfirm}>
+          {t("paymentMethods.cardRegisteredConfirm")}
+        </button>
       </div>
     </div>
   );

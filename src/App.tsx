@@ -70,7 +70,6 @@ import { LineEmailConsent, LINE_EMAIL_CONSENT_PATH } from "./screens/LineEmailCo
 import { SOCIAL_PHONE_PATH, SOCIAL_TERMS_PATH, nextSetupPath } from "./hooks/loginFlow";
 import { SOCIAL_SIGNUP_PHONE_PATH } from "./hooks/socialSignup";
 
-
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status, me, retryStartup } = useAuth();
   const loc = useLocation();
@@ -92,7 +91,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (me?.terms_agreement_pending && !onTerms && !onPhone) return <Navigate to={SOCIAL_TERMS_PATH} replace />;
   if (me && !me.terms_agreement_pending && onTerms) return <Navigate to={nextSetupPath(me)} replace />;
   // Signed in but profile never set up → force profile setup.
-  if (me && !me.nickname && !onTerms && !loc.pathname.startsWith("/setup")) return <Navigate to="/setup/profile" replace />;
+  if (me && !me.nickname && !onTerms && !loc.pathname.startsWith("/setup"))
+    return <Navigate to="/setup/profile" replace />;
   // …then onboarding. Sign-in routes there (nextSetupPath), but a cold start
   // on a stored session would otherwise skip it and never record attendance.
   if (me && !me.onboarding_completed && !onTerms && !loc.pathname.startsWith("/setup"))
@@ -165,90 +165,404 @@ export function RetiredRedirect({ to }: { to: string }) {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<AppFrame />}>
-        {/* Public */}
-        {/* First-run language chooser — sits ahead of every guest screen. */}
-        <Route path="/setup/language" element={<LanguagePicker />} />
-        <Route path="/welcome" element={<RequireGuest><Welcome /></RequireGuest>} />
-        <Route path="/login" element={<RequireGuest><Login /></RequireGuest>} />
-        <Route path="/signup" element={<RequireGuest><Signup /></RequireGuest>} />
-        <Route path={LINE_EMAIL_CONSENT_PATH} element={<RequireGuest><LineEmailConsent /></RequireGuest>} />
-        <Route path="/forgot" element={<RequireGuest><Forgot /></RequireGuest>} />
-        <Route path="/reset-password" element={<RequireGuest><ResetPassword /></RequireGuest>} />
-        {/* Social-login callback landing — swaps the one-time code for tokens.
+      {/* Public */}
+      {/* First-run language chooser — sits ahead of every guest screen. */}
+      <Route path="/setup/language" element={<LanguagePicker />} />
+      <Route
+        path="/welcome"
+        element={
+          <RequireGuest>
+            <Welcome />
+          </RequireGuest>
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          <RequireGuest>
+            <Login />
+          </RequireGuest>
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          <RequireGuest>
+            <Signup />
+          </RequireGuest>
+        }
+      />
+      <Route
+        path={LINE_EMAIL_CONSENT_PATH}
+        element={
+          <RequireGuest>
+            <LineEmailConsent />
+          </RequireGuest>
+        }
+      />
+      <Route
+        path="/forgot"
+        element={
+          <RequireGuest>
+            <Forgot />
+          </RequireGuest>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <RequireGuest>
+            <ResetPassword />
+          </RequireGuest>
+        }
+      />
+      {/* Social-login callback landing — swaps the one-time code for tokens.
             Unguarded so the exchange can set the session without a guard race. */}
-        <Route path="/auth/complete" element={<AuthComplete />} />
+      <Route path="/auth/complete" element={<AuthComplete />} />
 
-        {/* Legal documents — viewable by guests and signed-in users */}
-        <Route path="/policy" element={<PolicyList />} />
-        <Route path="/policy/:doc" element={<Policy />} />
+      {/* Legal documents — viewable by guests and signed-in users */}
+      <Route path="/policy" element={<PolicyList />} />
+      <Route path="/policy/:doc" element={<Policy />} />
 
-        {/* Find-email success result (masked email via navigation state) */}
-        <Route path="/find-email/result" element={<RequireGuest><FindEmailResult /></RequireGuest>} />
+      {/* Find-email success result (masked email via navigation state) */}
+      <Route
+        path="/find-email/result"
+        element={
+          <RequireGuest>
+            <FindEmailResult />
+          </RequireGuest>
+        }
+      />
 
-        {/* Find-email account-not-found result */}
-        <Route path="/find-email/no-match" element={<RequireGuest><FindEmailNoMatch /></RequireGuest>} />
+      {/* Find-email account-not-found result */}
+      <Route
+        path="/find-email/no-match"
+        element={
+          <RequireGuest>
+            <FindEmailNoMatch />
+          </RequireGuest>
+        }
+      />
 
-        {/* Social signup's terms step: after a first social login, before the profile. */}
-        <Route path={SOCIAL_TERMS_PATH} element={<RequireAuth><SocialSignupTerms /></RequireAuth>} />
+      {/* Social signup's terms step: after a first social login, before the profile. */}
+      <Route
+        path={SOCIAL_TERMS_PATH}
+        element={
+          <RequireAuth>
+            <SocialSignupTerms />
+          </RequireAuth>
+        }
+      />
 
-        {/* Setup (authenticated, outside tab shell) */}
-        {/* A first social sign-in's phone step: no account (and no session) yet. */}
-        <Route path={SOCIAL_SIGNUP_PHONE_PATH} element={<ChangePhone mode="signup" />} />
-        <Route path={SOCIAL_PHONE_PATH} element={<RequireAuth><ChangePhone mode="setup" /></RequireAuth>} />
-        <Route path="/setup/profile" element={<RequireAuth><SetupProfile /></RequireAuth>} />
-        <Route path="/setup/onboarding" element={<RequireAuth><Onboarding /></RequireAuth>} />
+      {/* Setup (authenticated, outside tab shell) */}
+      {/* A first social sign-in's phone step: no account (and no session) yet. */}
+      <Route path={SOCIAL_SIGNUP_PHONE_PATH} element={<ChangePhone mode="signup" />} />
+      <Route
+        path={SOCIAL_PHONE_PATH}
+        element={
+          <RequireAuth>
+            <ChangePhone mode="setup" />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/setup/profile"
+        element={
+          <RequireAuth>
+            <SetupProfile />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/setup/onboarding"
+        element={
+          <RequireAuth>
+            <Onboarding />
+          </RequireAuth>
+        }
+      />
 
-        {/* Main app with bottom-nav shell (the five bottom-nav tab roots, plus /social) */}
-        <Route element={<RequireAuth><AppShell /></RequireAuth>}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/courses" element={<LectureHome />} />
-          <Route path="/recommend" element={<Personalized />} />
-          <Route path="/league" element={<League />} />
-          <Route path="/social" element={<Social />} />
-          <Route path="/profile" element={<Profile />} />
-        </Route>
+      {/* Main app with bottom-nav shell (the five bottom-nav tab roots, plus /social) */}
+      <Route
+        element={
+          <RequireAuth>
+            <AppShell />
+          </RequireAuth>
+        }
+      >
+        <Route path="/home" element={<Home />} />
+        <Route path="/courses" element={<LectureHome />} />
+        <Route path="/recommend" element={<Personalized />} />
+        <Route path="/league" element={<League />} />
+        <Route path="/social" element={<Social />} />
+        <Route path="/profile" element={<Profile />} />
+      </Route>
 
-        {/* Detail screens (authenticated, full-screen) */}
-        {RETIRED_SCREENS.map(([path, to]) => (
-          <Route key={path} path={path} element={<RetiredRedirect to={to} />} />
-        ))}
-        <Route path="/series/:seriesId" element={<RequireAuth><SeriesPage /></RequireAuth>} />
-        {/* Older links to a course open its first series. */}
-        <Route path="/courses/:courseId" element={<RequireAuth><CourseRedirect /></RequireAuth>} />
-        <Route path="/recommend/settings" element={<RequireAuth><PersonalizedSettings /></RequireAuth>} />
-        <Route path="/recommend/settings/:category" element={<RequireAuth><TrackSettings /></RequireAuth>} />
-        <Route path="/session/conversation" element={<RequireAuth><SessionConversation /></RequireAuth>} />
-        <Route path="/session/topik" element={<RequireAuth><SessionTopik /></RequireAuth>} />
-        <Route path="/review/question/:quizId" element={<RequireAuth><SessionReview /></RequireAuth>} />
-        <Route path="/review/sentence/:sentenceId" element={<RequireAuth><SessionConversation /></RequireAuth>} />
-        <Route path="/lectures/:lectureId" element={<RequireAuth><Lecture /></RequireAuth>} />
-        <Route path="/lectures/:lectureId/practice" element={<RequireAuth><Practice /></RequireAuth>} />
-        <Route path="/lectures/:lectureId/speak" element={<RequireAuth><SpeakPractice /></RequireAuth>} />
-        <Route path="/account/payment" element={<RequireAuth><PaymentMethods /></RequireAuth>} />
-        <Route path="/saved" element={<RequireAuth><Saved /></RequireAuth>} />
-        <Route path="/league/history" element={<RequireAuth><LeagueHistory /></RequireAuth>} />
-        <Route path="/league/result" element={<RequireAuth><LeagueResult /></RequireAuth>} />
-        {/* My Points lives in the League section (top + bottom nav). */}
-        <Route path="/points" element={<Navigate to="/league?tab=points" replace />} />
-        <Route path="/streak" element={<RequireAuth><Streak /></RequireAuth>} />
-        <Route path="/learning-management" element={<RequireAuth><LearningManagement /></RequireAuth>} />
-        <Route path="/notifications" element={<RequireAuth><Notifications /></RequireAuth>} />
-        <Route path="/subscription" element={<RequireAuth><Subscription /></RequireAuth>} />
-        <Route path="/subscription/start" element={<RequireAuth><SubscriptionPurchase /></RequireAuth>} />
-        <Route path="/profile/edit" element={<RequireAuth><EditProfile /></RequireAuth>} />
-        <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
-        <Route path="/settings/language" element={<RequireAuth><LanguageSettings /></RequireAuth>} />
-        <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
-        <Route path="/account/password" element={<RequireAuth><ChangePassword /></RequireAuth>} />
-        <Route path="/account/phone" element={<RequireAuth><ChangePhone /></RequireAuth>} />
-        <Route path="/account/email" element={<RequireAuth><ChangeEmail /></RequireAuth>} />
-        <Route path="/faq" element={<RequireAuth><Faq /></RequireAuth>} />
-        <Route path="/faq/:faqId" element={<RequireAuth><FaqDetail /></RequireAuth>} />
-        <Route path="/more/notices" element={<RequireAuth><NoticeList /></RequireAuth>} />
-        <Route path="/more/notices/:noticeId" element={<RequireAuth><NoticeDetail /></RequireAuth>} />
-        <Route path="/friend/invite/:token" element={<RequireAuth><InviteLanding /></RequireAuth>} />
+      {/* Detail screens (authenticated, full-screen) */}
+      {RETIRED_SCREENS.map(([path, to]) => (
+        <Route key={path} path={path} element={<RetiredRedirect to={to} />} />
+      ))}
+      <Route
+        path="/series/:seriesId"
+        element={
+          <RequireAuth>
+            <SeriesPage />
+          </RequireAuth>
+        }
+      />
+      {/* Older links to a course open its first series. */}
+      <Route
+        path="/courses/:courseId"
+        element={
+          <RequireAuth>
+            <CourseRedirect />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/recommend/settings"
+        element={
+          <RequireAuth>
+            <PersonalizedSettings />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/recommend/settings/:category"
+        element={
+          <RequireAuth>
+            <TrackSettings />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/session/conversation"
+        element={
+          <RequireAuth>
+            <SessionConversation />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/session/topik"
+        element={
+          <RequireAuth>
+            <SessionTopik />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/review/question/:quizId"
+        element={
+          <RequireAuth>
+            <SessionReview />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/review/sentence/:sentenceId"
+        element={
+          <RequireAuth>
+            <SessionConversation />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/lectures/:lectureId"
+        element={
+          <RequireAuth>
+            <Lecture />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/lectures/:lectureId/practice"
+        element={
+          <RequireAuth>
+            <Practice />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/lectures/:lectureId/speak"
+        element={
+          <RequireAuth>
+            <SpeakPractice />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/account/payment"
+        element={
+          <RequireAuth>
+            <PaymentMethods />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/saved"
+        element={
+          <RequireAuth>
+            <Saved />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/league/history"
+        element={
+          <RequireAuth>
+            <LeagueHistory />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/league/result"
+        element={
+          <RequireAuth>
+            <LeagueResult />
+          </RequireAuth>
+        }
+      />
+      {/* My Points lives in the League section (top + bottom nav). */}
+      <Route path="/points" element={<Navigate to="/league?tab=points" replace />} />
+      <Route
+        path="/streak"
+        element={
+          <RequireAuth>
+            <Streak />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/learning-management"
+        element={
+          <RequireAuth>
+            <LearningManagement />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <RequireAuth>
+            <Notifications />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/subscription"
+        element={
+          <RequireAuth>
+            <Subscription />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/subscription/start"
+        element={
+          <RequireAuth>
+            <SubscriptionPurchase />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/profile/edit"
+        element={
+          <RequireAuth>
+            <EditProfile />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <RequireAuth>
+            <Settings />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/settings/language"
+        element={
+          <RequireAuth>
+            <LanguageSettings />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/account"
+        element={
+          <RequireAuth>
+            <Account />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/account/password"
+        element={
+          <RequireAuth>
+            <ChangePassword />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/account/phone"
+        element={
+          <RequireAuth>
+            <ChangePhone />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/account/email"
+        element={
+          <RequireAuth>
+            <ChangeEmail />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/faq"
+        element={
+          <RequireAuth>
+            <Faq />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/faq/:faqId"
+        element={
+          <RequireAuth>
+            <FaqDetail />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/more/notices"
+        element={
+          <RequireAuth>
+            <NoticeList />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/more/notices/:noticeId"
+        element={
+          <RequireAuth>
+            <NoticeDetail />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/friend/invite/:token"
+        element={
+          <RequireAuth>
+            <InviteLanding />
+          </RequireAuth>
+        }
+      />
 
-        <Route path="*" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Route>,
   ),
 );

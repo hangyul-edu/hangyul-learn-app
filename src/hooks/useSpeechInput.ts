@@ -107,7 +107,10 @@ function combine(take: LiveTake): SpokenTake | null {
   if (take.utterances.length === 0) return null;
   const transcript: SpokenTranscript = {
     transcriptIds: take.utterances.map((u) => u.id),
-    text: take.utterances.map((u) => u.text).join(" ").trim(),
+    text: take.utterances
+      .map((u) => u.text)
+      .join(" ")
+      .trim(),
     status: "ok",
     latencyMs: Math.max(...take.utterances.map((u) => u.latencyMs)),
     provider: take.utterances[0].provider,
@@ -262,7 +265,10 @@ export function useSpeechInput({
     }
     const availability = await speechApi.availability();
     if (!availability.realtime_available) return null;
-    const opened = await speechApi.openSession({ purpose: handlers.current.purpose, context: handlers.current.context });
+    const opened = await speechApi.openSession({
+      purpose: handlers.current.purpose,
+      context: handlers.current.context,
+    });
     const { Room, RoomEvent } = await import("livekit-client");
     const room = new Room({ adaptiveStream: false, dynacast: false });
     room.on(RoomEvent.DataReceived, (payload, _participant, _kind, topic) => onAgentMessage(payload, topic));

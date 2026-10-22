@@ -104,9 +104,7 @@ export function PlanCard({ plan, selected, onSelect }: { plan: Plan; selected: b
               rule runs through the whole price, suffix included. */}
           {discounted && (
             <span className="plan__month-row">
-              <span className="plan__badge plan__badge--black">
-                {t("purchase.discountPct", { pct: discountPct })}
-              </span>
+              <span className="plan__badge plan__badge--black">{t("purchase.discountPct", { pct: discountPct })}</span>
               <span className="plan__orig-month">
                 <s>
                   {price(origMonthly)}

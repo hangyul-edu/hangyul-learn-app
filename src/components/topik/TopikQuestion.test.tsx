@@ -65,7 +65,12 @@ const LISTENING = makeQuiz({
 
 const FILL = makeQuiz({
   question_type: "writing_fill_blanks",
-  material: { kind: "text", html: "<p>바다가 보이는 방으로 ( ㄱ ). 연락처로 ( ㄴ ).</p>", image_url: null, audio: null },
+  material: {
+    kind: "text",
+    html: "<p>바다가 보이는 방으로 ( ㄱ ). 연락처로 ( ㄴ ).</p>",
+    image_url: null,
+    audio: null,
+  },
   answer: { format: "short_answer", choices: [], blanks: [{ label: "ㄱ" }, { label: "ㄴ" }] },
 });
 

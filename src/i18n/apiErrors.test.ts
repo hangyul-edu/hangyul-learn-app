@@ -53,7 +53,6 @@ describe("errorMessage for API errors", () => {
     );
     expect(errorMessage(new ApiError(400, "brand_new_code", "Bad."))).toBe("요청을 처리하지 못했어요.");
   });
-
 });
 
 describe("the error catalogs", () => {

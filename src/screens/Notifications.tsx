@@ -126,7 +126,11 @@ export function Notifications() {
     }
   }
 
-  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" }, [more, cursor, items.length]);
+  useLoadMoreSentinel(
+    sentinel,
+    { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
+    [more, cursor, items.length],
+  );
 
   // Mark everything read when the user LEAVES the page — NOT on enter — so the
   // unread highlight stays visible for the whole visit (product policy: there is
@@ -187,9 +191,7 @@ export function Notifications() {
               className={`ntf__chip ${active ? "is-active" : ""}`}
               onClick={() => filter !== f.v && setFilter(f.v)}
             >
-              {!active && f.dot && (
-                <span className="ntf__chip-dot" style={{ background: f.dot }} aria-hidden="true" />
-              )}
+              {!active && f.dot && <span className="ntf__chip-dot" style={{ background: f.dot }} aria-hidden="true" />}
               {t(f.l)}
             </button>
           );
@@ -198,11 +200,15 @@ export function Notifications() {
 
       <div className="ntf__scroll" ref={scrollRef}>
         {status === "loading" ? (
-          <div className="ntf__pad"><SkeletonList rows={5} height={84} /></div>
+          <div className="ntf__pad">
+            <SkeletonList rows={5} height={84} />
+          </div>
         ) : status === "error" ? (
           <div className="ntf__state">
             <span>{t("notifications.loadError")}</span>
-            <button className="ntf__retry" onClick={() => setReloadTick((n) => n + 1)}>{t("common.retry")}</button>
+            <button className="ntf__retry" onClick={() => setReloadTick((n) => n + 1)}>
+              {t("common.retry")}
+            </button>
           </div>
         ) : items.length === 0 ? (
           <div className="ntf__empty">
@@ -228,7 +234,10 @@ export function Notifications() {
                         const content = (
                           <>
                             <div className="ntf__card-top">
-                              <span className="ntf__badge" style={{ background: BADGE_BG[n.group], color: BADGE_FG[n.group] }}>
+                              <span
+                                className="ntf__badge"
+                                style={{ background: BADGE_BG[n.group], color: BADGE_FG[n.group] }}
+                              >
                                 {t(GROUP_LABEL_KEYS[n.group])}
                               </span>
                               <span className="ntf__time">{relativeTime(n.created_at, t)}</span>
@@ -243,7 +252,12 @@ export function Notifications() {
                         // A friend notification opens the friend screens; every
                         // other card is informational only (no tap, no navigation).
                         return isSocialLink(n.deep_link) ? (
-                          <button type="button" className={`${cls} ntf__card--tap`} aria-label={label} onClick={() => nav(n.deep_link as string)}>
+                          <button
+                            type="button"
+                            className={`${cls} ntf__card--tap`}
+                            aria-label={label}
+                            onClick={() => nav(n.deep_link as string)}
+                          >
                             {content}
                           </button>
                         ) : (
@@ -261,7 +275,15 @@ export function Notifications() {
               {more === "loading" ? (
                 <Spinner size={20} stroke={2} />
               ) : more === "error" ? (
-                <button className="ntf__retry" onClick={() => { setMore("idle"); void loadMore(); }}>{t("notifications.loadMore")}</button>
+                <button
+                  className="ntf__retry"
+                  onClick={() => {
+                    setMore("idle");
+                    void loadMore();
+                  }}
+                >
+                  {t("notifications.loadMore")}
+                </button>
               ) : null}
             </div>
           </div>

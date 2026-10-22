@@ -5,17 +5,19 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 /* -------------------------------- mocks --------------------------------- */
-const { plans, mine, billing, paymentMethods, startTrial, subscribe, toastShow, toastError, bootstrapMe } = vi.hoisted(() => ({
-  bootstrapMe: vi.fn(async () => ({})),
-  plans: vi.fn(),
-  mine: vi.fn(),
-  billing: vi.fn(),
-  paymentMethods: vi.fn(),
-  startTrial: vi.fn(),
-  subscribe: vi.fn(),
-  toastShow: vi.fn(),
-  toastError: vi.fn(),
-}));
+const { plans, mine, billing, paymentMethods, startTrial, subscribe, toastShow, toastError, bootstrapMe } = vi.hoisted(
+  () => ({
+    bootstrapMe: vi.fn(async () => ({})),
+    plans: vi.fn(),
+    mine: vi.fn(),
+    billing: vi.fn(),
+    paymentMethods: vi.fn(),
+    startTrial: vi.fn(),
+    subscribe: vi.fn(),
+    toastShow: vi.fn(),
+    toastError: vi.fn(),
+  }),
+);
 // The screen reads one call, GET /subscriptions/offers. The tests set its
 // parts separately: the plans offered (`plans`), the member's trial
 // eligibility (`mine`, as /subscriptions/me reports it) and their billing
@@ -24,7 +26,12 @@ vi.mock("../api/endpoints", () => ({
   subApi: {
     offers: async () => {
       const [p, m, b] = await Promise.all([plans(), mine(), billing()]);
-      return { plans: p.plans, new_member: false, trial: { available: !!m.trial_available, days: m.trial_days ?? 7 }, ...b };
+      return {
+        plans: p.plans,
+        new_member: false,
+        trial: { available: !!m.trial_available, days: m.trial_days ?? 7 },
+        ...b,
+      };
     },
     startTrial,
     subscribe,
@@ -39,7 +46,12 @@ import { I18nProvider } from "../i18n";
 
 function Loc() {
   const l = useLocation();
-  return <div data-testid="loc">{l.pathname}{JSON.stringify((l.state as unknown) ?? null)}</div>;
+  return (
+    <div data-testid="loc">
+      {l.pathname}
+      {JSON.stringify((l.state as unknown) ?? null)}
+    </div>
+  );
 }
 
 // Plans as the server sends them: two price tiers plus the server-computed
@@ -47,22 +59,43 @@ function Loc() {
 // Monthly: $12.99 → $9.99 (23% off).
 const PLANS = [
   {
-    plan_id: "p_year", name: "Annual", interval: "year", currency: "USD",
-    price_cents: 15588, promo_price_cents: 7188,
-    original_total_cents: 15588, current_total_cents: 7188,
-    original_monthly_cents: 1299, current_monthly_cents: 599, discount_percent: 54,
+    plan_id: "p_year",
+    name: "Annual",
+    interval: "year",
+    currency: "USD",
+    price_cents: 15588,
+    promo_price_cents: 7188,
+    original_total_cents: 15588,
+    current_total_cents: 7188,
+    original_monthly_cents: 1299,
+    current_monthly_cents: 599,
+    discount_percent: 54,
     badge: { ko: "런칭 기념 특별 할인", en: "Launch special" },
   },
   {
-    plan_id: "p_month", name: "Monthly", interval: "month", currency: "USD",
-    price_cents: 1299, promo_price_cents: 999,
-    original_total_cents: 1299, current_total_cents: 999,
-    original_monthly_cents: 1299, current_monthly_cents: 999, discount_percent: 23,
+    plan_id: "p_month",
+    name: "Monthly",
+    interval: "month",
+    currency: "USD",
+    price_cents: 1299,
+    promo_price_cents: 999,
+    original_total_cents: 1299,
+    current_total_cents: 999,
+    original_monthly_cents: 1299,
+    current_monthly_cents: 999,
+    discount_percent: 23,
   },
 ];
 /** What the screen shows for the annual plan, sent so a stale price is refused. */
 const YEAR_QUOTE = { currency: "USD", quoted_amount_cents: 7188 };
-const METHOD = { method_id: "pm1", kind: "card", provider: "toss_card", status: "active", is_default: true, display_name: "카드" };
+const METHOD = {
+  method_id: "pm1",
+  kind: "card",
+  provider: "toss_card",
+  status: "active",
+  is_default: true,
+  display_name: "카드",
+};
 
 /** The payment screen's back arrow (DetailHeader: one history step back). */
 function Back() {
@@ -77,14 +110,40 @@ function renderPage(entry: string | { pathname: string; state?: unknown } = "/su
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
-            <Route path="/subscription/start" element={<><SubscriptionPurchase /><Loc /></>} />
-            <Route path="/subscription" element={<><div>MANAGE</div><Loc /></>} />
-            <Route path="/account/payment" element={<><div>PAYMENT REG</div><Back /><Loc /></>} />
+            <Route
+              path="/subscription/start"
+              element={
+                <>
+                  <SubscriptionPurchase />
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/subscription"
+              element={
+                <>
+                  <div>MANAGE</div>
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/account/payment"
+              element={
+                <>
+                  <div>PAYMENT REG</div>
+                  <Back />
+                  <Loc />
+                </>
+              }
+            />
             <Route path="/policy/refund" element={<div>REFUND POLICY</div>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -139,8 +198,11 @@ describe("SubscriptionPurchase", () => {
       plans: [
         {
           ...PLANS[0],
-          new_member_price_cents: 4788, new_member_price: true,
-          current_total_cents: 4788, current_monthly_cents: 399, discount_percent: 69,
+          new_member_price_cents: 4788,
+          new_member_price: true,
+          current_total_cents: 4788,
+          current_monthly_cents: 399,
+          discount_percent: 69,
         },
         PLANS[1],
       ],
@@ -155,7 +217,9 @@ describe("SubscriptionPurchase", () => {
   });
 
   it("makes room above a card whose ribbon would overlap the card before it", async () => {
-    plans.mockResolvedValue({ plans: [PLANS[0], { ...PLANS[1], badge: { ko: "가장 인기 있는 플랜", en: "Most popular" } }] });
+    plans.mockResolvedValue({
+      plans: [PLANS[0], { ...PLANS[1], badge: { ko: "가장 인기 있는 플랜", en: "Most popular" } }],
+    });
     renderPage();
     await screen.findByRole("button", { name: "7일 무료 체험 시작하기" });
     expect(screen.getByRole("radio", { name: /1개월/ })).toHaveClass("plan--ribboned");
@@ -168,10 +232,17 @@ describe("SubscriptionPurchase", () => {
     plans.mockResolvedValue({
       plans: [
         {
-          plan_id: "p_month_krw", name: "월간", interval: "month", currency: "KRW",
-          price_cents: 12900, promo_price_cents: 9900,
-          original_total_cents: 12900, current_total_cents: 9900,
-          original_monthly_cents: 12900, current_monthly_cents: 9900, discount_percent: 23,
+          plan_id: "p_month_krw",
+          name: "월간",
+          interval: "month",
+          currency: "KRW",
+          price_cents: 12900,
+          promo_price_cents: 9900,
+          original_total_cents: 12900,
+          current_total_cents: 9900,
+          original_monthly_cents: 12900,
+          current_monthly_cents: 9900,
+          discount_percent: 23,
         },
       ],
     });
@@ -212,7 +283,14 @@ describe("SubscriptionPurchase", () => {
     // proceed — the popup is only for users with no payment method at all.
     paymentMethods.mockResolvedValue({
       methods: [
-        { method_id: "pm2", kind: "naver_pay", provider: "naver_pay", status: "active", is_default: false, display_name: "네이버페이" },
+        {
+          method_id: "pm2",
+          kind: "naver_pay",
+          provider: "naver_pay",
+          status: "active",
+          is_default: false,
+          display_name: "네이버페이",
+        },
       ],
     });
     renderPage();
@@ -240,7 +318,11 @@ describe("SubscriptionPurchase", () => {
     // A member with a card must never be asked to register one because the
     // methods had not arrived yet.
     let resolve: (v: unknown) => void = () => {};
-    paymentMethods.mockReturnValue(new Promise((r) => { resolve = r; }));
+    paymentMethods.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderPage();
     expect(await screen.findByText("불러오는 중…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "7일 무료 체험 시작하기" })).not.toBeInTheDocument();
@@ -266,8 +348,14 @@ describe("SubscriptionPurchase", () => {
     await userEvent.click(screen.getByRole("button", { name: "7일 무료 체험 시작하기" }));
     await userEvent.click(await screen.findByRole("button", { name: "결제 수단 등록" }));
     await userEvent.click(await screen.findByRole("button", { name: "BACK" }));
-    await waitFor(() => expect(screen.getByTestId("loc")).toHaveTextContent('/subscription/start{"selectedPlanId":"p_month"}'));
-    await waitFor(() => expect(screen.getAllByRole("radio").find((r) => r.getAttribute("aria-checked") === "true")?.className).toContain("plan--monthly"));
+    await waitFor(() =>
+      expect(screen.getByTestId("loc")).toHaveTextContent('/subscription/start{"selectedPlanId":"p_month"}'),
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("radio").find((r) => r.getAttribute("aria-checked") === "true")?.className).toContain(
+        "plan--monthly",
+      ),
+    );
   });
 
   it("shows the plan the payment screen came back with", async () => {
@@ -298,7 +386,14 @@ describe("SubscriptionPurchase", () => {
     mine.mockResolvedValue({ status: "expired", trial_started: false, trial_available: true });
     paymentMethods.mockResolvedValue({
       methods: [
-        { method_id: "pm2", kind: "naver_pay", provider: "naver_pay", status: "active", is_default: false, display_name: "네이버페이" },
+        {
+          method_id: "pm2",
+          kind: "naver_pay",
+          provider: "naver_pay",
+          status: "active",
+          is_default: false,
+          display_name: "네이버페이",
+        },
       ],
     });
     renderPage();
@@ -313,7 +408,14 @@ describe("SubscriptionPurchase", () => {
     mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
     paymentMethods.mockResolvedValue({
       methods: [
-        { method_id: "pm2", kind: "naver_pay", provider: "naver_pay", status: "active", is_default: false, display_name: "네이버페이" },
+        {
+          method_id: "pm2",
+          kind: "naver_pay",
+          provider: "naver_pay",
+          status: "active",
+          is_default: false,
+          display_name: "네이버페이",
+        },
       ],
     });
     renderPage();
@@ -325,7 +427,10 @@ describe("SubscriptionPurchase", () => {
     const { ApiError } = await import("../lib/http");
     mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
     subscribe.mockRejectedValue(
-      new ApiError(402, "subscription.payment_declined", "declined", { invoice_id: "inv_1", failure_class: "card_expired" }),
+      new ApiError(402, "subscription.payment_declined", "declined", {
+        invoice_id: "inv_1",
+        failure_class: "card_expired",
+      }),
     );
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 시작하기" }));
@@ -487,16 +592,30 @@ describe("SubscriptionPurchase — plan cards", () => {
     plans.mockResolvedValue({
       plans: [
         {
-          plan_id: "p_year", name: "Annual", interval: "year", currency: "USD",
-          price_cents: 12000, promo_price_cents: 6000,
-          original_total_cents: 12000, current_total_cents: 6000,
-          original_monthly_cents: 999, current_monthly_cents: 500, discount_percent: 60,
+          plan_id: "p_year",
+          name: "Annual",
+          interval: "year",
+          currency: "USD",
+          price_cents: 12000,
+          promo_price_cents: 6000,
+          original_total_cents: 12000,
+          current_total_cents: 6000,
+          original_monthly_cents: 999,
+          current_monthly_cents: 500,
+          discount_percent: 60,
         },
         {
-          plan_id: "p_month", name: "Monthly", interval: "month", currency: "USD",
-          price_cents: 1000, promo_price_cents: 800,
-          original_total_cents: 1000, current_total_cents: 800,
-          original_monthly_cents: 1000, current_monthly_cents: 800, discount_percent: 25,
+          plan_id: "p_month",
+          name: "Monthly",
+          interval: "month",
+          currency: "USD",
+          price_cents: 1000,
+          promo_price_cents: 800,
+          original_total_cents: 1000,
+          current_total_cents: 800,
+          original_monthly_cents: 1000,
+          current_monthly_cents: 800,
+          discount_percent: 25,
         },
       ],
     });
@@ -511,7 +630,14 @@ describe("SubscriptionPurchase — plan cards", () => {
 
 describe("SubscriptionPurchase currency pre-check", () => {
   const KRW_CARD = { ...METHOD, card_region: "domestic", billing_currency: "KRW" };
-  const USD_CARD = { ...METHOD, method_id: "pm_usd", is_default: false, provider: "toss_intl_card", card_region: "international", billing_currency: "USD" };
+  const USD_CARD = {
+    ...METHOD,
+    method_id: "pm_usd",
+    is_default: false,
+    provider: "toss_intl_card",
+    card_region: "international",
+    billing_currency: "USD",
+  };
 
   it("explains a KRW default method vs a USD plan and never calls subscribe", async () => {
     mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
@@ -520,7 +646,9 @@ describe("SubscriptionPurchase currency pre-check", () => {
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 시작하기" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("이 결제수단으로는 결제할 수 없어요")).toBeInTheDocument();
-    expect(within(dialog).getByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/),
+    ).toBeInTheDocument();
     expect(subscribe).not.toHaveBeenCalled();
     expect(startTrial).not.toHaveBeenCalled();
     // The path out: straight to the overseas-card form, keeping the plan.
@@ -567,14 +695,26 @@ describe("SubscriptionPurchase currency pre-check", () => {
 describe("SubscriptionPurchase — currency and what is charged", () => {
   const KR_PLANS = [
     {
-      ...PLANS[0], currency: "KRW", price_cents: 154800, promo_price_cents: 69000,
-      original_total_cents: 154800, current_total_cents: 69000,
-      original_monthly_cents: 12900, current_monthly_cents: 5750, discount_percent: 55,
+      ...PLANS[0],
+      currency: "KRW",
+      price_cents: 154800,
+      promo_price_cents: 69000,
+      original_total_cents: 154800,
+      current_total_cents: 69000,
+      original_monthly_cents: 12900,
+      current_monthly_cents: 5750,
+      discount_percent: 55,
     },
     {
-      ...PLANS[1], currency: "KRW", price_cents: 12900, promo_price_cents: 9900,
-      original_total_cents: 12900, current_total_cents: 9900,
-      original_monthly_cents: 12900, current_monthly_cents: 9900, discount_percent: 23,
+      ...PLANS[1],
+      currency: "KRW",
+      price_cents: 12900,
+      promo_price_cents: 9900,
+      original_total_cents: 12900,
+      current_total_cents: 9900,
+      original_monthly_cents: 12900,
+      current_monthly_cents: 9900,
+      discount_percent: 23,
     },
   ];
 
@@ -606,11 +746,17 @@ describe("SubscriptionPurchase — currency and what is charged", () => {
   it("re-reads the offers instead of charging a price that changed", async () => {
     const { ApiError } = await import("../lib/http");
     startTrial.mockRejectedValue(
-      new ApiError(409, "subscription.price_changed", "x", { currency: "USD", amount_cents: 7999, quoted_amount_cents: 7188 }),
+      new ApiError(409, "subscription.price_changed", "x", {
+        currency: "USD",
+        amount_cents: 7999,
+        quoted_amount_cents: 7188,
+      }),
     );
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "7일 무료 체험 시작하기" }));
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("가격이 변경됐어요. 새 가격을 확인한 뒤 다시 시도해 주세요."));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("가격이 변경됐어요. 새 가격을 확인한 뒤 다시 시도해 주세요."),
+    );
     await waitFor(() => expect(plans.mock.calls.length).toBeGreaterThan(1));
     expect(screen.queryByText("MANAGE")).not.toBeInTheDocument();
   });

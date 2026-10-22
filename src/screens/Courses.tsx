@@ -63,11 +63,19 @@ function LessonRow({
           TOPIK lecture carries the notebook, which opens the question practice
           (COU-003 → COU-017). */}
       {topik ? (
-        <button className="cdet__note" onClick={onPractice} aria-label={t("courses.topikPracticeA11y", { title: lesson.title })}>
+        <button
+          className="cdet__note"
+          onClick={onPractice}
+          aria-label={t("courses.topikPracticeA11y", { title: lesson.title })}
+        >
           <img src={courseNotebook} alt="" aria-hidden="true" />
         </button>
       ) : (
-        <button className="cdet__mic" onClick={onPractice} aria-label={t("courses.practiceA11y", { title: lesson.title })}>
+        <button
+          className="cdet__mic"
+          onClick={onPractice}
+          aria-label={t("courses.practiceA11y", { title: lesson.title })}
+        >
           <img src={courseMic} alt="" aria-hidden="true" />
         </button>
       )}
@@ -83,7 +91,11 @@ function LessonRow({
 export function CourseRedirect() {
   const { courseId = "" } = useParams();
   // Only the first series' id is used, so no language is needed here.
-  const q = useQuery({ queryKey: [...QUERY_KEYS.course, courseId], queryFn: () => learnApi.course(courseId), retry: false });
+  const q = useQuery({
+    queryKey: [...QUERY_KEYS.course, courseId],
+    queryFn: () => learnApi.course(courseId),
+    retry: false,
+  });
   if (q.isLoading) return <div className="screen cdet" aria-busy="true" />;
   const first = q.data?.series?.[0];
   return <Navigate to={first ? `/series/${first.series_id}` : "/courses"} replace />;
@@ -140,7 +152,13 @@ export function SeriesPage() {
       </header>
 
       <div className="screen__body screen__body--nav cdet__body">
-        <Async loading={q.isLoading} error={q.error} data={q.data} onRetry={() => q.refetch()} skeleton={<SkeletonList rows={4} />}>
+        <Async
+          loading={q.isLoading}
+          error={q.error}
+          data={q.data}
+          onRetry={() => q.refetch()}
+          skeleton={<SkeletonList rows={4} />}
+        >
           {(s: SeriesDetail) => {
             const lessons = s.lessons;
             // "바로 학습하기": the lesson of this series the learner watched

@@ -9,14 +9,9 @@ function setup(overrides: Partial<Parameters<typeof AdditionalLearningCountModal
   const onStart = vi.fn();
   render(
     <I18nProvider language="ko">
-      <AdditionalLearningCountModal
-        open
-        kind="conversation"
-        onClose={onClose}
-        onStart={onStart}
-        {...overrides}
-      />
-    </I18nProvider>,);
+      <AdditionalLearningCountModal open kind="conversation" onClose={onClose} onStart={onStart} {...overrides} />
+    </I18nProvider>,
+  );
   return { onClose, onStart };
 }
 
@@ -27,7 +22,8 @@ describe("AdditionalLearningCountModal", () => {
     const { container } = render(
       <I18nProvider language="ko">
         <AdditionalLearningCountModal open={false} kind="conversation" onClose={() => {}} onStart={() => {}} />
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -78,7 +74,8 @@ describe("AdditionalLearningCountModal", () => {
     const { unmount } = render(
       <I18nProvider language="ko">
         <AdditionalLearningCountModal open kind="conversation" onClose={() => {}} onStart={() => {}} />
-      </I18nProvider>,);
+      </I18nProvider>,
+    );
     expect(screen.getByText(/추가할 문장 수를 선택해 주세요/)).toBeInTheDocument();
     unmount();
     render(

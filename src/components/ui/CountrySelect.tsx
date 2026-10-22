@@ -51,9 +51,7 @@ export function CountrySelect({
     if (!q) return entries;
     // "82", "+82" and "0082" all mean the calling code.
     const dial = q.replace(/^(\+|00)/, "");
-    return entries.filter((e) =>
-      /^\d+$/.test(dial) ? e.dial.slice(1).startsWith(dial) : e.haystack.includes(q),
-    );
+    return entries.filter((e) => (/^\d+$/.test(dial) ? e.dial.slice(1).startsWith(dial) : e.haystack.includes(q)));
   }, [entries, query]);
 
   // Dismiss on outside click / Escape while open (the dropdown has no backdrop).

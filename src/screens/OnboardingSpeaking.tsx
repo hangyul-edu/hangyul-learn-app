@@ -57,13 +57,7 @@ export function OnboardingSpeaking({
       {/* Group 1410118495 (222:7059) — 148.05x122 at (200, 583). */}
       <img className="onbq__art onbq__art--wave" src={mascotWave} alt="" aria-hidden="true" />
 
-      <button
-        type="button"
-        className="onbq__next"
-        onClick={onNext}
-        disabled={!value}
-        aria-disabled={!value}
-      >
+      <button type="button" className="onbq__next" onClick={onNext} disabled={!value} aria-disabled={!value}>
         {t("onboarding.next")}
       </button>
     </OnboardingShell>

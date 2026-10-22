@@ -15,7 +15,12 @@ import { Home } from "./Home";
 
 function Loc() {
   const l = useLocation();
-  return <div data-testid="loc">{l.pathname}{JSON.stringify((l.state as unknown) ?? null)}</div>;
+  return (
+    <div data-testid="loc">
+      {l.pathname}
+      {JSON.stringify((l.state as unknown) ?? null)}
+    </div>
+  );
 }
 
 const track = (category: "conversation" | "topik", name: string) => ({
@@ -37,9 +42,33 @@ function renderHome() {
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/home"]}>
           <Routes>
-            <Route path="/home" element={<><Home /><Loc /></>} />
-            <Route path="/session/topik" element={<><div>TOPIK SESSION</div><Loc /></>} />
-            <Route path="/session/conversation" element={<><div>CONVERSATION SESSION</div><Loc /></>} />
+            <Route
+              path="/home"
+              element={
+                <>
+                  <Home />
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/session/topik"
+              element={
+                <>
+                  <div>TOPIK SESSION</div>
+                  <Loc />
+                </>
+              }
+            />
+            <Route
+              path="/session/conversation"
+              element={
+                <>
+                  <div>CONVERSATION SESSION</div>
+                  <Loc />
+                </>
+              }
+            />
             <Route path="/subscription/start" element={<div>SUBSCRIPTION</div>} />
           </Routes>
         </MemoryRouter>
@@ -94,7 +123,10 @@ const doneTracks = () => ({
   studied_today: false,
   paywall_required: false,
   tracks: [
-    { ...track("conversation", "회화"), goal: { key: "daily", label: "하루 목표", target: 5, current: 5, achieved: true } },
+    {
+      ...track("conversation", "회화"),
+      goal: { key: "daily", label: "하루 목표", target: 5, current: 5, achieved: true },
+    },
     { ...track("topik", "TOPIK"), goal: { key: "daily", label: "하루 목표", target: 5, current: 5, achieved: true } },
   ],
 });

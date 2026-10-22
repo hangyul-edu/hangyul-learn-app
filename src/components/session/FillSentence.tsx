@@ -4,11 +4,7 @@ import type { Sentence } from "../../lib/types";
 /** A conversation item is a fill-in-the-blank when it ships a `display_text`
  * with a blank and structured blank metadata. */
 export function hasBlank(sentence: Sentence): boolean {
-  return (
-    !!sentence.display_text &&
-    sentence.display_text.includes("___") &&
-    (sentence.blanks?.length ?? 0) > 0
-  );
+  return !!sentence.display_text && sentence.display_text.includes("___") && (sentence.blanks?.length ?? 0) > 0;
 }
 
 /** Renders `display_text` as one inline sentence: prefix text, the mint blank
@@ -76,9 +72,7 @@ export function FillSentence({
               <span
                 className="sess__blank"
                 style={{ minWidth: `${widthEm}em` }}
-                aria-label={
-                  revealed ? t("session.blankHint", { hint: revealed }) : t("session.blank")
-                }
+                aria-label={revealed ? t("session.blankHint", { hint: revealed }) : t("session.blank")}
               >
                 {revealed || " "}
               </span>

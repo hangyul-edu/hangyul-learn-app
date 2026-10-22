@@ -51,7 +51,13 @@ export function CancelReasonModal({
     setDetail("");
   }, [open]);
 
-  useModalFocus({ open, containerRef: dialogRef, onEscape: loading ? undefined : onSkip, initialFocus: "none", trap: false });
+  useModalFocus({
+    open,
+    containerRef: dialogRef,
+    onEscape: loading ? undefined : onSkip,
+    initialFocus: "none",
+    trap: false,
+  });
 
   if (!open) return null;
 
@@ -70,8 +76,12 @@ export function CancelReasonModal({
         aria-labelledby="crm-title"
         aria-describedby="crm-desc"
       >
-        <h2 className="crm__title" id="crm-title">{t("cancelReason.title")}</h2>
-        <p className="crm__sub" id="crm-desc">{t("cancelReason.subtitle")}</p>
+        <h2 className="crm__title" id="crm-title">
+          {t("cancelReason.title")}
+        </h2>
+        <p className="crm__sub" id="crm-desc">
+          {t("cancelReason.subtitle")}
+        </p>
 
         <div className="crm__list" role="radiogroup" aria-labelledby="crm-title">
           {REASONS.map((r) => (

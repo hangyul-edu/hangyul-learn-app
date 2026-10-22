@@ -85,7 +85,9 @@ export function SupportChatButton() {
       aria-busy={resolving || undefined}
       aria-label={t("faq.chatSupport")}
     >
-      <span className="faq__support-icon" aria-hidden="true">💬</span>
+      <span className="faq__support-icon" aria-hidden="true">
+        💬
+      </span>
       <span>{t("faq.chatSupport")}</span>
     </button>
   );

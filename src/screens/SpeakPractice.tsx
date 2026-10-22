@@ -42,8 +42,16 @@ export function SpeakPractice() {
 
   // A refusal (402: a premium lecture without premium access) is final.
   const retry = (n: number, e: unknown) => !isSubscriptionRequired(e) && n < 2;
-  const lecture = useQuery({ queryKey: [...QUERY_KEYS.lecture, lectureId, language], queryFn: () => learnApi.lecture(lectureId, language), retry });
-  const items = useQuery({ queryKey: ["speak-practice", lectureId], queryFn: () => learnApi.speakPractice(lectureId), retry });
+  const lecture = useQuery({
+    queryKey: [...QUERY_KEYS.lecture, lectureId, language],
+    queryFn: () => learnApi.lecture(lectureId, language),
+    retry,
+  });
+  const items = useQuery({
+    queryKey: ["speak-practice", lectureId],
+    queryFn: () => learnApi.speakPractice(lectureId),
+    retry,
+  });
   // A premium lecture's checkpoint sentences reached by a direct link: leave
   // with the subscription notice, as the series page's tap would have.
   const refused = isSubscriptionRequired(lecture.error) || isSubscriptionRequired(items.error);
@@ -70,60 +78,66 @@ export function SpeakPractice() {
     go(0);
   }
 
-  const body = items.isPending || refused ? (
-    <LoadingState />
-  ) : items.isError ? (
-    <EmptyState emoji="😢" title={errorMessage(items.error)} />
-  ) : total === 0 ? (
-    <EmptyState emoji="🎤" title={t("courses.noSpeakPractice")} />
-  ) : (
-    <div className="pqz-page">
-      <span className="pqz-page__count">{t("courses.sentenceCount", { current: idx + 1, total })}</span>
-      {/* 511:9103 — the 45px mascot disc, ringed like every chatbot button. */}
-      <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
-        <AskMascot />
-      </button>
-      <div className="pqz-page__progress">
-        <span style={{ width: `${((idx + 1) / total) * 100}%` }} />
-      </div>
-      <div className="spk-page__card">
-        {sentence.data ? (
-          <SpeakingCard
-            key={`${round}-${sentence.data.sentence_id}`}
-            sentence={sentence.data}
-            onOutcome={setOutcome}
-            onMicDeclined={() => nav(-1)}
-            prev={idx > 0 ? () => go(idx - 1) : undefined}
-            next={idx < total - 1 ? () => go(idx + 1) : undefined}
+  const body =
+    items.isPending || refused ? (
+      <LoadingState />
+    ) : items.isError ? (
+      <EmptyState emoji="😢" title={errorMessage(items.error)} />
+    ) : total === 0 ? (
+      <EmptyState emoji="🎤" title={t("courses.noSpeakPractice")} />
+    ) : (
+      <div className="pqz-page">
+        <span className="pqz-page__count">{t("courses.sentenceCount", { current: idx + 1, total })}</span>
+        {/* 511:9103 — the 45px mascot disc, ringed like every chatbot button. */}
+        <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
+          <AskMascot />
+        </button>
+        <div className="pqz-page__progress">
+          <span style={{ width: `${((idx + 1) / total) * 100}%` }} />
+        </div>
+        <div className="spk-page__card">
+          {sentence.data ? (
+            <SpeakingCard
+              key={`${round}-${sentence.data.sentence_id}`}
+              sentence={sentence.data}
+              onOutcome={setOutcome}
+              onMicDeclined={() => nav(-1)}
+              prev={idx > 0 ? () => go(idx - 1) : undefined}
+              next={idx < total - 1 ? () => go(idx + 1) : undefined}
+            />
+          ) : sentence.isError ? (
+            <ErrorState message={errorMessage(sentence.error)} onRetry={() => void sentence.refetch()} />
+          ) : (
+            <LoadingState />
+          )}
+        </div>
+
+        {last && (outcome === "correct" || outcome === "wrong") && (
+          <div className="spk-page__bar">
+            <button className="spk-page__tile" onClick={restart}>
+              {t("courses.restart")}
+            </button>
+            <button className="spk-page__tile spk-page__tile--done" onClick={() => nav(-1)}>
+              {t("courses.finish")}
+            </button>
+          </div>
+        )}
+
+        {sentence.data && (
+          <AskAiSheet
+            key={sentence.data.sentence_id}
+            open={askOpen}
+            context={{
+              contextKind: "sentence",
+              contextId: sentence.data.sentence_id,
+              autoExplain: false,
+              bubble: false,
+            }}
+            onClose={() => setAskOpen(false)}
           />
-        ) : sentence.isError ? (
-          <ErrorState message={errorMessage(sentence.error)} onRetry={() => void sentence.refetch()} />
-        ) : (
-          <LoadingState />
         )}
       </div>
-
-      {last && (outcome === "correct" || outcome === "wrong") && (
-        <div className="spk-page__bar">
-          <button className="spk-page__tile" onClick={restart}>
-            {t("courses.restart")}
-          </button>
-          <button className="spk-page__tile spk-page__tile--done" onClick={() => nav(-1)}>
-            {t("courses.finish")}
-          </button>
-        </div>
-      )}
-
-      {sentence.data && (
-        <AskAiSheet
-          key={sentence.data.sentence_id}
-          open={askOpen}
-          context={{ contextKind: "sentence", contextId: sentence.data.sentence_id, autoExplain: false, bubble: false }}
-          onClose={() => setAskOpen(false)}
-        />
-      )}
-    </div>
-  );
+    );
 
   return (
     <Screen

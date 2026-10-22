@@ -181,11 +181,7 @@ function NewLeagueModal() {
         onClick={() => join.mutate()}
         aria-label={t("leagueLifecycle.join")}
       >
-        {join.isPending ? (
-          <Spinner size={14} stroke={2} />
-        ) : (
-          t("leagueLifecycle.join")
-        )}
+        {join.isPending ? <Spinner size={14} stroke={2} /> : t("leagueLifecycle.join")}
       </button>
     </LifecycleModalShell>
   );
@@ -206,11 +202,7 @@ function PreviousResultModal() {
           {t("leagueLifecycle.finishedDesc")}
         </p>
       </div>
-      <button
-        className="llc__cta"
-        onClick={() => nav("/league/result")}
-        aria-label={t("leagueLifecycle.seeResult")}
-      >
+      <button className="llc__cta" onClick={() => nav("/league/result")} aria-label={t("leagueLifecycle.seeResult")}>
         {t("leagueLifecycle.seeResult")}
       </button>
     </LifecycleModalShell>
@@ -222,11 +214,7 @@ function PreviousResultModal() {
  *  Eastern, and 784:57731 states it that way — "Starts Monday at 00:00(ET)" —
  *  so it is rendered in ET rather than converted to KST. LEG-004's footnote
  *  ("리그 운영 시간은 미국 동부 시간(ET) 기준") says the same. */
-function formatNextStart(
-  iso: string | null,
-  t: Translate,
-  locale = "ko-KR",
-): string {
+function formatNextStart(iso: string | null, t: Translate, locale = "ko-KR"): string {
   if (!iso) return t("leagueLifecycle.startingSoon");
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return t("leagueLifecycle.startingSoon");
@@ -264,11 +252,7 @@ function PreparingModal({ nextStartsAt }: { nextStartsAt: string | null }) {
           {formatNextStart(nextStartsAt, t, localeFor(language))}
         </p>
       </div>
-      <button
-        className="llc__cta"
-        onClick={() => nav("/home")}
-        aria-label={t("leagueLifecycle.backToHome")}
-      >
+      <button className="llc__cta" onClick={() => nav("/home")} aria-label={t("leagueLifecycle.backToHome")}>
         {t("leagueLifecycle.backToHome")}
       </button>
     </LifecycleModalShell>
@@ -299,11 +283,7 @@ function WaitingForAllocationModal() {
   const { t } = useTranslation();
   const nav = useNavigate();
   return (
-    <LifecycleModalShell
-      labelledBy="llc-wait-title"
-      describedBy="llc-wait-desc"
-      variant="waiting"
-    >
+    <LifecycleModalShell labelledBy="llc-wait-title" describedBy="llc-wait-desc" variant="waiting">
       <HourglassIcon />
       <div className="llc__text">
         <h2 className="llc__title" id="llc-wait-title">
@@ -315,11 +295,7 @@ function WaitingForAllocationModal() {
           {t("leagueLifecycle.waitingDesc")}
         </p>
       </div>
-      <button
-        className="llc__cta"
-        onClick={() => nav("/home")}
-        aria-label={t("leagueLifecycle.backToHome")}
-      >
+      <button className="llc__cta" onClick={() => nav("/home")} aria-label={t("leagueLifecycle.backToHome")}>
         {t("leagueLifecycle.backToHome")}
       </button>
     </LifecycleModalShell>

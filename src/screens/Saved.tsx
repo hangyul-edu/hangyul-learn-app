@@ -33,9 +33,23 @@ import { useSavedFeed } from "./saved/useSavedFeed";
 import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------------- icons -------------------------------- */
-const Chevron = ({ dir = "down", color = "#9aa0a7", size = 18 }: { dir?: "down" | "left"; color?: string; size?: number }) => (
+const Chevron = ({
+  dir = "down",
+  color = "#9aa0a7",
+  size = 18,
+}: {
+  dir?: "down" | "left";
+  color?: string;
+  size?: number;
+}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d={dir === "left" ? "M15 5l-7 7 7 7" : "M6 9l6 6 6-6"} stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d={dir === "left" ? "M15 5l-7 7 7 7" : "M6 9l6 6 6-6"}
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 const SearchIcon = () => (
@@ -75,9 +89,7 @@ export function Saved() {
   // wrong tab. A cold cache falls back to Sentences, as before.
   const qc = useQueryClient();
   const preferredMode: Mode =
-    qc.getQueryData<DashboardSummary>(QUERY_KEYS.dashboard)?.tracks?.[0]?.category === "topik"
-      ? "problem"
-      : "sentence";
+    qc.getQueryData<DashboardSummary>(QUERY_KEYS.dashboard)?.tracks?.[0]?.category === "topik" ? "problem" : "sentence";
 
   // Initial tab precedence:
   //   full snapshot › the tab we were on when we left for a review (modeHint) ›
@@ -96,7 +108,9 @@ export function Saved() {
           ? "sentence"
           : preferredMode;
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [source, setSource] = useState<Source>(snap ? snap.source : entry?.filter === "favorite" ? "bookmark" : "wrong");
+  const [source, setSource] = useState<Source>(
+    snap ? snap.source : entry?.filter === "favorite" ? "bookmark" : "wrong",
+  );
   const [sort, setSort] = useState<Sort>(snap ? snap.sort : "latest");
   const [skill, setSkill] = useState<Skill>(snap ? snap.skill : "all");
   const [query, setQuery] = useState(snap ? snap.query : "");
@@ -183,10 +197,25 @@ export function Saved() {
     <div className="screen rev">
       <div className="rev__scroll" ref={scrollRef}>
         <header className="rev__header">
-          <button className="rev__back" onClick={() => { stopAudio(); nav(-1); }} aria-label={t("common.back")}>
+          <button
+            className="rev__back"
+            onClick={() => {
+              stopAudio();
+              nav(-1);
+            }}
+            aria-label={t("common.back")}
+          >
             <Chevron dir="left" color="#262c31" size={26} />
           </button>
-          <button className="rev__modebtn" onClick={() => { setSortMenu(false); setModeMenu((o) => !o); }} aria-haspopup="menu" aria-expanded={modeMenu}>
+          <button
+            className="rev__modebtn"
+            onClick={() => {
+              setSortMenu(false);
+              setModeMenu((o) => !o);
+            }}
+            aria-haspopup="menu"
+            aria-expanded={modeMenu}
+          >
             <span className="rev__modetitle">{t(modeTitleKey(mode))}</span>
             <Chevron dir="down" color="#9aa0a7" size={18} />
           </button>
@@ -209,11 +238,21 @@ export function Saved() {
                 const active = source === s;
                 const label = t(
                   mode === "sentence"
-                    ? s === "wrong" ? "saved.wrongSentences" : "saved.likedSentences"
-                    : s === "wrong" ? "saved.wrongQuestions" : "saved.likedQuestions",
+                    ? s === "wrong"
+                      ? "saved.wrongSentences"
+                      : "saved.likedSentences"
+                    : s === "wrong"
+                      ? "saved.wrongQuestions"
+                      : "saved.likedQuestions",
                 );
                 return (
-                  <button key={s} role="tab" aria-selected={active} className={`rev__tab ${active ? "is-active" : ""}`} onClick={() => source !== s && setSource(s)}>
+                  <button
+                    key={s}
+                    role="tab"
+                    aria-selected={active}
+                    className={`rev__tab ${active ? "is-active" : ""}`}
+                    onClick={() => source !== s && setSource(s)}
+                  >
                     {/* Both chip glyphs are Figma exports stroked #6E7385 and
                         neither recolours on the active state (537:9710 repeat,
                         537:9713 star), so they carry no tint prop. */}
@@ -229,7 +268,15 @@ export function Saved() {
               })}
             </div>
             <div className="rev__sort">
-              <button className="rev__sortbtn" onClick={() => { setModeMenu(false); setSortMenu((o) => !o); }} aria-haspopup="menu" aria-expanded={sortMenu}>
+              <button
+                className="rev__sortbtn"
+                onClick={() => {
+                  setModeMenu(false);
+                  setSortMenu((o) => !o);
+                }}
+                aria-haspopup="menu"
+                aria-expanded={sortMenu}
+              >
                 <span>{t(SORT_LABEL_KEYS[sort])}</span>
                 <Chevron dir="down" color="#9aa0a7" size={16} />
               </button>
@@ -250,14 +297,28 @@ export function Saved() {
           </div>
 
           <div className={`rev__search ${query ? "is-filled" : ""}`}>
-            <input className="rev__search-input" placeholder={t("saved.search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("saved.search")} />
-            <span className="rev__search-icon" aria-hidden="true"><SearchIcon /></span>
+            <input
+              className="rev__search-input"
+              placeholder={t("saved.search")}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label={t("saved.search")}
+            />
+            <span className="rev__search-icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
           </div>
 
           {mode === "problem" && (
             <div className="rev__skills" role="radiogroup" aria-label={t("saved.topikSection")}>
               {SKILLS.map((sk) => (
-                <button key={sk.v} role="radio" aria-checked={skill === sk.v} className={`rev__chip ${skill === sk.v ? "is-active" : ""}`} onClick={() => skill !== sk.v && setSkill(sk.v)}>
+                <button
+                  key={sk.v}
+                  role="radio"
+                  aria-checked={skill === sk.v}
+                  className={`rev__chip ${skill === sk.v ? "is-active" : ""}`}
+                  onClick={() => skill !== sk.v && setSkill(sk.v)}
+                >
                   {t(sk.l)}
                 </button>
               ))}
@@ -267,11 +328,15 @@ export function Saved() {
 
         <div className="rev__panel">
           {status === "loading" ? (
-            <div className="rev__list"><SkeletonList rows={5} height={62} /></div>
+            <div className="rev__list">
+              <SkeletonList rows={5} height={62} />
+            </div>
           ) : status === "error" ? (
             <div className="rev__state">
               <span>{t("saved.loadError")}</span>
-              <button className="rev__retry" onClick={feed.reload}>{t("common.retry")}</button>
+              <button className="rev__retry" onClick={feed.reload}>
+                {t("common.retry")}
+              </button>
             </div>
           ) : items.length === 0 ? (
             <p className={`rev__empty${mode === "problem" ? " rev__empty--problem" : ""}`}>
@@ -292,14 +357,23 @@ export function Saved() {
                     onRemove={() => removeItem(it)}
                   />
                 ) : (
-                  <QuizRow key={it.quiz_id} item={it} source={source} t={t} onReview={() => openQuiz(it)} onRemove={() => removeItem(it)} />
+                  <QuizRow
+                    key={it.quiz_id}
+                    item={it}
+                    source={source}
+                    t={t}
+                    onReview={() => openQuiz(it)}
+                    onRemove={() => removeItem(it)}
+                  />
                 ),
               )}
               <div className="rev__foot" ref={feed.sentinel}>
                 {more === "loading" ? (
                   <Spinner size={20} stroke={2} />
                 ) : more === "error" ? (
-                  <button className="rev__retry" onClick={feed.retryMore}>{t("saved.loadMore")}</button>
+                  <button className="rev__retry" onClick={feed.retryMore}>
+                    {t("saved.loadMore")}
+                  </button>
                 ) : null}
               </div>
             </ul>

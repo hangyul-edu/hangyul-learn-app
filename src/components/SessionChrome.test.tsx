@@ -22,7 +22,8 @@ function renderChrome(minimal: boolean) {
           <div>CARD</div>
         </SessionChrome>
       </MemoryRouter>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 describe("SessionChrome — review (minimal) mode", () => {

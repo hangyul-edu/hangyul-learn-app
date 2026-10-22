@@ -33,8 +33,7 @@ export function League() {
   const [params, setParams] = useSearchParams();
   const urlTab = params.get("tab");
   const tab: Tab = urlTab === "friend" || urlTab === "points" ? urlTab : "regular";
-  const setTab = (next: Tab) =>
-    setParams(next === "regular" ? {} : { tab: next }, { replace: true });
+  const setTab = (next: Tab) => setParams(next === "regular" ? {} : { tab: next }, { replace: true });
   const [info, setInfo] = useState(false);
 
   // Server-authoritative entry lifecycle gates the whole screen: a modal for
@@ -43,7 +42,11 @@ export function League() {
   const lifecycle = useLeagueLifecycle();
   const mine = useQuery({ queryKey: QUERY_KEYS.leagueMe, queryFn: gameApi.myLeague });
   const season = useQuery({ queryKey: QUERY_KEYS.leagueSeason, queryFn: gameApi.currentSeason });
-  const regular = useQuery({ queryKey: [...QUERY_KEYS.leagueRankings, "regular"], queryFn: gameApi.currentRankings, enabled: tab === "regular" });
+  const regular = useQuery({
+    queryKey: [...QUERY_KEYS.leagueRankings, "regular"],
+    queryFn: gameApi.currentRankings,
+    enabled: tab === "regular",
+  });
 
   // `dormant` from /leagues/me means "no seat", which is also true of a member
   // waiting for allocation. They never see the invitation below — the
@@ -60,13 +63,23 @@ export function League() {
         <div className="lg__tabs">
           <div className="lg__tabset" role="tablist" aria-label={t("league.tablistA11y")}>
             {TABS.map(([value, label]) => (
-              <button key={value} role="tab" aria-selected={tab === value} className={`lg__tab ${tab === value ? "is-active" : ""}`} onClick={() => setTab(value)}>
+              <button
+                key={value}
+                role="tab"
+                aria-selected={tab === value}
+                className={`lg__tab ${tab === value ? "is-active" : ""}`}
+                onClick={() => setTab(value)}
+              >
                 {t(label)}
               </button>
             ))}
           </div>
           {tab === "friend" ? (
-            <button className="lg__history lg__history--manage" onClick={() => nav("/social")} aria-label={t("league.manageFriends")}>
+            <button
+              className="lg__history lg__history--manage"
+              onClick={() => nav("/social")}
+              aria-label={t("league.manageFriends")}
+            >
               {t("league.manageFriends")}
             </button>
           ) : (
@@ -115,7 +128,11 @@ export function League() {
                 <>
                   <LeagueCarousel currentTier={currentTier} />
                   <div className="lg__title-row">
-                    <span className="lg__title">{TIER_META[currentTier] ? t("league.tierLabel", { tier: TIER_META[currentTier].name }) : m.tier_label}</span>
+                    <span className="lg__title">
+                      {TIER_META[currentTier]
+                        ? t("league.tierLabel", { tier: TIER_META[currentTier].name })
+                        : m.tier_label}
+                    </span>
                     <button className="lg__info-btn" onClick={() => setInfo(true)} aria-label={t("league.openGuide")}>
                       ?
                     </button>

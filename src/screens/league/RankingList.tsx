@@ -39,9 +39,7 @@ export function RankingList({ entries, meId }: { entries: RankingEntry[]; meId?:
           >
             <span className="lg__rank-no">{e.rank}</span>
             <RankAvatar entry={withSelfProfile(e, me)} />
-            <span className="lg__rank-name">
-              {e.nickname ?? t("league.defaultNickname")}
-            </span>
+            <span className="lg__rank-name">{e.nickname ?? t("league.defaultNickname")}</span>
             {medal && <MedalIcon rank={e.rank} />}
             <span className="lg__rank-pts">{e.points}P</span>
           </li>

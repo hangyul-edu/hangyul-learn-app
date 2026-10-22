@@ -98,7 +98,12 @@ export function Practice() {
   }
 
   // Leaving (see useLeaveLockedLecture above): nothing to show meanwhile.
-  if (refused) return <Screen title={t("study.reviewTitle")} back><LoadingState /></Screen>;
+  if (refused)
+    return (
+      <Screen title={t("study.reviewTitle")} back>
+        <LoadingState />
+      </Screen>
+    );
 
   if (!items || !current)
     return (
@@ -116,7 +121,9 @@ export function Practice() {
                 </svg>
               </button>
               <p className="qcount__eyebrow">{t("study.reviewPrompt")}</p>
-              <h2 className="qcount__title" id="qcount-title">{t("study.howManyQuestions")}</h2>
+              <h2 className="qcount__title" id="qcount-title">
+                {t("study.howManyQuestions")}
+              </h2>
               <div className="qcount__options" role="radiogroup" aria-labelledby="qcount-title">
                 {[5, 10, 15, 20].map((n) => (
                   <button
@@ -130,7 +137,9 @@ export function Practice() {
                   </button>
                 ))}
               </div>
-              <button className="qcount__cta" onClick={() => start(count)}>{t("study.startNow")}</button>
+              <button className="qcount__cta" onClick={() => start(count)}>
+                {t("study.startNow")}
+              </button>
             </div>
           </div>
         )}
@@ -151,9 +160,7 @@ export function Practice() {
       }
     >
       <div className="pqz-page">
-        <span className="pqz-page__count">
-          {t("study.practiceCount", { current: idx + 1, total: items.length })}
-        </span>
+        <span className="pqz-page__count">{t("study.practiceCount", { current: idx + 1, total: items.length })}</span>
         {/* 511:9971 — the 45px mascot above the progress rail; after a wrong
             answer its bubble offers the explanation (COU-018). */}
         {wrongAttempt && (

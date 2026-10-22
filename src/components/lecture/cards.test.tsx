@@ -11,7 +11,11 @@ const { attempt, speechAttempt, recorder } = vi.hoisted(() => ({
     phase: "idle",
     mode: "upload",
     options: null as null | {
-      onSpoken: (spoken: { audio?: Blob; take?: { filename: string; durationMs: number }; transcript?: { transcriptIds: string[]; text: string; status: string; latencyMs: number; provider: string } }) => Promise<void> | void;
+      onSpoken: (spoken: {
+        audio?: Blob;
+        take?: { filename: string; durationMs: number };
+        transcript?: { transcriptIds: string[]; text: string; status: string; latencyMs: number; provider: string };
+      }) => Promise<void> | void;
       onNothingHeard?: () => void;
       onUnavailable: () => void;
     },
@@ -38,7 +42,13 @@ import type { Quiz, Sentence } from "../../lib/types";
 const QUIZ = {
   quiz_id: "q1",
   prompt: "어제 충분히 휴식을 취한 ( ) 오늘 하루도 힘차게 시작할 수 있었다.",
-  answer: { format: "single_choice", choices: [{ key: "1", text: "덕분에" }, { key: "2", text: "동안" }] },
+  answer: {
+    format: "single_choice",
+    choices: [
+      { key: "1", text: "덕분에" },
+      { key: "2", text: "동안" },
+    ],
+  },
 } as unknown as Quiz;
 
 const SENTENCE = {
@@ -59,13 +69,19 @@ beforeEach(() => {
 describe("QuestionCard", () => {
   it("keeps the learner on a wrong answer until they pick another and get it right", async () => {
     const onDone = vi.fn();
-    attempt.mockResolvedValueOnce({ attempt_id: "a1", correct: false }).mockResolvedValueOnce({ attempt_id: "a2", correct: true });
+    attempt
+      .mockResolvedValueOnce({ attempt_id: "a1", correct: false })
+      .mockResolvedValueOnce({ attempt_id: "a2", correct: true });
     ko(<QuestionCard quiz={QUIZ} source="lecture" onDone={onDone} />);
 
     fireEvent.click(screen.getByRole("radio", { name: /동안/ }));
     fireEvent.click(screen.getByRole("button", { name: "제출" }));
     expect(await screen.findByText("다시 풀어보세요")).toBeInTheDocument();
-    expect(attempt).toHaveBeenCalledWith("q1", { answer: "2", source: "lecture", client_request_id: expect.any(String) });
+    expect(attempt).toHaveBeenCalledWith("q1", {
+      answer: "2",
+      source: "lecture",
+      client_request_id: expect.any(String),
+    });
     // COU-013: the rejected pick cannot be resubmitted.
     expect(screen.getByRole("button", { name: "제출" })).toBeDisabled();
 
@@ -120,7 +136,13 @@ describe("SpeakingCard", () => {
     speechAttempt.mockResolvedValue({ correct: false, feedback_code: "unrelated_speech" });
     ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
-    const transcript = { transcriptIds: ["trn_1"], text: "감사합니다", status: "ok", latencyMs: 1200, provider: "whisper_local" };
+    const transcript = {
+      transcriptIds: ["trn_1"],
+      text: "감사합니다",
+      status: "ok",
+      latencyMs: 1200,
+      provider: "whisper_local",
+    };
     await act(async () => {
       await recorder.options!.onSpoken({ transcript });
     });

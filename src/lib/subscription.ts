@@ -5,14 +5,7 @@ import type { MySubscription } from "./types";
  * force — the server's premium states (`_PREMIUM_STATES`) plus the derived
  * `trial_ending`, which is a trial in its last 72 hours.
  */
-const LIVE_STATUSES = new Set([
-  "trial",
-  "trial_ending",
-  "active",
-  "payment_pending",
-  "payment_failed",
-  "grace_period",
-]);
+const LIVE_STATUSES = new Set(["trial", "trial_ending", "active", "payment_pending", "payment_failed", "grace_period"]);
 
 /** A trial, including one in its last 72 hours (`trial_ending`). */
 export function isTrialStatus(status: string | null | undefined): boolean {

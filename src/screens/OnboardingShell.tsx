@@ -46,10 +46,7 @@ export function OnboardingShell({
         aria-valuemax={100}
         aria-label={t("onboarding.progressA11y")}
       >
-        <div
-          className="onbq__progress-fill"
-          style={{ width: `calc((100% - 4px) * ${pct / 100})` }}
-        />
+        <div className="onbq__progress-fill" style={{ width: `calc((100% - 4px) * ${pct / 100})` }} />
       </div>
 
       {children}

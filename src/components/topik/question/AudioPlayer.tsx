@@ -78,8 +78,7 @@ export function AudioPlayer({
     }
   }
 
-  const label =
-    state === "loading" ? copy.audioLoading : state === "playing" ? copy.audioPause : copy.audioPlay;
+  const label = state === "loading" ? copy.audioLoading : state === "playing" ? copy.audioPause : copy.audioPlay;
 
   return (
     <div className={`tq-audio ${tone === "incorrect" ? "tq-audio--incorrect" : ""} ${done ? "tq-audio--done" : ""}`}>

@@ -53,10 +53,21 @@ export function useSavedFeed({
 
   async function fetchPage(cur?: string): Promise<{ items: SavedItem[]; next: string | null }> {
     if (mode === "sentence") {
-      const page = await sentenceApi.saved({ save_type: saveType, sort: SENT_SORT[sort], q: dq || undefined, cursor: cur });
+      const page = await sentenceApi.saved({
+        save_type: saveType,
+        sort: SENT_SORT[sort],
+        q: dq || undefined,
+        cursor: cur,
+      });
       return { items: page.items, next: page.next_cursor };
     }
-    const page = await quizApi.bookmarks({ save_type: saveType, section: skill, sort: QUIZ_SORT[sort], q: dq || undefined, cursor: cur });
+    const page = await quizApi.bookmarks({
+      save_type: saveType,
+      section: skill,
+      sort: QUIZ_SORT[sort],
+      q: dq || undefined,
+      cursor: cur,
+    });
     return { items: page.items, next: page.next_cursor ?? null };
   }
 
@@ -116,7 +127,11 @@ export function useSavedFeed({
   }
 
   const sentinel = useRef<HTMLDivElement>(null);
-  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" }, [more, cursor, items.length]);
+  useLoadMoreSentinel(
+    sentinel,
+    { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
+    [more, cursor, items.length],
+  );
 
   return {
     items,

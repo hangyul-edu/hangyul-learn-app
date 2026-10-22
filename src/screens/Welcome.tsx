@@ -86,16 +86,18 @@ export function Welcome() {
         {/* Circular providers. Facebook is implemented but not launched
             (lib/launch.ts), so the row currently holds Kakao and LINE. */}
         <div className="auth__socials">
-          {CIRCLE_PROVIDERS.filter((p) => isSocialLaunched(p.provider)).map(({ provider, className, labelKey, Icon }) => (
-            <button
-              key={provider}
-              className={`auth__circle ${className}`}
-              onClick={() => (provider === "line" ? nav(LINE_EMAIL_CONSENT_PATH) : social.start(provider))}
-              aria-label={t(labelKey)}
-            >
-              <Icon />
-            </button>
-          ))}
+          {CIRCLE_PROVIDERS.filter((p) => isSocialLaunched(p.provider)).map(
+            ({ provider, className, labelKey, Icon }) => (
+              <button
+                key={provider}
+                className={`auth__circle ${className}`}
+                onClick={() => (provider === "line" ? nav(LINE_EMAIL_CONSENT_PATH) : social.start(provider))}
+                aria-label={t(labelKey)}
+              >
+                <Icon />
+              </button>
+            ),
+          )}
         </div>
 
         <div className="auth__grow auth__grow--bottom" />

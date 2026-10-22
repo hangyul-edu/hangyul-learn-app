@@ -15,7 +15,17 @@ import { PeriodDropdown } from "./learningManagement/PeriodDropdown";
 import { QUERY_KEYS } from "../api/queries";
 
 /** One figure of a summary row: its label and value. */
-function Figure({ className, label, value, testId }: { className: string; label: string; value: string; testId?: string }) {
+function Figure({
+  className,
+  label,
+  value,
+  testId,
+}: {
+  className: string;
+  label: string;
+  value: string;
+  testId?: string;
+}) {
   return (
     <div className={`${className}-col`} data-testid={testId}>
       <span className={`${className}-label`}>{label}</span>
@@ -49,7 +59,7 @@ export function LearningManagement() {
   // Default to the current bucket; a user selection (tagged with its period)
   // overrides until the period changes.
   const currentKey = data
-    ? data.buckets.find((b) => b.is_current)?.key ?? data.buckets[data.buckets.length - 1]?.key
+    ? (data.buckets.find((b) => b.is_current)?.key ?? data.buckets[data.buckets.length - 1]?.key)
     : undefined;
   const selectedKey = sel && data && sel.period === data.period ? sel.key : currentKey;
   const selectedBucket = data?.buckets.find((b) => b.key === selectedKey);
@@ -73,10 +83,7 @@ export function LearningManagement() {
 
         {q.isError && !data ? (
           <div className="lmgmt__errwrap">
-            <ErrorState
-              message={errorMessage(q.error)}
-              onRetry={() => q.refetch()}
-            />
+            <ErrorState message={errorMessage(q.error)} onRetry={() => q.refetch()} />
           </div>
         ) : !data ? (
           <div className="lmgmt__loading" aria-busy="true" aria-label={t("learningManagement.loading")}>
@@ -92,7 +99,11 @@ export function LearningManagement() {
                 and TOPIK counts side by side. They are independent metrics and
                 are never summed into one "learning" total. */}
             <div className="lmgmt__summary">
-              <Figure className="lmgmt__summary" label={t("learningManagement.todayTime")} value={fmtHHMM(data.today.study_seconds)} />
+              <Figure
+                className="lmgmt__summary"
+                label={t("learningManagement.todayTime")}
+                value={fmtHHMM(data.today.study_seconds)}
+              />
               <div className="lmgmt__summary-divider" aria-hidden="true" />
               <Figure
                 className="lmgmt__summary"

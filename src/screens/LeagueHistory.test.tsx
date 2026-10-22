@@ -25,9 +25,33 @@ const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const seasonsResp: LeagueHistorySeasonsResponse = {
   default_season_id: "2026-spring",
   seasons: [
-    { season_id: "2026-summer", year: 2026, quarter: "summer", label: "2026 여름 시즌", starts_at: "2026-06-01T04:00:00Z", ends_at: "2026-09-01T04:00:00Z", is_current: false },
-    { season_id: "2026-spring", year: 2026, quarter: "spring", label: "2026 봄 시즌", starts_at: "2026-03-01T05:00:00Z", ends_at: "2026-06-01T04:00:00Z", is_current: true },
-    { season_id: "2026-winter", year: 2026, quarter: "winter", label: "2026 겨울 시즌", starts_at: "2025-12-01T05:00:00Z", ends_at: "2026-03-01T05:00:00Z", is_current: false },
+    {
+      season_id: "2026-summer",
+      year: 2026,
+      quarter: "summer",
+      label: "2026 여름 시즌",
+      starts_at: "2026-06-01T04:00:00Z",
+      ends_at: "2026-09-01T04:00:00Z",
+      is_current: false,
+    },
+    {
+      season_id: "2026-spring",
+      year: 2026,
+      quarter: "spring",
+      label: "2026 봄 시즌",
+      starts_at: "2026-03-01T05:00:00Z",
+      ends_at: "2026-06-01T04:00:00Z",
+      is_current: true,
+    },
+    {
+      season_id: "2026-winter",
+      year: 2026,
+      quarter: "winter",
+      label: "2026 겨울 시즌",
+      starts_at: "2025-12-01T05:00:00Z",
+      ends_at: "2026-03-01T05:00:00Z",
+      is_current: false,
+    },
   ],
 };
 
@@ -35,22 +59,62 @@ const springPage1: LeagueHistoryResponse = {
   season: seasonsResp.seasons[1],
   next_cursor: "CURSOR2",
   items: [
-    { league_week_id: "2026-W18", season_id: "2026-spring", week_start: "2026-04-27", week_end: "2026-05-03", is_current: true, rank: 30, points: 2000, tier: "green", tier_label: "Green 리그" },
-    { league_week_id: "2026-W17", season_id: "2026-spring", week_start: "2026-04-20", week_end: "2026-04-26", is_current: false, rank: 10, points: 1800, tier: "green", tier_label: "Green 리그" },
+    {
+      league_week_id: "2026-W18",
+      season_id: "2026-spring",
+      week_start: "2026-04-27",
+      week_end: "2026-05-03",
+      is_current: true,
+      rank: 30,
+      points: 2000,
+      tier: "green",
+      tier_label: "Green 리그",
+    },
+    {
+      league_week_id: "2026-W17",
+      season_id: "2026-spring",
+      week_start: "2026-04-20",
+      week_end: "2026-04-26",
+      is_current: false,
+      rank: 10,
+      points: 1800,
+      tier: "green",
+      tier_label: "Green 리그",
+    },
   ],
 };
 const springPage2: LeagueHistoryResponse = {
   season: seasonsResp.seasons[1],
   next_cursor: null,
   items: [
-    { league_week_id: "2026-W16", season_id: "2026-spring", week_start: "2026-04-13", week_end: "2026-04-19", is_current: false, rank: 1, points: 1500, tier: "green", tier_label: "Green 리그" },
+    {
+      league_week_id: "2026-W16",
+      season_id: "2026-spring",
+      week_start: "2026-04-13",
+      week_end: "2026-04-19",
+      is_current: false,
+      rank: 1,
+      points: 1500,
+      tier: "green",
+      tier_label: "Green 리그",
+    },
   ],
 };
 const summerPage: LeagueHistoryResponse = {
   season: seasonsResp.seasons[0],
   next_cursor: null,
   items: [
-    { league_week_id: "2026-W24", season_id: "2026-summer", week_start: "2026-06-08", week_end: "2026-06-14", is_current: false, rank: 3, points: 900, tier: "lime", tier_label: "Lime 리그" },
+    {
+      league_week_id: "2026-W24",
+      season_id: "2026-summer",
+      week_start: "2026-06-08",
+      week_end: "2026-06-14",
+      is_current: false,
+      rank: 3,
+      points: 900,
+      tier: "lime",
+      tier_label: "Lime 리그",
+    },
   ],
 };
 
@@ -67,7 +131,8 @@ function renderScreen() {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 // Route history() calls to the right season's page(s).
@@ -160,7 +225,9 @@ describe("League History screen", () => {
       observe() {}
       unobserve() {}
       disconnect() {}
-      takeRecords() { return []; }
+      takeRecords() {
+        return [];
+      }
     } as unknown as typeof IntersectionObserver;
 
     renderScreen();
@@ -220,9 +287,7 @@ describe("League History screen", () => {
     // top three, never a separate accent shape. The bookmark itself is Figma's
     // exported `Vector 1345` applied as a mask, so the rank colour is the
     // element's background rather than a path fill.
-    expect(rank30Row.querySelector<HTMLElement>(".lh__pennant-flag")!.style.background).toBe(
-      "rgb(173, 180, 186)",
-    );
+    expect(rank30Row.querySelector<HTMLElement>(".lh__pennant-flag")!.style.background).toBe("rgb(173, 180, 186)");
   });
 
   it("colours the rank-1 row's ribbon with the first-place fill", async () => {
@@ -230,9 +295,7 @@ describe("League History screen", () => {
     renderScreen();
     const row = (await screen.findByText("04.13~04.19")).closest("li")!;
     expect(within(row).getByText("1")).toBeInTheDocument();
-    expect(row.querySelector<HTMLElement>(".lh__pennant-flag")!.style.background).toBe(
-      "rgb(185, 29, 0)",
-    );
+    expect(row.querySelector<HTMLElement>(".lh__pennant-flag")!.style.background).toBe("rgb(185, 29, 0)");
   });
 
   it("exposes an accessible label with tier, dates, status, rank, and points", async () => {

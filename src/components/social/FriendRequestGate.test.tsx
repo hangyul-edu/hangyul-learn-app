@@ -85,9 +85,23 @@ function renderAt(path: string) {
           <MemoryRouter initialEntries={[path]}>
             <Routes>
               <Route element={<Frame />}>
-                <Route path="/home" element={<div>HOME<Link to="/lectures/l1">강의</Link></div>} />
+                <Route
+                  path="/home"
+                  element={
+                    <div>
+                      HOME<Link to="/lectures/l1">강의</Link>
+                    </div>
+                  }
+                />
                 <Route path="/courses" element={<div>COURSES</div>} />
-                <Route path="/lectures/:id" element={<div>LECTURE<Link to="/courses">나가기</Link></div>} />
+                <Route
+                  path="/lectures/:id"
+                  element={
+                    <div>
+                      LECTURE<Link to="/courses">나가기</Link>
+                    </div>
+                  }
+                />
                 <Route path="/popup" element={<PopupScreen />} />
                 <Route path="*" element={<Probe />} />
               </Route>
@@ -112,7 +126,9 @@ beforeEach(() => {
   mockAuth = { status: "signed-in", me: member() };
   api.received.mockResolvedValue({ requests: [], count: 0 });
   api.getRequest.mockImplementation((id: string) =>
-    Promise.resolve([R1, R2].find((r) => r.request_id === id) ?? Promise.reject(new ApiError(404, "not_found", "gone"))),
+    Promise.resolve(
+      [R1, R2].find((r) => r.request_id === id) ?? Promise.reject(new ApiError(404, "not_found", "gone")),
+    ),
   );
   api.accept.mockResolvedValue({});
   api.reject.mockResolvedValue(undefined);

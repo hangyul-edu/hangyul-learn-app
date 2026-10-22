@@ -37,11 +37,7 @@ export function ResultHeader({
       {status === "none" ? (
         <p className="sess__instr sess__instr--topik">{title}</p>
       ) : (
-        <div
-          className={`tq-head__status tq-head__status--${status}`}
-          role="status"
-          aria-live="polite"
-        >
+        <div className={`tq-head__status tq-head__status--${status}`} role="status" aria-live="polite">
           <span className="tq-head__badge" aria-hidden="true">
             {status === "correct" ? <CheckBadge /> : <BangBadge />}
           </span>
@@ -61,13 +57,7 @@ function CheckBadge() {
   return (
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="11" fill="#547cf1" />
-      <path
-        d="M7 12.5l3.2 3.2L17 8.8"
-        stroke="#fff"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M7 12.5l3.2 3.2L17 8.8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

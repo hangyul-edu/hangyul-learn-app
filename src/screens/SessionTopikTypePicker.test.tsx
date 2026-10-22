@@ -68,7 +68,10 @@ const QUESTION = {
   material: { kind: "text", html: null, image_url: null, audio: null },
   answer: {
     format: "single_choice",
-    choices: [{ key: "1", text: "가" }, { key: "2", text: "나" }],
+    choices: [
+      { key: "1", text: "가" },
+      { key: "2", text: "나" },
+    ],
     blanks: [],
   },
 };
@@ -143,12 +146,16 @@ describe("TOPIK question-type picker follows the app language", () => {
       section: "writing",
       items: [
         {
-          code: "writing_51_52", section: "writing", number_label: "51–52",
+          code: "writing_51_52",
+          section: "writing",
+          number_label: "51–52",
           title_en: "Fill in the blanks with appropriate words or expressions",
           title_ko: "빈칸에 알맞은 말 쓰기",
         },
         {
-          code: "writing_53", section: "writing", number_label: "53",
+          code: "writing_53",
+          section: "writing",
+          number_label: "53",
           title_en: "Write a passage describing the given data or chart",
           title_ko: "자료를 설명하는 글 쓰기",
         },
@@ -178,7 +185,9 @@ describe("TOPIK question-type picker follows the app language", () => {
       section: "listening",
       items: [
         {
-          code: "listening_01", section: "listening", number_label: "01",
+          code: "listening_01",
+          section: "listening",
+          number_label: "01",
           title_en: "Choose the matching picture or chart",
           title_ko: "일치하는 그림이나 도표 고르기",
         },
@@ -218,9 +227,18 @@ describe("TOPIK question-type picker follows the app language", () => {
     ] as const) {
       const codes = Object.keys(map);
       // 12 reading + 11 listening + 3 writing, matching TOPIK_QUESTION_TYPES.
-      expect(codes.filter((c) => c.startsWith("reading_")), lang).toHaveLength(12);
-      expect(codes.filter((c) => c.startsWith("listening_")), lang).toHaveLength(11);
-      expect(codes.filter((c) => c.startsWith("writing_")), lang).toHaveLength(3);
+      expect(
+        codes.filter((c) => c.startsWith("reading_")),
+        lang,
+      ).toHaveLength(12);
+      expect(
+        codes.filter((c) => c.startsWith("listening_")),
+        lang,
+      ).toHaveLength(11);
+      expect(
+        codes.filter((c) => c.startsWith("writing_")),
+        lang,
+      ).toHaveLength(3);
 
       for (const [code, label] of Object.entries(map)) {
         const writing = code.startsWith("writing_");
@@ -233,33 +251,25 @@ describe("TOPIK question-type picker follows the app language", () => {
               ? /^\[\d+번(, \d+번)* 유형] \S/
               : /^\[유형\d{2}] \S/;
         expect(label, `${lang} ${code}`).toMatch(shape);
-        expect(label, `${lang} ${code} has stray whitespace`).toBe(
-          label.trim().replace(/\s{2,}/g, " "),
-        );
+        expect(label, `${lang} ${code} has stray whitespace`).toBe(label.trim().replace(/\s{2,}/g, " "));
         // Straight apostrophes only — the catalog uses no U+2019.
         expect(label, `${lang} ${code} uses a curly apostrophe`).not.toMatch(/’/);
       }
     }
     // Both languages describe exactly the same set of types.
-    expect(Object.keys(maps.TOPIK_TYPE_LABEL_KO).sort()).toEqual(
-      Object.keys(maps.TOPIK_TYPE_LABEL_EN).sort(),
-    );
+    expect(Object.keys(maps.TOPIK_TYPE_LABEL_KO).sort()).toEqual(Object.keys(maps.TOPIK_TYPE_LABEL_EN).sort());
   });
 
   it("shows the localized placeholder before any type is chosen", async () => {
     renderScreen("en");
     // Deliberately not TAL-015's wording (1924:26394 says "Type a topic…",
     // where "Type" misreads as the verb). See the catalog entry.
-    expect(
-      await screen.findByText("✨ Choose a question type to focus on"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("✨ Choose a question type to focus on")).toBeInTheDocument();
   });
 
   it("keeps the Korean placeholder, which already said the same thing", async () => {
     renderScreen("ko");
-    expect(
-      await screen.findByText("✨ 더 집중해서 풀어보고 싶은 문제 유형을 선택해보세요"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("✨ 더 집중해서 풀어보고 싶은 문제 유형을 선택해보세요")).toBeInTheDocument();
   });
 });
 
@@ -316,9 +326,9 @@ describe("TOPIK question-type dropdown dismissal", () => {
     await openPicker();
     await userEvent.click(await screen.findByText("[Type 03] Choose the topic"));
     expect(list()).toBeNull();
-    expect(
-      (document.querySelector(".sess__dropdown-val") as HTMLElement).textContent,
-    ).toBe("[Type 03] Choose the topic");
+    expect((document.querySelector(".sess__dropdown-val") as HTMLElement).textContent).toBe(
+      "[Type 03] Choose the topic",
+    );
   });
 
   it("can be reopened after an outside click", async () => {
@@ -344,4 +354,3 @@ describe("TOPIK question-type dropdown dismissal", () => {
     remove.mockRestore();
   });
 });
-

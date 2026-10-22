@@ -257,15 +257,13 @@ export const ko = {
     cancelConfirmTitle: "구독을 해지하시겠어요?", // 624:10158
     cancelConfirmText: "해지 후에는 일부 학습 기능이 제한됩니다", // 624:10159
     /** 624:10255 sets this as two lines. */
-    cancelConfirmText2:
-      "다음 결제일부터 자동 결제가 중단됩니다\n이미 결제된 기간 동안은 계속 이용할 수 있어요",
+    cancelConfirmText2: "다음 결제일부터 자동 결제가 중단됩니다\n이미 결제된 기간 동안은 계속 이용할 수 있어요",
     cancelConfirmKeep: "취소", // 624:10161
     cancelConfirmGo: "해지", // 624:10162 — shorter than the 해지하기 link
     register: "등록하기",
     invalidCode: "유효하지 않거나 이미 사용된 코드예요",
     invalidCodeSub: "코드를 확인하고 다시 시도해 주세요",
-    invoiceA11y:
-      "{date}, {plan}, 이용 기간 {from}부터 {to}까지, 결제 금액 {amount}",
+    invoiceA11y: "{date}, {plan}, 이용 기간 {from}부터 {to}까지, 결제 금액 {amount}",
     /** app-authored: an invoice that is not a completed payment (GET /billing/invoices `status`). */
     invoiceOpen: "미결제",
     invoiceVoid: "결제 실패",
@@ -283,7 +281,8 @@ export const ko = {
     reasonMethodRevoked: "등록된 결제수단을 사용할 수 없어 결제가 되지 않았어요.",
     reasonProviderOutage: "일시적인 결제 오류로 자동결제가 완료되지 않았어요.",
     reasonGeneric: "등록된 결제수단으로 자동결제가 완료되지 않았어요.",
-    reasonCurrencyMismatch: "등록된 카드의 결제 통화가 요금제 통화와 달라 결제가 되지 않았어요. 요금제 통화로 결제되는 카드를 추가해 주세요.",
+    reasonCurrencyMismatch:
+      "등록된 카드의 결제 통화가 요금제 통화와 달라 결제가 되지 않았어요. 요금제 통화로 결제되는 카드를 추가해 주세요.",
     failCurrencyTitle: "카드의 결제 통화가 요금제와 달라요",
     failCurrencySub: "요금제 통화로 결제되는 카드를 추가해 주세요",
     noticeGuidance: "다른 결제수단을 선택한 후 아래 버튼을 눌러 즉시 재결제할 수 있습니다.",
@@ -298,7 +297,8 @@ export const ko = {
     today: "오늘 {time}",
     tomorrow: "내일 {time}",
     /** app-authored: why "지금 바로 결제하기" is unavailable (retry limits). */
-    blockedCooldown: "방금 이 카드로 결제를 시도했어요. {time}부터 다시 시도하거나, 다른 결제수단으로 바로 결제할 수 있어요.",
+    blockedCooldown:
+      "방금 이 카드로 결제를 시도했어요. {time}부터 다시 시도하거나, 다른 결제수단으로 바로 결제할 수 있어요.",
     blockedDailyLimit: "오늘 이 결제를 여러 번 다시 시도했어요. {time}부터 다시 시도할 수 있어요.",
     blockedAttemptCap: "이 결제는 시도할 수 있는 횟수를 모두 사용했어요. 한귤 고객센터에 문의해 주세요.",
     blockedInProgress: "이전 결제를 처리하고 있어요. 몇 분 뒤에 다시 확인해 주세요.",
@@ -334,8 +334,7 @@ export const ko = {
     notSelected: "선택 안 됨",
     noticeSection: "유의사항",
     notice1: "최초 1회 등록 후 서비스 이용 시 자동으로 결제됩니다.",
-    notice2:
-      "결제 수단별로 결제 가능 여부, 취소 정책이 다를 수 있습니다. 각 결제수단의 사용안내를 확인해 주세요.",
+    notice2: "결제 수단별로 결제 가능 여부, 취소 정책이 다를 수 있습니다. 각 결제수단의 사용안내를 확인해 주세요.",
     notice3: "국내 카드 : 국민, 비씨, 삼성, 롯데, 우리, 하나, 신한, 현대, 농협 등",
     notice4: "해외 카드 : VISA, Master, JCB",
     domesticCardTitle: "국내 카드 등록",
@@ -371,7 +370,8 @@ export const ko = {
     connectA11y: "{name} 연결하기",
     connect: "연결하기",
     deleteA11y: "{name} 삭제",
-    flowHint: "결제창에서 인증을 마치면 이 화면으로 돌아와 등록이 완료돼요. 돌아오지 않았다면 발급된 값을 붙여넣어 주세요.",
+    flowHint:
+      "결제창에서 인증을 마치면 이 화면으로 돌아와 등록이 완료돼요. 돌아오지 않았다면 발급된 값을 붙여넣어 주세요.",
     delete: "삭제",
     retryingStatus: "결제를 진행하고 있어요",
     changingDefaultStatus: "기본 결제수단 변경 중",
@@ -391,17 +391,20 @@ export const ko = {
     },
     currencyMismatchKrwCard: "이 카드는 원화(KRW)로만 결제돼요. {plan} 요금제는 해외 카드로 등록해 주세요.",
     currencyMismatch: "이 카드는 {card}로만 결제돼요. {plan} 요금제는 {plan}로 결제되는 카드로 결제해 주세요.",
-    currencyMismatchGeneric: "이 카드의 결제 통화가 요금제 통화와 달라 사용할 수 없어요. 다른 결제수단을 선택해 주세요.",
+    currencyMismatchGeneric:
+      "이 카드의 결제 통화가 요금제 통화와 달라 사용할 수 없어요. 다른 결제수단을 선택해 주세요.",
     /** payment_method.registration_not_offered: the phone number decides which card a member registers. */
     registerDomesticOnly: "+82 휴대폰 번호로 가입한 회원은 원화(KRW)로 결제되며, 국내 카드만 등록할 수 있어요.",
-    registerInternationalOnly: "+82가 아닌 휴대폰 번호로 가입한 회원은 {currency}로 결제되며, 해외 카드만 등록할 수 있어요.",
+    registerInternationalOnly:
+      "+82가 아닌 휴대폰 번호로 가입한 회원은 {currency}로 결제되며, 해외 카드만 등록할 수 있어요.",
     /** The app's own overseas-card form (POST /payment-methods/cards/international). */
     intl: {
       intro: "해외에서 발급한 카드를 등록해요.",
       currencyLabel: "결제 통화",
       currencyHint: "선택한 통화로 결제돼요. 이 카드는 {currency} 요금제 결제에만 사용할 수 있어요.",
       currencyRequired: "회원님은 {currency}로 결제되어 {currency}로만 등록할 수 있어요.",
-      requiredUnavailable: "회원님은 {currency}로 결제되는데, 지금은 {currency} 해외 카드를 등록할 수 없어요. 잠시 후 다시 시도해 주세요.",
+      requiredUnavailable:
+        "회원님은 {currency}로 결제되는데, 지금은 {currency} 해외 카드를 등록할 수 없어요. 잠시 후 다시 시도해 주세요.",
       cardNumberLabel: "카드 번호",
       cardNumberPlaceholder: "0000 0000 0000 0000",
       brandDetected: "{brand} 카드",
@@ -410,8 +413,10 @@ export const ko = {
       expiryPlaceholder: "MM/YY",
       birthLabel: "카드 소유자 생년월일 (YYMMDD)",
       birthPlaceholder: "예: 900101",
-      security: "CVC(보안코드)와 카드 비밀번호는 받지 않아요. 입력한 카드 정보는 등록 요청에만 쓰이고 이 기기에 저장되지 않아요.",
-      verificationCharge: "카드 확인을 위해 등록할 때 100원(다른 통화는 그에 해당하는 금액)이 결제되었다가 바로 취소돼요.",
+      security:
+        "CVC(보안코드)와 카드 비밀번호는 받지 않아요. 입력한 카드 정보는 등록 요청에만 쓰이고 이 기기에 저장되지 않아요.",
+      verificationCharge:
+        "카드 확인을 위해 등록할 때 100원(다른 통화는 그에 해당하는 금액)이 결제되었다가 바로 취소돼요.",
       consent: "구독을 해지하기 전까지 매 결제 주기마다 이 카드로 구독 요금이 자동 결제되는 데 동의해요.",
       consentRequired: "자동 결제에 동의해야 카드를 등록할 수 있어요.",
       submit: "등록하기",
@@ -436,7 +441,8 @@ export const ko = {
         unsupportedCurrency: "선택한 통화는 지금 사용할 수 없어요. 다른 통화를 선택해 주세요.",
         currencyMismatch: "이용 중인 구독은 {currency}로 결제돼요. {currency}로 등록해 주세요.",
         retryFresh: "등록을 마치지 못했어요. 카드 정보를 확인한 뒤 다시 등록해 주세요.",
-        providerUnavailable: "결제사와 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요. 다시 시도해도 중복으로 등록되지 않아요.",
+        providerUnavailable:
+          "결제사와 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요. 다시 시도해도 중복으로 등록되지 않아요.",
         rateLimited: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
         generic: "카드를 등록하지 못했어요. 다시 시도해 주세요.",
       },
@@ -490,8 +496,7 @@ export const ko = {
     // Attendance days roll over at local midnight in the device's current
     // timezone (synced to the server), the same boundary as streaks and goals.
     ruleAttendanceDay: "하루 1회, 현재 기기 시간대 기준 자정에 초기화",
-    ruleAttendanceAria:
-      "출석, 5포인트, 7일 연속 출석 시 10포인트 추가, 하루 1회, 현재 기기 시간대 기준 자정에 초기화",
+    ruleAttendanceAria: "출석, 5포인트, 7일 연속 출석 시 10포인트 추가, 하루 1회, 현재 기기 시간대 기준 자정에 초기화",
     ruleLearning: "맞춤 학습",
     ruleLearningDetail1: "문장/문제당 +10P",
     ruleLearningDetail2: "레벨 클리어 시 +100P",
@@ -850,8 +855,10 @@ export const ko = {
     sentenceHeading: "하루에 몇 문장씩 연습할까요?", // 2149:24792
     questionHeading: "하루에 몇 문제씩 연습할까요?", // 2149:24877
     /* The free-plan notice above the options (2149:24792 / 2149:24877). */
-    goalNoticeSentences: "무료 플랜은 하루 5문장까지 제공돼요\n지금 선택한 목표는 프리미엄으로 전환하면 자동으로 적용돼요",
-    goalNoticeQuestions: "무료 플랜은 하루 5문제까지 제공돼요\n지금 선택한 목표는 프리미엄으로 전환하면 자동으로 적용돼요",
+    goalNoticeSentences:
+      "무료 플랜은 하루 5문장까지 제공돼요\n지금 선택한 목표는 프리미엄으로 전환하면 자동으로 적용돼요",
+    goalNoticeQuestions:
+      "무료 플랜은 하루 5문제까지 제공돼요\n지금 선택한 목표는 프리미엄으로 전환하면 자동으로 적용돼요",
   },
 
   /** Conversation session — incorrect/retry/pronunciation states. */

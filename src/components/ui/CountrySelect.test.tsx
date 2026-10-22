@@ -7,7 +7,11 @@ import { CountrySelect } from "./CountrySelect";
 
 function renderSelect(value = "KR") {
   const onChange = vi.fn();
-  const utils = render(<I18nProvider language="ko"><CountrySelect value={value} onChange={onChange} /></I18nProvider>);
+  const utils = render(
+    <I18nProvider language="ko">
+      <CountrySelect value={value} onChange={onChange} />
+    </I18nProvider>,
+  );
   const trigger = screen.getByRole("button", { name: /국가 선택/ });
   return { onChange, trigger, ...utils };
 }
@@ -51,7 +55,11 @@ describe("CountrySelect", () => {
 
   it("sorts A–Z in English", async () => {
     const user = userEvent.setup();
-    render(<I18nProvider language="en"><CountrySelect value="KR" onChange={vi.fn()} /></I18nProvider>);
+    render(
+      <I18nProvider language="en">
+        <CountrySelect value="KR" onChange={vi.fn()} />
+      </I18nProvider>,
+    );
     await user.click(screen.getByRole("button", { name: /Select country/ }));
     const names = screen.getAllByRole("option").map((o) => o.querySelector(".country-select__label")!.textContent!);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));

@@ -29,8 +29,12 @@ export function GradingModal() {
         <div className="wdd__icon" aria-hidden="true">
           <img src={gradingBadge} alt="" />
         </div>
-        <h2 className="wdd__title" id="grd-title">{t("session.gradingTitle")}</h2>
-        <p className="wdd__copy" id="grd-desc">{t("session.gradingText")}</p>
+        <h2 className="wdd__title" id="grd-title">
+          {t("session.gradingTitle")}
+        </h2>
+        <p className="wdd__copy" id="grd-desc">
+          {t("session.gradingText")}
+        </p>
       </div>
     </div>
   );

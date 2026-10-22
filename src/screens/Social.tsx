@@ -65,17 +65,14 @@ function useFmCopy() {
        on the Korean list, so it is only the fallback when there is no date. */
     requestAge: (iso?: string, preformatted?: string | null) => {
       // A short month past a week ("Requested Oct 10"), so it fits its one line.
-      const age = iso ? timeAgo(iso, t, localeFor(language), "short") : preformatted ?? "";
+      const age = iso ? timeAgo(iso, t, localeFor(language), "short") : (preformatted ?? "");
       return age ? t("friends.requestAge", { age }) : "";
     },
   };
 }
 
 /** Display name with the shared fallback; `t` is passed since this is not a hook. */
-const nameOf = (
-  u: { nickname?: string | null },
-  t: Translate,
-) => u.nickname ?? t("home.defaultNickname");
+const nameOf = (u: { nickname?: string | null }, t: Translate) => u.nickname ?? t("home.defaultNickname");
 
 /* -------------------------------- rows ---------------------------------- */
 function FriendRow({ friend, copy, onRemove }: { friend: Friend; copy: FmCopy; onRemove: () => void }) {
@@ -86,7 +83,9 @@ function FriendRow({ friend, copy, onRemove }: { friend: Friend; copy: FmCopy; o
         <RankAvatar entry={friend} size={48} />
       </span>
       <span className="fm__row-name">{nameOf(friend, t)}</span>
-      <button className="fm__pill" onClick={onRemove}>{copy.remove}</button>
+      <button className="fm__pill" onClick={onRemove}>
+        {copy.remove}
+      </button>
     </li>
   );
 }
@@ -151,9 +150,7 @@ export function Social() {
 
   const [params, setParams] = useSearchParams();
   const initialTab = params.get("tab");
-  const [tab, setTab] = useState<Tab>(
-    initialTab === "received" || initialTab === "sent" ? initialTab : "friends",
-  );
+  const [tab, setTab] = useState<Tab>(initialTab === "received" || initialTab === "sent" ? initialTab : "friends");
   const [deleteTarget, setDeleteTarget] = useState<Friend | null>(null);
   const { busy, run } = useBusyKeys();
   // Add Friend opens from the header / empty states / a ?add=1 or ?tab=find deep
@@ -276,7 +273,13 @@ export function Social() {
           <ErrorState message={copy.listError} onRetry={() => activeQuery.refetch()} />
         ) : tab === "friends" ? (
           (friends.data?.friends.length ?? 0) === 0 ? (
-            <FmEmpty title={copy.friendsEmptyTitle} desc={copy.friendsEmptyDesc} onAdd={() => setAddOpen(true)} addLabel={copy.add} addText={copy.addShort} />
+            <FmEmpty
+              title={copy.friendsEmptyTitle}
+              desc={copy.friendsEmptyDesc}
+              onAdd={() => setAddOpen(true)}
+              addLabel={copy.add}
+              addText={copy.addShort}
+            />
           ) : (
             <ul className="fm__list" role="list">
               {friends.data!.friends.map((f) => (
@@ -297,15 +300,35 @@ export function Social() {
                   busy={busy.has(r.request_id)}
                   onOpen={() => openIncoming(r.request_id)}
                   actions={[
-                    { label: copy.reject, onClick: () => act(r.request_id, () => friendApi.reject(r.request_id), copy.toastRejected, "notice") },
-                    { label: copy.accept, primary: true, onClick: () => act(r.request_id, () => friendApi.accept(r.request_id), copy.toastAccepted(nameOf(r, t)), "notice") },
+                    {
+                      label: copy.reject,
+                      onClick: () =>
+                        act(r.request_id, () => friendApi.reject(r.request_id), copy.toastRejected, "notice"),
+                    },
+                    {
+                      label: copy.accept,
+                      primary: true,
+                      onClick: () =>
+                        act(
+                          r.request_id,
+                          () => friendApi.accept(r.request_id),
+                          copy.toastAccepted(nameOf(r, t)),
+                          "notice",
+                        ),
+                    },
                   ]}
                 />
               ))}
             </ul>
           )
         ) : (sent.data?.requests.length ?? 0) === 0 ? (
-          <FmEmpty title={copy.sentEmptyTitle} desc={copy.sentEmptyDesc} onAdd={() => setAddOpen(true)} addLabel={copy.add} addText={copy.addShort} />
+          <FmEmpty
+            title={copy.sentEmptyTitle}
+            desc={copy.sentEmptyDesc}
+            onAdd={() => setAddOpen(true)}
+            addLabel={copy.add}
+            addText={copy.addShort}
+          />
         ) : (
           <ul className="fm__list" role="list">
             {sent.data!.requests.map((r) => (
@@ -349,15 +372,10 @@ export function Social() {
       />
 
       <AddFriendSheet open={addOpen} onClose={() => setAddOpen(false)} />
-      <IncomingFriendRequestSheet
-        open={!!incomingId}
-        requestId={incomingId}
-        onClose={() => setIncomingId(null)}
-      />
+      <IncomingFriendRequestSheet open={!!incomingId} requestId={incomingId} onClose={() => setIncomingId(null)} />
     </div>
   );
 }
-
 
 /**
  * Shared, centered empty state for every Friend Management tab — same heading /
@@ -401,4 +419,3 @@ function FmEmpty({
     </div>
   );
 }
-

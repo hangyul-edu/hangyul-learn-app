@@ -77,10 +77,28 @@ const DROPS = [
   // The two mirrored drops turn first and then flip, as Figma composes them
   // (rotate, then scale). Written flip-first, as they were, they turned the
   // opposite way and both teardrops pointed wrong.
-  { id: "1233", src: drop1233, box: [228, 20, 21.422, 22.577], inner: [18.236, 19.666, "rotate(-169.83deg) scaleY(-1)"], inset: "-1.18% -15.57% -9.7% -1.28%" },
+  {
+    id: "1233",
+    src: drop1233,
+    box: [228, 20, 21.422, 22.577],
+    inner: [18.236, 19.666, "rotate(-169.83deg) scaleY(-1)"],
+    inset: "-1.18% -15.57% -9.7% -1.28%",
+  },
   { id: "1232", src: drop1232, box: [126, 35, 13.964, 15.36], inner: null, inset: "-1.51% -20.33% -12.42% -1.67%" },
-  { id: "1236", src: drop1236, box: [126.3, 65.95, 13.805, 13.264], inner: [10.418, 11.236, "rotate(-72.88deg)"], inset: "-2.06% -27.25% -16.99% -2.24%" },
-  { id: "1235", src: drop1235, box: [226, 96, 21.443, 20.462], inner: [16.774, 18.089, "rotate(-76.79deg) scaleY(-1)"], inset: "-1.28% -16.93% -10.55% -1.39%" },
+  {
+    id: "1236",
+    src: drop1236,
+    box: [126.3, 65.95, 13.805, 13.264],
+    inner: [10.418, 11.236, "rotate(-72.88deg)"],
+    inset: "-2.06% -27.25% -16.99% -2.24%",
+  },
+  {
+    id: "1235",
+    src: drop1235,
+    box: [226, 96, 21.443, 20.462],
+    inner: [16.774, 18.089, "rotate(-76.79deg) scaleY(-1)"],
+    inset: "-1.28% -16.93% -10.55% -1.39%",
+  },
 ] as const;
 
 function Drop({ drop }: { drop: (typeof DROPS)[number] }) {
@@ -95,7 +113,10 @@ function Drop({ drop }: { drop: (typeof DROPS)[number] }) {
   return (
     <span className="fl__drop" style={{ left, top, width, height }}>
       {drop.inner ? (
-        <span className="fl__drop-turn" style={{ width: drop.inner[0], height: drop.inner[1], transform: drop.inner[2] }}>
+        <span
+          className="fl__drop-turn"
+          style={{ width: drop.inner[0], height: drop.inner[1], transform: drop.inner[2] }}
+        >
           {img}
         </span>
       ) : (

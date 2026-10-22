@@ -60,11 +60,25 @@ const rankings: RankingResponse = {
   entries: [
     { rank: 1, user_id: "u1", nickname: "가나", points: 3200, profile_image_type: "NONE" },
     { rank: 2, user_id: "u2", nickname: "다라", points: 2600, profile_image_type: "AVATAR", avatar_key: "AVATAR_01" },
-    { rank: 3, user_id: "me", nickname: "나야", points: 2000, profile_image_type: "CUSTOM", profile_image_url: "https://img/me.png" },
+    {
+      rank: 3,
+      user_id: "me",
+      nickname: "나야",
+      points: 2000,
+      profile_image_type: "CUSTOM",
+      profile_image_url: "https://img/me.png",
+    },
     { rank: 4, user_id: "u4", nickname: "마바", points: 1400, profile_image_type: "NONE" },
     { rank: 5, user_id: "u5", nickname: "사아", points: 900, profile_image_type: "NONE" },
   ],
-  me: { rank: 3, user_id: "me", nickname: "나야", points: 2000, profile_image_type: "CUSTOM", profile_image_url: "https://img/me.png" },
+  me: {
+    rank: 3,
+    user_id: "me",
+    nickname: "나야",
+    points: 2000,
+    profile_image_type: "CUSTOM",
+    profile_image_url: "https://img/me.png",
+  },
 };
 
 /** 친구 관리's destination, with the app bar's back button. */
@@ -89,7 +103,8 @@ function renderScreen() {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 let scrollIntoView: Mock<Element["scrollIntoView"]>;
@@ -152,8 +167,7 @@ describe("League screen", () => {
     renderScreen();
     await screen.findByText("Yellow 리그");
     const badges = screen.getAllByRole("img", { name: /리그/ });
-    const artOf = (badge: HTMLElement) =>
-      badge.querySelector("img.citrus__art")?.getAttribute("src") ?? "";
+    const artOf = (badge: HTMLElement) => badge.querySelector("img.citrus__art")?.getAttribute("src") ?? "";
 
     // Reached tiers keep their own colour, and differ from one another.
     expect(artOf(badges[0])).toMatch(/green/);
@@ -238,7 +252,11 @@ describe("League screen", () => {
 
   it("does not flash the empty state while loading", async () => {
     let resolve!: (v: LeaguePosition) => void;
-    api.myLeague.mockReturnValue(new Promise((r) => { resolve = r; }));
+    api.myLeague.mockReturnValue(
+      new Promise((r) => {
+        resolve = r;
+      }),
+    );
     renderScreen();
     // Still loading → the dormant empty-state copy must not appear.
     expect(screen.queryByText("아직 참가 중인 리그가 없어요")).not.toBeInTheDocument();

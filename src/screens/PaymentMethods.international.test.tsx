@@ -147,7 +147,16 @@ describe("one card button, decided by the phone number", () => {
 
   it("an overseas member still sees a wallet already on file, so it can be removed", async () => {
     api.methods.mockResolvedValue({
-      methods: [{ method_id: "pm_np", kind: "naver_pay", provider: "naver_pay", status: "active", is_default: true, display_name: "네이버페이" }],
+      methods: [
+        {
+          method_id: "pm_np",
+          kind: "naver_pay",
+          provider: "naver_pay",
+          status: "active",
+          is_default: true,
+          display_name: "네이버페이",
+        },
+      ],
       registration: OVERSEAS,
     });
     renderScreen();
@@ -167,7 +176,9 @@ describe("one card button, decided by the phone number", () => {
     renderScreen();
     await userEvent.click(await screen.findByLabelText("국내 카드 추가"));
     expect(
-      await screen.findByText("+82가 아닌 휴대폰 번호로 가입한 회원은 미국 달러(USD)로 결제되며, 해외 카드만 등록할 수 있어요."),
+      await screen.findByText(
+        "+82가 아닌 휴대폰 번호로 가입한 회원은 미국 달러(USD)로 결제되며, 해외 카드만 등록할 수 있어요.",
+      ),
     ).toBeInTheDocument();
     expect(requestTossBillingAuth).not.toHaveBeenCalled();
   });
@@ -229,12 +240,18 @@ describe("international card form", () => {
     expect(radios[0]).toHaveAttribute("aria-checked", "true");
     expect(radios[0]).toBeDisabled();
     // required_currency is the member's billing currency, subscription or not.
-    expect(screen.getByText(/회원님은 미국 달러\(USD\)로 결제되어 미국 달러\(USD\)로만 등록할 수 있어요/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/회원님은 미국 달러\(USD\)로 결제되어 미국 달러\(USD\)로만 등록할 수 있어요/),
+    ).toBeInTheDocument();
     expect(subs.offers).not.toHaveBeenCalled();
   });
 
   it("shows 'not available' when the required currency isn't offered", async () => {
-    api.internationalCardOptions.mockResolvedValue({ available: true, currencies: [OPTIONS.currencies[0]], required_currency: "USD" });
+    api.internationalCardOptions.mockResolvedValue({
+      available: true,
+      currencies: [OPTIONS.currencies[0]],
+      required_currency: "USD",
+    });
     renderScreen();
     await openForm();
     expect(await screen.findByText(/지금은 미국 달러\(USD\) 해외 카드를 등록할 수 없어요/)).toBeInTheDocument();
@@ -309,9 +326,14 @@ describe("international card form", () => {
     await userEvent.click(screen.getByRole("button", { name: "등록하기" }));
     await waitFor(() => expect(api.registerInternationalCard).toHaveBeenCalledTimes(1));
     const body = api.registerInternationalCard.mock.calls[0][0];
-    expect(Object.keys(body).sort()).toEqual(
-      ["card_number", "client_idempotency_key", "currency", "expiry_month", "expiry_year", "recurring_billing_consent"],
-    );
+    expect(Object.keys(body).sort()).toEqual([
+      "card_number",
+      "client_idempotency_key",
+      "currency",
+      "expiry_month",
+      "expiry_year",
+      "recurring_billing_consent",
+    ]);
     expect(body).toEqual({
       client_idempotency_key: expect.stringMatching(/^.{6,64}$/),
       currency: "USD",
@@ -330,8 +352,14 @@ describe("international card form", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     // Nothing card-related reached the query cache (queries or mutations).
     const cache = JSON.stringify([
-      qc.getQueryCache().getAll().map((q) => [q.queryKey, q.state.data]),
-      qc.getMutationCache().getAll().map((m) => m.state.variables),
+      qc
+        .getQueryCache()
+        .getAll()
+        .map((q) => [q.queryKey, q.state.data]),
+      qc
+        .getMutationCache()
+        .getAll()
+        .map((m) => m.state.variables),
     ]);
     expect(cache).not.toContain(PAN);
     // Reopening starts from empty fields.
@@ -372,7 +400,9 @@ describe("international card form", () => {
   });
 
   it("clears the card fields after a failure and maps the decline to friendly copy", async () => {
-    api.registerInternationalCard.mockRejectedValue(new ApiError(422, "payment_method.card_declined", "Card declined by issuer"));
+    api.registerInternationalCard.mockRejectedValue(
+      new ApiError(422, "payment_method.card_declined", "Card declined by issuer"),
+    );
     renderScreen();
     await openForm();
     await fillCard();
@@ -395,14 +425,22 @@ describe("international card form", () => {
     [new ApiError(429, "rate_limited", "x"), /요청이 너무 많아요/],
     [new ApiError(502, "payment_method.provider_unavailable", "x"), /결제사와 연결이 원활하지 않아요/],
     [
-      new ApiError(422, "validation_error", "x", undefined, [{ loc: ["body", "card_number"], type: "value_error", msg: "card number is not valid" }]),
+      new ApiError(422, "validation_error", "x", undefined, [
+        { loc: ["body", "card_number"], type: "value_error", msg: "card number is not valid" },
+      ]),
       /카드 번호가 올바르지 않아요/,
     ],
     [
-      new ApiError(422, "payment_method.currency_mismatch", "x", { subscription_currency: "USD", card_currency: "KRW" }),
+      new ApiError(422, "payment_method.currency_mismatch", "x", {
+        subscription_currency: "USD",
+        card_currency: "KRW",
+      }),
       /이용 중인 구독은 미국 달러\(USD\)로 결제돼요/,
     ],
-    [new ApiError(422, "payment_method.unsupported_currency", "x", { available_currencies: ["USD"] }), /선택한 통화는 지금 사용할 수 없어요/],
+    [
+      new ApiError(422, "payment_method.unsupported_currency", "x", { available_currencies: ["USD"] }),
+      /선택한 통화는 지금 사용할 수 없어요/,
+    ],
   ])("maps %s to friendly copy", async (error, text) => {
     api.registerInternationalCard.mockRejectedValue(error);
     renderScreen();
@@ -484,7 +522,15 @@ describe("registered cards show region and currency", () => {
     api.methods.mockResolvedValue({
       methods: [
         INTL_CARD,
-        { ...INTL_CARD, method_id: "pm_dom", is_default: false, issuer: "Shinhan", display_name: "Shinhan", card_region: "domestic", billing_currency: "KRW" },
+        {
+          ...INTL_CARD,
+          method_id: "pm_dom",
+          is_default: false,
+          issuer: "Shinhan",
+          display_name: "Shinhan",
+          card_region: "domestic",
+          billing_currency: "KRW",
+        },
       ],
     });
     renderScreen();
@@ -492,26 +538,46 @@ describe("registered cards show region and currency", () => {
     expect(locked).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(locked);
     expect(api.setDefault).not.toHaveBeenCalled();
-    expect(await screen.findByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/),
+    ).toBeInTheDocument();
   });
 
   it("maps a currency_mismatch from the domestic intent to friendly copy", async () => {
     api.cardIntent.mockRejectedValue(
-      new ApiError(422, "payment_method.currency_mismatch", "raw", { subscription_currency: "USD", card_currency: "KRW" }),
+      new ApiError(422, "payment_method.currency_mismatch", "raw", {
+        subscription_currency: "USD",
+        card_currency: "KRW",
+      }),
     );
     api.methods.mockResolvedValue({ methods: [], registration: DOMESTIC });
     renderScreen();
     await userEvent.click(await screen.findByLabelText("국내 카드 추가"));
-    expect(await screen.findByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/원화\(KRW\)로만 결제돼요. 미국 달러\(USD\) 요금제는 해외 카드로/),
+    ).toBeInTheDocument();
     expect(requestTossBillingAuth).not.toHaveBeenCalled();
   });
 
   it("maps a server currency_mismatch on set-default to friendly copy", async () => {
     api.methods.mockResolvedValue({
-      methods: [INTL_CARD, { ...INTL_CARD, method_id: "pm_eur", is_default: false, issuer: "Other", display_name: "Other", billing_currency: "JPY" }],
+      methods: [
+        INTL_CARD,
+        {
+          ...INTL_CARD,
+          method_id: "pm_eur",
+          is_default: false,
+          issuer: "Other",
+          display_name: "Other",
+          billing_currency: "JPY",
+        },
+      ],
     });
     api.setDefault.mockRejectedValue(
-      new ApiError(422, "payment_method.currency_mismatch", "raw", { subscription_currency: "USD", card_currency: "JPY" }),
+      new ApiError(422, "payment_method.currency_mismatch", "raw", {
+        subscription_currency: "USD",
+        card_currency: "JPY",
+      }),
     );
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: /Other.*선택 안 됨/ }));

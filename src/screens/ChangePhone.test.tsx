@@ -67,7 +67,9 @@ describe("ChangePhone", () => {
   it("takes the number's country when the nationality is unknown", () => {
     me.current = { phone: "+821099998888", nationality: "ZZ" };
     renderScreen();
-    expect(screen.getByRole("img", { name: "Country South Korea, can't be changed after sign-up" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Country South Korea, can't be changed after sign-up" }),
+    ).toBeInTheDocument();
   });
 
   it("refuses a number from another country before any SMS", async () => {
@@ -96,9 +98,7 @@ describe("ChangePhone", () => {
     renderScreen();
     await user.type(phoneField(), "0212345678");
     await user.click(requestCode());
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "This isn't a valid South Korea (+82) mobile number.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("This isn't a valid South Korea (+82) mobile number.");
     expect(phoneField()).toHaveAttribute("aria-invalid", "true");
     expect(api.startPhone).not.toHaveBeenCalled();
   });
@@ -167,9 +167,7 @@ describe("ChangePhone", () => {
     await waitFor(() => expect(api.changePhone).toHaveBeenCalled());
     const keys = invalidate.mock.calls.map(([f]) => JSON.stringify(f?.queryKey));
     expect(keys).toEqual(
-      expect.arrayContaining([
-        '["payment-methods"]', '["sub-offers"]', '["sub-me"]', '["intl-card-options"]',
-      ]),
+      expect.arrayContaining(['["payment-methods"]', '["sub-offers"]', '["sub-me"]', '["intl-card-options"]']),
     );
   });
 });

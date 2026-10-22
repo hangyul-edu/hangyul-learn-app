@@ -235,11 +235,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
      name and the disabled state carries the cue visually — the frame's own
      countdown is the teal mm:ss inside the code field (2065:25123), which the
      app already renders. */
-  const resendLabel = sending
-    ? t("accountChanges.sending")
-    : !vid
-      ? t("findEmail.verify")
-      : t("accountChanges.resend");
+  const resendLabel = sending ? t("accountChanges.sending") : !vid ? t("findEmail.verify") : t("accountChanges.resend");
   const feedback = token
     ? { ok: true, text: t("accountChanges.verifiedWithPeriod") }
     : expired
@@ -263,7 +259,9 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
           {setup && <p className="pchg__intro">{t("phoneSetup.intro")}</p>}
 
           {/* Phone number */}
-          <div className="acct__label" id="pchg-phone-label">{t("accountChanges.phoneLabel")}</div>
+          <div className="acct__label" id="pchg-phone-label">
+            {t("accountChanges.phoneLabel")}
+          </div>
           <div className="pchg__row">
             {fixedCountry ? (
               // MOR-003 2065:25108: the country as information — a flag on
@@ -340,39 +338,42 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
               requested. `vid` is set from the server's verification_id inside
               the success path, so a failed request leaves this hidden and no
               timer running; re-requesting replaces expires_at and restarts it. */}
-          {vid && (<>
-          <div className="acct__label" id="pchg-code-label">{t("findEmail.codeLabel")}</div>
-          <div className="pchg__row">
-            <div className="pchg__code-wrap">
-              <input
-                className="pchg__code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder={t("findEmail.codePlaceholder")}
-                aria-labelledby="pchg-code-label"
-                value={code}
-                maxLength={6}
-                disabled={!vid || !!token}
-                onChange={(e) => {
-                  setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                  setCodeErr(null);
-                }}
-              />
-              {countdown && <CodeTimer remaining={remaining} label={countdown} />}
-            </div>
-            <button
-              type="button"
-              className="pchg__confirm"
-              onClick={confirm}
-              disabled={!codeReady || confirming}
-            >
-              {confirming ? <Spinner size={18} stroke={2} /> : t("findEmail.check")}
-            </button>
-          </div>
-          <p className={`pchg__msg ${feedback ? (feedback.ok ? "is-ok" : "is-err") : ""}`} role="status" aria-live="polite">
-            {feedback?.text ?? ""}
-          </p>
-          </>)}
+          {vid && (
+            <>
+              <div className="acct__label" id="pchg-code-label">
+                {t("findEmail.codeLabel")}
+              </div>
+              <div className="pchg__row">
+                <div className="pchg__code-wrap">
+                  <input
+                    className="pchg__code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder={t("findEmail.codePlaceholder")}
+                    aria-labelledby="pchg-code-label"
+                    value={code}
+                    maxLength={6}
+                    disabled={!vid || !!token}
+                    onChange={(e) => {
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      setCodeErr(null);
+                    }}
+                  />
+                  {countdown && <CodeTimer remaining={remaining} label={countdown} />}
+                </div>
+                <button type="button" className="pchg__confirm" onClick={confirm} disabled={!codeReady || confirming}>
+                  {confirming ? <Spinner size={18} stroke={2} /> : t("findEmail.check")}
+                </button>
+              </div>
+              <p
+                className={`pchg__msg ${feedback ? (feedback.ok ? "is-ok" : "is-err") : ""}`}
+                role="status"
+                aria-live="polite"
+              >
+                {feedback?.text ?? ""}
+              </p>
+            </>
+          )}
 
           <div className="pchg__spacer" />
 
@@ -384,19 +385,18 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
             aria-disabled={!canSave}
             aria-label={t(
               canSave
-                ? setup ? "phoneSetup.submit" : "accountChanges.change"
-                : setup ? "phoneSetup.blockedA11y" : "accountChanges.phoneBlockedA11y",
+                ? setup
+                  ? "phoneSetup.submit"
+                  : "accountChanges.change"
+                : setup
+                  ? "phoneSetup.blockedA11y"
+                  : "accountChanges.phoneBlockedA11y",
             )}
           >
-            {saving ? (
-              <Spinner size={22} stroke={2.5} />
-            ) : (
-              t(setup ? "phoneSetup.submit" : "accountChanges.change")
-            )}
+            {saving ? <Spinner size={22} stroke={2.5} /> : t(setup ? "phoneSetup.submit" : "accountChanges.change")}
           </button>
         </div>
       </div>
     </div>
   );
 }
-

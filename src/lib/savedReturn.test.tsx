@@ -54,10 +54,7 @@ describe("useSavedReturn", () => {
   });
 
   it("keeps the source feed (오답 vs 찜한) on the origin it hands back", async () => {
-    renderReview([
-      "/saved",
-      { pathname: "/review/question/q1", state: { ...ORIGIN, source: "bookmark" } },
-    ]);
+    renderReview(["/saved", { pathname: "/review/question/q1", state: { ...ORIGIN, source: "bookmark" } }]);
     expect(JSON.parse(screen.getByTestId("origin").textContent!)).toMatchObject({
       tab: "problem",
       source: "bookmark",

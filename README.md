@@ -12,11 +12,11 @@ integrated.
 
 Hangyul is three repositories that work together:
 
-| Repository | What it is |
-|---|---|
-| **hangyul-learn-app** (this one) | The member web app |
+| Repository                                                    | What it is                                     |
+| ------------------------------------------------------------- | ---------------------------------------------- |
+| **hangyul-learn-app** (this one)                              | The member web app                             |
 | [hangyul-admin](https://github.com/hangyul-edu/hangyul-admin) | The admin portal, on its own domain and server |
-| hangyul-api | The backend API both apps call |
+| hangyul-api                                                   | The backend API both apps call                 |
 
 ---
 
@@ -49,11 +49,11 @@ Copy the example file and edit if needed:
 cp .env.example .env
 ```
 
-| Variable | Purpose | Default |
-|---|---|---|
-| `VITE_API_BASE_URL` | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.hangyul.app`. | *(empty → `/api`)* |
-| `VITE_DEV_BACKEND` | Where the dev proxy forwards `/api` (dev only). | `http://127.0.0.1:8000` |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | ChannelTalk web SDK plugin key. When set, the messenger boots at startup and the FAQ support button opens it. | *(empty → SDK not loaded)* |
+| Variable                       | Purpose                                                                                                                                                                                                                              | Default                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| `VITE_API_BASE_URL`            | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.hangyul.app`. | _(empty → `/api`)_         |
+| `VITE_DEV_BACKEND`             | Where the dev proxy forwards `/api` (dev only).                                                                                                                                                                                      | `http://127.0.0.1:8000`    |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | ChannelTalk web SDK plugin key. When set, the messenger boots at startup and the FAQ support button opens it.                                                                                                                        | _(empty → SDK not loaded)_ |
 
 ### Setting the backend API base URL
 
@@ -133,7 +133,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
 
 ### Test the main member flows
 
-1. **Sign up** → *이메일로 시작하기*: enter name, phone, email, password →
+1. **Sign up** → _이메일로 시작하기_: enter name, phone, email, password →
    verify phone → verify email → accept agreements → done. The account is created
    and you're logged in.
    - **Getting the verification codes (offline dev):** they're in the API log
@@ -156,7 +156,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
    questions, see grading). The gear opens each track's level and daily-goal
    settings.
 7. **강의** tab → browse courses → open a lesson → watch (progress saved) →
-   for TOPIK lessons, tap *복습 문제 풀기* to run an AI practice set. Courses and
+   for TOPIK lessons, tap _복습 문제 풀기_ to run an AI practice set. Courses and
    lectures are admin-managed and start empty, so create one in the admin portal
    first or this list is legitimately empty.
 8. **리그** tab → your rank, weekly leaderboard, points history.
@@ -172,7 +172,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
       fixed to the member's, then card number + MM/YY (birth date only if the
       currency requires it; never a CVC). Offline dev accepts any Luhn-valid
       number with a future expiry, e.g. `4242 4242 4242 4242`.
-    See `docs/payments/02-payment-method-registration.md` §2.3.5 in hangyul-api.
+      See `docs/payments/02-payment-method-registration.md` §2.3.5 in hangyul-api.
 11. **더보기** → settings, **계정 관리** (change email / phone / password),
     logout, delete account.
 
@@ -231,15 +231,15 @@ admin portal is a separate Vercel project (hangyul-admin).
 
 ### Vercel project
 
-| Setting | Value |
-|---|---|
-| Git repository | `hangyul-edu/hangyul-learn-app` |
-| Root Directory | the repository root |
-| Framework preset | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first) |
-| Node.js | 20.19+ or 22.12+ (`engines` in `package.json`) |
-| `VITE_API_BASE_URL` | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger) |
-| Domain | the member app's domain, e.g. `talkhangyul.com` |
+| Setting                        | Value                                                                                                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                      |
+| Root Directory                 | the repository root                                                                                                                                                                                  |
+| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                    |
+| Node.js                        | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                       |
+| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                         |
+| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                      |
 
 `VITE_*` values are **inlined at build time**: changing one requires a fresh
 build (redeploy with the build cache cleared), not just a restart.
@@ -248,10 +248,10 @@ build (redeploy with the build cache cleared), not just a restart.
 
 Set on the API (hangyul-api's `.env.example` / `docs/deployment.md`):
 
-| API setting | Value | Why |
-|---|---|---|
-| `CORS_ALLOW_ORIGINS` | this app's origin(s), e.g. `https://talkhangyul.com,https://www.talkhangyul.com` | The browser calls the API cross-origin (Bearer token, no cookies) |
-| `SOCIAL_WEB_APP_URL` | this app's origin | Social login lands on `/auth/complete` here; card registration windows return to `/account/payment` here |
+| API setting          | Value                                                                            | Why                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `CORS_ALLOW_ORIGINS` | this app's origin(s), e.g. `https://talkhangyul.com,https://www.talkhangyul.com` | The browser calls the API cross-origin (Bearer token, no cookies)                                        |
+| `SOCIAL_WEB_APP_URL` | this app's origin                                                                | Social login lands on `/auth/complete` here; card registration windows return to `/account/payment` here |
 
 Social-provider consoles register the API's callback
 (`https://<api-domain>/auth/social/<provider>/callback`), not this app.
@@ -309,6 +309,7 @@ never hit a backend). There is no linter beyond tsc's own checks.
 ## 9. Troubleshooting
 
 **CORS errors in the browser**
+
 - In dev, always use `npm run dev` and leave `VITE_API_BASE_URL` empty — requests
   go through the same-origin `/api` proxy, so CORS never applies.
 - In production the backend answers only origins it was told about. Confirm this
@@ -321,6 +322,7 @@ never hit a backend). There is no linter beyond tsc's own checks.
   trusted.
 
 **“401 / logged out unexpectedly” or token expiration**
+
 - Access tokens are short-lived (~30 min). The app refreshes them automatically.
 - Refresh tokens are **single-use**. Tabs share the stored session: a tab that
   loses a refresh race adopts the pair the winning tab stored (same session
@@ -328,6 +330,7 @@ never hit a backend). There is no linter beyond tsc's own checks.
 - Changing your password intentionally signs you out of all sessions.
 
 **API requests fail / spinner never ends**
+
 - Check the backend is running: `curl http://127.0.0.1:8000/subscriptions/plans`
   should return JSON.
 - Check the browser Network tab for the failing request's status and the JSON
@@ -337,19 +340,23 @@ never hit a backend). There is no linter beyond tsc's own checks.
 - Verify `VITE_DEV_BACKEND` matches where uvicorn is listening.
 
 **Verification code never arrives**
+
 - The offline backend does **not** send real SMS/email. Read the code from the
   API log (see §6). Ensure the API was started with `APP_ENV=local`.
 
 **Environment/config not applied**
+
 - Vite only reads `VITE_*` variables, and only at **dev-server start / build
   time**. After editing `.env`, restart `npm run dev` (or rebuild).
 
 **Backend won't start**
+
 - Most often the schema is missing. Run the migrations, or use the SQLite
   `create_all` snippet in §5. If startup logs a Redis warning, that's fine —
   without `REDIS_URL` the API uses an in-memory session store for dev.
 
 **Microphone / pronunciation not working**
+
 - Speaking screens stream the microphone live into the API's self-hosted
   LiveKit server when `GET /speech/availability` says it is up (LiveKit
   running + the STT agent heartbeating); otherwise they record and upload,
@@ -362,4 +369,5 @@ never hit a backend). There is no linter beyond tsc's own checks.
   treated as secure; on other hosts serve over HTTPS.
 
 **Blank page after deploying**
+
 - Configure your static host's SPA fallback to serve `index.html` for all routes.

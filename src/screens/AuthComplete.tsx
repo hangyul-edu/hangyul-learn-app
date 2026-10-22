@@ -3,12 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation, type TranslationKey } from "../i18n";
 import { authApi } from "../api/endpoints";
 import { useLoginFlow } from "../hooks/loginFlow";
-import {
-  REAUTH_RETURN_TO,
-  savePendingReauth,
-  takeClientVerifier,
-  takeSocialPurpose,
-} from "../hooks/socialLogin";
+import { REAUTH_RETURN_TO, savePendingReauth, takeClientVerifier, takeSocialPurpose } from "../hooks/socialLogin";
 import { isSignupPending, savePendingSignup, SOCIAL_SIGNUP_PHONE_PATH } from "../hooks/socialSignup";
 import { LoadingState, ErrorState } from "../components/ui/states";
 import type { SocialProvider } from "../lib/types";

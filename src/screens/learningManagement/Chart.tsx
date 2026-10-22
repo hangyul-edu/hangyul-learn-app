@@ -26,8 +26,7 @@ export function Chart({
       {data.buckets.map((b, i) => {
         const selected = b.key === selectedKey;
         const label = bucketLabel(b, data.period, i, locale, t);
-        const pct =
-          b.study_seconds > 0 ? Math.max(8, (b.study_seconds / max) * 100) : selected ? 3 : 0;
+        const pct = b.study_seconds > 0 ? Math.max(8, (b.study_seconds / max) * 100) : selected ? 3 : 0;
         return (
           <div key={b.key} className="lmgmt__bar-col">
             <button

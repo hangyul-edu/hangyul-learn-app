@@ -56,7 +56,8 @@ function renderStreak() {
             <Streak />
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,),
+      </I18nProvider>,
+    ),
   };
 }
 
@@ -114,8 +115,7 @@ describe("Streak calendar — completed-day markers", () => {
   const PREV_M = M === 1 ? 12 : M - 1;
   const PREV_Y = M === 1 ? Y - 1 : Y;
 
-  const pill = (day: number, y = Y, m = M) =>
-    screen.queryByLabelText(`${y}년 ${m}월 ${day}일, 학습 완료`);
+  const pill = (day: number, y = Y, m = M) => screen.queryByLabelText(`${y}년 ${m}월 ${day}일, 학습 완료`);
 
   it("marks a learning day with a pill showing the date number and 완료", async () => {
     // Day 2 studied but goal NOT achieved → still marked (learning-day rule).

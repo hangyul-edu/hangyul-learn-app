@@ -37,7 +37,7 @@ export function EditProfile() {
   const image = useProfileImage({
     type: initialType,
     avatarKey: (me?.avatar_key as AvatarKey) ?? "AVATAR_01",
-    customUrl: me?.profile_image_type === "CUSTOM" ? me?.profile_image_url ?? null : null,
+    customUrl: me?.profile_image_type === "CUSTOM" ? (me?.profile_image_url ?? null) : null,
   });
   const { imageType, avatarKey, customUrl, uploading } = image;
   const [busy, setBusy] = useState(false);
@@ -89,7 +89,9 @@ export function EditProfile() {
         <div className="setupp__inner">
           <button
             className="setupp__back"
-            onClick={() => { if (!busy) nav("/profile"); }}
+            onClick={() => {
+              if (!busy) nav("/profile");
+            }}
             disabled={busy}
             aria-label={t("common.back")}
           >
@@ -101,7 +103,9 @@ export function EditProfile() {
           <ProfileImagePicker
             image={image}
             emptyLabel={t("profileSetup.imageDefaultA11y")}
-            camera={<img className="setupp__photo-ic" src={icCamera} alt="" aria-hidden="true" width={20.2128} height={16} />}
+            camera={
+              <img className="setupp__photo-ic" src={icCamera} alt="" aria-hidden="true" width={20.2128} height={16} />
+            }
           />
 
           <NicknameField
@@ -139,16 +143,23 @@ export function EditProfile() {
         icon={icModalSuccess}
         title={t("profileSetup.savedTitle")}
         description={t("profileSetup.savedBody")}
-        onClose={() => { setResult(null); nav("/profile"); }}
+        onClose={() => {
+          setResult(null);
+          nav("/profile");
+        }}
       />
 
       {/* 2231:24634 — failure. Stays on the screen so the user can retry. */}
       <FailModal
         open={result === "failed"}
         title={t("profileSetup.saveFailTitle")}
-        description={t("profileSetup.saveFailBody").split("\n").map((line, i) => (
-          <span key={i} className="setupp__fail-line">{line}</span>
-        ))}
+        description={t("profileSetup.saveFailBody")
+          .split("\n")
+          .map((line, i) => (
+            <span key={i} className="setupp__fail-line">
+              {line}
+            </span>
+          ))}
         onClose={() => setResult(null)}
       />
 

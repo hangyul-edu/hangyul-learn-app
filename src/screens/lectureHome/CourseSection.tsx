@@ -29,9 +29,7 @@ function SeriesCard({ series, isPremium }: { series: SeriesSummary; isPremium: b
   const done = series.lesson_count > 0 && series.completed_lesson_count >= series.lesson_count;
   const marker = done ? t("courses.done") : series.started ? t("courses.resume") : null;
   const level = series.level ? LEVEL_CHIP[series.level] : null;
-  const label = [series.title, series.level ? t(LEVEL_A11Y[series.level]) : null, marker]
-    .filter(Boolean)
-    .join(", ");
+  const label = [series.title, series.level ? t(LEVEL_A11Y[series.level]) : null, marker].filter(Boolean).join(", ");
   return (
     <button
       className="lechome__card"
@@ -49,8 +47,16 @@ function SeriesCard({ series, isPremium }: { series: SeriesSummary; isPremium: b
             <span className="lechome__thumb-ph-title">{series.title}</span>
           </div>
         )}
-        {showFree && <span className="lechome__free" aria-hidden="true">Free</span>}
-        {level && <span className="lechome__level" aria-hidden="true">{level}</span>}
+        {showFree && (
+          <span className="lechome__free" aria-hidden="true">
+            Free
+          </span>
+        )}
+        {level && (
+          <span className="lechome__level" aria-hidden="true">
+            {level}
+          </span>
+        )}
       </div>
     </button>
   );

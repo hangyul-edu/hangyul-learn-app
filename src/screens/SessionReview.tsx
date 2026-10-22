@@ -68,8 +68,7 @@ export function SessionReview() {
 
   // Verdict shown in the result header: blue "correct" / coral "retry" for a
   // graded selection answer; neutral otherwise.
-  const headerStatus: ResultStatus =
-    result && !isWriting ? (result.correct ? "correct" : "incorrect") : "none";
+  const headerStatus: ResultStatus = result && !isWriting ? (result.correct ? "correct" : "incorrect") : "none";
   const audioTone: "neutral" | "incorrect" = headerStatus === "incorrect" ? "incorrect" : "neutral";
   // Per-option markers. Blue is shown ONLY on a correct answer (the chosen
   // option) — a wrong attempt never reveals the correct option. Coral marks only
@@ -122,11 +121,7 @@ export function SessionReview() {
                 disabled={!canSubmitTopik(quiz, value) || submitting || completed}
                 style={completed ? { visibility: "hidden" } : undefined}
               >
-                {submitting ? (
-                  <Spinner size={20} stroke={2.5} />
-                ) : (
-                  topikCopy.submit
-                )}
+                {submitting ? <Spinner size={20} stroke={2.5} /> : topikCopy.submit}
               </button>
             </div>
           </div>

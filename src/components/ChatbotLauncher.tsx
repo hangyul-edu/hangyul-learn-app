@@ -7,13 +7,7 @@ import chatbotFab from "../assets/brand/chatbot-fab.svg";
  * it opens in place — not a separate route. Used by Personalized Learning and
  * the Classes tab.
  */
-export function ChatbotLauncher({
-  source,
-  label,
-}: {
-  source: "lecture" | "personalized_learning";
-  label: string;
-}) {
+export function ChatbotLauncher({ source, label }: { source: "lecture" | "personalized_learning"; label: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>

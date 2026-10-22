@@ -131,7 +131,9 @@ describe("account deletion confirmation", () => {
     renderPage();
     const user = await openWithdrawAndConfirm();
     await user.type(await screen.findByLabelText("현재 비밀번호"), "Hangyul!2026");
-    await user.click(within(screen.getByRole("dialog", { name: "비밀번호 입력" })).getByRole("button", { name: "회원 탈퇴 진행" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "비밀번호 입력" })).getByRole("button", { name: "회원 탈퇴 진행" }),
+    );
 
     expect(await screen.findByText(/마지막 최고 관리자 계정은 탈퇴할 수 없어요/)).toBeInTheDocument();
     expect(screen.queryByText("탈퇴가 완료됐습니다")).not.toBeInTheDocument();

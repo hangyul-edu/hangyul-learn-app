@@ -17,12 +17,7 @@
  */
 import type { AppLanguage } from "./language";
 
-export type PolicyId =
-  | "privacy"
-  | "third-party"
-  | "terms-of-use"
-  | "purchase-privacy"
-  | "refund";
+export type PolicyId = "privacy" | "third-party" | "terms-of-use" | "purchase-privacy" | "refund";
 
 /**
  * The Terms of Service, referenced by id rather than spelled out at each call
@@ -61,9 +56,7 @@ const KO: Record<PolicyId, PolicyDoc> = {
       },
       {
         heading: "2. 이용 목적",
-        body: [
-          "본인 확인 및 회원 관리, 서비스 제공 및 개선, 고객 문의 대응, 부정 이용 방지를 위해 이용합니다.",
-        ],
+        body: ["본인 확인 및 회원 관리, 서비스 제공 및 개선, 고객 문의 대응, 부정 이용 방지를 위해 이용합니다."],
       },
       {
         heading: "3. 보유 및 이용 기간",
@@ -83,7 +76,8 @@ const KO: Record<PolicyId, PolicyDoc> = {
   "third-party": {
     title: "개인정보 제3자 제공동의",
     updated: "2026-07-01",
-    intro: "회사는 원칙적으로 회원의 개인정보를 외부에 제공하지 않으나, 서비스 제공을 위해 아래의 경우 제3자에게 제공할 수 있습니다.",
+    intro:
+      "회사는 원칙적으로 회원의 개인정보를 외부에 제공하지 않으나, 서비스 제공을 위해 아래의 경우 제3자에게 제공할 수 있습니다.",
     sections: [
       {
         heading: "1. 제공받는 자",

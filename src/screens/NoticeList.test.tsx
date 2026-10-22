@@ -59,11 +59,24 @@ function renderScreen(language: "ko" | "en" = "ko") {
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
-const NOTICE_A = { notice_id: "n_a", title: "가장 최신 공지", body: "본문 A", published_at: "2026-06-29T00:00:00+09:00", is_new: true };
-const NOTICE_B = { notice_id: "n_b", title: "이전 공지", body: "본문 B", published_at: "2026-06-20T00:00:00+09:00", is_new: false };
+const NOTICE_A = {
+  notice_id: "n_a",
+  title: "가장 최신 공지",
+  body: "본문 A",
+  published_at: "2026-06-29T00:00:00+09:00",
+  is_new: true,
+};
+const NOTICE_B = {
+  notice_id: "n_b",
+  title: "이전 공지",
+  body: "본문 B",
+  published_at: "2026-06-20T00:00:00+09:00",
+  is_new: false,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -50,8 +50,12 @@ export function VoucherSuccessModal({
           <img src={successBadge} alt="" />
         </div>
 
-        <h2 className="vsc__title" id="vsc-title">{t("voucherSuccess.title")}</h2>
-        <p className="vsc__subtitle" id="vsc-desc">{data.subtitle}</p>
+        <h2 className="vsc__title" id="vsc-title">
+          {t("voucherSuccess.title")}
+        </h2>
+        <p className="vsc__subtitle" id="vsc-desc">
+          {data.subtitle}
+        </p>
 
         <div className="vsc__label">{t("voucherSuccess.appliedPlan")}</div>
         <dl className="wd__panel vsc__panel">
@@ -69,7 +73,9 @@ export function VoucherSuccessModal({
           </div>
         </dl>
 
-        <button className="vsc__confirm" onClick={onClose}>{t("voucherSuccess.confirm")}</button>
+        <button className="vsc__confirm" onClick={onClose}>
+          {t("voucherSuccess.confirm")}
+        </button>
       </div>
     </div>
   );

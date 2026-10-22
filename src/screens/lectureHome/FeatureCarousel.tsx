@@ -154,31 +154,31 @@ export function FeatureCarousel() {
         {banners.map((b, i) => {
           const link = !!bannerPath(b);
           return (
-          <div key={b.banner_id} className="lechome__slide">
-            <div
-              className={`lechome__feature ${link ? "is-link" : ""}`}
-              role={link ? "button" : "img"}
-              tabIndex={link ? 0 : -1}
-              aria-label={t("courses.bannerItemA11y", { alt: b.alt_text, i: i + 1, total: banners.length })}
-              onClick={() => open(b)}
-              onKeyDown={(e) => {
-                if (!link || (e.key !== "Enter" && e.key !== " ")) return;
-                e.preventDefault(); // Space would scroll the page
-                open(b);
-              }}
-            >
-              {/* The part of the image the admin chose; without one, the
+            <div key={b.banner_id} className="lechome__slide">
+              <div
+                className={`lechome__feature ${link ? "is-link" : ""}`}
+                role={link ? "button" : "img"}
+                tabIndex={link ? 0 : -1}
+                aria-label={t("courses.bannerItemA11y", { alt: b.alt_text, i: i + 1, total: banners.length })}
+                onClick={() => open(b)}
+                onKeyDown={(e) => {
+                  if (!link || (e.key !== "Enter" && e.key !== " ")) return;
+                  e.preventDefault(); // Space would scroll the page
+                  open(b);
+                }}
+              >
+                {/* The part of the image the admin chose; without one, the
                   image is cover-cropped around its centre. */}
-              <img
-                className="lechome__feature-img"
-                src={b.image_url}
-                alt=""
-                loading={i === 0 ? "eager" : "lazy"}
-                style={b.image_crop ? croppedImageStyle(b.image_crop) : undefined}
-                onError={(e) => (e.currentTarget.style.visibility = "hidden")}
-              />
+                <img
+                  className="lechome__feature-img"
+                  src={b.image_url}
+                  alt=""
+                  loading={i === 0 ? "eager" : "lazy"}
+                  style={b.image_crop ? croppedImageStyle(b.image_crop) : undefined}
+                  onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                />
+              </div>
             </div>
-          </div>
           );
         })}
       </div>

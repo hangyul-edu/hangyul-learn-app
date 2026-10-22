@@ -35,8 +35,7 @@
      as it does on a phone instead of stretching to a 480-wide, window-tall
      frame. The hairline is a shadow, not a border, so the 375 stays 375. */
   body {
-    background:
-      radial-gradient(1200px 600px at 50% -10%, #ffe9d3 0%, transparent 60%), #e6e8eb;
+    background: radial-gradient(1200px 600px at 50% -10%, #ffe9d3 0%, transparent 60%), #e6e8eb;
   }
   .app-frame {
     margin: calc((100dvh - var(--app-h)) / 2) auto;
@@ -136,7 +135,9 @@
   place-items: center;
   cursor: pointer;
   font-size: 20px;
-  transition: opacity 0.15s, transform 0.1s;
+  transition:
+    opacity 0.15s,
+    transform 0.1s;
 }
 .topbar__btn:active {
   transform: scale(0.92);
@@ -214,7 +215,11 @@
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-  transition: transform 0.08s ease, box-shadow 0.15s, opacity 0.15s, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.15s,
+    opacity 0.15s,
+    background 0.15s;
   white-space: nowrap;
   user-select: none;
 }
@@ -311,7 +316,6 @@
   object-fit: cover;
 }
 
-
 /* ============================ Forms ============================ */
 .field {
   /* Figma InputField/default (node 209:6871): 4px label→field, 6px field→helper */
@@ -383,7 +387,6 @@ textarea.input {
 .input-affix {
   position: relative;
 }
-
 
 /* segmented / option cards */
 .optioncard {
@@ -1505,9 +1508,15 @@ textarea.input {
   gap: 0;
 }
 
-.auth__btn--outline { margin-top: 12.35px; }
-.auth__btn--google { margin-top: 12.7px; }
-.auth__btn--apple { margin-top: 12px; }
+.auth__btn--outline {
+  margin-top: 12.35px;
+}
+.auth__btn--google {
+  margin-top: 12.7px;
+}
+.auth__btn--apple {
+  margin-top: 12px;
+}
 .auth__btn {
   /* Heights are per-variant below — AME-002 draws four different ones. */
   min-height: 0;
@@ -1528,7 +1537,10 @@ textarea.input {
      blur), no spread, black at 0.1 — read from the frame's five filter defs.
      This was 0 4px 2px at 0.25: half the blur, two and a half times the alpha. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, box-shadow 0.15s, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.15s,
+    opacity 0.15s;
 }
 .auth__btn:active {
   transform: scale(0.98);
@@ -1849,7 +1861,10 @@ textarea.input {
   /* 1:3447 filter — dy 4, stdDeviation 2 (=> a 4px CSS blur), no spread, black
      at .1. Was 0 4px 2px at .25: half the blur, 2.5x the alpha. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, box-shadow 0.15s, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.15s,
+    opacity 0.15s;
 }
 .login__submit:active {
   transform: scale(0.985);
@@ -1918,7 +1933,6 @@ textarea.input {
   padding: calc(var(--safe-top) + 50px) 20px calc(28px + var(--safe-bottom));
 }
 
-
 .signup__title {
   /* 215:6780 — heading 1: SemiBold 32 / 1.38, tracking -0.32, Gray 7, at
      app-y 66 (the 50px top nav ends at 50). Was an 800 display face on a
@@ -1984,7 +1998,9 @@ textarea.input {
   font-size: 15px;
   line-height: 22.3px;
   color: #262c31;
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .signup__input::placeholder {
   color: var(--su-placeholder);
@@ -2157,7 +2173,9 @@ textarea.input {
   line-height: 18.75px;
   cursor: pointer;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .signup__pill--sm {
   width: 68px;
@@ -2181,7 +2199,9 @@ textarea.input {
   border: 1px solid transparent;
   border-radius: 12px;
   background: #f4f6f6;
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .signup__code:focus-within {
   border-color: var(--su-orange);
@@ -2584,7 +2604,9 @@ textarea.input {
   font-size: 14px;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(37, 43, 47, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .setupp__photo:active {
   transform: scale(0.97);
@@ -2618,7 +2640,9 @@ textarea.input {
   place-items: center;
   border: 2px solid transparent;
   box-shadow: 0 6px 14px rgba(37, 43, 47, 0.12);
-  transition: border-color 0.14s, transform 0.1s;
+  transition:
+    border-color 0.14s,
+    transform 0.1s;
 }
 .setupp__char.is-selected {
   border-color: var(--su-orange);
@@ -2650,7 +2674,9 @@ textarea.input {
   padding: 0 20px;
   font-size: 16px;
   color: var(--su-text);
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .setupp__nick-input::placeholder {
   color: var(--su-placeholder);
@@ -2676,7 +2702,9 @@ textarea.input {
   display: grid;
   place-items: center;
   box-shadow: 0 4px 10px rgba(41, 46, 49, 0.2);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
   white-space: nowrap;
 }
 .setupp__nick-btn:active {
@@ -2727,7 +2755,10 @@ textarea.input {
   display: grid;
   place-items: center;
   box-shadow: 0 8px 18px rgba(255, 91, 0, 0.24);
-  transition: transform 0.08s ease, background 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .setupp__submit:active {
   transform: scale(0.99);
@@ -2772,7 +2803,6 @@ textarea.input {
   flex-direction: column;
   padding: calc(var(--safe-top) + 50px) 20px calc(39px + var(--safe-bottom));
 }
-
 
 .findemail__title {
   /* heading 1 — SemiBold 32 / 1.38, -0.32 tracking, Gray 7, top at 134. */
@@ -2892,7 +2922,9 @@ textarea.input {
      blur), no spread, black at .1. Was 0 4px 2px at .25: half the blur and
      two and a half times the alpha. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .findemail__pill:active {
   transform: scale(0.97);
@@ -2985,7 +3017,9 @@ textarea.input {
   place-items: center;
   /* cp_C_01_primaryBtn — the same dy4 / sigma2 / black .1 as the pills. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
 .findemail__submit:active {
   transform: scale(0.99);
@@ -3185,7 +3219,9 @@ textarea.input {
      verified on four instances this session (MOR-003 I2065:25125;3034:65139,
      MOR-004, AME-012, MOR-020 I784:50677;3034:65139). CSS blur = 2x sigma. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
 .resetpw__submit:active {
   transform: scale(0.99);
@@ -3564,7 +3600,9 @@ textarea.input {
      verified on four instances this session (MOR-003 I2065:25125;3034:65139,
      MOR-004, AME-012, MOR-020 I784:50677;3034:65139). CSS blur = 2x sigma. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, box-shadow 0.15s;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.15s;
 }
 .onbi__cta:active {
   transform: scale(0.99);
@@ -3879,7 +3917,9 @@ textarea.input {
      bottom — exactly where this sits) — drop-shadow 0 4 / sigma 2 /
      black 0.1; CSS blur = 2x sigma. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
 .onbq__next:disabled {
   background: var(--gray-4);
@@ -4128,10 +4168,18 @@ textarea.input {
    (tab 2 covers Settings) and the selected one rises above every neighbour.
    The lap itself comes from the -17px margin and this z order — never from the
    silhouette's flare, which the card covers. */
-.home__tab:nth-child(1) { z-index: 4; }
-.home__tab:nth-child(2) { z-index: 3; }
-.home__tab:nth-child(3) { z-index: 2; }
-.home__tab:nth-child(4) { z-index: 1; }
+.home__tab:nth-child(1) {
+  z-index: 4;
+}
+.home__tab:nth-child(2) {
+  z-index: 3;
+}
+.home__tab:nth-child(3) {
+  z-index: 2;
+}
+.home__tab:nth-child(4) {
+  z-index: 1;
+}
 /* Selected tab turns white, rises above its neighbours, and flows into the card. */
 .home__tab.is-active {
   background: #ffffff;
@@ -4174,7 +4222,9 @@ textarea.input {
      0.086 / 0.075 / 0.055 / 0.035 / 0.008 at +1/+2/+3/+4/+6 — this lands
      0.082 / 0.075 / 0.059 / 0.035 / 0.004, within 1/255 throughout; a literal
      second 0.05 reads 0.094 / 0.086 / 0.067. */
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05), 0 4px 2px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 4px 4px rgba(0, 0, 0, 0.05),
+    0 4px 2px rgba(0, 0, 0, 0.04);
 }
 /* Completed-goal status indicator — cp_G_03_toast (1825:28968 EN / 1825:26971
    KO), the 100%-complete state of the personalized card. Batches 178 and 185
@@ -5090,12 +5140,7 @@ textarea.input {
 .sess {
   /* TAL-005 (673:10442) and TAL-041 (540:11954) share one page fill: a warm
      three-stop gradient, not the flat #f9f9fa grey this used to paint. */
-  background: linear-gradient(
-    125.2736272688006deg,
-    #fffcf5 7.4063%,
-    #fffbf0 52.865%,
-    #ffead1 88.977%
-  );
+  background: linear-gradient(125.2736272688006deg, #fffcf5 7.4063%, #fffbf0 52.865%, #ffead1 88.977%);
   background-attachment: fixed;
 }
 .sess__scroll {
@@ -5934,7 +5979,9 @@ textarea.input {
   border-radius: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 4px 73.6px rgba(77, 35, 57, 0.25), 0 4px 4px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    0 4px 73.6px rgba(77, 35, 57, 0.25),
+    0 4px 4px rgba(0, 0, 0, 0.25);
   padding: 0;
   display: block;
   cursor: pointer;
@@ -7020,7 +7067,9 @@ textarea.input {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background 0.14s, border-color 0.14s;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
 }
 .signup__check.is-on {
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
@@ -7067,7 +7116,9 @@ textarea.input {
   display: grid;
   place-items: center;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .signup__submit:active {
   transform: scale(0.99);
@@ -7269,7 +7320,9 @@ textarea.input {
   font-weight: 700;
   font-size: 16px;
   cursor: pointer;
-  transition: background 0.14s, color 0.14s;
+  transition:
+    background 0.14s,
+    color 0.14s;
 }
 .sterms__next:disabled {
   background: var(--brand-50);
@@ -7922,7 +7975,9 @@ textarea.input {
   font-size: 15px;
   line-height: 22.3px;
   color: #000;
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .pchg__phone::placeholder {
   color: var(--ink-4);
@@ -7987,7 +8042,9 @@ input[type="tel"] {
      250/247/245/245/247/250/254: a symmetric band centred 4 under the stroke,
      peaking at alpha 0.039 = 0.1 x erf(1/sigma root2) for a 2px line. No
      box-shadow can be symmetric outside a border box, so the ring casts it. */
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
   white-space: nowrap;
 }
 /* The 2px outline's shadow. filter: blur() takes sigma directly, so 2 here is
@@ -8047,7 +8104,9 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 22.3px;
   color: #000;
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .pchg__code::placeholder {
   color: var(--ink-4);
@@ -8164,7 +8223,9 @@ input[type="tel"] {
   place-items: center;
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
 .pchg__submit:active {
   transform: scale(0.99);
@@ -8189,7 +8250,9 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 22.3px;
   color: #000;
-  transition: border-color 0.14s, background 0.14s;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
 }
 .echg__field::placeholder {
   color: var(--ink-4);
@@ -8226,7 +8289,10 @@ input[type="tel"] {
   place-items: center;
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s,
+    background 0.15s;
   white-space: nowrap;
 }
 .echg__action:active {
@@ -8333,7 +8399,9 @@ input[type="tel"] {
   place-items: center;
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
 .pwch__submit:active {
   transform: scale(0.99);
@@ -8441,7 +8509,9 @@ input[type="tel"] {
   place-items: center;
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .wd__btn:active {
   transform: scale(0.98);
@@ -8859,12 +8929,27 @@ input[type="tel"] {
 }
 /* ㄹ — 166.86x153.15 at (256, 77) */
 /* ㄹ — (256, 121), right edge on 422.86 i.e. 47.86 past the 375 frame. */
-.subp__deco--r { right: -47.86px; top: 77px; width: 166.86px; height: 153.15px; }
+.subp__deco--r {
+  right: -47.86px;
+  top: 77px;
+  width: 166.86px;
+  height: 153.15px;
+}
 /* ㅂ — 127.37x115.18 at (-32, 564) */
-.subp__deco--b { left: -32px; top: 564px; width: 127.37px; height: 115.18px; }
+.subp__deco--b {
+  left: -32px;
+  top: 564px;
+  width: 127.37px;
+  height: 115.18px;
+}
 /* ㅇ — 148.8x111 at (254, 610) */
 /* ㅇ — (254.04, 654.09), right edge on 402.84 i.e. 27.84 past the frame. */
-.subp__deco--o { right: -27.84px; top: 610.09px; width: 148.8px; height: 111px; }
+.subp__deco--o {
+  right: -27.84px;
+  top: 610.09px;
+  width: 148.8px;
+  height: 111px;
+}
 .subp__close {
   /* cp_B_01_topNav 1049:19836 — a 50x50 tap target at (310, 43), top-RIGHT.
      (The KO frame 1:4068 is an older revision that puts it top-left; the EN
@@ -9353,7 +9438,10 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
 }
 .tpart__option--active {
   /* Component 5 — Brand color 1 at 5%, hairline brand border, brand label. */
@@ -9475,7 +9563,10 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
 }
 .addlearn__option--active {
   /* Component 5 (1942:28984) — Brand color 1 at 10% behind a 0.5px brand
@@ -9560,7 +9651,9 @@ input[type="tel"] {
      def is dy 4 / stdDeviation 2 / black **0.10**; the .25 recorded here before
      was the wrong alpha (the blur was already right). */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .lgo__btn:active {
   transform: scale(0.98);
@@ -10064,7 +10157,9 @@ input[type="tel"] {
   place-items: center;
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, opacity 0.15s;
+  transition:
+    transform 0.08s ease,
+    opacity 0.15s;
 }
 .vou__submit:active {
   transform: scale(0.99);
@@ -10465,7 +10560,9 @@ input[type="tel"] {
   border: 1px solid var(--gray-2);
   border-radius: 8px;
   overflow: hidden;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 .clset__handle {
   /* Glyph 15x8 at x=12; the icon column starts at 38. */
@@ -10662,7 +10759,10 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s;
 }
 .trkset__lv:active {
   transform: scale(0.98);
@@ -10696,7 +10796,9 @@ input[type="tel"] {
   border-radius: 8px;
   background: #fff;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 .trkset__goal:active {
   transform: scale(0.995);
@@ -10764,7 +10866,10 @@ input[type="tel"] {
      verified on four instances this session (MOR-003 I2065:25125;3034:65139,
      MOR-004, AME-012, MOR-020 I784:50677;3034:65139). CSS blur = 2x sigma. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s, box-shadow 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 .trkset__save:active {
   transform: scale(0.99);
@@ -11390,7 +11495,9 @@ input[type="tel"] {
   padding: 12px 44px 12px 16px;
   font: var(--t-body-6);
   color: var(--ink);
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .rev__search-input::placeholder {
   color: var(--ink-4);
@@ -11665,7 +11772,9 @@ input[type="tel"] {
   padding: 36px 24.5px calc(32px + var(--safe-bottom));
 }
 
-.pm__section { margin-bottom: 18px; }
+.pm__section {
+  margin-bottom: 18px;
+}
 .pm__section-title {
   /* Figma node 1332:21970 — Body 4 Bold 15 / 20.3, #878787. Figma rounds the
      text node's box up to 21 and then applies the 12px auto-layout gap to it,
@@ -11709,14 +11818,23 @@ input[type="tel"] {
   border: 1px solid #dfdfdf;
   border-radius: 10px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
-.pm__row:active { background: #f9f9fa; }
-.pm__row--connect { cursor: default; justify-content: space-between; }
+.pm__row:active {
+  background: #f9f9fa;
+}
+.pm__row--connect {
+  cursor: default;
+  justify-content: space-between;
+}
 
 /* Easy-pay (간편 결제) cards: spacious white cards with large brand logos, per
    the reference. Scoped to .pm__ez so registered card rows are unaffected. */
-.pm__list--ez { gap: 12px; }
+.pm__list--ez {
+  gap: 12px;
+}
 .pm__ez {
   /* Same 326x70 card. Both brand marks sit in a 100/61-wide box whose LEFT
      edge is 21.5 from the row's outer edge (SET-001 1332:22935 / 1332:22946 —
@@ -11739,7 +11857,11 @@ input[type="tel"] {
 /* Logo area stays flexible so it yields space to the fixed connect button and
    never overlaps it; the mark itself contains within (see .paybrand). The
    9px lead-in belongs to the card rows' radio + art column, not to this one. */
-.pm__ez .pm__row-main--logo { flex: 1 1 auto; min-width: 0; margin-left: 0; }
+.pm__ez .pm__row-main--logo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 0;
+}
 
 /* Radio: gray ring, orange filled ring + dot when selected. */
 .pm__radio {
@@ -11774,7 +11896,9 @@ input[type="tel"] {
   align-items: baseline;
   gap: 0;
 }
-.pm__row-main--logo { align-items: center; }
+.pm__row-main--logo {
+  align-items: center;
+}
 /* The card name is NOT centred on the row: 1332:22003 puts its box at row+26
    (ink 31.75..44.75 of 70), 3.25 below the middle. The brand marks in the
    easy-pay rows are centred, so this is scoped away from them. */
@@ -11831,7 +11955,9 @@ input[type="tel"] {
   background: none;
   cursor: pointer;
 }
-.pm__del:active { opacity: 0.5; }
+.pm__del:active {
+  opacity: 0.5;
+}
 
 /* Add-card rows. */
 /* Group 1410118944 — the same 326x70 card with a 25px plus at x=17 and its
@@ -11853,8 +11979,13 @@ input[type="tel"] {
   cursor: pointer;
   text-align: left;
 }
-.pm__add:active { background: #f9f9fa; }
-.pm__add:disabled { opacity: 0.55; cursor: default; }
+.pm__add:active {
+  background: #f9f9fa;
+}
+.pm__add:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 .pm__add-plus {
   /* Group 1410118744 — the disc is part of the export. */
   flex: 0 0 auto;
@@ -11895,8 +12026,13 @@ input[type="tel"] {
   white-space: nowrap;
   cursor: pointer;
 }
-.pm__connect:active { background: #fff7e0; }
-.pm__connect:disabled { opacity: 0.5; cursor: default; }
+.pm__connect:active {
+  background: #fff7e0;
+}
+.pm__connect:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* Notice box. */
 /* Rectangle 5038 (1990:24822) — 341x173 at x=17, i.e. 7.5 wider than the
@@ -11992,7 +12128,9 @@ input[type="tel"] {
   background: rgba(255, 103, 0, 0.08);
   color: #ff6700;
 }
-.pm__row--locked { opacity: 0.45; }
+.pm__row--locked {
+  opacity: 0.45;
+}
 
 /* Overseas-card form (InternationalCardSheet). */
 .pm-intl {
@@ -12032,8 +12170,13 @@ input[type="tel"] {
   line-height: 18px;
   font-weight: 500;
 }
-.pm-intl__error p { margin: 0; }
-.pm-intl__error-sub { margin-top: 4px !important; color: var(--ink-2); }
+.pm-intl__error p {
+  margin: 0;
+}
+.pm-intl__error-sub {
+  margin-top: 4px !important;
+  color: var(--ink-2);
+}
 .pm-intl__state {
   display: flex;
   flex-direction: column;
@@ -12041,7 +12184,9 @@ input[type="tel"] {
   padding: 6px 0 4px;
   text-align: center;
 }
-.pm-intl__state p { margin: 0; }
+.pm-intl__state p {
+  margin: 0;
+}
 .pm-intl__state-title {
   font-size: 15px;
   font-weight: 700;
@@ -12144,13 +12289,23 @@ input[type="tel"] {
      dy4 / stdDeviation 2 / black 10%. The orange glow here was invented. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
 }
-.pm__pay-now:active { background: var(--brand-600, #e65c00); }
-.pm__pay-now:disabled { opacity: 0.6; cursor: default; box-shadow: none; }
+.pm__pay-now:active {
+  background: var(--brand-600, #e65c00);
+}
+.pm__pay-now:disabled {
+  opacity: 0.6;
+  cursor: default;
+  box-shadow: none;
+}
 /* The English frame draws the same banner 8 shorter (1488:21660 is 192, not
    200): the copy starts 1.04 higher, the CTA sits 3.96 tighter under it and
    the bottom inset is 3.04 smaller. */
-:root:lang(en) .pm__notice-fail { padding: 24px 14px 23px; }
-:root:lang(en) .pm__pay-now { margin-top: 10.25px; }
+:root:lang(en) .pm__notice-fail {
+  padding: 24px 14px 23px;
+}
+:root:lang(en) .pm__pay-now {
+  margin-top: 10.25px;
+}
 
 /* --------------------------- Payment result modal ----------------------- */
 .pm-result-overlay {
@@ -12180,9 +12335,17 @@ input[type="tel"] {
   font-size: 20px;
   line-height: 1;
 }
-.pm-result__icon.is-ok { background: #e9f3dd; }
-.pm-result__icon.is-fail { background: #fff1f1; }
-.pm-result__icon img { display: block; width: 60px; height: 60px; }
+.pm-result__icon.is-ok {
+  background: #e9f3dd;
+}
+.pm-result__icon.is-fail {
+  background: #fff1f1;
+}
+.pm-result__icon img {
+  display: block;
+  width: 60px;
+  height: 60px;
+}
 .pm-result__title {
   /* Heading 8 — SemiBold 18 / 25.2. Same trap as `.wdd__title`: 1542:22958 is a
      fixed 32px text box whose content is vertically centred and overflows, so
@@ -12217,7 +12380,9 @@ input[type="tel"] {
   /* cp_C_01_primaryBtn / cp_C_04_followBtn: dy4 / stdDeviation 2 / black 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
 }
-.pm-result__btn:active { background: var(--brand-600, #e65c00); }
+.pm-result__btn:active {
+  background: var(--brand-600, #e65c00);
+}
 
 /* ===================================================================== */
 /* Notifications screen (/notifications)                                 */
@@ -12242,7 +12407,9 @@ input[type="tel"] {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
-.ntf__filters::-webkit-scrollbar { display: none; }
+.ntf__filters::-webkit-scrollbar {
+  display: none;
+}
 .ntf__chip {
   /* Fixed widths, not hug-content: 766:48531 solves to a 58 pill and three
      60-wide outlined chips, and the English row (895:34747) to 58 + three 63s.
@@ -12273,10 +12440,17 @@ input[type="tel"] {
   border-color: var(--brand-500, #ff6700);
   color: #ffffff;
 }
-.ntf__chip-dot { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 999px; }
+.ntf__chip-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
 /* The English row keeps the 58 pill but sets its outlined chips to a 63x25 at
    Caption type with a 3px rhythm (895:34751/34754/34761). */
-:root:lang(en) .ntf__filters { gap: 3px; }
+:root:lang(en) .ntf__filters {
+  gap: 3px;
+}
 :root:lang(en) .ntf__chip:not(.is-active) {
   width: 63px;
   height: 25px;
@@ -12295,11 +12469,17 @@ input[type="tel"] {
   -webkit-overflow-scrolling: touch;
   padding-bottom: calc(24px + var(--safe-bottom));
 }
-.ntf__pad { padding: 8px clamp(16px, 5cqw, 20px); }
+.ntf__pad {
+  padding: 8px clamp(16px, 5cqw, 20px);
+}
 
 /* Frame 1410118904 (766:48552) — a 335 column at (20, 142). */
-.ntf__list { padding: 11px 20px 0; }
-.ntf__group { margin-bottom: 0; }
+.ntf__list {
+  padding: 11px 20px 0;
+}
+.ntf__group {
+  margin-bottom: 0;
+}
 .ntf__date {
   /* 766:48553 — Body 2 (SemiBold 16 / 1.435, -0.16) */
   margin: 0 0 12px;
@@ -12317,7 +12497,14 @@ input[type="tel"] {
   padding-top: 12px;
   border-top: 1px solid var(--gray-2);
 }
-.ntf__cards { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ntf__cards {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 /* Notification card — cp_list_not (766:48557) */
 .ntf__card {
@@ -12350,7 +12537,12 @@ input[type="tel"] {
 
 /* The badge sits at the content top (mt-0) but the time is mt-3, so the two are
    NOT centred on each other — flex-start plus the 3px, rather than align-center. */
-.ntf__card-top { display: flex; align-items: flex-start; justify-content: space-between; height: 18px; }
+.ntf__card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 18px;
+}
 .ntf__badge {
   display: inline-flex;
   align-items: center;
@@ -12450,7 +12642,12 @@ input[type="tel"] {
   color: #262c31;
   cursor: pointer;
 }
-.ntf__foot { min-height: 40px; display: grid; place-items: center; padding: 12px 0; }
+.ntf__foot {
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+}
 
 /* ===================================================================== */
 /* Language Settings screen (/settings/language)                         */
@@ -12462,7 +12659,9 @@ input[type="tel"] {
   min-height: 100%;
 }
 /* Figma MOR-020 (784:50667) — 20px gutters like the rest of the account stack. */
-.lang .acct__back { left: -10px; }
+.lang .acct__back {
+  left: -10px;
+}
 .lang__body {
   /* Rows start at 105 in the 812 frame, i.e. 11 under the 50px nav bar. */
   flex: 1;
@@ -12470,7 +12669,11 @@ input[type="tel"] {
   -webkit-overflow-scrolling: touch;
   padding: 11px 20px 8px;
 }
-.lang__list { display: flex; flex-direction: column; gap: 8px; }
+.lang__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .lang__card {
   /* Frame 427320141/142 — 335x53, r8, Body 4 (Bold 15 / 20.3) in Gray 6 with
@@ -12497,17 +12700,26 @@ input[type="tel"] {
   line-height: 20.3px;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
-.lang__card:active { background: #f4f6f6; }
+.lang__card:active {
+  background: #f4f6f6;
+}
 .lang__card.is-selected {
   /* Brand color 1 at 5% behind a hairline brand border. */
   border: 0.5px solid var(--brand-500);
   background: rgba(255, 103, 0, 0.05);
   color: var(--brand-500);
 }
-.lang__card.is-selected:active { background: rgba(255, 103, 0, 0.08); }
-.lang__card:disabled { opacity: 0.6; cursor: default; }
+.lang__card.is-selected:active {
+  background: rgba(255, 103, 0, 0.08);
+}
+.lang__card:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 /* Bottom action — cp_C_01_primaryBtn in the 98px bottom bar. */
 .lang__foot {
@@ -12711,7 +12923,9 @@ input[type="tel"] {
      slot's measured center — stays fixed while the badge grows/shrinks. */
   transform: scale(0.85);
   transform-origin: center bottom;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
 }
 /* The badge nearest the carousel centre is highlighted (larger + opaque). */
 .lg__badge-slot.is-focused {
@@ -13689,7 +13903,9 @@ input[type="tel"] {
   pointer-events: none;
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.2s ease, visibility 0s linear 0s;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s linear 0s;
 }
 .lecp__chrome > * {
   pointer-events: auto;
@@ -13697,7 +13913,9 @@ input[type="tel"] {
 .lecp[data-controls="hidden"] .lecp__chrome {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
 }
 @media (prefers-reduced-motion: reduce) {
   .lecp__chrome,
@@ -14247,7 +14465,7 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
 }
 .cdet__list {
   /* Frame 1410118229 starts at y=346 — 18px under the cover. */
@@ -16402,7 +16620,9 @@ input[type="tel"] {
      so it flips with the state. OFF (knob left, 1:1589 filter3): dx +2 / dy 2 /
      stdDeviation 2 / black 15%. */
   box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .nset__switch.is-on .nset__thumb {
   transform: translateX(24px);
@@ -16451,7 +16671,9 @@ input[type="tel"] {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 .faq__search--active {
   background: #f8f9fb;
@@ -16471,7 +16693,9 @@ input[type="tel"] {
   color: var(--ink-4);
 }
 .faq__search-input::-webkit-search-decoration,
-.faq__search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.faq__search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
 .faq__search-icon {
   /* ic_24_search — a 24 slot holding a 19.4448 glyph at (2, 2). Same
      preserveAspectRatio="none" caveat as the chevron above. */
@@ -16498,7 +16722,9 @@ input[type="tel"] {
 /* FAQ-002 puts its heading (568:19850) and question list (570:19893) at left
    20 — the same gutter as the search input — so the page keeps 20 and only the
    category column below opts out. */
-.faq__content { padding: 0 20px; }
+.faq__content {
+  padding: 0 20px;
+}
 
 /* Category landing cards — white, subtle border, soft shadow below. */
 .faq__cats {
@@ -16533,7 +16759,9 @@ input[type="tel"] {
   text-align: left;
   transition: transform 0.08s;
 }
-.faq__cat-card:active { transform: scale(0.99); }
+.faq__cat-card:active {
+  transform: scale(0.99);
+}
 .faq__cat-emoji {
   /* 568:19575 — Bold 30 / 20.3. The label sits at card-x 66 (568:19566 ml-66)
      and the emoji starts at the 16px padding, so it takes a fixed 50 advance
@@ -16601,7 +16829,9 @@ input[type="tel"] {
   text-align: left;
   transition: background 0.15s;
 }
-.faq__q-card:active { background: #ecedf0; }
+.faq__q-card:active {
+  background: #ecedf0;
+}
 .faq__q-prefix {
   color: #547cf1;
   font-weight: 600;
@@ -16620,7 +16850,9 @@ input[type="tel"] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.faq__sentinel { padding-top: 10px; }
+.faq__sentinel {
+  padding-top: 10px;
+}
 
 /* FAQ-(empty) 3393:27173 / 3393:27288 — one Gray 5 line, centred on the screen.
    The frame centres it on the whole frame (top: 50%), not in the space under
@@ -16649,7 +16881,9 @@ input[type="tel"] {
 /* Detail — question heading + gray answer container. */
 /* FAQ-004 (570:19949): the question sits at (20, 121) and the answer card
    spans 350 from x=13, starting at y=158. */
-.faq__detail { padding: 27px 13px 0; }
+.faq__detail {
+  padding: 27px 13px 0;
+}
 .faq__detail-q {
   display: flex;
   gap: 4px;
@@ -16696,20 +16930,33 @@ input[type="tel"] {
   text-align: left;
   overflow-wrap: anywhere;
 }
-.faq__answer-p { margin: 0 0 20px; }
-.faq__answer-p:last-child { margin-bottom: 0; }
+.faq__answer-p {
+  margin: 0 0 20px;
+}
+.faq__answer-p:last-child {
+  margin-bottom: 0;
+}
 .faq__answer-list {
   margin: 0 0 20px;
   padding-left: 18px;
 }
-.faq__answer-list:last-child { margin-bottom: 0; }
-.faq__answer-list li { margin-bottom: 0; }
-.faq__answer strong { font-weight: 700; color: #262c31; }
+.faq__answer-list:last-child {
+  margin-bottom: 0;
+}
+.faq__answer-list li {
+  margin-bottom: 0;
+}
+.faq__answer strong {
+  font-weight: 700;
+  color: #262c31;
+}
 .faq__answer a {
   color: var(--brand-600);
   text-decoration: underline;
 }
-.faq__detail-skeleton { padding-top: 4px; }
+.faq__detail-skeleton {
+  padding-top: 4px;
+}
 
 /* Floating "채팅 상담하기" support button (opens ChannelTalk). */
 /* cp_C_01_primaryBtn (572:9689) — 130x49 at (228, 728), i.e. 17 from the
@@ -16743,7 +16990,9 @@ input[type="tel"] {
      under-blurred this by half. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
   cursor: pointer;
-  transition: transform 0.08s, background 0.15s;
+  transition:
+    transform 0.08s,
+    background 0.15s;
 }
 .faq__support:active {
   transform: scale(0.97);
@@ -16755,7 +17004,9 @@ input[type="tel"] {
   line-height: 20.3px;
 }
 /* Keep the floating button clear of the on-screen keyboard while searching. */
-.faq--searching .faq__support { display: none; }
+.faq--searching .faq__support {
+  display: none;
+}
 
 /* ============================ Notices (공지사항) ============================ */
 .ntc {
@@ -16793,7 +17044,9 @@ input[type="tel"] {
 .ntc__dheader .ntc__back {
   position: static;
 }
-.ntc__back:active { opacity: 0.55; }
+.ntc__back:active {
+  opacity: 0.55;
+}
 
 .ntc__scroll {
   flex: 1;
@@ -16807,7 +17060,9 @@ input[type="tel"] {
   flex-direction: column;
   padding-bottom: var(--safe-bottom);
 }
-.ntc__skeleton { padding: 6px 20px; }
+.ntc__skeleton {
+  padding: 6px 20px;
+}
 .ntc__state {
   padding: 40px 20px;
 }
@@ -16865,12 +17120,16 @@ input[type="tel"] {
   cursor: pointer;
   transition: background 0.12s;
 }
-.ntc__row:active { background: #f9f9fa; }
+.ntc__row:active {
+  background: #f9f9fa;
+}
 /* New notice: sub color 2 at 5% — a tint, not the opaque Gray 1 this used. */
 .ntc__row--new {
   background: rgba(94, 206, 206, 0.05);
 }
-.ntc__row--new:active { background: rgba(94, 206, 206, 0.12); }
+.ntc__row--new:active {
+  background: rgba(94, 206, 206, 0.12);
+}
 .ntc__row-titlerow {
   display: flex;
   align-items: center;
@@ -16918,7 +17177,9 @@ input[type="tel"] {
   font-weight: 700;
   cursor: pointer;
 }
-.ntc__footer-retry:active { background: #f9f9fa; }
+.ntc__footer-retry:active {
+  background: #f9f9fa;
+}
 
 /* Detail */
 /* NOT-003 (926:19264): title at (20, 123), date at 165, a full-bleed rule at
@@ -16960,8 +17221,12 @@ input[type="tel"] {
   line-height: 22.3px;
   overflow-wrap: anywhere;
 }
-.ntc__body .md__p { margin: 0 0 22.3px; }
-.ntc__body .md__p:last-child { margin-bottom: 0; }
+.ntc__body .md__p {
+  margin: 0 0 22.3px;
+}
+.ntc__body .md__p:last-child {
+  margin-bottom: 0;
+}
 .ntc__body .md__heading {
   display: inline-block;
   font-size: 15px;
@@ -16972,14 +17237,20 @@ input[type="tel"] {
   margin: 0 0 22.3px;
   padding-left: 22.5px;
 }
-.ntc__body .md__list:last-child { margin-bottom: 0; }
-.ntc__body .md__list li { margin-bottom: 0; }
+.ntc__body .md__list:last-child {
+  margin-bottom: 0;
+}
+.ntc__body .md__list li {
+  margin-bottom: 0;
+}
 .ntc__body a {
   color: var(--brand-600);
   text-decoration: underline;
   word-break: break-all;
 }
-.ntc__body-skeleton { padding-top: 4px; }
+.ntc__body-skeleton {
+  padding-top: 4px;
+}
 
 /* ============================ Attendance completion modal ============================ */
 .attn__overlay {
@@ -17083,7 +17354,9 @@ input[type="tel"] {
   -webkit-tap-highlight-color: transparent;
   z-index: 1;
 }
-.attn__close:active { opacity: 0.6; }
+.attn__close:active {
+  opacity: 0.6;
+}
 
 /* Illustration: the dashed ring with the tangerine centred and the points
    badge over its top-right. */
@@ -17177,15 +17450,26 @@ input[type="tel"] {
   cursor: pointer;
   /* cp_C_01_primaryBtn: dy4 / stdDeviation 2 (= 4px CSS blur) / #000 at 10%. */
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.08s ease, background 0.15s;
+  transition:
+    transform 0.08s ease,
+    background 0.15s;
 }
-.attn__confirm:active { transform: scale(0.99); background: var(--brand-600); }
+.attn__confirm:active {
+  transform: scale(0.99);
+  background: var(--brand-600);
+}
 
 /* Respect reduced-motion: drop the scale/entrance animation. */
 @media (prefers-reduced-motion: reduce) {
-  .attn { animation: fade 0.15s ease-out; }
-  .attn__overlay { animation: none; }
-  .attn__confirm { transition: background 0.15s; }
+  .attn {
+    animation: fade 0.15s ease-out;
+  }
+  .attn__overlay {
+    animation: none;
+  }
+  .attn__confirm {
+    transition: background 0.15s;
+  }
 }
 
 /* ---- Conversation fill-in-the-blank (inline mint blank + keyboard input) ---- */
@@ -17298,11 +17582,26 @@ input[type="tel"] {
    screen read as sitting low. Centre-anchoring resolves to Figma's exact y at
    812 and keeps top/bottom clearance proportional at every other height. */
 /* Sized against the 375-wide frame: 968/375, 812/375, … */
-.splash__ring--1 { width: 258.13%; aspect-ratio: 1; }
-.splash__ring--2 { width: 216.53%; aspect-ratio: 1; }
-.splash__ring--3 { width: 166.93%; aspect-ratio: 1; }
-.splash__ring--4 { width: 110.4%; aspect-ratio: 1; }
-.splash__ring--5 { width: 70.93%; aspect-ratio: 1; }
+.splash__ring--1 {
+  width: 258.13%;
+  aspect-ratio: 1;
+}
+.splash__ring--2 {
+  width: 216.53%;
+  aspect-ratio: 1;
+}
+.splash__ring--3 {
+  width: 166.93%;
+  aspect-ratio: 1;
+}
+.splash__ring--4 {
+  width: 110.4%;
+  aspect-ratio: 1;
+}
+.splash__ring--5 {
+  width: 70.93%;
+  aspect-ratio: 1;
+}
 
 .splash__dots {
   /* Group 33353 — 366x653 at (12, 52) */
@@ -17324,13 +17623,37 @@ input[type="tel"] {
   pointer-events: none;
 }
 /* ㄱ — 123.45x116.26 at (-7, 124) */
-.splash__letter--g { left: -1.87%; top: calc(22.43% - 58.13px); width: 32.92%; aspect-ratio: 123.45 / 116.26; height: auto; }
+.splash__letter--g {
+  left: -1.87%;
+  top: calc(22.43% - 58.13px);
+  width: 32.92%;
+  aspect-ratio: 123.45 / 116.26;
+  height: auto;
+}
 /* ㄹ — 131.68x120.85 at (257, 78) */
-.splash__letter--r { left: 68.53%; top: calc(17.05% - 60.43px); width: 35.11%; aspect-ratio: 131.68 / 120.85; height: auto; }
+.splash__letter--r {
+  left: 68.53%;
+  top: calc(17.05% - 60.43px);
+  width: 35.11%;
+  aspect-ratio: 131.68 / 120.85;
+  height: auto;
+}
 /* ㅂ — 128.02x115.78 at (-14, 550) */
-.splash__letter--b { left: -3.73%; top: calc(74.86% - 57.89px); width: 34.14%; aspect-ratio: 128.02 / 115.78; height: auto; }
+.splash__letter--b {
+  left: -3.73%;
+  top: calc(74.86% - 57.89px);
+  width: 34.14%;
+  aspect-ratio: 128.02 / 115.78;
+  height: auto;
+}
 /* ㄴ — 126.39x119.93 at (132, 671) */
-.splash__letter--n { left: 35.2%; top: calc(90.02% - 59.97px); width: 33.7%; aspect-ratio: 126.39 / 119.93; height: auto; }
+.splash__letter--n {
+  left: 35.2%;
+  top: calc(90.02% - 59.97px);
+  width: 33.7%;
+  aspect-ratio: 126.39 / 119.93;
+  height: auto;
+}
 /* ㅇ — 113.51x84.6 rotated 15°, its box centred at (354.75, 573.5) */
 .splash__letter--o {
   left: 94.6%;
@@ -17759,7 +18082,9 @@ input[type="tel"] {
   color: #262c31;
 }
 
-.setupp--edit .setupp__nick-input::placeholder { color: #adb4ba; }
+.setupp--edit .setupp__nick-input::placeholder {
+  color: #adb4ba;
+}
 
 .setupp--edit .setupp__nick-btn {
   /* cp_C_04_followBtn (290:13207) — Gray 7, r8, 20/8 padding, Caption 1. */

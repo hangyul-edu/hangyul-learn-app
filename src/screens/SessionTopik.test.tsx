@@ -5,7 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 
 vi.mock("../components/SessionChrome", () => ({
-  SessionChrome: ({ children, panel, onBack }: { children: React.ReactNode; panel?: React.ReactNode; onBack?: () => void }) => (
+  SessionChrome: ({
+    children,
+    panel,
+    onBack,
+  }: {
+    children: React.ReactNode;
+    panel?: React.ReactNode;
+    onBack?: () => void;
+  }) => (
     <div>
       <button aria-label="뒤로" onClick={onBack} />
       {panel}
@@ -17,7 +25,9 @@ vi.mock("../components/SessionCompleteModal", () => ({ SessionCompleteModal: () 
 const { toastShow, auth } = vi.hoisted(() => ({ toastShow: vi.fn(), auth: { premium: true } }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: toastShow }) }));
 vi.mock("../hooks/auth", () => ({
-  useAuth: () => ({ me: { app_language: "ko", membership: { tier: "free", is_premium: auth.premium, expires_at: null } } }),
+  useAuth: () => ({
+    me: { app_language: "ko", membership: { tier: "free", is_premium: auth.premium, expires_at: null } },
+  }),
 }));
 
 const { questions, topikTypes, summary, attempt, audio, recordSession } = vi.hoisted(() => ({
@@ -59,7 +69,8 @@ function renderScreen() {
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,);
+    </I18nProvider>,
+  );
 }
 
 beforeEach(() => {
@@ -109,7 +120,10 @@ describe("SessionTopik — the question-type picker is premium-only (TAL-016)", 
   it("shows a premium member the picker", async () => {
     renderScreen();
     await screen.findByRole("textbox");
-    expect(screen.getByRole("button", { name: /문제 유형을 선택해보세요/ })).toHaveAttribute("aria-haspopup", "listbox");
+    expect(screen.getByRole("button", { name: /문제 유형을 선택해보세요/ })).toHaveAttribute(
+      "aria-haspopup",
+      "listbox",
+    );
     expect(screen.queryByText("★ 프리미엄 전용")).not.toBeInTheDocument();
   });
 
@@ -133,7 +147,15 @@ describe("SessionTopik — the question-type picker is premium-only (TAL-016)", 
     auth.premium = false;
     sessionStorage.setItem(
       KEY,
-      JSON.stringify({ section: "writing", items: [WRITING], idx: 0, drafts: {}, correct: [], attempted: [], typeCode: "writing_51_52" }),
+      JSON.stringify({
+        section: "writing",
+        items: [WRITING],
+        idx: 0,
+        drafts: {},
+        correct: [],
+        attempted: [],
+        typeCode: "writing_51_52",
+      }),
     );
     renderScreen();
     await screen.findByRole("textbox");

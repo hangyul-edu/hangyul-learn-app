@@ -16,8 +16,14 @@ import { nextSetupPath, pathForStep, useLoginFlow } from "./loginFlow";
 
 function token(next_step: NextStep, is_new_user = false): TokenResponse {
   return {
-    access_token: "a", refresh_token: "r", token_type: "bearer", expires_in: 900, user_id: "u",
-    is_new_user, membership: { tier: "free", is_premium: false, expires_at: null }, next_step,
+    access_token: "a",
+    refresh_token: "r",
+    token_type: "bearer",
+    expires_in: 900,
+    user_id: "u",
+    is_new_user,
+    membership: { tier: "free", is_premium: false, expires_at: null },
+    next_step,
   };
 }
 
@@ -49,25 +55,31 @@ describe("useLoginFlow", () => {
   it("sends a new social member to the phone step before the terms", async () => {
     expect(
       await routeFor(token("phone_verification", true), {
-        nickname: null, terms_agreement_pending: true, phone_verification_pending: true,
+        nickname: null,
+        terms_agreement_pending: true,
+        phone_verification_pending: true,
       }),
     ).toBe("/setup/phone");
   });
 
   it("sends a first social login whose provider gave a phone to the terms step", async () => {
-    expect(await routeFor(token("terms_agreement", true), { nickname: null, terms_agreement_pending: true }))
-      .toBe("/signup/terms");
+    expect(await routeFor(token("terms_agreement", true), { nickname: null, terms_agreement_pending: true })).toBe(
+      "/signup/terms",
+    );
   });
 
   it("resumes at the terms step when the user left before agreeing", async () => {
-    expect(await routeFor(token("terms_agreement"), { nickname: null, terms_agreement_pending: true }))
-      .toBe("/signup/terms");
+    expect(await routeFor(token("terms_agreement"), { nickname: null, terms_agreement_pending: true })).toBe(
+      "/signup/terms",
+    );
   });
 
   it("sends a social account without a phone to the phone step", async () => {
     expect(
       await routeFor(token("phone_verification"), {
-        nickname: null, terms_agreement_pending: false, phone_verification_pending: true,
+        nickname: null,
+        terms_agreement_pending: false,
+        phone_verification_pending: true,
       }),
     ).toBe("/setup/phone");
   });
@@ -75,14 +87,17 @@ describe("useLoginFlow", () => {
   it("keeps the phone step ahead of the profile whatever next_step says", async () => {
     expect(
       await routeFor(token("profile_registration"), {
-        nickname: null, terms_agreement_pending: false, phone_verification_pending: true,
+        nickname: null,
+        terms_agreement_pending: false,
+        phone_verification_pending: true,
       }),
     ).toBe("/setup/phone");
   });
 
   it("takes an agreed account on to profile registration and onboarding", async () => {
-    expect(await routeFor(token("profile_registration"), { nickname: null, terms_agreement_pending: false }))
-      .toBe("/setup/profile");
+    expect(await routeFor(token("profile_registration"), { nickname: null, terms_agreement_pending: false })).toBe(
+      "/setup/profile",
+    );
   });
 
   it("logs an existing account straight in", async () => {
@@ -101,8 +116,13 @@ describe("signup step paths", () => {
 
   it("continues setup from the profile in journey order", () => {
     const me = (over: Partial<Me>) =>
-      ({ nickname: null, terms_agreement_pending: false, phone_verification_pending: false,
-        onboarding_completed: false, ...over }) as Me;
+      ({
+        nickname: null,
+        terms_agreement_pending: false,
+        phone_verification_pending: false,
+        onboarding_completed: false,
+        ...over,
+      }) as Me;
     // The phone comes before the terms of a new social member.
     expect(nextSetupPath(me({ terms_agreement_pending: true, phone_verification_pending: true }))).toBe("/setup/phone");
     expect(nextSetupPath(me({ terms_agreement_pending: true }))).toBe("/signup/terms");

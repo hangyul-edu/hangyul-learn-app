@@ -23,9 +23,7 @@
  * `GET /support/channel-talk/identity`, signed on the server.
  */
 
-export const CHANNEL_TALK_PLUGIN_KEY = (
-  import.meta.env.VITE_CHANNEL_TALK_PLUGIN_KEY ?? ""
-).trim();
+export const CHANNEL_TALK_PLUGIN_KEY = (import.meta.env.VITE_CHANNEL_TALK_PLUGIN_KEY ?? "").trim();
 
 declare global {
   interface Window {

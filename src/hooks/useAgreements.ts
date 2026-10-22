@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { AGREEMENTS, NO_AGREEMENTS, REQUIRED_AGREEMENTS, type AgreeKey, type Agreements } from "../lib/signupAgreements";
+import {
+  AGREEMENTS,
+  NO_AGREEMENTS,
+  REQUIRED_AGREEMENTS,
+  type AgreeKey,
+  type Agreements,
+} from "../lib/signupAgreements";
 
 /** The signup agreements' ticks: one row at a time, or all at once. */
 export function useAgreements() {

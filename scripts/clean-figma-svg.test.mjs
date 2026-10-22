@@ -34,10 +34,7 @@ describe("cleanSvg", () => {
   it("keeps a frame-filling card that carries a layer id", () => {
     // The lecture tile's yellow card is 64.46x50.26 inside a 65x51 frame (99%)
     // and is real artwork — "covers the frame" alone must not condemn a rect.
-    const svg = wrap(
-      [65, 51],
-      '<rect id="Rectangle 25747" width="64.4592" height="50.2563" rx="6" fill="#FFD04A"/>',
-    );
+    const svg = wrap([65, 51], '<rect id="Rectangle 25747" width="64.4592" height="50.2563" rx="6" fill="#FFD04A"/>');
     const { removed } = cleanSvg(svg);
     expect(removed).toBe(0);
   });
@@ -45,10 +42,7 @@ describe("cleanSvg", () => {
   it("keeps artwork whose layer name contains a large number", () => {
     // Regression: an unanchored `d="` lookup matches inside `id="Vector 1195"`,
     // so the layer counter was read as a coordinate and the path deleted.
-    const svg = wrap(
-      [52.4532, 51.583],
-      '<path id="Vector 1195" d="M51.75 38.77L32.32 22.56Z" stroke="#FF5000"/>',
-    );
+    const svg = wrap([52.4532, 51.583], '<path id="Vector 1195" d="M51.75 38.77L32.32 22.56Z" stroke="#FF5000"/>');
     const { svg: out, removed } = cleanSvg(svg);
     expect(removed).toBe(0);
     expect(out).toContain("Vector 1195");
@@ -72,16 +66,16 @@ describe("cleanSvg", () => {
       [58, 58],
       '<g filter="url(#card)"><g filter="url(#own)">' +
         '<circle id="Ellipse 960" r="12" fill="#FFD93B"/></g></g>' +
-        '<defs>' +
+        "<defs>" +
         '<filter id="card" x="-24" y="-11" width="343" height="80"><feOffset dy="4"/></filter>' +
         '<filter id="own" x="0" y="0" width="58" height="58"><feOffset dy="4"/></filter>' +
         "</defs>",
     );
     const { svg: out, removed } = cleanSvg(svg);
     expect(removed).toBe(1);
-    expect(out).not.toContain('url(#card)');
+    expect(out).not.toContain("url(#card)");
     expect(out).not.toContain('<filter id="card"');
-    expect(out).toContain('url(#own)');
+    expect(out).toContain("url(#own)");
     expect(out).toContain('<filter id="own"');
     expect(out).toContain("Ellipse 960");
   });

@@ -43,9 +43,7 @@ describe("Terms & Policies list (TRM-001)", () => {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument(),
     );
     const footer = screen.getByRole("region", { name: "사업자 정보" });
-    expect(
-      Array.from(footer.querySelectorAll(".pol__biz-line"), (line) => line.textContent),
-    ).toEqual([
+    expect(Array.from(footer.querySelectorAll(".pol__biz-line"), (line) => line.textContent)).toEqual([
       "대표이사: 유재희",
       "사업부문: 남우준",
       "이메일: support@talkhangyul.com",
@@ -62,9 +60,7 @@ describe("Terms & Policies list (TRM-001)", () => {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument(),
     );
     const footer = screen.getByRole("region", { name: "Business Information" });
-    expect(
-      Array.from(footer.querySelectorAll(".pol__biz-line"), (line) => line.textContent),
-    ).toEqual([
+    expect(Array.from(footer.querySelectorAll(".pol__biz-line"), (line) => line.textContent)).toEqual([
       "CEO: Jaehee Lew",
       "Business Division: Woojun Nam",
       "Email: support@talkhangyul.com",
@@ -90,7 +86,9 @@ describe("Terms of Service detail (TRM-002)", () => {
     // The country of the phone number is fixed at sign-up (제5조, 제7조), and
     // the store-payment clauses are gone from the current frame.
     expect(
-      screen.getByText("회원가입 시 등록한 휴대폰 번호의 국가는 변경할 수 없으며, 번호 변경은 동일 국가 내에서만 가능합니다."),
+      screen.getByText(
+        "회원가입 시 등록한 휴대폰 번호의 국가는 변경할 수 없으며, 번호 변경은 동일 국가 내에서만 가능합니다.",
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText(/등록한 휴대폰 번호의 국가는 가입 이후 변경할 수 없습니다\.$/)).toBeInTheDocument();
     expect(screen.queryByText(/App Store|Google Play|다음 결제일부터 변경된 국가/)).not.toBeInTheDocument();
@@ -101,9 +99,7 @@ describe("Terms of Service detail (TRM-002)", () => {
     const { container } = renderFlow("/policy/terms-of-use", "en");
     expect(screen.getByRole("heading", { name: "Terms of Service" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Article 1 (Purpose)" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Article 17 (Governing Law and Jurisdiction)" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Article 17 (Governing Law and Jurisdiction)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Supplementary Provision" })).toBeInTheDocument();
     expect(screen.getByText("HanGyul Team")).toBeInTheDocument();
     expect(
@@ -115,9 +111,7 @@ describe("Terms of Service detail (TRM-002)", () => {
       screen.getByText(/The country of the registered mobile phone number cannot be changed after sign-up\.$/),
     ).toBeInTheDocument();
     expect(container.textContent ?? "").not.toMatch(/App Store|Google Play|fees based on the new country/);
-    expect(
-      screen.getByText("These Terms of Service shall take effect as of [October 26, 2026]."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("These Terms of Service shall take effect as of [October 26, 2026].")).toBeInTheDocument();
     expect(container.textContent ?? "").not.toMatch(HANGUL);
   });
 });
@@ -139,9 +133,7 @@ describe("Privacy Policy detail (TRM-003)", () => {
       const links = screen.getAllByRole("link", { name: "support@talkhangyul.com" });
       expect(links.length, language).toBeGreaterThanOrEqual(3);
       // The address ends several sentences; the period must stay outside it.
-      links.forEach((a) =>
-        expect(a.getAttribute("href")).toBe("mailto:support@talkhangyul.com"),
-      );
+      links.forEach((a) => expect(a.getAttribute("href")).toBe("mailto:support@talkhangyul.com"));
       view.unmount();
     }
   });
@@ -150,9 +142,7 @@ describe("Privacy Policy detail (TRM-003)", () => {
     const { container } = renderFlow("/policy/purchase-privacy", "en");
     expect(screen.getByRole("heading", { name: "Privacy Policy" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "1. Personal Information Collected" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "8. Privacy Protection for EU Users (GDPR)" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "8. Privacy Protection for EU Users (GDPR)" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "9. Privacy Officer" })).toBeInTheDocument();
     expect(container.textContent ?? "").not.toMatch(HANGUL);
   });
@@ -195,14 +185,14 @@ describe("Cancellation & Refund Policy detail (TRM-004)", () => {
     expect(screen.getByRole("heading", { name: "Cancellation & Refund Policy" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "1. General Principles" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "9. Policy Updates" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Deduction amount: ₩22,000 for KRW payments, $12.99 for USD payments"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Deduction amount: ₩22,000 for KRW payments, $12.99 for USD payments")).toBeInTheDocument();
     expect(screen.getByText(/paying \$95\.88 .*\$82\.89 is refunded\./)).toBeInTheDocument();
     // The frame runs "receipt.Refunds" together; the app keeps the space.
     expect(screen.getByText(/of receipt\. Refunds are returned/)).toBeInTheDocument();
     expect(screen.getByText(/A payment method is required to start the free trial\./)).toBeInTheDocument();
-    expect(screen.getByText(/where the service has since been used \(not cancelled within the trial period\)/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/where the service has since been used \(not cancelled within the trial period\)/),
+    ).toBeInTheDocument();
     expect(container.textContent ?? "").not.toMatch(HANGUL);
   });
 });
@@ -248,12 +238,9 @@ describe("catalog shape", () => {
       expect(en.sections.length, id).toBe(ko.sections.length);
       expect(Boolean(en.closing), id).toBe(Boolean(ko.closing));
       ko.sections.forEach((section, i) => {
-        const kinds = (doc: typeof section) =>
-          doc.body.map((b) => (typeof b === "string" ? "p" : "ul")).join("");
+        const kinds = (doc: typeof section) => doc.body.map((b) => (typeof b === "string" ? "p" : "ul")).join("");
         // Bullet lists are part of the design, so a list must stay a list.
-        expect(kinds(en.sections[i]).replace(/p+/g, "p"), `${id} §${i + 1}`).toBe(
-          kinds(section).replace(/p+/g, "p"),
-        );
+        expect(kinds(en.sections[i]).replace(/p+/g, "p"), `${id} §${i + 1}`).toBe(kinds(section).replace(/p+/g, "p"));
       });
     }
   });

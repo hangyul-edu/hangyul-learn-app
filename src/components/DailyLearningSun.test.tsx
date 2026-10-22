@@ -20,7 +20,8 @@ function renderSun(seed?: { studied_today: boolean }) {
         <QueryClientProvider client={qc}>
           <DailyLearningSun size={40} />
         </QueryClientProvider>
-      </I18nProvider>,),
+      </I18nProvider>,
+    ),
   };
 }
 

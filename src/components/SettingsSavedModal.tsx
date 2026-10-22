@@ -57,7 +57,9 @@ export function SettingsSavedModal({
         <h2 className="wdd__title" id={titleId} tabIndex={-1} ref={titleRef}>
           {title}
         </h2>
-        <p className="wdd__copy" id={descId}>{description}</p>
+        <p className="wdd__copy" id={descId}>
+          {description}
+        </p>
 
         <button className="wdd__btn" onClick={onConfirm}>
           {confirmLabel}

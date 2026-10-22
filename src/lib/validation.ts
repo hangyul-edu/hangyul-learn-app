@@ -17,8 +17,7 @@ import type { TranslationKey } from "../i18n";
 export function passwordProblem(p: string): TranslationKey | null {
   const length = [...p].length;
   if (length < 8 || length > 64) return "validation.passwordLength";
-  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p) || !/[^\p{L}\p{N}]/u.test(p))
-    return "validation.passwordComposition";
+  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p) || !/[^\p{L}\p{N}]/u.test(p)) return "validation.passwordComposition";
   return null;
 }
 

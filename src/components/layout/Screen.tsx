@@ -20,7 +20,11 @@ function TopBar({
   return (
     <div className="topbar" style={transparent ? { background: "transparent", borderColor: "transparent" } : undefined}>
       {back && (
-        <button className="topbar__btn topbar__btn--ghost" onClick={onBack ?? (() => nav(-1))} aria-label={t("common.back")}>
+        <button
+          className="topbar__btn topbar__btn--ghost"
+          onClick={onBack ?? (() => nav(-1))}
+          aria-label={t("common.back")}
+        >
           ‹
         </button>
       )}

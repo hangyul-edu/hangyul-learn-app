@@ -12,7 +12,9 @@ export function FaqHeader({ onBack }: { onBack?: () => void }) {
 export function QuestionCard({ question, onClick }: { question: string; onClick: () => void }) {
   return (
     <button type="button" className="faq__q-card" onClick={onClick}>
-      <span className="faq__q-prefix" aria-hidden="true">Q.</span>
+      <span className="faq__q-prefix" aria-hidden="true">
+        Q.
+      </span>
       <span className="faq__q-text">{question}</span>
     </button>
   );
@@ -33,7 +35,10 @@ export function LoadMoreSentinel({
   onLoadMore: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useLoadMoreSentinel(ref, { enabled: hasNext && !isFetching, onHit: onLoadMore, rootMargin: "240px" }, [hasNext, isFetching]);
+  useLoadMoreSentinel(ref, { enabled: hasNext && !isFetching, onHit: onLoadMore, rootMargin: "240px" }, [
+    hasNext,
+    isFetching,
+  ]);
 
   if (!hasNext) return null;
   return (

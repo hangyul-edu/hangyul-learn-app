@@ -50,9 +50,7 @@ export function PolicyBody({ id }: { id: PolicyId }) {
   return (
     <div className="policy">
       {doc.intro && <p className="policy__intro">{doc.intro}</p>}
-      {doc.updated && (
-        <p className="policy__updated">{t("policy.effectiveDate", { date: doc.updated })}</p>
-      )}
+      {doc.updated && <p className="policy__updated">{t("policy.effectiveDate", { date: doc.updated })}</p>}
       {doc.sections.map((s) => (
         <section key={s.heading} className="policy__section">
           <h3 className="policy__heading">{s.heading}</h3>

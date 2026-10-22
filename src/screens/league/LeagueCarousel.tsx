@@ -73,7 +73,12 @@ export function LeagueCarousel({ currentTier }: { currentTier: LeagueTier }) {
     if (idleTimer.current) clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => recenter("smooth"), 350);
   };
-  useEffect(() => () => { if (idleTimer.current) clearTimeout(idleTimer.current); }, []);
+  useEffect(
+    () => () => {
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+    },
+    [],
+  );
 
   return (
     <div

@@ -1,7 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { dashboardApi } from "../../api/endpoints";
-import { ProfilePlaceholder, avatarBg, characterArtSrc, characterArtStyle, type AvatarKey } from "../../components/brand/ProfileAssets";
+import {
+  ProfilePlaceholder,
+  avatarBg,
+  characterArtSrc,
+  characterArtStyle,
+  type AvatarKey,
+} from "../../components/brand/ProfileAssets";
 import { useTranslation } from "../../i18n";
 import type { Me } from "../../lib/types";
 /* MOR-001's own nickname chevron, exported from ic_16_arrow 1:5563 — 6x10.5,

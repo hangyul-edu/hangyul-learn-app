@@ -23,8 +23,13 @@ export const AGREEMENTS: { key: AgreeKey; label: TranslationKey; underline?: boo
 ];
 
 export const NO_AGREEMENTS: Agreements = {
-  age: false, terms: false, privacy: false, third: false,
-  marketing: false, serviceNotice: false, adNotice: false,
+  age: false,
+  terms: false,
+  privacy: false,
+  third: false,
+  marketing: false,
+  serviceNotice: false,
+  adNotice: false,
 };
 
 /**

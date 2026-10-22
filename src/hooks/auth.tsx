@@ -27,7 +27,10 @@ interface AuthCtx {
   /** Run the launch check again after it found the server unreachable. */
   retryStartup: () => void;
   /** Store the token pair after a login/social/refresh flow. */
-  applyTokens: (t: TokenResponse | { access_token: string; refresh_token: string; expires_in: number }, autoLogin: boolean) => void;
+  applyTokens: (
+    t: TokenResponse | { access_token: string; refresh_token: string; expires_in: number },
+    autoLogin: boolean,
+  ) => void;
   /** Load /users/me and mark signed-in. Returns the profile. */
   bootstrapMe: () => Promise<Me>;
   setMe: (m: Me | ((prev: Me | null) => Me)) => void;
@@ -88,10 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function applyTokens(
-    t: { access_token: string; refresh_token: string; expires_in: number },
-    autoLogin: boolean,
-  ) {
+  function applyTokens(t: { access_token: string; refresh_token: string; expires_in: number }, autoLogin: boolean) {
     const s: StoredSession = {
       accessToken: t.access_token,
       refreshToken: t.refresh_token,

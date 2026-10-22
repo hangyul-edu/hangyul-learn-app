@@ -35,9 +35,7 @@ const detailRoute = (c: string) => `/recommend/settings/${c === "topik" ? "topik
  *  between them, so they are separate messages rather than one joined string. */
 function levelChip(c: CategoryPref, t: Translate): string {
   return t(
-    c.category === "topik"
-      ? "personalizedSettings.summaryLevelTopik"
-      : "personalizedSettings.summaryLevelConversation",
+    c.category === "topik" ? "personalizedSettings.summaryLevelTopik" : "personalizedSettings.summaryLevelConversation",
     { level: c.level },
   );
 }
@@ -147,7 +145,9 @@ export function PersonalizedSettings() {
           {/* Figma repeats the title as a large page heading under the nav bar
               (1825:32493). Hidden from the a11y tree so it does not duplicate
               the <h1> above. */}
-          <p className="clset__heading" aria-hidden="true">{t("personalizedSettings.title")}</p>
+          <p className="clset__heading" aria-hidden="true">
+            {t("personalizedSettings.title")}
+          </p>
 
           <div className="clset__panel">
             <p className="clset__panel-line">{t("personalizedSettings.hint")}</p>
@@ -159,7 +159,9 @@ export function PersonalizedSettings() {
                 return (
                   <>
                     {before}
-                    <span className="clset__panel-handle"><HandleIcon /></span>
+                    <span className="clset__panel-handle">
+                      <HandleIcon />
+                    </span>
                     {after}
                   </>
                 );
@@ -174,7 +176,9 @@ export function PersonalizedSettings() {
           ) : q.isError ? (
             <div className="clset__err">
               <span>{t("personalizedSettings.loadError")}</span>
-              <button className="clset__retry" onClick={() => q.refetch()}>{t("common.retry")}</button>
+              <button className="clset__retry" onClick={() => q.refetch()}>
+                {t("common.retry")}
+              </button>
             </div>
           ) : items.length === 0 ? (
             <p className="clset__empty">{t("personalizedSettings.empty")}</p>
@@ -215,7 +219,9 @@ export function PersonalizedSettings() {
                     <button
                       className="clset__body"
                       onClick={() => nav(detailRoute(c.category), { state: settingsOrigin("/recommend/settings") })}
-                      aria-label={t("personalizedSettings.openDetailA11y", { summary: srSummary(c, i + 1, items.length, t) })}
+                      aria-label={t("personalizedSettings.openDetailA11y", {
+                        summary: srSummary(c, i + 1, items.length, t),
+                      })}
                     >
                       <span className="clset__icon">{catIcon(c.category)}</span>
                       <span className="clset__main">
@@ -236,7 +242,9 @@ export function PersonalizedSettings() {
             </ul>
           )}
 
-          <p className="sr-only" role="status" aria-live="polite">{announce}</p>
+          <p className="sr-only" role="status" aria-live="polite">
+            {announce}
+          </p>
         </div>
       </div>
     </div>

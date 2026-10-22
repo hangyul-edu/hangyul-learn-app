@@ -35,5 +35,8 @@ export function uniqueBy<T>(items: Iterable<T>, key: (item: T) => string): T[] {
 
 /** Every item of a paged list, in page order, without repeats. */
 export function flattenPages<T>(pages: { items: T[] }[] | undefined, key: (item: T) => string): T[] {
-  return uniqueBy((pages ?? []).flatMap((p) => p.items), key);
+  return uniqueBy(
+    (pages ?? []).flatMap((p) => p.items),
+    key,
+  );
 }

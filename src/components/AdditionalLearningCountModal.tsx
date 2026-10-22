@@ -99,11 +99,7 @@ export function AdditionalLearningCountModal({
             disabled={submitting}
             aria-label={t("session.additionalA11y", { unit, count: selected })}
           >
-            {submitting ? (
-              <Spinner size={22} stroke={2.5} />
-            ) : (
-              t("session.additionalStart")
-            )}
+            {submitting ? <Spinner size={22} stroke={2.5} /> : t("session.additionalStart")}
           </button>
         </div>
       </div>

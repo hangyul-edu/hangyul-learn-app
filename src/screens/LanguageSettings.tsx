@@ -14,7 +14,6 @@ import { useI18n } from "../i18n";
 import { DetailHeader } from "../components/DetailHeader";
 import { useUnsavedGuard } from "../hooks/useUnsavedGuard";
 
-
 export function LanguageSettings() {
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -141,11 +140,7 @@ export function LanguageSettings() {
         </Button>
       </div>
 
-      <UnsavedChangesModal
-        open={guard.blocked}
-        onContinue={guard.stay}
-        onLeave={guard.leave}
-      />
+      <UnsavedChangesModal open={guard.blocked} onContinue={guard.stay} onLeave={guard.leave} />
 
       <SettingsSavedModal
         open={savedOpen}

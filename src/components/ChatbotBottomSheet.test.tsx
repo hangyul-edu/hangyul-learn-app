@@ -17,13 +17,23 @@ const msg = (id: string, role: string, content: string) => ({ message_id: id, ro
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.startConversation.mockResolvedValue({ conversation: { conversation_id: "c1", title: "" }, first_assistant_message: null });
-  api.sendMessage.mockResolvedValue({ user_message: msg("u1", "user", "안녕"), assistant_message: msg("a1", "assistant", "반가워요") });
+  api.startConversation.mockResolvedValue({
+    conversation: { conversation_id: "c1", title: "" },
+    first_assistant_message: null,
+  });
+  api.sendMessage.mockResolvedValue({
+    user_message: msg("u1", "user", "안녕"),
+    assistant_message: msg("a1", "assistant", "반가워요"),
+  });
 });
 
 describe("ChatbotBottomSheet (shared page chatbot)", () => {
   it("shows the sheet chrome, greeting, and creates a conversation on open", async () => {
-    render(<I18nProvider language="ko"><ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} /></I18nProvider>);
+    render(
+      <I18nProvider language="ko">
+        <ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} />
+      </I18nProvider>,
+    );
     expect(screen.getByRole("dialog", { name: "물어보기" })).toBeInTheDocument();
     expect(screen.getByText("무엇이든 물어보세요!")).toBeInTheDocument();
     expect(screen.getByText(/AI 답변은 완벽하지 않거나 실수할 수 있어요/)).toBeInTheDocument();
@@ -32,7 +42,11 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
   });
 
   it("sends a message and appends the reply", async () => {
-    render(<I18nProvider language="ko"><ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} /></I18nProvider>);
+    render(
+      <I18nProvider language="ko">
+        <ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} />
+      </I18nProvider>,
+    );
     const input = screen.getByPlaceholderText("채팅을 입력하세요.");
     await userEvent.type(input, "안녕");
     const send = screen.getByRole("button", { name: "메시지 보내기" });
@@ -44,8 +58,16 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
 
   it("disables send when empty and blocks duplicate submits", async () => {
     let resolve!: () => void;
-    api.sendMessage.mockReturnValue(new Promise((r) => { resolve = () => r({ user_message: msg("u1", "user", "안녕"), assistant_message: msg("a1", "assistant", "네") }); }));
-    render(<I18nProvider language="ko"><ChatbotBottomSheet open source="lecture" onClose={() => {}} /></I18nProvider>);
+    api.sendMessage.mockReturnValue(
+      new Promise((r) => {
+        resolve = () => r({ user_message: msg("u1", "user", "안녕"), assistant_message: msg("a1", "assistant", "네") });
+      }),
+    );
+    render(
+      <I18nProvider language="ko">
+        <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
+      </I18nProvider>,
+    );
     const send = screen.getByRole("button", { name: "메시지 보내기" });
     expect(send).toBeDisabled(); // empty input
     await userEvent.type(screen.getByPlaceholderText("채팅을 입력하세요."), "안녕");
@@ -58,7 +80,11 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
 
   it("tags the opening surface and closes via the X", async () => {
     const onClose = vi.fn();
-    render(<I18nProvider language="ko"><ChatbotBottomSheet open source="lecture" onClose={onClose} /></I18nProvider>);
+    render(
+      <I18nProvider language="ko">
+        <ChatbotBottomSheet open source="lecture" onClose={onClose} />
+      </I18nProvider>,
+    );
     expect(screen.getByRole("dialog")).toHaveAttribute("data-source", "lecture");
     await userEvent.click(screen.getByRole("button", { name: "물어보기 창 닫기" }));
     expect(onClose).toHaveBeenCalled();
@@ -70,7 +96,11 @@ describe("ChatbotBottomSheet — the daily question limit (744:48051 / 784:55468
 
   it("blocks the 6th question with the notice at the top, keeps the draft, and hides it after a while", async () => {
     api.sendMessage.mockRejectedValue(dailyLimit());
-    render(<I18nProvider language="en"><ChatbotBottomSheet open source="lecture" onClose={() => {}} /></I18nProvider>);
+    render(
+      <I18nProvider language="en">
+        <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
+      </I18nProvider>,
+    );
     const input = screen.getByPlaceholderText("Type a message.");
     await userEvent.type(input, "one more");
     const send = screen.getByRole("button", { name: "Send message" });
@@ -82,12 +112,18 @@ describe("ChatbotBottomSheet — the daily question limit (744:48051 / 784:55468
     expect(notice).toHaveTextContent("Upgrade to Premium for unlimited questions✨");
     expect(notice.parentElement).toHaveClass("askai__sheet");
     expect(input).toHaveValue("one more");
-    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), { timeout: AI_LIMIT_NOTICE_MS + 1000 });
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument(), {
+      timeout: AI_LIMIT_NOTICE_MS + 1000,
+    });
   });
 
   it("any other failure is still an error, not the limit notice", async () => {
     api.sendMessage.mockRejectedValue(new ApiError(429, "rate_limited", "", { reason: "something_else" }));
-    render(<I18nProvider language="ko"><ChatbotBottomSheet open source="lecture" onClose={() => {}} /></I18nProvider>);
+    render(
+      <I18nProvider language="ko">
+        <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
+      </I18nProvider>,
+    );
     await userEvent.type(screen.getByPlaceholderText("채팅을 입력하세요."), "질문");
     const send = screen.getByRole("button", { name: "메시지 보내기" });
     await waitFor(() => expect(send).toBeEnabled());

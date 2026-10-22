@@ -2,12 +2,10 @@
  * Pure message lookup + formatting. Kept free of React so it can be unit-tested
  * and reused outside a component tree (e.g. formatting a notification body).
  */
-import { ko, type Catalog } from "./locales/ko";
-import { en } from "./locales/en";
+import type { Catalog } from "./locales/ko";
 import type { AppLanguage } from "../lib/language";
+import { languagePack } from "./catalogs";
 import type { CatalogNode, DotPaths, MessageVars } from "./types";
-
-export const CATALOGS: Record<AppLanguage, Catalog> = { ko, en };
 
 /** Every valid message key, e.g. `"home.greeting"`. */
 export type TranslationKey = DotPaths<Catalog>;
@@ -16,7 +14,7 @@ export type TranslationKey = DotPaths<Catalog>;
 export type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
 /** Walk a dot path; returns undefined if the path is missing or hits a branch. */
-function lookup(catalog: CatalogNode, key: string): string | undefined {
+function lookup(catalog: CatalogNode | undefined, key: string): string | undefined {
   let node: string | CatalogNode | undefined = catalog;
   for (const part of key.split(".")) {
     if (typeof node !== "object" || node === null) return undefined;
@@ -31,12 +29,13 @@ function lookup(catalog: CatalogNode, key: string): string | undefined {
  * Falls back to Korean — the language the designs were authored in — so a key
  * added to `ko` but not yet transcribed from the English frame still renders
  * real copy rather than a bare key. `en` is typed against `ko`, so this can only
- * happen transiently while a catalog is being filled in.
+ * happen transiently while a catalog is being filled in. Catalogs load on
+ * demand (i18n/catalogs): the fallback applies only when Korean is loaded.
  */
 export function resolve(language: AppLanguage, key: string): string {
-  const hit = lookup(CATALOGS[language] as CatalogNode, key);
+  const hit = lookup(languagePack(language)?.catalog as CatalogNode | undefined, key);
   if (hit !== undefined) return hit;
-  const fallback = lookup(ko as CatalogNode, key);
+  const fallback = lookup(languagePack("ko")?.catalog as CatalogNode | undefined, key);
   if (fallback !== undefined) {
     if (import.meta.env.DEV) console.warn(`[i18n] missing ${language} message: ${key}`);
     return fallback;

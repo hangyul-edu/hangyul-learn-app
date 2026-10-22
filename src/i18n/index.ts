@@ -5,7 +5,8 @@
  * rather than reaching into the individual modules.
  */
 export { I18nProvider, useI18n, useTranslation, T } from "./context";
-export { translate, resolve, interpolate, parts, plain, CATALOGS } from "./translate";
+export { translate, resolve, interpolate, parts, plain } from "./translate";
+export { loadLanguagePack, hasLanguagePack } from "./catalogs";
 export { tCurrent, resolveMessage, isMessageKey, setCurrentLanguage, getCurrentLanguage } from "./current";
 export type { TranslationKey, Translate } from "./translate";
 export type { MessageVars } from "./types";

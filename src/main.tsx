@@ -5,7 +5,8 @@ import { ApiError } from "./lib/http";
 import { bootChannelTalk } from "./lib/channelTalk";
 import { ToastProvider } from "./hooks/toast";
 import { AuthProvider } from "./hooks/auth";
-import { I18nProvider } from "./i18n";
+import { I18nProvider, loadLanguagePack } from "./i18n";
+import { detectLanguage, loadStoredLanguage } from "./lib/language";
 import { App } from "./App";
 import "./styles/theme.css";
 import "./styles/global.css";
@@ -28,18 +29,30 @@ const queryClient = new QueryClient({
 // no-op otherwise. The FAQ support button opens the messenger via this SDK.
 bootChannelTalk();
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      {/* i18n wraps auth: the profile only seeds the language, so the provider
-          must already exist when <AuthProvider> resolves /users/me. */}
-      <I18nProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </ToastProvider>
-      </I18nProvider>
-    </QueryClientProvider>
-  </React.StrictMode>,
-);
+function render() {
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        {/* i18n wraps auth: the profile only seeds the language, so the provider
+            must already exist when <AuthProvider> resolves /users/me. */}
+        <I18nProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </ToastProvider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </React.StrictMode>,
+  );
+}
+
+// The messages are one file per language (i18n/catalogs), so the launch
+// language's — the same choice I18nProvider starts from — is fetched before
+// the first render. It is small and comes from the app's own origin; should
+// it still fail twice, the app opens anyway rather than staying blank.
+const language = loadStoredLanguage() ?? detectLanguage();
+void loadLanguagePack(language)
+  .catch(() => loadLanguagePack(language))
+  .catch(() => undefined)
+  .then(render);

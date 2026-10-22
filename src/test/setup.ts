@@ -1,4 +1,13 @@
 import "@testing-library/jest-dom/vitest";
+import { registerLanguagePack } from "../i18n/catalogs";
+import { pack as koPack } from "../i18n/locales/pack.ko";
+import { pack as enPack } from "../i18n/locales/pack.en";
+
+// The app fetches a language's messages before showing it (main.tsx loads
+// the launch language ahead of the first render; a switch loads first). Tests
+// render in either language synchronously, so both packs are registered here.
+registerLanguagePack("ko", koPack);
+registerLanguagePack("en", enPack);
 
 // The react-router *data* router (createMemoryRouter, needed to exercise
 // useBlocker) builds a `new Request(url, { signal })` for every navigation.

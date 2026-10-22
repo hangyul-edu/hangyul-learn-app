@@ -16,6 +16,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react";
 import { detectLanguage, loadStoredLanguage, saveStoredLanguage, type AppLanguage } from "../lib/language";
 import { parts, plain, translate, type TranslationKey } from "./translate";
+import { hasLanguagePack, loadLanguagePack } from "./catalogs";
 import { setCurrentLanguage } from "./current";
 import type { MessageVars } from "./types";
 
@@ -47,9 +48,17 @@ export function I18nProvider({
     if (forced !== undefined) setLanguageState(forced);
   }, [forced]);
 
+  // A language's messages are a separate file (i18n/catalogs): one already
+  // loaded applies at once, another is fetched first so nothing renders in
+  // it before its messages are in. A fetch that fails leaves the current
+  // language; the next attempt fetches again.
   const setLanguage = useCallback((next: AppLanguage) => {
-    saveStoredLanguage(next);
-    setLanguageState(next);
+    const apply = () => {
+      saveStoredLanguage(next);
+      setLanguageState(next);
+    };
+    if (hasLanguagePack(next)) apply();
+    else void loadLanguagePack(next).then(apply, () => undefined);
   }, []);
 
   // Keep the document in sync: `lang` drives font fallback, hyphenation and

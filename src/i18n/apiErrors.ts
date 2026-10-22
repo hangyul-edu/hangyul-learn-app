@@ -11,10 +11,7 @@
 import type { AppLanguage } from "../lib/language";
 import { getCurrentLanguage } from "./current";
 import { interpolate } from "./translate";
-import { apiErrorsKo, type ApiErrorCatalog } from "./locales/apiErrors.ko";
-import { apiErrorsEn } from "./locales/apiErrors.en";
-
-const CATALOGS: Record<AppLanguage, ApiErrorCatalog> = { ko: apiErrorsKo, en: apiErrorsEn };
+import { languagePack } from "./catalogs";
 
 export interface ServerProblem {
   code: string;
@@ -39,7 +36,9 @@ export function apiErrorText(
   problem: ServerProblem,
   { language = getCurrentLanguage() }: { language?: AppLanguage } = {},
 ): string | null {
-  const catalog: ApiErrorCatalog = CATALOGS[language];
+  // The language's messages load on demand (i18n/catalogs); none yet → no sentence.
+  const catalog = languagePack(language)?.apiErrors;
+  if (!catalog) return null;
   const reason = problem.details?.reason;
   const reasons: Record<string, string> = catalog.reasons;
   const codes: Record<string, string> = catalog.codes;

@@ -118,8 +118,11 @@ describe("RealtimeSync", () => {
     emit(ev("notification.created", { category: "friend" }, "1-5"));
     expect(invalidated).toEqual(keys(["notif-unread"]));
     invalidated = [];
+    // A league notification (new league, result settled) re-reads the one
+    // status query the League screen is built on.
     emit(ev("notification.created", { category: "league" }, "1-6"));
-    expect(invalidated).toEqual(keys(["notif-unread"], ["league-lifecycle"], ["league-me"], ["league-season"]));
+    expect(invalidated).toEqual(keys(["notif-unread"], ["league-status"]));
+    expect(LIVE_QUERY_KEYS).toContainEqual(["league-status"]);
     invalidated = [];
     emit(ev("resync", {}, null));
     expect(invalidated).toEqual(keys(...LIVE_QUERY_KEYS));

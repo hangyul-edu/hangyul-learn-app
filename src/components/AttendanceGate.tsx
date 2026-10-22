@@ -113,8 +113,7 @@ export function AttendanceGate() {
             QUERY_KEYS.dashboard,
             QUERY_KEYS.streak,
             QUERY_KEYS.points,
-            QUERY_KEYS.leagueMe,
-            QUERY_KEYS.leagueSeason,
+            QUERY_KEYS.leagueStatus,
             QUERY_KEYS.leagueRankings,
             QUERY_KEYS.notifUnread,
           ]) {

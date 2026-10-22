@@ -17,7 +17,7 @@ export const LIVE_QUERY_KEYS: readonly (readonly string[])[] = [
   SOCIAL_KEYS.received,
   SOCIAL_KEYS.friends,
   SOCIAL_KEYS.sent,
-  QUERY_KEYS.leagueLifecycle,
+  QUERY_KEYS.leagueStatus,
 ];
 
 /**
@@ -50,8 +50,7 @@ export function RealtimeSync() {
           break;
         case USER_EVENT.notificationCreated:
           invalidate([QUERY_KEYS.notifUnread]);
-          if (event.data.category === "league")
-            invalidate([QUERY_KEYS.leagueLifecycle, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
+          if (event.data.category === "league") invalidate([QUERY_KEYS.leagueStatus]);
           break;
         case USER_EVENT.friendRequestReceived:
         case USER_EVENT.friendRequestCancelled:

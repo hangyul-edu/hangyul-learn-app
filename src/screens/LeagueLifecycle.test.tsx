@@ -4,16 +4,15 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "../hooks/toast";
-import type { LeagueLifecycleResponse } from "../lib/types";
+import type { LeagueLifecycleResponse, LeaguePosition, LeagueStatus } from "../lib/types";
+import { QUERY_KEYS } from "../api/queries";
 
 /* -------------------------------- mocks --------------------------------- */
 vi.mock("../api/endpoints", () => ({
   gameApi: {
-    myLeague: vi.fn(),
-    currentSeason: vi.fn(),
+    leagueStatus: vi.fn(),
     currentRankings: vi.fn(),
     friendRankings: vi.fn(),
-    leagueLifecycle: vi.fn(),
     joinCurrentLeague: vi.fn(),
     ackLeagueResult: vi.fn(),
     points: vi.fn(),
@@ -96,9 +95,17 @@ const rankings = {
   entries: [{ rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" }],
   me: { rank: 1, user_id: "u1", nickname: "가", points: 200, profile_image_type: "NONE" },
 };
+/** The one /leagues/status answer: the standing and season above under the
+ *  given lifecycle. */
+const status = (lifecycle: LeagueLifecycleResponse, me: LeaguePosition = position): LeagueStatus => ({
+  me,
+  season: seasonInfo,
+  lifecycle,
+});
 
+let qc: QueryClient;
 function renderLeague(path = "/league") {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <I18nProvider language="ko">
       <QueryClientProvider client={qc}>
@@ -123,11 +130,9 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
-  api.myLeague.mockResolvedValue(position);
-  api.currentSeason.mockResolvedValue(seasonInfo);
+  api.leagueStatus.mockResolvedValue(status(active));
   api.currentRankings.mockResolvedValue(rankings);
   api.friendRankings.mockResolvedValue(rankings);
-  api.leagueLifecycle.mockResolvedValue(active);
   api.points.mockResolvedValue({ user_id: "u1", season_points: 120 });
   api.pointsHistory.mockResolvedValue({ items: [], next_cursor: null });
 });
@@ -144,7 +149,7 @@ const noRegularLeague: [string, LeagueLifecycleResponse][] = [
 
 describe.each(noRegularLeague)("with no regular league (%s)", (_label, state) => {
   beforeEach(() => {
-    api.leagueLifecycle.mockResolvedValue(state);
+    api.leagueStatus.mockResolvedValue(status(state));
     // The caller and one friend — enough for the podium and list.
     api.friendRankings.mockResolvedValue({
       ...rankings,
@@ -200,21 +205,23 @@ describe("League lifecycle gate", () => {
   });
 
   it("does not flash the ranking/empty screen before lifecycle is known", async () => {
-    let resolve!: (v: LeagueLifecycleResponse) => void;
-    api.leagueLifecycle.mockReturnValue(
+    let resolve!: (v: LeagueStatus) => void;
+    api.leagueStatus.mockReturnValue(
       new Promise((r) => {
         resolve = r;
       }),
     );
     renderLeague();
-    // Body gated → no ranking rows yet.
-    expect(screen.queryByText("2000P")).not.toBeInTheDocument();
-    resolve(active);
-    await waitFor(() => expect(api.myLeague).toHaveBeenCalled());
+    // Body gated → no ranking rows, no title, no empty state yet.
+    expect(screen.queryByText("200P")).not.toBeInTheDocument();
+    expect(screen.queryByText("Lime 리그")).not.toBeInTheDocument();
+    expect(screen.queryByText("아직 참가 중인 리그가 없어요")).not.toBeInTheDocument();
+    resolve(status(active));
+    expect(await screen.findByText("Lime 리그")).toBeInTheDocument();
   });
 
   it("NEW_LEAGUE_AVAILABLE shows the '리그가 시작됐어요!' modal", async () => {
-    api.leagueLifecycle.mockResolvedValue(newLeague);
+    api.leagueStatus.mockResolvedValue(status(newLeague));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: "리그가 시작됐어요!" })).toBeInTheDocument();
@@ -225,7 +232,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("바로 참여하기 calls join once (dedup) and closes the modal on success", async () => {
-    api.leagueLifecycle.mockResolvedValue(newLeague);
+    api.leagueStatus.mockResolvedValue(status(newLeague));
     let resolveJoin!: (v: LeagueLifecycleResponse) => void;
     api.joinCurrentLeague.mockReturnValue(
       new Promise((r) => {
@@ -239,12 +246,54 @@ describe("League lifecycle gate", () => {
     await userEvent.click(btn); // ignored while pending
     expect(api.joinCurrentLeague).toHaveBeenCalledTimes(1);
     expect(btn).toBeDisabled();
+    api.leagueStatus.mockResolvedValue(status(active)); // the server has seated them
     resolveJoin(active); // server confirms → ACTIVE
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("joining seeds the lifecycle into the status cache, keeps the rest, and re-reads it", async () => {
+    // Before the join the member has no seat; the join answers with the
+    // lifecycle alone, so the status cache must carry that lifecycle over the
+    // standing and season it already has — and then be re-read, because the
+    // standing and season have moved too.
+    const unseated = {
+      ...position,
+      tier: "green",
+      tier_label: "Green 리그",
+      dormant: true,
+      group_id: null,
+      rank: null,
+    };
+    api.leagueStatus.mockResolvedValueOnce(status(newLeague, unseated));
+    let resolveReread!: (v: LeagueStatus) => void;
+    api.leagueStatus.mockReturnValue(
+      new Promise((r) => {
+        resolveReread = r;
+      }),
+    );
+    api.joinCurrentLeague.mockResolvedValue(active);
+    renderLeague();
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "바로 참여하기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    // Seeded: the join's lifecycle over the cached standing and season.
+    expect(qc.getQueryData<LeagueStatus>(QUERY_KEYS.leagueStatus)).toEqual(status(active, unseated));
+    // Invalidated: the re-read is already in flight.
+    expect(qc.getQueryState(QUERY_KEYS.leagueStatus)?.isInvalidated).toBe(true);
+    await waitFor(() => expect(api.leagueStatus).toHaveBeenCalledTimes(2));
+    expect(qc.getQueryState(QUERY_KEYS.leagueStatus)?.fetchStatus).toBe("fetching");
+    // The board is re-read as well.
+    await waitFor(() => expect(api.currentRankings).toHaveBeenCalledTimes(2));
+
+    // The re-read lands with the seat → the screen shows the new standing.
+    resolveReread(status(active));
+    expect(await screen.findByText("Lime 리그")).toBeInTheDocument();
+    expect(qc.getQueryData<LeagueStatus>(QUERY_KEYS.leagueStatus)).toEqual(status(active));
+  });
+
   it("a join failure keeps the modal open and re-enables the button", async () => {
-    api.leagueLifecycle.mockResolvedValue(newLeague);
+    api.leagueStatus.mockResolvedValue(status(newLeague));
     api.joinCurrentLeague.mockRejectedValueOnce(new Error("network"));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
@@ -256,7 +305,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("RESULT_UNVIEWED shows the previous-result modal (priority over new-league)", async () => {
-    api.leagueLifecycle.mockResolvedValue(resultUnviewed);
+    api.leagueStatus.mockResolvedValue(status(resultUnviewed));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: "지난 리그가 마무리됐어요!" })).toBeInTheDocument();
@@ -264,7 +313,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("결과 보러가기 navigates to the result screen", async () => {
-    api.leagueLifecycle.mockResolvedValue(resultUnviewed);
+    api.leagueStatus.mockResolvedValue(status(resultUnviewed));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "결과 보러가기" }));
@@ -272,7 +321,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("WAITING shows a preparing modal that only its CTA can leave", async () => {
-    api.leagueLifecycle.mockResolvedValue(waiting);
+    api.leagueStatus.mockResolvedValue(status(waiting));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: "다음 리그를 준비 중이에요!" })).toBeInTheDocument();
@@ -285,7 +334,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("preparing modal's CTA navigates Home instead of trapping the user", async () => {
-    api.leagueLifecycle.mockResolvedValue(waiting);
+    api.leagueStatus.mockResolvedValue(status(waiting));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     // 3329:37283 (KO) — the button added by the redraw.
@@ -294,7 +343,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("preparing modal shows the dynamic next-start time (ET), not a hardcode", async () => {
-    api.leagueLifecycle.mockResolvedValue(waiting);
+    api.leagueStatus.mockResolvedValue(status(waiting));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     // 784:57731 quotes the league boundary in US Eastern, its authoritative zone.
@@ -302,7 +351,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("swaps preparing → new-league when the backend reports availability on foreground", async () => {
-    api.leagueLifecycle.mockResolvedValueOnce(waiting).mockResolvedValue(newLeague);
+    api.leagueStatus.mockResolvedValueOnce(status(waiting)).mockResolvedValue(status(newLeague));
     renderLeague();
     // Initially waiting.
     expect(await screen.findByRole("heading", { name: "다음 리그를 준비 중이에요!" })).toBeInTheDocument();
@@ -316,7 +365,7 @@ describe("League lifecycle gate", () => {
     // The member has studied — they are owed a league and every league in
     // their tier is full. Falling through to the screen's dormant invitation
     // would tell somebody who just finished a lesson to go and study.
-    api.leagueLifecycle.mockResolvedValue(unallocated);
+    api.leagueStatus.mockResolvedValue(status(unallocated));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     // 3451:27236 (KO), verbatim.
@@ -325,7 +374,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("does not present the allocation wait as an error", async () => {
-    api.leagueLifecycle.mockResolvedValue(unallocated);
+    api.leagueStatus.mockResolvedValue(status(unallocated));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     // Announced as status, never alert: a screen reader must not hear this as
@@ -343,13 +392,13 @@ describe("League lifecycle gate", () => {
   it("tells the allocation wait apart from the between-weeks wait", async () => {
     // Both are "waiting", and only one of them knows when it ends. Sharing a
     // modal would mean either inventing a start time or dropping it.
-    api.leagueLifecycle.mockResolvedValue(unallocated);
+    api.leagueStatus.mockResolvedValue(status(unallocated));
     const { unmount } = renderLeague();
     let dialog = await screen.findByRole("dialog");
     expect(within(dialog).queryByText(/\(ET\)에 시작됩니다/)).toBeNull();
     unmount();
 
-    api.leagueLifecycle.mockResolvedValue(waiting);
+    api.leagueStatus.mockResolvedValue(status(waiting));
     renderLeague();
     dialog = await screen.findByRole("dialog");
     expect(within(dialog).queryByRole("heading", { name: "리그 배정을 기다리고 있어요!" })).toBeNull();
@@ -357,7 +406,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("the allocation wait's CTA goes Home rather than trapping the member", async () => {
-    api.leagueLifecycle.mockResolvedValue(unallocated);
+    api.leagueStatus.mockResolvedValue(status(unallocated));
     renderLeague();
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "홈화면으로 돌아가기" }));
@@ -365,7 +414,7 @@ describe("League lifecycle gate", () => {
   });
 
   it("restores the correct lifecycle state on remount (server-driven)", async () => {
-    api.leagueLifecycle.mockResolvedValue(waiting);
+    api.leagueStatus.mockResolvedValue(status(waiting));
     const { unmount } = renderLeague();
     expect(await screen.findByRole("heading", { name: "다음 리그를 준비 중이에요!" })).toBeInTheDocument();
     unmount();

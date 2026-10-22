@@ -28,10 +28,9 @@ export const QUERY_KEYS = {
   /** The paged payment history. */
   invoices: ["invoices-inf"],
   paymentMethods: ["payment-methods"],
-  leagueMe: ["league-me"],
-  /** The league's season lifecycle (screens/LeagueLifecycleModals). */
-  leagueLifecycle: ["league-lifecycle"],
-  leagueSeason: ["league-season"],
+  /** The member's standing, the season and the entry lifecycle in one
+   *  (`gameApi.leagueStatus`, read through screens/LeagueLifecycleModals). */
+  leagueStatus: ["league-status"],
   /** Regular and friend leaderboards, by kind. */
   leagueRankings: ["league-rankings"],
   /** The lecture catalog, by course, by series and by lecture (+ language);

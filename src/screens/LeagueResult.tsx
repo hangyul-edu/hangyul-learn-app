@@ -10,7 +10,7 @@ import { gameApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
 import type { LeagueResultOutcome, LeagueResultSummary } from "../lib/types";
-import { LIFECYCLE_KEY, useLeagueLifecycle } from "./LeagueLifecycleModals";
+import { STATUS_KEY, seedLifecycle, useLeagueLifecycle } from "./LeagueLifecycleModals";
 import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------------- icon --------------------------------- */
@@ -70,8 +70,10 @@ export function LeagueResult() {
   const ack = useMutation({
     mutationFn: (seasonId: string) => gameApi.ackLeagueResult(seasonId),
     onSuccess: (next) => {
-      qc.setQueryData(LIFECYCLE_KEY, next);
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueMe });
+      // Seed the acknowledged state so the League screen opens on the right
+      // modal, then re-read: the standing moves on with the result.
+      qc.setQueryData(STATUS_KEY, seedLifecycle(next));
+      qc.invalidateQueries({ queryKey: STATUS_KEY });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.leagueRankings });
       nav("/league");
     },

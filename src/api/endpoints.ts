@@ -33,11 +33,10 @@ import type {
   Invoice,
   NoticeSummary,
   PaymentRecovery,
-  LeaguePosition,
-  LeagueSeason,
   LeagueHistorySeasonsResponse,
   LeagueHistoryResponse,
   LeagueLifecycleResponse,
+  LeagueStatus,
   LearningPreferences,
   LectureDetail,
   ManagementPeriod,
@@ -609,8 +608,9 @@ export const aiApi = {
 export const gameApi = {
   points: () => http.get<PointsBalance>("/points/me"),
   pointsHistory: (cursor?: string) => http.get<PointsHistoryResponse>("/points/history", { cursor, limit: 30 }),
-  myLeague: () => http.get<LeaguePosition>("/leagues/me"),
-  currentSeason: () => http.get<LeagueSeason>("/leagues/current"),
+  // The League screen's standing, season and entry lifecycle in one read
+  // (what /leagues/me, /leagues/current and /leagues/lifecycle answer apart).
+  leagueStatus: () => http.get<LeagueStatus>("/leagues/status"),
   // The user's live regular-league leaderboard for the CURRENT season. Safe to
   // call unconditionally: a dormant league answers 200 with an empty board.
   currentRankings: () => http.get<RankingResponse>("/leagues/current/rankings", { limit: 30 }),
@@ -623,8 +623,8 @@ export const gameApi = {
       cursor: params.cursor,
       limit: params.limit ?? 10,
     }),
-  // League entry lifecycle: server-authoritative state + idempotent mutations.
-  leagueLifecycle: () => http.get<LeagueLifecycleResponse>("/leagues/lifecycle"),
+  // League entry lifecycle: idempotent mutations; each answers the lifecycle
+  // alone, so the caller folds it into the status cache and re-reads.
   ackLeagueResult: (seasonId: string) =>
     http.post<LeagueLifecycleResponse>(`/leagues/result/${encodeURIComponent(seasonId)}/ack`),
   joinCurrentLeague: () => http.post<LeagueLifecycleResponse>("/leagues/current/join"),

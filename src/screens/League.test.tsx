@@ -4,16 +4,14 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { ToastProvider } from "../hooks/toast";
-import type { LeaguePosition, LeagueSeason, RankingResponse } from "../lib/types";
+import type { LeaguePosition, LeagueSeason, LeagueStatus, RankingResponse } from "../lib/types";
 
 /* -------------------------------- mocks --------------------------------- */
 vi.mock("../api/endpoints", () => ({
   gameApi: {
-    myLeague: vi.fn(),
-    currentSeason: vi.fn(),
+    leagueStatus: vi.fn(),
     currentRankings: vi.fn(),
     friendRankings: vi.fn(),
-    leagueLifecycle: vi.fn(),
     joinCurrentLeague: vi.fn(),
     ackLeagueResult: vi.fn(),
   },
@@ -51,6 +49,20 @@ const season: LeagueSeason = {
   // ~1일 5시간 remaining, so the timer renders a real countdown.
   ends_at: new Date(Date.now() + 29 * 3_600_000).toISOString(),
   is_current: true,
+};
+
+// Default entry state = ACTIVE so the normal ranking screen renders. The three
+// reads arrive as one /leagues/status answer.
+const status: LeagueStatus = {
+  me: position,
+  season,
+  lifecycle: {
+    state: "ACTIVE_LEAGUE",
+    previous_result: null,
+    current_season_id: "2026-W28",
+    next_season_starts_at: null,
+    can_join_current: false,
+  },
 };
 
 const rankings: RankingResponse = {
@@ -116,21 +128,20 @@ beforeEach(() => {
   scrollTo = vi.fn();
   Element.prototype.scrollIntoView = scrollIntoView;
   Element.prototype.scrollTo = scrollTo as unknown as typeof Element.prototype.scrollTo;
-  api.myLeague.mockResolvedValue(position);
-  api.currentSeason.mockResolvedValue(season);
+  api.leagueStatus.mockResolvedValue(status);
   api.currentRankings.mockResolvedValue(rankings);
   api.friendRankings.mockResolvedValue({ ...rankings, league_kind: "friend" });
-  // Default entry state = ACTIVE so the normal ranking screen renders.
-  api.leagueLifecycle.mockResolvedValue({
-    state: "ACTIVE_LEAGUE",
-    previous_result: null,
-    current_season_id: "2026-W28",
-    next_season_starts_at: null,
-    can_join_current: false,
-  });
 });
 
 describe("League screen", () => {
+  it("reads the standing, season and lifecycle with one request, and the board with another", async () => {
+    renderScreen();
+    expect(await screen.findByText("Yellow 리그")).toBeInTheDocument();
+    await screen.findByText("2000P");
+    expect(api.leagueStatus).toHaveBeenCalledTimes(1);
+    expect(api.currentRankings).toHaveBeenCalledTimes(1);
+  });
+
   it("renders the fixed tier title, countdown, and 정규 리그 tab underlined", async () => {
     renderScreen();
     expect(await screen.findByText("Yellow 리그")).toBeInTheDocument();
@@ -241,7 +252,10 @@ describe("League screen", () => {
   });
 
   it("shows the empty state only for a dormant user, never the ranking board", async () => {
-    api.myLeague.mockResolvedValue({ ...position, dormant: true, group_id: null, rank: null, season_points: 0 });
+    api.leagueStatus.mockResolvedValue({
+      ...status,
+      me: { ...position, dormant: true, group_id: null, rank: null, season_points: 0 },
+    });
     renderScreen();
     expect(await screen.findByText("아직 참가 중인 리그가 없어요")).toBeInTheDocument();
     expect(screen.getByText(/리그에 도전해보세요!/)).toBeInTheDocument();
@@ -251,8 +265,8 @@ describe("League screen", () => {
   });
 
   it("does not flash the empty state while loading", async () => {
-    let resolve!: (v: LeaguePosition) => void;
-    api.myLeague.mockReturnValue(
+    let resolve!: (v: LeagueStatus) => void;
+    api.leagueStatus.mockReturnValue(
       new Promise((r) => {
         resolve = r;
       }),
@@ -260,7 +274,7 @@ describe("League screen", () => {
     renderScreen();
     // Still loading → the dormant empty-state copy must not appear.
     expect(screen.queryByText("아직 참가 중인 리그가 없어요")).not.toBeInTheDocument();
-    resolve(position);
+    resolve(status);
     expect(await screen.findByText("Yellow 리그")).toBeInTheDocument();
   });
 
@@ -293,10 +307,10 @@ describe("League screen", () => {
   });
 
   it("shows a retryable error when the league fails to load", async () => {
-    api.myLeague.mockRejectedValueOnce(new Error("network down"));
+    api.leagueStatus.mockRejectedValueOnce(new Error("network down"));
     renderScreen();
     const retry = await screen.findByRole("button", { name: "다시 시도" });
-    api.myLeague.mockResolvedValueOnce(position);
+    api.leagueStatus.mockResolvedValueOnce(status);
     await userEvent.click(retry);
     expect(await screen.findByText("Yellow 리그")).toBeInTheDocument();
   });

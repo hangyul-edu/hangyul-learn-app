@@ -706,6 +706,15 @@ export interface LeagueLifecycleResponse {
   next_season_starts_at: string | null;
   can_join_current: boolean;
 }
+/** `GET /leagues/status`: the League screen's three reads in one. Each field
+ *  is exactly what `/leagues/me`, `/leagues/current` and `/leagues/lifecycle`
+ *  answer on their own; `me` is always present (a member without a seat is
+ *  `dormant: true`, never missing). */
+export interface LeagueStatus {
+  me: LeaguePosition;
+  season: LeagueSeason;
+  lifecycle: LeagueLifecycleResponse;
+}
 
 /* ---- Friends ---- */
 export interface Friend {

@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "./lib/http";
+import { installChunkReload } from "./lib/chunkReload";
 import { bootChannelTalk } from "./lib/channelTalk";
 import { ToastProvider } from "./hooks/toast";
 import { AuthProvider } from "./hooks/auth";
@@ -10,6 +11,9 @@ import { detectLanguage, loadStoredLanguage } from "./lib/language";
 import { App } from "./App";
 import "./styles/theme.css";
 import "./styles/global.css";
+
+// A screen chunk left behind by a deploy reloads the tab into the new build.
+installChunkReload();
 
 const queryClient = new QueryClient({
   defaultOptions: {

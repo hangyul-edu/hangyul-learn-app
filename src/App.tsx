@@ -1,4 +1,6 @@
 import { lazy, Suspense } from "react";
+import type { ComponentType } from "react";
+import { clearChunkReloadMark } from "./lib/chunkReload";
 import type { ReactNode } from "react";
 import {
   createBrowserRouter,
@@ -38,70 +40,66 @@ import { LanguagePicker } from "./screens/LanguagePicker";
  * next one's code is in; <ScreenFallback> only covers a cold open of a lazy
  * address. The bottom-nav tabs are fetched ahead on idle (AppShell).
  */
-const AuthComplete = lazy(() => import("./screens/AuthComplete").then((m) => ({ default: m.AuthComplete })));
-const Signup = lazy(() => import("./screens/Signup").then((m) => ({ default: m.Signup })));
-const Forgot = lazy(() => import("./screens/Forgot").then((m) => ({ default: m.Forgot })));
-const SetupProfile = lazy(() => import("./screens/SetupProfile").then((m) => ({ default: m.SetupProfile })));
-const Onboarding = lazy(() => import("./screens/Onboarding").then((m) => ({ default: m.Onboarding })));
-const Saved = lazy(() => import("./screens/Saved").then((m) => ({ default: m.Saved })));
-const League = lazy(() => import("./screens/League").then((m) => ({ default: m.League })));
-const LeagueHistory = lazy(() => import("./screens/LeagueHistory").then((m) => ({ default: m.LeagueHistory })));
-const LeagueResult = lazy(() => import("./screens/LeagueResult").then((m) => ({ default: m.LeagueResult })));
-const Social = lazy(() => import("./screens/Social").then((m) => ({ default: m.Social })));
-const InviteLanding = lazy(() => import("./screens/InviteLanding").then((m) => ({ default: m.InviteLanding })));
-const Notifications = lazy(() => import("./screens/Notifications").then((m) => ({ default: m.Notifications })));
-const Subscription = lazy(() => import("./screens/Subscription").then((m) => ({ default: m.Subscription })));
-const SubscriptionPurchase = lazy(() =>
-  import("./screens/SubscriptionPurchase").then((m) => ({ default: m.SubscriptionPurchase })),
-);
-const Profile = lazy(() => import("./screens/Profile").then((m) => ({ default: m.Profile })));
-const EditProfile = lazy(() => import("./screens/EditProfile").then((m) => ({ default: m.EditProfile })));
-const Settings = lazy(() => import("./screens/Settings").then((m) => ({ default: m.Settings })));
-const LanguageSettings = lazy(() =>
-  import("./screens/LanguageSettings").then((m) => ({ default: m.LanguageSettings })),
-);
-const Account = lazy(() => import("./screens/Account").then((m) => ({ default: m.Account })));
-const ChangePassword = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangePassword })));
-const ChangePhone = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangePhone })));
-const ChangeEmail = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangeEmail })));
-const Faq = lazy(() => import("./screens/Faq").then((m) => ({ default: m.Faq })));
-const FaqDetail = lazy(() => import("./screens/FaqDetail").then((m) => ({ default: m.FaqDetail })));
-const NoticeList = lazy(() => import("./screens/NoticeList").then((m) => ({ default: m.NoticeList })));
-const NoticeDetail = lazy(() => import("./screens/NoticeDetail").then((m) => ({ default: m.NoticeDetail })));
-const CourseRedirect = lazy(() => import("./screens/Courses").then((m) => ({ default: m.CourseRedirect })));
-const SeriesPage = lazy(() => import("./screens/Courses").then((m) => ({ default: m.SeriesPage })));
-const LectureHome = lazy(() => import("./screens/LectureHome").then((m) => ({ default: m.LectureHome })));
-const Lecture = lazy(() => import("./screens/Lecture").then((m) => ({ default: m.Lecture })));
-const Practice = lazy(() => import("./screens/Practice").then((m) => ({ default: m.Practice })));
-const SpeakPractice = lazy(() => import("./screens/SpeakPractice").then((m) => ({ default: m.SpeakPractice })));
-const PersonalizedSettings = lazy(() =>
-  import("./screens/PersonalizedSettings").then((m) => ({ default: m.PersonalizedSettings })),
-);
-const TrackSettings = lazy(() => import("./screens/TrackSettings").then((m) => ({ default: m.TrackSettings })));
-const Personalized = lazy(() => import("./screens/Personalized").then((m) => ({ default: m.Personalized })));
-const SessionConversation = lazy(() =>
-  import("./screens/SessionConversation").then((m) => ({ default: m.SessionConversation })),
-);
-const SessionTopik = lazy(() => import("./screens/SessionTopik").then((m) => ({ default: m.SessionTopik })));
-const SessionReview = lazy(() => import("./screens/SessionReview").then((m) => ({ default: m.SessionReview })));
-const PaymentMethods = lazy(() => import("./screens/PaymentMethods").then((m) => ({ default: m.PaymentMethods })));
-const Streak = lazy(() => import("./screens/Streak").then((m) => ({ default: m.Streak })));
-const LearningManagement = lazy(() =>
-  import("./screens/LearningManagement").then((m) => ({ default: m.LearningManagement })),
-);
-const Policy = lazy(() => import("./screens/Policy").then((m) => ({ default: m.Policy })));
-const PolicyList = lazy(() => import("./screens/Policy").then((m) => ({ default: m.PolicyList })));
-const FindEmailResult = lazy(() => import("./screens/FindEmailResult").then((m) => ({ default: m.FindEmailResult })));
-const FindEmailNoMatch = lazy(() =>
-  import("./screens/FindEmailNoMatch").then((m) => ({ default: m.FindEmailNoMatch })),
-);
-const ResetPassword = lazy(() => import("./screens/ResetPassword").then((m) => ({ default: m.ResetPassword })));
-const SocialSignupTerms = lazy(() =>
-  import("./screens/SocialSignupTerms").then((m) => ({ default: m.SocialSignupTerms })),
-);
-const LineEmailConsent = lazy(() =>
-  import("./screens/LineEmailConsent").then((m) => ({ default: m.LineEmailConsent })),
-);
+/** A screen fetched on first open; a successful fetch also clears the
+ * stale-chunk reload mark (lib/chunkReload), so a later stale chunk may
+ * reload the tab again. */
+function lazyScreen<M extends Record<K, ComponentType<any>>, K extends string>(load: () => Promise<M>, name: K) {
+  return lazy(() =>
+    load().then((m) => {
+      clearChunkReloadMark();
+      return { default: m[name] };
+    }),
+  );
+}
+
+const AuthComplete = lazyScreen(() => import("./screens/AuthComplete"), "AuthComplete");
+const Signup = lazyScreen(() => import("./screens/Signup"), "Signup");
+const Forgot = lazyScreen(() => import("./screens/Forgot"), "Forgot");
+const SetupProfile = lazyScreen(() => import("./screens/SetupProfile"), "SetupProfile");
+const Onboarding = lazyScreen(() => import("./screens/Onboarding"), "Onboarding");
+const Saved = lazyScreen(() => import("./screens/Saved"), "Saved");
+const League = lazyScreen(() => import("./screens/League"), "League");
+const LeagueHistory = lazyScreen(() => import("./screens/LeagueHistory"), "LeagueHistory");
+const LeagueResult = lazyScreen(() => import("./screens/LeagueResult"), "LeagueResult");
+const Social = lazyScreen(() => import("./screens/Social"), "Social");
+const InviteLanding = lazyScreen(() => import("./screens/InviteLanding"), "InviteLanding");
+const Notifications = lazyScreen(() => import("./screens/Notifications"), "Notifications");
+const Subscription = lazyScreen(() => import("./screens/Subscription"), "Subscription");
+const SubscriptionPurchase = lazyScreen(() => import("./screens/SubscriptionPurchase"), "SubscriptionPurchase");
+const Profile = lazyScreen(() => import("./screens/Profile"), "Profile");
+const EditProfile = lazyScreen(() => import("./screens/EditProfile"), "EditProfile");
+const Settings = lazyScreen(() => import("./screens/Settings"), "Settings");
+const LanguageSettings = lazyScreen(() => import("./screens/LanguageSettings"), "LanguageSettings");
+const Account = lazyScreen(() => import("./screens/Account"), "Account");
+const ChangePassword = lazyScreen(() => import("./screens/AccountChanges"), "ChangePassword");
+const ChangePhone = lazyScreen(() => import("./screens/AccountChanges"), "ChangePhone");
+const ChangeEmail = lazyScreen(() => import("./screens/AccountChanges"), "ChangeEmail");
+const Faq = lazyScreen(() => import("./screens/Faq"), "Faq");
+const FaqDetail = lazyScreen(() => import("./screens/FaqDetail"), "FaqDetail");
+const NoticeList = lazyScreen(() => import("./screens/NoticeList"), "NoticeList");
+const NoticeDetail = lazyScreen(() => import("./screens/NoticeDetail"), "NoticeDetail");
+const CourseRedirect = lazyScreen(() => import("./screens/Courses"), "CourseRedirect");
+const SeriesPage = lazyScreen(() => import("./screens/Courses"), "SeriesPage");
+const LectureHome = lazyScreen(() => import("./screens/LectureHome"), "LectureHome");
+const Lecture = lazyScreen(() => import("./screens/Lecture"), "Lecture");
+const Practice = lazyScreen(() => import("./screens/Practice"), "Practice");
+const SpeakPractice = lazyScreen(() => import("./screens/SpeakPractice"), "SpeakPractice");
+const PersonalizedSettings = lazyScreen(() => import("./screens/PersonalizedSettings"), "PersonalizedSettings");
+const TrackSettings = lazyScreen(() => import("./screens/TrackSettings"), "TrackSettings");
+const Personalized = lazyScreen(() => import("./screens/Personalized"), "Personalized");
+const SessionConversation = lazyScreen(() => import("./screens/SessionConversation"), "SessionConversation");
+const SessionTopik = lazyScreen(() => import("./screens/SessionTopik"), "SessionTopik");
+const SessionReview = lazyScreen(() => import("./screens/SessionReview"), "SessionReview");
+const PaymentMethods = lazyScreen(() => import("./screens/PaymentMethods"), "PaymentMethods");
+const Streak = lazyScreen(() => import("./screens/Streak"), "Streak");
+const LearningManagement = lazyScreen(() => import("./screens/LearningManagement"), "LearningManagement");
+const Policy = lazyScreen(() => import("./screens/Policy"), "Policy");
+const PolicyList = lazyScreen(() => import("./screens/Policy"), "PolicyList");
+const FindEmailResult = lazyScreen(() => import("./screens/FindEmailResult"), "FindEmailResult");
+const FindEmailNoMatch = lazyScreen(() => import("./screens/FindEmailNoMatch"), "FindEmailNoMatch");
+const ResetPassword = lazyScreen(() => import("./screens/ResetPassword"), "ResetPassword");
+const SocialSignupTerms = lazyScreen(() => import("./screens/SocialSignupTerms"), "SocialSignupTerms");
+const LineEmailConsent = lazyScreen(() => import("./screens/LineEmailConsent"), "LineEmailConsent");
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status, me, retryStartup } = useAuth();

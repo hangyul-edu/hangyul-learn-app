@@ -256,3 +256,16 @@ export function formatPhoneForDisplay(stored: string): string {
   if (!parsed) return stored;
   return parsed.country === "KR" ? parsed.formatNational() : parsed.formatInternational();
 }
+
+/**
+ * Display formatter for a stored (canonical E.164) phone number: Korean
+ * numbers as 010-1234-5678, every other country internationally
+ * (+1 201 555 0123). Anything unparseable is shown as stored, so nothing is
+ * fabricated; the canonical value stays untouched. Lives here rather than in
+ * lib/format so the screens that only format money and dates do not load
+ * the phone-number metadata.
+ */
+export function formatPhone(p?: string | null): string {
+  if (!p) return "-";
+  return formatPhoneForDisplay(p);
+}

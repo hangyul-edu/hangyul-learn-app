@@ -1,5 +1,5 @@
 import type { TranslationKey } from "../i18n";
-import { TERMS_OF_SERVICE, type PolicyId } from "./policies";
+import { TERMS_OF_SERVICE, type PolicyId } from "./policyIds";
 
 /**
  * The signup agreements, shared by email signup and the social signup's terms

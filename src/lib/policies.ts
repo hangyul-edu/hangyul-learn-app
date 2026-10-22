@@ -17,15 +17,10 @@
  */
 import type { AppLanguage } from "./language";
 
-export type PolicyId = "privacy" | "third-party" | "terms-of-use" | "purchase-privacy" | "refund";
+import { TERMS_OF_SERVICE, type PolicyId } from "./policyIds";
 
-/**
- * The Terms of Service, referenced by id rather than spelled out at each call
- * site: the sign-up agreement sheet and the Terms & Policies detail page must
- * show the same document, so there is one copy (a separate sign-up summary
- * would drift from TRM-002).
- */
-export const TERMS_OF_SERVICE = "terms-of-use" satisfies PolicyId;
+export { TERMS_OF_SERVICE };
+export type { PolicyId };
 
 /** A content block within a section: a plain paragraph or a bullet list. */
 export type PolicyBlock = string | { bullets: string[] };

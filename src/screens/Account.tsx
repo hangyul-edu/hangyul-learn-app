@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { useAuth } from "../hooks/auth";
-import { formatPhone } from "../lib/format";
+import { formatPhone } from "../lib/phone";
 import { DetailHeader } from "../components/DetailHeader";
 
 /**

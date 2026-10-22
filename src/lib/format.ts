@@ -1,6 +1,5 @@
 import type { Translate } from "../i18n";
 import type { AppLanguage } from "./language";
-import { formatPhoneForDisplay } from "./phone";
 import { deviceTimeZone } from "./timezone";
 
 /** Format seconds as MM:SS (e.g. 180 → "03:00"; fractions and negatives floor to whole, non-negative seconds). */
@@ -146,15 +145,4 @@ export function formatMoney(
   } catch {
     return `${amount.toLocaleString()} ${code}`;
   }
-}
-
-/**
- * Display formatter for a stored (canonical E.164) phone number: Korean
- * numbers as 010-1234-5678, every other country internationally
- * (+1 201 555 0123). Anything unparseable is shown as stored, so nothing is
- * fabricated; the canonical value stays untouched.
- */
-export function formatPhone(p?: string | null): string {
-  if (!p) return "-";
-  return formatPhoneForDisplay(p);
 }

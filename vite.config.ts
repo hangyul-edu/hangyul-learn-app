@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // The dev server proxies /api → the backend so the browser never makes a
@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
   const backend = env.VITE_DEV_BACKEND || "http://127.0.0.1:8000";
   requireApiUrlOnVercel(env);
   return {
-    plugins: [react()],
+    plugins: [react(), preloadLanguagePack()],
     server: {
       port: 5173,
       proxy: {
@@ -51,4 +51,44 @@ function requireApiUrlOnVercel(env: Record<string, string>): void {
         `environment variables; got ${url ? JSON.stringify(url) : "nothing"}.`,
     );
   }
+}
+
+/**
+ * Starts fetching the launch language's message pack alongside the entry
+ * chunk. The packs are separate chunks (src/i18n/catalogs) that main.tsx
+ * loads before the first render; without this hint the fetch only starts
+ * once the entry has run, one round trip later. The inline script repeats
+ * lib/language's choice (the stored language, else the browser's, else
+ * English); a mismatch would only waste a preload, never change what the
+ * app shows. Build only: the dev server has no bundle.
+ */
+function preloadLanguagePack(): Plugin {
+  const LANGUAGE_STORAGE_KEY = "hangyul.language.v1";
+  let base = "/";
+  return {
+    name: "hangyul:preload-language-pack",
+    configResolved(config) {
+      base = config.base;
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const packs: Record<string, string> = {};
+        for (const [file, output] of Object.entries(ctx.bundle)) {
+          const match = output.type === "chunk" && output.facadeModuleId?.match(/\/i18n\/locales\/pack\.([a-z]+)\.ts$/);
+          if (match) packs[match[1]] = base + file;
+        }
+        if (Object.keys(packs).length === 0) return html;
+        const script =
+          `(function(){var p=${JSON.stringify(packs)};var l=null;try{l=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)})}catch(e){}` +
+          `if(!p[l]){l=null;var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var b=String(n[i]||"").toLowerCase().split("-")[0];if(p[b]){l=b;break}}}` +
+          `var h=p[l||"en"];if(h){var s=document.createElement("link");s.rel="modulepreload";s.href=h;document.head.appendChild(s)}})();`;
+        return {
+          html,
+          tags: [{ tag: "script", injectTo: "head-prepend", children: script }],
+        };
+      },
+    },
+  };
 }

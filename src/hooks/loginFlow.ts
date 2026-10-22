@@ -7,6 +7,9 @@ export const SOCIAL_TERMS_PATH = "/signup/terms";
 /** Social signup's phone step — first after a social sign-in for an account
  *  with no phone (a new one, or an existing one that never had a number). */
 export const SOCIAL_PHONE_PATH = "/setup/phone";
+/** LINE sign-in asks for e-mail consent first (screens/LineEmailConsent).
+ * The address lives here so Welcome and the router need not load that screen. */
+export const LINE_EMAIL_CONSENT_PATH = "/login/line";
 
 /** The screen for a journey step the server returned (`next_step`). */
 export function pathForStep(step: NextStep): string {

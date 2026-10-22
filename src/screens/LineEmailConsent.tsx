@@ -8,7 +8,7 @@ import type { PolicyId } from "../lib/policies";
 import { Spinner } from "../components/ui/Spinner";
 import { CloseIcon } from "../components/brand/Glyphs";
 
-export const LINE_EMAIL_CONSENT_PATH = "/login/line";
+export { LINE_EMAIL_CONSENT_PATH } from "../hooks/loginFlow";
 const PRIVACY_POLICY: PolicyId = "purchase-privacy";
 
 /**

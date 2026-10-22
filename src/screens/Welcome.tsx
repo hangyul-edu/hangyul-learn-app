@@ -10,7 +10,7 @@ import {
   LineIcon,
 } from "../components/brand/AuthBrand";
 import { useSocialLogin } from "../hooks/socialLogin";
-import { LINE_EMAIL_CONSENT_PATH } from "./LineEmailConsent";
+import { LINE_EMAIL_CONSENT_PATH } from "../hooks/loginFlow";
 import { isSocialLaunched } from "../lib/launch";
 import type { SocialProvider } from "../lib/types";
 

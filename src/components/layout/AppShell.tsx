@@ -1,6 +1,16 @@
+import { Suspense, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { NavHome, NavLecture, NavFlag, NavMedal, NavMore } from "../brand/HomeIcons";
 import { useTranslation, type TranslationKey } from "../../i18n";
+import { ScreenFallback } from "./ScreenFallback";
+
+/** The tab screens' code, fetched ahead (the same chunks App.tsx opens lazily). */
+const TAB_SCREENS = [
+  () => import("../../screens/LectureHome"),
+  () => import("../../screens/Personalized"),
+  () => import("../../screens/League"),
+  () => import("../../screens/Profile"),
+];
 
 /**
  * Bottom tab bar — Figma `navi_user` (KO 1825:26629 / EN 1825:28553).
@@ -25,9 +35,27 @@ export function AppShell() {
 
   const active = (to: string) => loc.pathname === to || loc.pathname.startsWith(to + "/");
 
+  // Fetch the other tabs' code once the browser is idle, so switching tabs
+  // never waits for a download. A browser without requestIdleCallback waits
+  // a moment past the first paint instead. A failed fetch is retried by the
+  // lazy import when the tab is actually opened.
+  useEffect(() => {
+    const preload = () => {
+      for (const load of TAB_SCREENS) void load().catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(preload, 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <>
-      <Outlet />
+      <Suspense fallback={<ScreenFallback />}>
+        <Outlet />
+      </Suspense>
       <nav className="bottomnav">
         {TABS.map((tab) => {
           const on = active(tab.to);

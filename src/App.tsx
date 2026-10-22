@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+import type { ReactNode } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -7,68 +9,99 @@ import {
   RouterProvider,
   useLocation,
 } from "react-router-dom";
-import type { ReactNode } from "react";
 import { useAuth } from "./hooks/auth";
 import { useAccountLanguage } from "./hooks/useAccountLanguage";
 import { AppShell } from "./components/layout/AppShell";
+import { ScreenFallback } from "./components/layout/ScreenFallback";
 import { FriendRequestGate } from "./components/social/FriendRequestGate";
 import { RealtimeSync } from "./components/RealtimeSync";
-
-import { Splash } from "./screens/Splash";
-import { Welcome } from "./screens/Welcome";
-import { Login } from "./screens/Login";
-import { AuthComplete } from "./screens/AuthComplete";
-import { Signup } from "./screens/Signup";
-import { Forgot } from "./screens/Forgot";
-import { SetupProfile } from "./screens/SetupProfile";
-import { Onboarding } from "./screens/Onboarding";
-import { Home } from "./screens/Home";
-import { Saved } from "./screens/Saved";
-import { League } from "./screens/League";
-import { LeagueHistory } from "./screens/LeagueHistory";
-import { LeagueResult } from "./screens/LeagueResult";
-import { Social } from "./screens/Social";
-import { InviteLanding } from "./screens/InviteLanding";
-import { Notifications } from "./screens/Notifications";
-import { Subscription } from "./screens/Subscription";
-import { SubscriptionPurchase } from "./screens/SubscriptionPurchase";
-import { Profile } from "./screens/Profile";
-import { EditProfile } from "./screens/EditProfile";
-import { Settings } from "./screens/Settings";
-import { LanguageSettings } from "./screens/LanguageSettings";
-import { Account } from "./screens/Account";
-import { ChangePassword, ChangePhone, ChangeEmail } from "./screens/AccountChanges";
-import { Faq } from "./screens/Faq";
-import { FaqDetail } from "./screens/FaqDetail";
-import { NoticeList } from "./screens/NoticeList";
-import { NoticeDetail } from "./screens/NoticeDetail";
 import { AttendanceGate } from "./components/AttendanceGate";
 import { useDeviceTimezoneSync } from "./hooks/useDeviceTimezoneSync";
 import { OfflineGate, OfflineScreen } from "./components/OfflineScreen";
-import { CourseRedirect, SeriesPage } from "./screens/Courses";
-import { LectureHome } from "./screens/LectureHome";
-import { Lecture } from "./screens/Lecture";
-import { Practice } from "./screens/Practice";
-import { SpeakPractice } from "./screens/SpeakPractice";
-import { PersonalizedSettings } from "./screens/PersonalizedSettings";
-import { TrackSettings } from "./screens/TrackSettings";
-import { Personalized } from "./screens/Personalized";
-import { SessionConversation } from "./screens/SessionConversation";
-import { SessionTopik } from "./screens/SessionTopik";
-import { SessionReview } from "./screens/SessionReview";
-import { PaymentMethods } from "./screens/PaymentMethods";
-import { Streak } from "./screens/Streak";
-import { LearningManagement } from "./screens/LearningManagement";
-import { Policy, PolicyList } from "./screens/Policy";
-import { FindEmailResult } from "./screens/FindEmailResult";
-import { FindEmailNoMatch } from "./screens/FindEmailNoMatch";
-import { ResetPassword } from "./screens/ResetPassword";
-import { LanguagePicker } from "./screens/LanguagePicker";
 import { loadStoredLanguage } from "./lib/language";
-import { SocialSignupTerms } from "./screens/SocialSignupTerms";
-import { LineEmailConsent, LINE_EMAIL_CONSENT_PATH } from "./screens/LineEmailConsent";
-import { SOCIAL_PHONE_PATH, SOCIAL_TERMS_PATH, nextSetupPath } from "./hooks/loginFlow";
+import { LINE_EMAIL_CONSENT_PATH, SOCIAL_PHONE_PATH, SOCIAL_TERMS_PATH, nextSetupPath } from "./hooks/loginFlow";
 import { SOCIAL_SIGNUP_PHONE_PATH } from "./hooks/socialSignup";
+
+// Loaded with the app: the shell and the screens a launch paints first.
+import { Splash } from "./screens/Splash";
+import { Welcome } from "./screens/Welcome";
+import { Login } from "./screens/Login";
+import { Home } from "./screens/Home";
+import { LanguagePicker } from "./screens/LanguagePicker";
+
+/*
+ * Every other screen is fetched when first opened (React.lazy), so a launch
+ * downloads the shell and its first screen rather than the whole app, and a
+ * library only one screen needs (phone-number metadata, the policy texts,
+ * the video and voice stacks) travels with that screen. The router starts
+ * each navigation as a transition, so the screen on show stays until the
+ * next one's code is in; <ScreenFallback> only covers a cold open of a lazy
+ * address. The bottom-nav tabs are fetched ahead on idle (AppShell).
+ */
+const AuthComplete = lazy(() => import("./screens/AuthComplete").then((m) => ({ default: m.AuthComplete })));
+const Signup = lazy(() => import("./screens/Signup").then((m) => ({ default: m.Signup })));
+const Forgot = lazy(() => import("./screens/Forgot").then((m) => ({ default: m.Forgot })));
+const SetupProfile = lazy(() => import("./screens/SetupProfile").then((m) => ({ default: m.SetupProfile })));
+const Onboarding = lazy(() => import("./screens/Onboarding").then((m) => ({ default: m.Onboarding })));
+const Saved = lazy(() => import("./screens/Saved").then((m) => ({ default: m.Saved })));
+const League = lazy(() => import("./screens/League").then((m) => ({ default: m.League })));
+const LeagueHistory = lazy(() => import("./screens/LeagueHistory").then((m) => ({ default: m.LeagueHistory })));
+const LeagueResult = lazy(() => import("./screens/LeagueResult").then((m) => ({ default: m.LeagueResult })));
+const Social = lazy(() => import("./screens/Social").then((m) => ({ default: m.Social })));
+const InviteLanding = lazy(() => import("./screens/InviteLanding").then((m) => ({ default: m.InviteLanding })));
+const Notifications = lazy(() => import("./screens/Notifications").then((m) => ({ default: m.Notifications })));
+const Subscription = lazy(() => import("./screens/Subscription").then((m) => ({ default: m.Subscription })));
+const SubscriptionPurchase = lazy(() =>
+  import("./screens/SubscriptionPurchase").then((m) => ({ default: m.SubscriptionPurchase })),
+);
+const Profile = lazy(() => import("./screens/Profile").then((m) => ({ default: m.Profile })));
+const EditProfile = lazy(() => import("./screens/EditProfile").then((m) => ({ default: m.EditProfile })));
+const Settings = lazy(() => import("./screens/Settings").then((m) => ({ default: m.Settings })));
+const LanguageSettings = lazy(() =>
+  import("./screens/LanguageSettings").then((m) => ({ default: m.LanguageSettings })),
+);
+const Account = lazy(() => import("./screens/Account").then((m) => ({ default: m.Account })));
+const ChangePassword = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangePassword })));
+const ChangePhone = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangePhone })));
+const ChangeEmail = lazy(() => import("./screens/AccountChanges").then((m) => ({ default: m.ChangeEmail })));
+const Faq = lazy(() => import("./screens/Faq").then((m) => ({ default: m.Faq })));
+const FaqDetail = lazy(() => import("./screens/FaqDetail").then((m) => ({ default: m.FaqDetail })));
+const NoticeList = lazy(() => import("./screens/NoticeList").then((m) => ({ default: m.NoticeList })));
+const NoticeDetail = lazy(() => import("./screens/NoticeDetail").then((m) => ({ default: m.NoticeDetail })));
+const CourseRedirect = lazy(() => import("./screens/Courses").then((m) => ({ default: m.CourseRedirect })));
+const SeriesPage = lazy(() => import("./screens/Courses").then((m) => ({ default: m.SeriesPage })));
+const LectureHome = lazy(() => import("./screens/LectureHome").then((m) => ({ default: m.LectureHome })));
+const Lecture = lazy(() => import("./screens/Lecture").then((m) => ({ default: m.Lecture })));
+const Practice = lazy(() => import("./screens/Practice").then((m) => ({ default: m.Practice })));
+const SpeakPractice = lazy(() => import("./screens/SpeakPractice").then((m) => ({ default: m.SpeakPractice })));
+const PersonalizedSettings = lazy(() =>
+  import("./screens/PersonalizedSettings").then((m) => ({ default: m.PersonalizedSettings })),
+);
+const TrackSettings = lazy(() => import("./screens/TrackSettings").then((m) => ({ default: m.TrackSettings })));
+const Personalized = lazy(() => import("./screens/Personalized").then((m) => ({ default: m.Personalized })));
+const SessionConversation = lazy(() =>
+  import("./screens/SessionConversation").then((m) => ({ default: m.SessionConversation })),
+);
+const SessionTopik = lazy(() => import("./screens/SessionTopik").then((m) => ({ default: m.SessionTopik })));
+const SessionReview = lazy(() => import("./screens/SessionReview").then((m) => ({ default: m.SessionReview })));
+const PaymentMethods = lazy(() => import("./screens/PaymentMethods").then((m) => ({ default: m.PaymentMethods })));
+const Streak = lazy(() => import("./screens/Streak").then((m) => ({ default: m.Streak })));
+const LearningManagement = lazy(() =>
+  import("./screens/LearningManagement").then((m) => ({ default: m.LearningManagement })),
+);
+const Policy = lazy(() => import("./screens/Policy").then((m) => ({ default: m.Policy })));
+const PolicyList = lazy(() => import("./screens/Policy").then((m) => ({ default: m.PolicyList })));
+const FindEmailResult = lazy(() => import("./screens/FindEmailResult").then((m) => ({ default: m.FindEmailResult })));
+const FindEmailNoMatch = lazy(() =>
+  import("./screens/FindEmailNoMatch").then((m) => ({ default: m.FindEmailNoMatch })),
+);
+const ResetPassword = lazy(() => import("./screens/ResetPassword").then((m) => ({ default: m.ResetPassword })));
+const SocialSignupTerms = lazy(() =>
+  import("./screens/SocialSignupTerms").then((m) => ({ default: m.SocialSignupTerms })),
+);
+const LineEmailConsent = lazy(() =>
+  import("./screens/LineEmailConsent").then((m) => ({ default: m.LineEmailConsent })),
+);
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status, me, retryStartup } = useAuth();
@@ -117,7 +150,9 @@ function RequireGuest({ children }: { children: ReactNode }) {
 function AppFrame() {
   return (
     <div className="app-frame">
-      <Outlet />
+      <Suspense fallback={<ScreenFallback />}>
+        <Outlet />
+      </Suspense>
       {/* Raises an incoming friend request's sheet over whichever screen is
           showing (deferred inside lectures and learning sessions); inside the
           router so it knows the screen. */}

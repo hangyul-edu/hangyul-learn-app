@@ -5,7 +5,6 @@ import { API_BASE_URL } from "../lib/config";
 import { getAccessToken, refreshAccessToken } from "../lib/http";
 import { UserEventStream, type RealtimeEvent } from "../lib/realtime";
 import { SOCIAL_KEYS, QUERY_KEYS } from "../api/queries";
-import { LIFECYCLE_KEY } from "../screens/LeagueLifecycleModals";
 import { USER_EVENT, emitUserEvent, setRealtimeStatus } from "../lib/userEvents";
 
 export const EVENTS_STREAM_PATH = "/events/stream";
@@ -18,7 +17,7 @@ export const LIVE_QUERY_KEYS: readonly (readonly string[])[] = [
   SOCIAL_KEYS.received,
   SOCIAL_KEYS.friends,
   SOCIAL_KEYS.sent,
-  LIFECYCLE_KEY,
+  QUERY_KEYS.leagueLifecycle,
 ];
 
 /**
@@ -52,7 +51,7 @@ export function RealtimeSync() {
         case USER_EVENT.notificationCreated:
           invalidate([QUERY_KEYS.notifUnread]);
           if (event.data.category === "league")
-            invalidate([LIFECYCLE_KEY, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
+            invalidate([QUERY_KEYS.leagueLifecycle, QUERY_KEYS.leagueMe, QUERY_KEYS.leagueSeason]);
           break;
         case USER_EVENT.friendRequestReceived:
         case USER_EVENT.friendRequestCancelled:

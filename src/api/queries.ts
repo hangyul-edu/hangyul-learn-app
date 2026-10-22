@@ -29,6 +29,8 @@ export const QUERY_KEYS = {
   invoices: ["invoices-inf"],
   paymentMethods: ["payment-methods"],
   leagueMe: ["league-me"],
+  /** The league's season lifecycle (screens/LeagueLifecycleModals). */
+  leagueLifecycle: ["league-lifecycle"],
   leagueSeason: ["league-season"],
   /** Regular and friend leaderboards, by kind. */
   leagueRankings: ["league-rankings"],

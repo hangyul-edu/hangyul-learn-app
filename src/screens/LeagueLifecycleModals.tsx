@@ -15,7 +15,7 @@ import { Spinner } from "../components/ui/Spinner";
 import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------- lifecycle hook ----------------------------- */
-export const LIFECYCLE_KEY = ["league-lifecycle"] as const;
+export const LIFECYCLE_KEY = QUERY_KEYS.leagueLifecycle;
 
 /** Server-authoritative League entry state.
  *

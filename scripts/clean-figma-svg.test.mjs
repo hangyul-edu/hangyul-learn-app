@@ -99,4 +99,27 @@ describe("cleanSvg", () => {
     const once = cleanSvg(svg).svg;
     expect(cleanSvg(once).removed).toBe(0);
   });
+
+  it("keeps a frame-sized pattern-filled rect (an exported image layer)", () => {
+    // Figma exports a raster/illustration layer as an anonymous frame-sized
+    // rect painting a <pattern>; it is the artwork, not canvas fill.
+    const svg = wrap(
+      [60, 60],
+      [
+        '<rect width="60" height="60" fill="url(#pattern0)"/>',
+        '<defs><pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1" height="1"><use xlink:href="#image0"/></pattern><image id="image0" width="1" height="1" href="data:image/png;base64,AA"/></defs>',
+      ].join("\n"),
+    );
+    const { svg: out, removed } = cleanSvg(svg);
+    expect(removed).toBe(0);
+    expect(out).toContain('fill="url(#pattern0)"');
+  });
+
+  it("removes a non-self-closing background rect without leaving </rect>", () => {
+    const svg = wrap([20, 20], '<rect width="20" height="20" fill="#F5F5F5"></rect>\n<path d="M1 1L2 2"/>');
+    const { svg: out, removed } = cleanSvg(svg);
+    expect(removed).toBe(1);
+    expect(out).not.toContain("</rect>");
+    expect(out).toContain('<path d="M1 1L2 2"/>');
+  });
 });

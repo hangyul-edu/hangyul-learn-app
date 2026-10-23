@@ -49,7 +49,7 @@ export function FindEmail() {
   }, [phoneV.verified]);
 
   function invalidateOnChange() {
-    if (phoneV.requested || phoneV.verified) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
     setVerifiedFor(null);
   }
 

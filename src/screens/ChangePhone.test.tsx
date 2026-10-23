@@ -145,6 +145,23 @@ describe("ChangePhone", () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
+  // Regression: correcting the number while the request was out still showed
+  // the code row, and a code confirmed there was bound to the new number.
+  it("drops a code request whose number was edited before it answered", async () => {
+    let answer: (v: unknown) => void = () => {};
+    api.startPhone.mockReturnValueOnce(new Promise((r) => (answer = r)));
+    const user = userEvent.setup();
+    renderScreen();
+    await user.type(phoneField(), "010-1111-1111");
+    await user.click(requestCode());
+    await user.clear(phoneField());
+    await user.type(phoneField(), "010-1111-2222");
+    const later = new Date(Date.now() + 180_000).toISOString();
+    answer({ verification_id: "v1", expires_at: later, resend_available_at: later });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.querySelector(".pchg__code")).toBeNull();
+  });
+
   it("drops the billing data read for the old number once the change is saved", async () => {
     // The calling code decides the currency (+82 → KRW, else USD) and which
     // card may be registered. A replacement stays in its country, but nothing

@@ -23,8 +23,10 @@ import type { VerificationStart, VerificationConfirm } from "../lib/types";
  *     and only `error` changes;
  *   - re-requesting overwrites `expires_at`, restarting the countdown, while
  *     `cooldown` (from `resend_available_at`) blocks spamming;
- *   - `reset()` — called when a verified identity field is edited — takes the UI
- *     back to hidden so a stale code or token can never be submitted.
+ *   - `reset()` — called when a requested or verified identity field is edited,
+ *     or one whose request is still out — takes the UI back to hidden so a stale
+ *     code or token can never be submitted; a request or confirmation still in
+ *     flight then has its answer dropped.
  */
 export function useVerification(opts: {
   start: () => Promise<VerificationStart>;
@@ -45,6 +47,10 @@ export function useVerification(opts: {
   const confirmRef = useRef(confirm);
   startRef.current = start;
   confirmRef.current = confirm;
+  // Numbers code requests and edits of the field: an answer that arrives after
+  // the field changed (or after a newer request) is for a value no longer on
+  // screen, so it is dropped rather than showing a code row for it.
+  const attemptRef = useRef(0);
 
   // Countdown for the code lifetime (drives the MM:SS timer inside the input).
   useEffect(() => {
@@ -65,6 +71,7 @@ export function useVerification(opts: {
   /** Clear all verification state — call when a verified input (phone/country/
    *  name) changes so a stale code/token can't be reused. */
   const reset = useCallback(() => {
+    attemptRef.current += 1;
     setVid(null);
     setCode("");
     setExpiresAt(null);
@@ -82,13 +89,16 @@ export function useVerification(opts: {
     setCode("");
     setVerified(false);
     setToken("");
+    const attempt = ++attemptRef.current;
     try {
       const res = await startRef.current();
+      if (attempt !== attemptRef.current) return;
       setVid(res.verification_id);
       setExpiresAt(res.expires_at);
       setSecondsLeft(secondsUntil(res.expires_at));
       setCooldown(secondsUntil(res.resend_available_at) || 0);
     } catch (e) {
+      if (attempt !== attemptRef.current) return;
       // A code was sent moments ago (another tab, a double tap): the server
       // says how long to wait, so run the resend countdown from it.
       const wait = e instanceof ApiError ? e.details?.retry_after_seconds : undefined;
@@ -111,8 +121,10 @@ export function useVerification(opts: {
     if (!vid || code.length !== 6 || confirming || verified) return;
     setConfirming(true);
     setError(null);
+    const attempt = attemptRef.current;
     try {
       const res = await confirmRef.current(vid, code);
+      if (attempt !== attemptRef.current) return;
       setToken(res.verification_token);
       setVerified(true);
       // Clearing `expiresAt` tears down the ticking effect; zeroing the seconds
@@ -122,6 +134,7 @@ export function useVerification(opts: {
       setExpiresAt(null);
       setSecondsLeft(0);
     } catch (e) {
+      if (attempt !== attemptRef.current) return;
       setError(errorMessage(e));
       setCode("");
     } finally {

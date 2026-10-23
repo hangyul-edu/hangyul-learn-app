@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
@@ -34,6 +34,10 @@ export function ChangeEmail() {
   const [sending, setSending] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
+  // Numbers code requests and edits of the field: an answer that arrives after
+  // the field changed (or after a newer request) is for a value no longer on
+  // screen, so it is dropped rather than showing a code row for it.
+  const attemptRef = useRef(0);
 
   const emailNorm = email.trim();
   const emailValid = isEmailLike(emailNorm);
@@ -44,6 +48,7 @@ export function ChangeEmail() {
   const countdown = countdownLabel(remaining, { requested: !!vid, verified });
 
   function resetVerification() {
+    attemptRef.current += 1;
     setVid(null);
     setExpiresAt(null);
     setResendAt(null);
@@ -59,8 +64,10 @@ export function ChangeEmail() {
       return;
     }
     setSending(true);
+    const attempt = ++attemptRef.current;
     try {
       const res = await authApi.startEmailChange(emailNorm);
+      if (attempt !== attemptRef.current) return;
       setVid(res.verification_id);
       setExpiresAt(res.expires_at);
       setResendAt(res.resend_available_at);
@@ -69,6 +76,7 @@ export function ChangeEmail() {
       setVerifiedFor(null);
       toast.success(t("accountChanges.codeSentEmail"));
     } catch (e) {
+      if (attempt !== attemptRef.current) return;
       toast.error(errorMessage(e));
     } finally {
       setSending(false);
@@ -80,12 +88,15 @@ export function ChangeEmail() {
   async function confirm() {
     if (!codeReady || confirming) return;
     setConfirming(true);
+    const attempt = attemptRef.current;
     try {
       const res = await authApi.confirmEmailChange(vid!, code);
+      if (attempt !== attemptRef.current) return;
       setToken(res.verification_token);
       setVerifiedFor(emailNorm); // bind proof to this exact email
       toast.success(t("accountChanges.verifiedPeriod"));
     } catch (e) {
+      if (attempt !== attemptRef.current) return;
       toast.error(errorMessage(e));
       setCode("");
     } finally {

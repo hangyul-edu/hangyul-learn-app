@@ -105,6 +105,23 @@ describe("sign-up phone field", () => {
     expect(await screen.findByText("휴대폰 번호를 입력해 주세요.")).toBeInTheDocument();
   });
 
+  // Regression: a request still in flight when the number was corrected
+  // showed the code row anyway — for an SMS sent to the old number.
+  it("drops a code request whose number was edited before it answered", async () => {
+    let answer: (v: unknown) => void = () => {};
+    api.startPhone.mockReturnValueOnce(new Promise((r) => (answer = r)));
+    const user = userEvent.setup();
+    renderSignup();
+    await user.type(phoneField(), "01011111111");
+    await user.click(requestCode());
+    await user.clear(phoneField());
+    await user.type(phoneField(), "01011112222");
+    const later = new Date(Date.now() + 180_000).toISOString();
+    answer({ verification_id: "v1", expires_at: later, resend_available_at: later });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(document.querySelector(".signup__code-input")).toBeNull();
+  });
+
   it("clears the error once the number is edited", async () => {
     const user = userEvent.setup();
     renderSignup();

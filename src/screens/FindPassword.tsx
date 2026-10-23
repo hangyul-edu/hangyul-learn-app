@@ -53,7 +53,7 @@ export function FindPassword() {
   // Any change to an identity-tied value invalidates SMS verification and
   // requires re-verifying (email is validated together with the phone at reset).
   function invalidateOnChange() {
-    if (phoneV.requested || phoneV.verified) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
     setVerifiedFor(null);
   }
 

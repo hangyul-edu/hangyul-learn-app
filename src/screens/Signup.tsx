@@ -54,10 +54,10 @@ export function Signup() {
   // for the old value behind — which would fail at submit with the verified
   // field already locked.
   function resetPhoneVerification() {
-    if (phoneV.requested || phoneV.verified) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
   }
   function resetEmailVerification() {
-    if (emailV.requested || emailV.verified) emailV.reset();
+    if (emailV.requested || emailV.verified || emailV.sending) emailV.reset();
   }
 
   function requestPhone() {

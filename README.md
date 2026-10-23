@@ -231,15 +231,16 @@ admin portal is a separate Vercel project (hangyul-admin).
 
 ### Vercel project
 
-| Setting                        | Value                                                                                                                                                                                                |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                      |
-| Root Directory                 | the repository root                                                                                                                                                                                  |
-| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                    |
-| Node.js                        | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                       |
-| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                         |
-| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                      |
+| Setting                        | Value                                                                                                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                         |
+| Root Directory                 | the repository root                                                                                                                                                                                     |
+| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                       |
+| Response headers               | `vercel.json` sends `nosniff`, `strict-origin-when-cross-origin`, and no framing (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) on every path; hashed `/assets/*` are cached a year as `immutable` |
+| Node.js                        | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                          |
+| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain    |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                            |
+| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                         |
 
 `VITE_*` values are **inlined at build time**: changing one requires a fresh
 build (redeploy with the build cache cleared), not just a restart.
@@ -269,7 +270,7 @@ hangyul-learn-app/
 ├─ index.html
 ├─ vite.config.ts          # dev server + /api → backend proxy; fails a Vercel build without VITE_API_BASE_URL
 ├─ vitest.config.ts        # test runner (jsdom + Testing Library; setup in src/test/setup.ts)
-├─ vercel.json             # build command, output dir, SPA rewrite
+├─ vercel.json             # build command, output dir, SPA rewrite, security + asset cache headers
 ├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check)
 ├─ .env.example
 └─ src/

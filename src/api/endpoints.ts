@@ -378,10 +378,13 @@ export const learnApi = {
     http.get<{ lecture_id: string; items: { checkpoint_id: string; at_second: number; sentence_id: string }[] }>(
       `/lectures/${lectureId}/speak-practice`,
     ),
+  // keepalive: the player's last save is sent as the tab closes or reloads,
+  // and an ordinary fetch is cancelled with the page.
   progress: (lectureId: string, position_seconds: number) =>
     http.post<{ position_seconds: number; max_watched_seconds: number; completed: boolean }>(
       `/lectures/${lectureId}/progress`,
       { position_seconds },
+      { keepalive: true },
     ),
   streakCalendar: (year?: number, month?: number) =>
     http.get<StreakCalendarResp>("/learning/streak-calendar", { year, month }),

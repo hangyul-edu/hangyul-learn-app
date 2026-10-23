@@ -160,6 +160,9 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** "text" returns the raw body (e.g. a CSV download) instead of parsed JSON. */
   responseType?: "json" | "text";
+  /** Let the request outlive the page (a save sent as the tab closes): the
+   *  browser cancels ordinary fetches at unload. Small bodies only (64 KB). */
+  keepalive?: boolean;
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
@@ -173,7 +176,17 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
 }
 
 export async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, form, query, auth = true, _retry = false, signal, responseType = "json" } = opts;
+  const {
+    method = "GET",
+    body,
+    form,
+    query,
+    auth = true,
+    _retry = false,
+    signal,
+    responseType = "json",
+    keepalive,
+  } = opts;
   const headers: Record<string, string> = { accept: "application/json" };
   const sentToken = auth ? (handlers?.getAccessToken() ?? null) : null;
   if (sentToken) headers.authorization = `Bearer ${sentToken}`;
@@ -187,7 +200,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
 
   let res: Response;
   try {
-    res = await fetch(buildUrl(path, query), { method, headers, body: payload, signal });
+    res = await fetch(buildUrl(path, query), { method, headers, body: payload, signal, keepalive });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
     throw new NetworkError();

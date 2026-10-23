@@ -76,10 +76,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthHandlers({
       getAccessToken: () => currentSession()?.accessToken ?? null,
       getRefreshToken: () => currentSession()?.refreshToken ?? null,
-      onRefreshed: (access, refresh, expiresIn) => {
-        if (!sessionRef.current) return;
+      onRefreshed: (sent, access, refresh, expiresIn) => {
+        // The answer belongs to the sign-in whose refresh token was sent. A
+        // sign-in that finished meanwhile (the completion screen applying a
+        // new account during the launch check) must not be overwritten with
+        // the previous account's pair.
+        const held = sessionRef.current;
+        if (!held || !sameSignIn(held.refreshToken, sent)) return;
         sessionRef.current = {
-          ...sessionRef.current,
+          ...held,
           accessToken: access,
           refreshToken: refresh,
           accessExpiresAt: Date.now() + expiresIn * 1000,
@@ -115,9 +120,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function hardSignOut() {
+    const held = sessionRef.current;
     signInsRef.current += 1;
     sessionRef.current = null;
-    clearSession();
+    // Storage is shared by every tab. When another tab has since signed in as
+    // someone else, that session is theirs: this tab never adopted it (see
+    // currentSession), so signing out here must not delete it either.
+    const stored = loadSession();
+    if (!stored || !held || sameSignIn(stored.refreshToken, held.refreshToken)) clearSession();
     setMeState(null);
     setStatus("signed-out");
     qc.clear();
@@ -234,6 +244,13 @@ export function sessionIdOf(token: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Two refresh tokens of one sign-in: the same token, or pairs of the same sid. */
+function sameSignIn(a: string, b: string): boolean {
+  if (a === b) return true;
+  const sid = sessionIdOf(a);
+  return sid !== null && sid === sessionIdOf(b);
 }
 
 export function useAuth(): AuthCtx {

@@ -64,7 +64,9 @@ export class NetworkError extends Error {
 interface AuthHandlers {
   getAccessToken: () => string | null;
   getRefreshToken: () => string | null;
-  onRefreshed: (accessToken: string, refreshToken: string, expiresIn: number) => void;
+  /** `sentRefreshToken` is the token this pair replaces, so the provider can
+   *  tell whether it still holds that sign-in when the answer lands. */
+  onRefreshed: (sentRefreshToken: string, accessToken: string, refreshToken: string, expiresIn: number) => void;
   onExpired: () => void;
 }
 let handlers: AuthHandlers | null = null;
@@ -106,7 +108,7 @@ function refreshTokens(refreshToken: string): Promise<RefreshOutcome> {
         }
         if (!res.ok) return { kind: "rejected" };
         const data = await res.json();
-        handlers?.onRefreshed(data.access_token, data.refresh_token, data.expires_in ?? 1800);
+        handlers?.onRefreshed(refreshToken, data.access_token, data.refresh_token, data.expires_in ?? 1800);
         return { kind: "refreshed" };
       } finally {
         // Callers already hold this promise; later 401s start a new rotation

@@ -147,6 +147,39 @@ describe("AuthProvider with a session shared across tabs", () => {
     expect(lastBearer()).toBe(`Bearer ${first.access}`);
     expect(loadSession()?.refreshToken).toBe(other.refresh);
   });
+
+  // Another tab signed out of s1 and in as s2. This tab's s1 session then
+  // ends (its refresh is refused) and signs this tab out — which used to
+  // clear the shared storage too, so the other tab's auto-login was gone.
+  it("signs out without deleting a different account's session stored by another tab", async () => {
+    await mount();
+    const other = { access: jwt({ sid: "s2", jti: "a9" }), refresh: jwt({ sid: "s2", jti: "r9" }) };
+    saveSession({ accessToken: other.access, refreshToken: other.refresh, accessExpiresAt: 0, autoLogin: true });
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).includes("/auth/token/refresh")
+        ? res(401, { code: "invalid_refresh_token" })
+        : res(401, { code: "token_expired" }),
+    );
+
+    await expect(http.get("/users/me")).rejects.toThrow();
+
+    expect(await screen.findByText("signed-out")).toBeInTheDocument();
+    expect(loadSession()?.refreshToken).toBe(other.refresh);
+  });
+
+  it("clears its own stored session when it signs out", async () => {
+    await mount();
+    fetchMock.mockImplementation(async (url: string) =>
+      String(url).includes("/auth/token/refresh")
+        ? res(401, { code: "invalid_refresh_token" })
+        : res(401, { code: "token_expired" }),
+    );
+
+    await expect(http.get("/users/me")).rejects.toThrow();
+
+    expect(await screen.findByText("signed-out")).toBeInTheDocument();
+    expect(loadSession()).toBeNull();
+  });
 });
 
 describe("AuthProvider when a sign-in finishes during the cold-start check", () => {
@@ -225,6 +258,50 @@ describe("AuthProvider when a sign-in finishes during the cold-start check", () 
     expect(screen.getByText("signed-in")).toBeInTheDocument();
     expect(screen.getByText("me:u-new")).toBeInTheDocument();
     expect(loadSession()?.accessToken).toBe(fresh.access_token);
+    await http.get("/users/me");
+    const init = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1] as { headers: Record<string, string> };
+    expect(init.headers.authorization).toBe(`Bearer ${fresh.access_token}`);
+  });
+
+  // The old session's access token has expired, so the launch check is
+  // refreshing it when the new sign-in lands. That refresh's answer used to
+  // replace the new account's pair: the screen showed the new account while
+  // every request (and the stored session) acted as the old one.
+  it("keeps the new session when the old session's refresh answers after it", async () => {
+    let releaseRefresh: ((r: ReturnType<typeof res>) => void) | null = null;
+    const oldRotated = {
+      access_token: jwt({ sid: "s-old", jti: "a3" }),
+      refresh_token: jwt({ sid: "s-old", jti: "r3" }),
+      expires_in: 900,
+    };
+    fetchMock.mockImplementation(async (url: string, init: { headers: Record<string, string>; body?: string }) => {
+      if (String(url).includes("/auth/token/refresh")) {
+        return JSON.parse(init.body ?? "{}").refresh_token === old.refresh
+          ? new Promise((resolve) => {
+              releaseRefresh = resolve;
+            })
+          : res(200, fresh);
+      }
+      return init.headers.authorization === `Bearer ${fresh.access_token}`
+        ? res(200, { user_id: "u-new", nickname: "new" })
+        : res(401, { code: "token_expired" });
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AuthProvider>
+          <Probe />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+    await vi.waitFor(() => expect(releaseRefresh).not.toBeNull());
+    screen.getByText("complete").click();
+    expect(await screen.findByText("me:u-new")).toBeInTheDocument();
+
+    releaseRefresh!(res(200, oldRotated));
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect(screen.getByText("me:u-new")).toBeInTheDocument();
+    expect(loadSession()?.refreshToken).toBe(fresh.refresh_token);
     await http.get("/users/me");
     const init = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1] as { headers: Record<string, string> };
     expect(init.headers.authorization).toBe(`Bearer ${fresh.access_token}`);

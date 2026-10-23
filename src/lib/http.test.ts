@@ -19,7 +19,7 @@ function session(access: string, refresh: string) {
     access,
     refresh,
     onExpired: vi.fn(),
-    onRefreshed: vi.fn((a: string, r: string) => {
+    onRefreshed: vi.fn((_sent: string, a: string, r: string) => {
       s.access = a;
       s.refresh = r;
     }),
@@ -60,7 +60,7 @@ describe("apiFetch token refresh", () => {
     });
 
     await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
-    expect(s.onRefreshed).toHaveBeenCalledWith("a2", "r2", 1800);
+    expect(s.onRefreshed).toHaveBeenCalledWith("r1", "a2", "r2", 1800);
     expect(s.onExpired).not.toHaveBeenCalled();
   });
 

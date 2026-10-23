@@ -92,14 +92,20 @@ export function SpeakingCard({
     outcomeRef.current?.(next);
   }, []);
 
+  // A take the speaker button cut short is dropped however it ends — a live
+  // take with nothing transcribed yet ends as "nothing heard" or "failed",
+  // not through onSpoken — so every ending clears the flag.
+  const dropped = () => {
+    if (!discardRef.current) return false;
+    discardRef.current = false;
+    return true;
+  };
+
   const recorder = useSpeechInput({
     purpose: "sentence",
     context: { sentence_id: sentence.sentence_id, source: "lecture" },
     onSpoken: async (spoken) => {
-      if (discardRef.current) {
-        discardRef.current = false;
-        return;
-      }
+      if (dropped()) return;
       setScoring(true);
       try {
         const take = sentenceRef.current;
@@ -123,8 +129,11 @@ export function SpeakingCard({
         setScoring(false);
       }
     },
-    onNothingHeard: () => toast.error(resolveMessage("speechError.noSpeech")),
+    onNothingHeard: () => {
+      if (!dropped()) toast.error(resolveMessage("speechError.noSpeech"));
+    },
     onFailed: () => {
+      if (dropped()) return;
       toast.error(t("sessionConversation.evaluationError"));
       settle("error");
     },
@@ -154,6 +163,7 @@ export function SpeakingCard({
     return () => {
       clearTimer();
       audioRef.current?.pause();
+      audioRef.current = null;
     };
   }, [sentence, listen]);
 
@@ -163,12 +173,15 @@ export function SpeakingCard({
       clearTimer();
       recorderRef.current.stop();
     }
-    // Unlocked inside the tap, before the URL fetch (iOS).
+    // Unlocked inside the tap, before the URL fetch (iOS). Claimed now, so
+    // moving on or closing the card during the fetch supersedes it and it
+    // never plays.
     const audio = unlockedAudio();
+    audioRef.current?.pause();
+    audioRef.current = audio;
     try {
       const { url } = await sentenceApi.audio(sentence.sentence_id);
-      audioRef.current?.pause();
-      audioRef.current = audio;
+      if (audioRef.current !== audio) return;
       audio.onended = () => {
         if (outcome === "prompt") void listen();
       };

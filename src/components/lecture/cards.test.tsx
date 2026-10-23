@@ -33,6 +33,7 @@ vi.mock("../../hooks/useSpeechInput", () => ({
   },
 }));
 
+import { sentenceApi } from "../../api/endpoints";
 import { I18nProvider } from "../../i18n";
 import { ApiError } from "../../lib/http";
 import { QuestionCard } from "./QuestionCard";
@@ -167,6 +168,47 @@ describe("SpeakingCard", () => {
     expect(screen.getByText("채점하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /다시하기/ }));
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+  });
+
+  it("still grades the next take after the speaker cut a live take that heard nothing", async () => {
+    // Regression: a live take stopped by the speaker ends as "nothing heard",
+    // not through onSpoken, so the discard flag stayed armed and swallowed the
+    // learner's next real reading.
+    vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn/s1.mp3" } as never);
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    speechAttempt.mockResolvedValue({ correct: true });
+    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    await waitFor(() => expect(recorder.start).toHaveBeenCalled());
+
+    recorder.recording = true;
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
+      expect(recorder.stop).toHaveBeenCalled();
+    } finally {
+      recorder.recording = false;
+    }
+    act(() => recorder.options!.onNothingHeard!());
+    await act(async () => {
+      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+    });
+
+    expect(speechAttempt).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("완벽해요!")).toBeInTheDocument();
+  });
+
+  it("never plays the model sentence once the card is gone", async () => {
+    let resolveAudio!: (value: { url: string }) => void;
+    vi.mocked(sentenceApi.audio).mockReturnValue(new Promise((r) => (resolveAudio = r)) as never);
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    await waitFor(() => expect(recorder.start).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
+    const unlockPlays = play.mock.calls.length;
+    view.unmount();
+    await act(async () => resolveAudio({ url: "https://cdn/s1.mp3" }));
+
+    expect(play).toHaveBeenCalledTimes(unlockPlays);
   });
 
   it("does not count a silent take as wrong", async () => {

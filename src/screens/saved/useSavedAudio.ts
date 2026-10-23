@@ -33,11 +33,15 @@ export function useSavedAudio() {
     }
     stop();
     setLoadingId(id);
-    // Unlocked inside the tap, before the URL fetch (iOS).
+    // Unlocked inside the tap, before the URL fetch (iOS). It is the current
+    // element from here on, so a stop or another tap during the fetch (which
+    // can take seconds while the server generates the speech) supersedes it.
     const a = unlockedAudio();
+    audioRef.current = a;
+    const superseded = () => audioRef.current !== a;
     try {
       const { url } = await sentenceApi.audio(id);
-      audioRef.current = a;
+      if (superseded()) return;
       a.onended = () => setPlayingId(null);
       a.onerror = () => {
         setPlayingId(null);
@@ -47,9 +51,9 @@ export function useSavedAudio() {
       setPlayingId(id);
       void sentenceApi.markViewed(id).catch(() => {});
     } catch {
-      toast.error(t("saved.audioError"));
+      if (!superseded()) toast.error(t("saved.audioError"));
     } finally {
-      setLoadingId(null);
+      setLoadingId((current) => (current === id ? null : current));
     }
   }
 

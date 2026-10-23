@@ -4531,18 +4531,6 @@ textarea.input {
   font-weight: 600;
 }
 
-/* Bottom-nav: warm active/inactive per the reference */
-.bottomnav__item {
-  color: var(--ink-4); /* Figma Gray 4 */
-}
-.bottomnav__item.is-active {
-  color: var(--brand-500); /* Figma Primary */
-}
-.bottomnav__icon {
-  display: grid;
-  place-items: center;
-}
-
 /* ============================ Continuous learning (streak) ============================
    Figma HMA-001 (1:3785). 375x812 frame minus the 44px status bar, so every
    position below is `figma-y − 44`. */
@@ -8782,11 +8770,6 @@ input[type="tel"] {
   padding: 29px 0 calc(42px + var(--safe-bottom));
   animation: sheet-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
 .casheet__row {
   display: flex;
   justify-content: center;
@@ -11696,11 +11679,8 @@ input[type="tel"] {
 }
 .rev__action {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
   border: none;
   background: none;
-  display: grid;
   place-items: center;
   cursor: pointer;
 }
@@ -16161,7 +16141,6 @@ input[type="tel"] {
 }
 .afs--incoming .afs__info li {
   font-size: 13px;
-  line-height: 19px;
 }
 .afs--incoming .afs__info li + li {
   margin-top: 0;
@@ -17776,14 +17755,6 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   cursor: pointer;
-}
-
-/* TAL-044 (674:10241) — the saved-state bookmark is a 24x24 slot holding the
-   19.5x22.25 glyph, so it matches the 25px play control beside it. */
-.rev__action-bm {
-  display: block;
-  width: 19.5px;
-  height: 22.25px;
 }
 
 /* ---- Saved rows: Figma's own glyphs (TAL-038 537:9628) ---- */

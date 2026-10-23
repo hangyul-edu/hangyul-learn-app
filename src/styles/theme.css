@@ -146,6 +146,9 @@
   --nav-h: 54px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Landscape on a notched iPhone: keeps right-pinned chrome (the chatbot FAB)
+     out of the sensor housing. */
+  --safe-right: env(safe-area-inset-right, 0px);
   --nav-foot: var(--safe-bottom);
   --nav-total: calc(var(--nav-h) + var(--nav-foot));
 }

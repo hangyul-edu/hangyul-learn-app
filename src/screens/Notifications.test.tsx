@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -16,6 +16,7 @@ vi.mock("../api/endpoints", () => ({
 
 import { notifApi } from "../api/endpoints";
 import { Notifications } from "./Notifications";
+import { emitUserEvent } from "../lib/userEvents";
 import { I18nProvider } from "../i18n";
 
 const api = notifApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -326,6 +327,36 @@ describe("Notifications screen", () => {
     // Overlapping "B" appears exactly once (dedupe).
     expect(screen.getAllByText("카드 B")).toHaveLength(1);
     expect(screen.getByText("카드 A")).toBeInTheDocument();
+  });
+
+  // Regression: a realtime notification reset the inbox like a filter change
+  // — skeleton, every older page dropped, scrolled back to the top.
+  it("a notification arriving while open is merged on top, keeping loaded pages and the scroll", async () => {
+    api.list
+      .mockResolvedValueOnce(page([notif({ notification_id: "A", title: "카드 A" })], "cur1"))
+      .mockResolvedValueOnce(page([notif({ notification_id: "B", title: "카드 B" })], null))
+      .mockResolvedValueOnce(
+        page(
+          [notif({ notification_id: "N", title: "새 카드" }), notif({ notification_id: "A", title: "카드 A" })],
+          "cur2",
+        ),
+      );
+    const { container } = renderScreen();
+    await screen.findByText("카드 A");
+    fireScroll();
+    await screen.findByText("카드 B");
+    const scroller = container.querySelector<HTMLElement>(".ntf__scroll")!;
+    scroller.scrollTop = 400;
+
+    act(() => emitUserEvent({ id: "1-0", type: "notification.created", data: {} }));
+
+    await screen.findByText("새 카드");
+    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ cursor: undefined }));
+    expect(screen.getAllByText("카드 A")).toHaveLength(1);
+    expect(screen.getByText("카드 B")).toBeInTheDocument();
+    expect(scroller.scrollTop).toBe(400);
+    const titles = screen.getAllByText(/카드/).map((el) => el.textContent);
+    expect(titles.indexOf("새 카드")).toBeLessThan(titles.indexOf("카드 A"));
   });
 
   it("repeated scroll triggers do not double-load or duplicate items", async () => {

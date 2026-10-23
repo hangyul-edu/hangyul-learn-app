@@ -61,6 +61,7 @@ export function Notifications() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [more, setMore] = useState<"idle" | "loading" | "error" | "done">("idle");
   const [reloadTick, setReloadTick] = useState(0);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const seqRef = useRef(0);
   const moreLoadingRef = useRef(false);
@@ -97,16 +98,40 @@ export function Notifications() {
   }, [filter, reloadTick]);
 
   // A notification that arrives while the inbox is open (realtime stream), or
-  // a reconnection that may have missed some, reloads the first page.
+  // a reconnection that may have missed some, re-reads the first page.
   useEffect(
     () =>
       subscribeUserEvents((event) => {
         if (event.type === USER_EVENT.notificationCreated || event.type === USER_EVENT.resync) {
-          setReloadTick((n) => n + 1);
+          setRefreshTick((n) => n + 1);
         }
       }),
     [],
   );
+
+  // …in the background, merged on top of what is loaded: resetting like a
+  // filter change blanked the list to a skeleton, dropped every older page
+  // the learner had scrolled through and jumped back to the top. The loaded
+  // cursor still continues from the oldest item shown. A list that is not
+  // showing yet (loading, error) just loads again.
+  useEffect(() => {
+    if (refreshTick === 0) return;
+    if (status !== "ready") {
+      setReloadTick((n) => n + 1);
+      return;
+    }
+    const mySeq = seqRef.current;
+    (async () => {
+      try {
+        const page = await fetchPage(undefined);
+        if (mySeq !== seqRef.current) return;
+        setItems((prev) => uniqueBy([...page.items, ...prev], notificationId));
+      } catch {
+        /* keep the list as it is; the next event or visit re-reads it */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTick]);
 
   async function loadMore() {
     if (moreLoadingRef.current || cursor == null) return;

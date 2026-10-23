@@ -111,7 +111,9 @@ export function PersonalizedSettings() {
     const mySeq = ++seqRef.current;
     const categories = next.map((c, i) => ({ ...c, order: i }));
     const prev = qc.getQueryData<LearningPreferences>(QUERY_KEYS.learningPrefs);
-    qc.setQueryData(QUERY_KEYS.learningPrefs, { categories }); // optimistic
+    // Optimistic. Only the order changes: the rest of the entry (the free
+    // plan's daily_goal_limit, which Track Settings enforces) must survive.
+    qc.setQueryData<LearningPreferences>(QUERY_KEYS.learningPrefs, (old) => (old ? { ...old, categories } : old));
     try {
       // Order-only update — sends just the ordered ids, not the full objects.
       const res = await settingsApi.updateLearningOrder(next.map((c) => c.category));

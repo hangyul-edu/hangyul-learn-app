@@ -20,9 +20,9 @@ import { PersonalizedSettings } from "./PersonalizedSettings";
 // A free member: Track Settings caps the daily goal at daily_goal_limit.
 const PREFS: LearningPreferences = {
   categories: [
-    { category: "conversation", level: 2, daily_goal: 5, max_level: 10, display_order: 1 },
-    { category: "topik", level: 1, daily_goal: 5, max_level: 6, display_order: 2 },
-  ] as LearningPreferences["categories"],
+    { category: "conversation", level: 2, daily_goal: 5, max_level: 10, order: 0 },
+    { category: "topik", level: 1, daily_goal: 5, max_level: 6, order: 1 },
+  ],
   daily_goal_limit: 5,
 };
 

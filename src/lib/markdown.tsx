@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Small, safe Markdown renderer used for server-authored rich text (notice
- * bodies). It builds real React elements — never `dangerouslySetInnerHTML` —
+ * bodies, FAQ answers). It builds real React elements — never `dangerouslySetInnerHTML` —
  * so untrusted content has no HTML/script injection surface. Emoji and Korean
  * pass through untouched.
  *
@@ -98,7 +98,14 @@ function parseInline(text: string, keyPrefix: string): ReactNode[] {
   return out;
 }
 
-function renderParagraph(lines: string[], key: string): ReactNode {
+/** Classes for the block elements, for a screen that styles its own. */
+export interface MarkdownBlockClasses {
+  p: string;
+  list: string;
+}
+const DEFAULT_BLOCKS: MarkdownBlockClasses = { p: "md__p", list: "md__list" };
+
+function renderParagraph(lines: string[], key: string, pClass: string): ReactNode {
   const nodes: ReactNode[] = [];
   lines.forEach((line, i) => {
     if (i > 0) nodes.push(<br key={`${key}-br${i}`} />);
@@ -114,13 +121,21 @@ function renderParagraph(lines: string[], key: string): ReactNode {
     }
   });
   return (
-    <p key={key} className="md__p">
+    <p key={key} className={pClass}>
       {nodes}
     </p>
   );
 }
 
-export function Markdown({ text, className }: { text: string; className?: string }) {
+export function Markdown({
+  text,
+  className,
+  blocks: blockClasses = DEFAULT_BLOCKS,
+}: {
+  text: string;
+  className?: string;
+  blocks?: MarkdownBlockClasses;
+}) {
   const blocks = text.replace(/\r\n/g, "\n").split(/\n{2,}/);
   return (
     <div className={className}>
@@ -131,7 +146,7 @@ export function Markdown({ text, className }: { text: string; className?: string
 
         if (lines.every((l) => BULLET_RE.test(l))) {
           return (
-            <ul key={key} className="md__list">
+            <ul key={key} className={blockClasses.list}>
               {lines.map((l, li) => (
                 <li key={li}>{parseInline(l.replace(BULLET_RE, "$1"), `${key}-${li}`)}</li>
               ))}
@@ -140,14 +155,14 @@ export function Markdown({ text, className }: { text: string; className?: string
         }
         if (lines.every((l) => NUMBERED_RE.test(l))) {
           return (
-            <ol key={key} className="md__list">
+            <ol key={key} className={blockClasses.list}>
               {lines.map((l, li) => (
                 <li key={li}>{parseInline(l.replace(NUMBERED_RE, "$1"), `${key}-${li}`)}</li>
               ))}
             </ol>
           );
         }
-        return renderParagraph(lines, key);
+        return renderParagraph(lines, key, blockClasses.p);
       })}
     </div>
   );

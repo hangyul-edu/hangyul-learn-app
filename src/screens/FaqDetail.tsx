@@ -6,7 +6,7 @@ import { errorMessage, isNotFound, retryUnlessNotFound } from "../lib/http";
 import { EmptyState, ErrorState } from "../components/ui/states";
 import { FaqHeader } from "../components/faq/FaqPieces";
 import { SupportChatButton } from "../components/faq/SupportChatButton";
-import { AnswerBody } from "../components/faq/AnswerBody";
+import { Markdown } from "../lib/markdown";
 
 export function FaqDetail() {
   const { t, language } = useTranslation();
@@ -45,9 +45,11 @@ export function FaqDetail() {
                 </span>
                 <span>{faq.data.question}</span>
               </h2>
-              <div className="faq__answer">
-                <AnswerBody text={faq.data.answer} />
-              </div>
+              <Markdown
+                text={faq.data.answer}
+                className="faq__answer"
+                blocks={{ p: "faq__answer-p", list: "faq__answer-list" }}
+              />
             </>
           ) : null}
         </div>

@@ -45,6 +45,20 @@ describe("Markdown renderer", () => {
     expect(screen.getByText(/click me/)).toBeInTheDocument();
   });
 
+  it("never turns a javascript: link into an anchor", () => {
+    render(<Markdown text={"[tap](javascript:alert(1))"} />);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("uses a screen's own block classes (FAQ answers)", () => {
+    const { container } = render(
+      <Markdown text={"Intro.\n\n- one\n- two"} blocks={{ p: "faq__answer-p", list: "faq__answer-list" }} />,
+    );
+    expect(container.querySelector("p.faq__answer-p")).toHaveTextContent("Intro.");
+    expect(container.querySelectorAll("ul.faq__answer-list li")).toHaveLength(2);
+    expect(container.querySelector(".md__p, .md__list")).toBeNull();
+  });
+
   it("preserves emoji", () => {
     render(<Markdown text={"🎉 축하합니다"} />);
     expect(screen.getByText(/🎉 축하합니다/)).toBeInTheDocument();

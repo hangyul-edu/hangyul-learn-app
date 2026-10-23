@@ -614,7 +614,8 @@ export const gameApi = {
   // The user's live regular-league leaderboard for the CURRENT season. Safe to
   // call unconditionally: a dormant league answers 200 with an empty board.
   currentRankings: () => http.get<RankingResponse>("/leagues/current/rankings", { limit: 30 }),
-  friendRankings: () => http.get<RankingResponse>("/leagues/friends/rankings", { limit: 30 }),
+  // Every friend's row: the API takes no limit or paging for this board.
+  friendRankings: () => http.get<RankingResponse>("/leagues/friends/rankings"),
   // League History screen: calendar-quarter dropdown + paginated weekly records.
   leagueHistorySeasons: () => http.get<LeagueHistorySeasonsResponse>("/leagues/history/seasons"),
   leagueHistory: (params: { seasonId?: string; cursor?: string; limit?: number } = {}) =>

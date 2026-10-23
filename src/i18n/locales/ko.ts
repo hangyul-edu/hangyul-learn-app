@@ -1122,7 +1122,6 @@ export const ko = {
     loading: "불러오는 중…",
     emptyTitle: "아직 항목이 없어요",
     errorTitle: "문제가 생겼어요",
-    errorBody: "오류가 발생했어요.",
     countrySelect: "국가 선택",
     countrySelectA11y: "국가 선택, 현재 {name}",
     /* Country names come from Intl.DisplayNames in the app language — the
@@ -1303,7 +1302,6 @@ export const ko = {
     waiting: "첫 학습을 기다리고 있어요!",
     praise: "꾸준히 쌓이는 기록, 대단해요!",
     loading: "불러오는 중",
-    loadError: "학습 기록을 불러오지 못했어요.",
   },
 
   /** Streak calendar. */

@@ -1113,7 +1113,6 @@ export const en: Catalog = {
     loading: "Loading…",
     emptyTitle: "Nothing here yet",
     errorTitle: "Something went wrong",
-    errorBody: "An error occurred.",
     countrySelect: "Select country",
     countrySelectA11y: "Select country, currently {name}",
     /* Country names come from Intl.DisplayNames in the app language — the
@@ -1300,7 +1299,6 @@ export const en: Catalog = {
     waiting: "Waiting for your first lesson!",
     praise: "Your progress keeps building, amazing!",
     loading: "Loading",
-    loadError: "Couldn't load your study records.",
   },
 
   /** Streak calendar. */

@@ -18,7 +18,11 @@ export interface ServerProblem {
   details?: Record<string, unknown>;
 }
 
-function fill(message: string | undefined, details: Record<string, unknown> | undefined): string | null {
+function fill(
+  message: string | undefined,
+  details: Record<string, unknown> | undefined,
+  language: AppLanguage,
+): string | null {
   if (!message) return null;
   const vars: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(details ?? {})) {
@@ -27,7 +31,7 @@ function fill(message: string | undefined, details: Record<string, unknown> | un
       vars[k] = v.join(", ");
     }
   }
-  const text = interpolate(message, vars);
+  const text = interpolate(message, vars, language);
   return /\{\w+\}/.test(text) ? null : text;
 }
 
@@ -44,7 +48,7 @@ export function apiErrorText(
   const codes: Record<string, string> = catalog.codes;
   const candidates = [typeof reason === "string" ? reasons[reason] : undefined, codes[problem.code]];
   for (const message of candidates) {
-    const text = fill(message, problem.details);
+    const text = fill(message, problem.details, language);
     if (text) return text;
   }
   return null;

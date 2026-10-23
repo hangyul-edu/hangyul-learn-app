@@ -44,15 +44,37 @@ export function resolve(language: AppLanguage, key: string): string {
   return key;
 }
 
-/** Substitute `{placeholder}` slots. Unknown placeholders are left untouched. */
-export function interpolate(message: string, vars?: MessageVars): string {
+const pluralRules = new Map<string, Intl.PluralRules>();
+
+/** The language's CLDR plural category for `n` ("one", "other", …). */
+function pluralCategory(language: AppLanguage | undefined, n: number): Intl.LDMLPluralRule {
+  const tag = language ?? "en";
+  let rules = pluralRules.get(tag);
+  if (!rules) pluralRules.set(tag, (rules = new Intl.PluralRules(tag)));
+  return rules.select(n);
+}
+
+/**
+ * Substitute `{placeholder}` slots. Unknown placeholders are left untouched.
+ *
+ * `{name|one|other}` picks a word by the plural category of `name` in
+ * `language` — English needs "1 day" but "2 days", Korean counts never
+ * inflect so its catalog never uses this. The count itself stays a plain
+ * `{name}` slot beside it, which keeps the placeholder sets of the two
+ * catalogs comparable.
+ */
+export function interpolate(message: string, vars?: MessageVars, language?: AppLanguage): string {
   if (!vars) return message;
-  return message.replace(/\{(\w+)\}/g, (full, name: string) => (name in vars ? String(vars[name]) : full));
+  return message
+    .replace(/\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g, (full, name: string, one: string, other: string) =>
+      name in vars ? (pluralCategory(language, Number(vars[name])) === "one" ? one : other) : full,
+    )
+    .replace(/\{(\w+)\}/g, (full, name: string) => (name in vars ? String(vars[name]) : full));
 }
 
 /** Look up and format a message in one step. */
 export function translate(language: AppLanguage, key: string, vars?: MessageVars): string {
-  return interpolate(resolve(language, key), vars);
+  return interpolate(resolve(language, key), vars, language);
 }
 
 /** A message split into plain runs and the `<s>`-marked emphasised runs. */

@@ -41,6 +41,17 @@ describe("errorMessage for API errors", () => {
     expect(errorMessage(e)).toBe("42초 후에 인증번호를 다시 요청할 수 있어요.");
   });
 
+  it("uses the singular noun for a count of one in English", () => {
+    // The server floors the cooldown at 1, so "in 1 seconds" was reachable.
+    const cooldown = (n: number) =>
+      apiErrorText(
+        { code: "rate_limited", details: { reason: "resend_cooldown", retry_after_seconds: n } },
+        { language: "en" },
+      );
+    expect(cooldown(1)).toBe("You can request a new code in 1 second.");
+    expect(cooldown(2)).toBe("You can request a new code in 2 seconds.");
+  });
+
   it("never shows an unfilled slot: a reason missing its numbers falls back to the code", () => {
     const e = new ApiError(429, "rate_limited", "Please wait.", { reason: "resend_cooldown" });
     expect(errorMessage(e)).toBe(apiErrorsKo.codes.rate_limited);

@@ -50,6 +50,15 @@ describe("translate", () => {
     expect(interpolate("Hi {name}", {})).toBe("Hi {name}");
   });
 
+  it("picks the English noun by the count's plural category", () => {
+    expect(translate("en", "streak.streakDays", { days: 1 })).toBe("1 day strong!");
+    expect(translate("en", "streak.streakDays", { days: 2 })).toBe("2 days strong!");
+    expect(translate("en", "study.questionCount", { n: 1 })).toBe("1 question");
+    expect(translate("en", "session.completeCountSentences", { count: 0 })).toBe("You studied 0 sentences 👏");
+    // A missing count leaves the plural slot visible, like any unknown slot.
+    expect(interpolate("{n} {n|day|days}", {}, "en")).toBe("{n} {n|day|days}");
+  });
+
   it("renders the Figma copy for each language rather than translating it", () => {
     // The Korean leads with the name, the English trails it — the two frames
     // were authored independently and neither is derived from the other.

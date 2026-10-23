@@ -1308,7 +1308,7 @@ export const en: Catalog = {
     unlitDesc: "Study to make the sun shine again!",
     done: "Done",
     loadError: "Couldn't load your study records.",
-    streakDays: "{days} days strong!",
+    streakDays: "{days} {days|day|days} strong!",
     prevMonth: "Previous month",
     nextMonth: "Next month",
     monthAria: "Study calendar for {m}/{y}",
@@ -1345,8 +1345,8 @@ export const en: Catalog = {
     additionalStart: "Let's go!",
     additionalPrompt: "How many more {unit}?",
     countUnit: "{n}",
-    completeCountSentences: "You studied {count} sentences 👏",
-    completeCountQuestions: "You solved {count} questions 👏", // 1938:27527
+    completeCountSentences: "You studied {count} {count|sentence|sentences} 👏",
+    completeCountQuestions: "You solved {count} {count|question|questions} 👏", // 1938:27527
     quitTitle: "You're almost there. Ready to stop?", // 784:52243
     quitText: "Finishing it will make your day 😊",
     gradingTitle: "Grading in Progress", // 2678:26338
@@ -1436,7 +1436,7 @@ export const en: Catalog = {
     reviewPrompt: "Check what you learned today",
     howManyQuestions: "How many questions?",
     startNow: "Let's start!",
-    questionCount: "{n} questions",
+    questionCount: "{n} {n|question|questions}",
     preparing: "Preparing your questions…",
     submitShort: "Submit",
   },

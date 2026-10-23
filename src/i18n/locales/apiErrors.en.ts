@@ -144,7 +144,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
 
     // Speech and audio
     "speech.no_speech": "We couldn't hear you. Speak a little louder, closer to the mic.",
-    "speech.too_long": "That recording is too long. Please keep it under {seconds} seconds.",
+    "speech.too_long": "That recording is too long. Please keep it under {seconds} {seconds|second|seconds}.",
     "speech.unsupported_audio": "We couldn't read the recording. Please record again.",
     "speech.realtime_unavailable": "Live speech recognition isn't reachable. Record and send instead.",
     "speech.session_not_found": "That speech session wasn't found. Please start again.",
@@ -206,7 +206,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     // Verification
     code_incorrect: "The code is incorrect.",
     challenge_not_found: "Please request a new code.",
-    resend_cooldown: "You can request a new code in {retry_after_seconds} seconds.",
+    resend_cooldown: "You can request a new code in {retry_after_seconds} {retry_after_seconds|second|seconds}.",
     verification_hourly_limit: "Too many verification requests. Please try again in an hour.",
 
     // Account
@@ -242,7 +242,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     answer_too_short: "Please write at least {min} characters.",
     audio_required: "Please record first.",
     audio_too_large: "The recording is unreadable or too large. Please record again.",
-    audio_too_long: "That recording is too long. Please keep it under {seconds} seconds.",
+    audio_too_long: "That recording is too long. Please keep it under {seconds} {seconds|second|seconds}.",
     daily_goal_premium: "A free trial or subscription is needed to raise your daily goal.",
     lesson_incomplete: "Finish the lesson to create practice questions.",
     topik_no_writing: "TOPIK I (levels 1–2) has no writing section. Choose listening or reading.",

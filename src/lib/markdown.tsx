@@ -63,8 +63,9 @@ const INLINE_RULES: InlineRule[] = [
     render: (m, key) => <strong key={key}>{parseInline(m[1], key)}</strong>,
   },
   {
-    // *italic* or _italic_
-    re: /\*([^*\n]+)\*|_([^_\n]+)_/,
+    // *italic* or _italic_ — an underscore only at a word edge, so
+    // identifiers like user_id or snake_case stay as written.
+    re: /\*([^*\n]+)\*|(?<![\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/u,
     render: (m, key) => <em key={key}>{parseInline(m[1] ?? m[2], key)}</em>,
   },
 ];

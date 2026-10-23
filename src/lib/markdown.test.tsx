@@ -17,6 +17,13 @@ describe("Markdown renderer", () => {
     expect(container.querySelector("em")).toHaveTextContent("italic");
   });
 
+  it("leaves underscores inside words alone, but emphasises _word_", () => {
+    const { container } = render(<Markdown text={"snake_case and other_thing, then _강조_ here"} />);
+    expect(container.textContent).toContain("snake_case and other_thing");
+    expect(container.querySelectorAll("em")).toHaveLength(1);
+    expect(container.querySelector("em")).toHaveTextContent("강조");
+  });
+
   it("renders unordered and ordered lists", () => {
     const { container } = render(<Markdown text={"- one\n- two"} />);
     const ul = container.querySelector("ul.md__list");

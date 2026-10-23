@@ -10,6 +10,7 @@ import { OnboardingTopikTarget } from "./OnboardingTopikTarget";
 import { useAuth } from "../hooks/auth";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
+import { takeReturnPath } from "../lib/returnPath";
 
 type Purpose = "conversation" | "topik";
 
@@ -46,7 +47,8 @@ export function Onboarding() {
       } catch {
         /* non-blocking: /home will refresh me on next load */
       }
-      nav("/home", { replace: true });
+      // The last setup step: resume a link opened before sign-up, if any.
+      nav(takeReturnPath() ?? "/home", { replace: true });
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {

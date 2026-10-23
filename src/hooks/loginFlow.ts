@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./auth";
+import { takeReturnPath } from "../lib/returnPath";
 import type { Me, NextStep, TokenResponse } from "../lib/types";
 
 /** Social signup's terms step — after the phone step, before the profile. */
@@ -54,7 +55,8 @@ export function useLoginFlow() {
     } else if (step === "onboarding") {
       nav("/setup/onboarding", { replace: true });
     } else {
-      nav("/home", { replace: true });
+      // A guarded link opened while signed out (RequireAuth kept it).
+      nav(takeReturnPath() ?? "/home", { replace: true });
     }
   };
 }

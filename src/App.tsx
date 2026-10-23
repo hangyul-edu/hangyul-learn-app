@@ -25,6 +25,7 @@ import { LINE_EMAIL_CONSENT_PATH, SOCIAL_PHONE_PATH, SOCIAL_TERMS_PATH, nextSetu
 import { SOCIAL_SIGNUP_PHONE_PATH } from "./hooks/socialSignup";
 
 // Loaded with the app: the shell and the screens a launch paints first.
+import { rememberReturnPath } from "./lib/returnPath";
 import { Splash } from "./screens/Splash";
 import { Welcome } from "./screens/Welcome";
 import { Login } from "./screens/Login";
@@ -106,7 +107,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const loc = useLocation();
   if (status === "booting") return <Splash />;
   if (status === "unreachable") return <OfflineScreen onRetry={retryStartup} />;
-  if (status === "signed-out") return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />;
+  if (status === "signed-out") {
+    // Resumed once sign-in finishes (useLoginFlow / onboarding).
+    rememberReturnPath(loc.pathname + loc.search);
+    return <Navigate to="/welcome" replace />;
+  }
   // An older social account without a phone number verifies one before
   // anything else, straight after sign-in (the server reports the step until
   // a number is saved). A first social sign-in verifies its number before any

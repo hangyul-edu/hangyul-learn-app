@@ -4,7 +4,7 @@
  * step, then — without a phone number — the phone step; an existing account
  * goes straight on, never through them.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { Me, NextStep, TokenResponse } from "../lib/types";
@@ -13,6 +13,7 @@ const { bootstrapMe } = vi.hoisted(() => ({ bootstrapMe: vi.fn() }));
 vi.mock("./auth", () => ({ useAuth: () => ({ applyTokens: vi.fn(), bootstrapMe }) }));
 
 import { nextSetupPath, pathForStep, useLoginFlow } from "./loginFlow";
+import { rememberReturnPath, takeReturnPath } from "../lib/returnPath";
 
 function token(next_step: NextStep, is_new_user = false): TokenResponse {
   return {
@@ -33,7 +34,8 @@ function Runner({ tok }: { tok: TokenResponse }) {
 }
 
 function Loc() {
-  return <div data-testid="loc">{useLocation().pathname}</div>;
+  const loc = useLocation();
+  return <div data-testid="loc">{loc.pathname + loc.search}</div>;
 }
 
 async function routeFor(tok: TokenResponse, me: Partial<Me>): Promise<string> {
@@ -52,6 +54,8 @@ async function routeFor(tok: TokenResponse, me: Partial<Me>): Promise<string> {
 }
 
 describe("useLoginFlow", () => {
+  beforeEach(() => sessionStorage.clear());
+
   it("sends a new social member to the phone step before the terms", async () => {
     expect(
       await routeFor(token("phone_verification", true), {
@@ -101,6 +105,28 @@ describe("useLoginFlow", () => {
   });
 
   it("logs an existing account straight in", async () => {
+    expect(await routeFor(token("home"), { nickname: "me", terms_agreement_pending: false })).toBe("/home");
+  });
+
+  it("resumes a link opened while signed out, once", async () => {
+    rememberReturnPath("/friend/invite/t1?ref=share");
+    expect(await routeFor(token("home"), { nickname: "me", terms_agreement_pending: false })).toBe(
+      "/friend/invite/t1?ref=share",
+    );
+    expect(takeReturnPath()).toBeNull();
+  });
+
+  it("keeps a setup step ahead of the link, and the link for after it", async () => {
+    rememberReturnPath("/friend/invite/t1");
+    expect(await routeFor(token("onboarding"), { nickname: "me", terms_agreement_pending: false })).toBe(
+      "/setup/onboarding",
+    );
+    expect(takeReturnPath()).toBe("/friend/invite/t1");
+  });
+
+  it("never resumes an address outside the app", async () => {
+    rememberReturnPath("//evil.example/x");
+    rememberReturnPath("https://evil.example/x");
     expect(await routeFor(token("home"), { nickname: "me", terms_agreement_pending: false })).toBe("/home");
   });
 });

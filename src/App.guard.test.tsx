@@ -8,6 +8,7 @@ const auth = vi.hoisted(() => ({ status: "signed-in", me: null as Partial<Me> | 
 vi.mock("./hooks/auth", () => ({ useAuth: () => auth }));
 
 import { RequireAuth } from "./App";
+import { takeReturnPath } from "./lib/returnPath";
 
 function Where() {
   return <div data-testid="where">{useLocation().pathname}</div>;
@@ -71,6 +72,38 @@ describe("RequireAuth — onboarding", () => {
 
   it("lets an onboarded member through", () => {
     expect(landOn("/home", { nickname: "me", onboarding_completed: true })).toBe("/home");
+  });
+});
+
+describe("RequireAuth — signed out", () => {
+  // Regression: the address was only put in history state, which no sign-in
+  // screen read, so a shared friend invitation opened while signed out ended
+  // on Home after sign-in.
+  it("sends the visitor to welcome and keeps the address to resume after sign-in", () => {
+    sessionStorage.clear();
+    Object.assign(auth, { status: "signed-out", me: null });
+    try {
+      render(
+        <MemoryRouter initialEntries={["/friend/invite/t1?ref=share"]}>
+          <Routes>
+            <Route
+              path="/friend/invite/:token"
+              element={
+                <RequireAuth>
+                  <Where />
+                </RequireAuth>
+              }
+            />
+            <Route path="/welcome" element={<Where />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      expect(screen.getByTestId("where")).toHaveTextContent("/welcome");
+      expect(takeReturnPath()).toBe("/friend/invite/t1?ref=share");
+      expect(takeReturnPath()).toBeNull();
+    } finally {
+      auth.status = "signed-in";
+    }
   });
 });
 

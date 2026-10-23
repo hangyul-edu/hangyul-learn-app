@@ -148,12 +148,14 @@ export function useSubscriptionActions() {
       keep: () => setCancelOpen(false),
       // MOR-011's 해지 does not cancel yet — it hands over to the optional
       // reason step (MOR-012). Both of that step's buttons finish the
-      // cancellation; only the reason sent with it differs.
+      // cancellation; only the reason sent with it differs. Escape dismisses
+      // the step and cancels nothing.
       toReasonStep: () => {
         setCancelOpen(false);
         setReasonOpen(true);
       },
       reasonOpen,
+      dismiss: () => !busy && setReasonOpen(false),
       skip: () => !busy && void doCancel(),
       submit: (reason: CancellationReason, detail?: string) => void doCancel(reason, detail),
     },

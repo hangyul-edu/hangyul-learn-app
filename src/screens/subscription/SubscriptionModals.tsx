@@ -58,6 +58,7 @@ export function SubscriptionModals({ actions: a }: { actions: ReturnType<typeof 
         loading={a.busy}
         onSkip={a.cancel.skip}
         onSubmit={a.cancel.submit}
+        onDismiss={a.cancel.dismiss}
       />
     </>
   );

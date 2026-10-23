@@ -18,6 +18,9 @@ import { Spinner } from "./ui/Spinner";
  * Picking 기타 (직접입력) reveals the free-text box (MOR-013); every other choice
  * hides it again and discards what was typed.
  *
+ * Escape backs out (`onDismiss`) without cancelling: both buttons are
+ * irreversible, so the keyboard shortcut must not stand in for either.
+ *
  * The ids are the server's `CancellationReason` values — anything else is
  * refused (422) and nothing is cancelled.
  */
@@ -34,10 +37,13 @@ export function CancelReasonModal({
   loading,
   onSkip,
   onSubmit,
+  onDismiss,
 }: {
   open: boolean;
   loading: boolean;
   onSkip: () => void;
+  /** Escape: close the step with the subscription left as it is. */
+  onDismiss: () => void;
   /** Called with the chosen reason, plus the typed text when 기타 is picked. */
   onSubmit: (reason: CancellationReason, detail?: string) => void;
 }) {
@@ -54,7 +60,7 @@ export function CancelReasonModal({
   useModalFocus({
     open,
     containerRef: dialogRef,
-    onEscape: loading ? undefined : onSkip,
+    onEscape: loading ? undefined : onDismiss,
     initialFocus: "none",
     trap: false,
   });

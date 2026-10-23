@@ -154,6 +154,14 @@ describe("Subscription — cancellation reason", () => {
     await userEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
     await waitFor(() => expect(cancel).toHaveBeenCalledWith(undefined, undefined));
   });
+
+  it("closes on Escape without cancelling", async () => {
+    // Regression: Escape was wired to 건너뛰기, so it cancelled the subscription.
+    await openReasonStep();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("해지 사유를 선택해주세요")).not.toBeInTheDocument());
+    expect(cancel).not.toHaveBeenCalled();
+  });
 });
 
 describe("Subscription — billing history", () => {

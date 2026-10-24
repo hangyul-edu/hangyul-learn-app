@@ -43,6 +43,7 @@ vi.mock("../api/endpoints", () => ({
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
 import { Lecture, peekSeriesReward } from "./Lecture";
+import { ApiError } from "../lib/http";
 import { SeriesPage } from "./Courses";
 import { I18nProvider } from "../i18n";
 
@@ -76,7 +77,7 @@ function detail(
     started: !!playback,
     access: "free",
     checkpoints: [],
-    my_playback: playback && { ...playback, max_watched_seconds: playback.last_position_seconds },
+    my_playback: playback && { ...playback, watched_seconds: playback.last_position_seconds },
     ...extra,
   };
 }
@@ -127,7 +128,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   lecturePlay.mockResolvedValue({ video: { url: "http://x/v.mp4", duration_seconds: 300, captions_url: null } });
   lectureVideo.mockResolvedValue({ lecture_id: "L1", video_url: "http://x/v.mp4", expires_at: "2026-10-06T12:00:00Z" });
-  progress.mockResolvedValue({ position_seconds: 0, max_watched_seconds: 0, completed: false });
+  progress.mockResolvedValue({ position_seconds: 0, watched_seconds: 0, completed: false });
   completeLecture.mockResolvedValue({
     lecture_id: "L1",
     completed: true,
@@ -174,7 +175,7 @@ describe("Lecture player", () => {
 
   it("reports progress while playing, so the server counts the lecture as watched", async () => {
     // Regression: progress was only sent on a scrub and at the very end, and
-    // the server only advances the watched frontier in steps of ≤60s, so no
+    // the server only credits watched stretches in steps of ≤60s, so no
     // lecture could ever be completed.
     lecture.mockResolvedValue(detail(null));
     const { container } = renderLecture();
@@ -374,6 +375,96 @@ describe("Lecture player", () => {
     progress.mockClear();
     for (let s = 19; s >= 2; s -= 1) playTo(video, s); // dragging back
     expect(progress).not.toHaveBeenCalled();
+  });
+
+  it("retries a beat that did not get through with the position by then, not 15 s later", async () => {
+    // Regression (LEARN-4): a failed beat was dropped and the next one waited
+    // another 15 s of video, so a short outage left the server a gap too long
+    // to count as watched.
+    let clock = 1_000_000;
+    const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
+    try {
+      lecture.mockResolvedValue(detail(null));
+      const { container } = renderLecture();
+      const video = await loadedVideo(container);
+      progress.mockRejectedValueOnce(new Error("offline"));
+      for (let s = 1; s <= 15; s += 1) playTo(video, s);
+      await waitFor(() => expect(progress).toHaveBeenCalledWith("L1", 15));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      progress.mockClear();
+      playTo(video, 16); // too soon after the failure: no flood while offline
+      expect(progress).not.toHaveBeenCalled();
+      clock += 3_000;
+      playTo(video, 18);
+      await waitFor(() => expect(progress).toHaveBeenCalledWith("L1", 18));
+      // That one landed: the next beat is 15 s on from it again.
+      progress.mockClear();
+      clock += 3_000;
+      playTo(video, 30);
+      expect(progress).not.toHaveBeenCalled();
+      playTo(video, 33);
+      await waitFor(() => expect(progress).toHaveBeenCalledWith("L1", 33));
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("reports the position as soon as the connection comes back", async () => {
+    lecture.mockResolvedValue(detail(null));
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    for (let s = 1; s <= 20; s += 1) playTo(video, s); // one beat at 15
+    progress.mockClear();
+    act(() => {
+      video.currentTime = 24;
+      window.dispatchEvent(new Event("online"));
+    });
+    await waitFor(() => expect(progress).toHaveBeenCalledWith("L1", 24));
+  });
+
+  it("reports the position when the app comes back to the front", async () => {
+    lecture.mockResolvedValue(detail(null));
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    for (let s = 1; s <= 16; s += 1) playTo(video, s); // one beat at 15
+    progress.mockClear();
+    const visibility = vi.spyOn(document, "visibilityState", "get");
+    try {
+      visibility.mockReturnValue("hidden");
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(progress).toHaveBeenCalledWith("L1", 16); // saved on the way out
+      progress.mockClear();
+      // The video played on in the background; back in front at 70 s.
+      visibility.mockReturnValue("visible");
+      act(() => {
+        video.currentTime = 70;
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await waitFor(() => expect(progress).toHaveBeenCalledWith("L1", 70));
+    } finally {
+      visibility.mockRestore();
+    }
+  });
+
+  it("sends the learner to the stretch the server never saw watched", async () => {
+    lecture.mockResolvedValue(detail(null));
+    completeLecture.mockRejectedValueOnce(
+      new ApiError(409, "lecture_not_watched", "Lecture must be watched in full", {
+        watched_seconds: 225,
+        duration_seconds: 300,
+        first_unwatched_second: 90,
+      }),
+    );
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    fireEvent.ended(video);
+    await waitFor(() => expect(completeLecture).toHaveBeenCalledWith("L1"));
+    await waitFor(() => expect(video.currentTime).toBe(90));
+    expect(screen.queryByText("끝까지 다 봤어요 👏")).toBeNull();
   });
 
   it("shows pause while the video plays, and pausing from it stops the video", async () => {
@@ -695,7 +786,7 @@ describe("바로 학습하기 after watching a lesson", () => {
         new Promise((resolve) => {
           landSave = () => {
             saved = true;
-            resolve({ position_seconds: 7, max_watched_seconds: 7, completed: false });
+            resolve({ position_seconds: 7, watched_seconds: 7, completed: false });
           };
         }),
     );

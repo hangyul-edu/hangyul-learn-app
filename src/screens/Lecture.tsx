@@ -22,10 +22,12 @@ import { AskMascot } from "../components/lecture/AskMascot";
 import { useDashboard, QUERY_KEYS } from "../api/queries";
 import { PlayerControls } from "./lecture/PlayerControls";
 import { useLectureStream } from "./lecture/useLectureStream";
+import { mmss } from "../lib/format";
 import {
+  HEARTBEAT_RETRY_MS,
   HEARTBEAT_SECONDS,
   pendingSaves,
-  saveOnExit,
+  savePosition,
   stashSeriesReward,
   type CourseRewardState,
   type LectureEntryState,
@@ -90,6 +92,8 @@ export function Lecture() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastTimeRef = useRef(0);
   const lastBeatRef = useRef(0);
+  // After a beat that failed, no new one before this (Date.now() ms).
+  const retryAtRef = useRef(0);
   // The end-of-video completion is in flight (onEnded can fire twice).
   const finishingRef = useRef(false);
   const markStudied = useMarkStudied();
@@ -163,21 +167,35 @@ export function Lecture() {
   // keep only the last 15s beat, or nothing in the first 15 seconds.
   const finishedRef = useRef(false);
   finishedRef.current = !!finished;
+  // Coming back — online again, or the app in front again — reports where the
+  // video is at once: beats lost meanwhile left the server measuring from the
+  // last one it got, and the sooner it hears again, the less of the stretch
+  // in between is too long to count as watched.
+  const heartbeatRef = useRef<(seconds: number) => Promise<void>>(async () => undefined);
   useEffect(() => {
     const flush = () => {
       const at = lastTimeRef.current;
       if (finishedRef.current || at <= 0 || Math.floor(at) === Math.floor(lastBeatRef.current)) return;
       lastBeatRef.current = at;
-      saveOnExit(lectureId, at);
+      void savePosition(lectureId, at);
     };
-    const onHidden = () => {
+    const resume = () => {
+      const at = videoRef.current?.currentTime ?? lastTimeRef.current;
+      retryAtRef.current = 0;
+      if (finishedRef.current || at <= 0 || Math.floor(at) === Math.floor(lastBeatRef.current)) return;
+      void heartbeatRef.current(at);
+    };
+    const onVisibility = () => {
       if (document.visibilityState === "hidden") flush();
+      else resume();
     };
-    document.addEventListener("visibilitychange", onHidden);
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", flush);
+    window.addEventListener("online", resume);
     return () => {
-      document.removeEventListener("visibilitychange", onHidden);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", flush);
+      window.removeEventListener("online", resume);
       flush();
     };
   }, [lectureId]);
@@ -207,20 +225,24 @@ export function Lecture() {
 
   /** Report the position; quiet, since it runs in the background while watching. */
   async function heartbeat(seconds: number) {
+    const previous = lastBeatRef.current;
     lastBeatRef.current = seconds;
     // Tracked like the exit save: the pause that closing triggers sends the
     // last position here, and a quick reopen must wait for it.
-    saveOnExit(lectureId, seconds);
-    try {
-      await pendingSaves.get(lectureId);
+    if (await savePosition(lectureId, seconds)) {
       // The series page's started/done markers come from the progress just
       // written. (This screen's own ["lecture", id] is left alone: refetching
       // it would re-request the playback URL and reload the video mid-play.)
       void qc.invalidateQueries({ queryKey: QUERY_KEYS.series });
-    } catch {
-      // The next beat carries the position again.
+      return;
     }
+    // It did not get through, so the server still measures from the beat
+    // before: count the next one from there and try again shortly — with the
+    // position then (resending this one would only point it back here).
+    if (lastBeatRef.current === seconds) lastBeatRef.current = previous;
+    retryAtRef.current = Date.now() + HEARTBEAT_RETRY_MS;
   }
+  heartbeatRef.current = heartbeat;
 
   function onTime(v: HTMLVideoElement) {
     const now = v.currentTime;
@@ -233,7 +255,7 @@ export function Lecture() {
       // fires a time update per frame, and reporting each one flooded the API;
       // the drag's release (and any pause) reports the position instead.
       lastBeatRef.current = now;
-    } else if (now - lastBeatRef.current >= HEARTBEAT_SECONDS) {
+    } else if (now - lastBeatRef.current >= HEARTBEAT_SECONDS && Date.now() >= retryAtRef.current) {
       void heartbeat(now);
     }
     if (active || !q.data) return;
@@ -267,8 +289,17 @@ export function Lecture() {
       void qc.invalidateQueries({ queryKey: QUERY_KEYS.courses });
       void qc.invalidateQueries({ queryKey: QUERY_KEYS.series });
     } catch (e) {
-      // 409: skipped through rather than watched — nothing to celebrate.
+      // 409: skipped through rather than watched — nothing to celebrate. When
+      // part of it went unrecorded (the connection dropped, the app was in the
+      // background), say where, and put the scrubber there.
       if (!(e instanceof ApiError && e.status === 409)) toast.error(errorMessage(e));
+      else {
+        const from = e.details?.first_unwatched_second;
+        if (e.code === "lecture_not_watched" && typeof from === "number") {
+          seek(from);
+          toast.show(t("courses.notWatchedFrom", { time: mmss(from) }), "notice");
+        }
+      }
     } finally {
       finishingRef.current = false;
     }

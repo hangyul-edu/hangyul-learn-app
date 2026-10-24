@@ -1488,6 +1488,9 @@ export const ko = {
      *  is premium even on a free lecture — so it names the feature, not the lecture. */
     practicePremiumRequired: "추가 문제 연습은 프리미엄 전용 기능이에요\n프리미엄에서 강의별 문제를 더 풀어보세요 ✨",
     videoLoadError: "영상을 불러오지 못했어요.", // app-authored
+    /** A lecture played to its end with a stretch the server never heard
+     *  about (offline, in the background): where to watch from. */
+    notWatchedFrom: "{time}부터 시청 기록이 끊겼어요. 그 부분을 보면 완료돼요.", // app-authored
     /** COU-002 (2414:27684) — the lesson row's completion chip and CTA. */
     /** COU-004 (230:7011) — the video player's chrome. */
     excludeSpeaking: "말하기 제외", // 230:7048

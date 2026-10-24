@@ -381,7 +381,7 @@ export const learnApi = {
   // keepalive: the player's last save is sent as the tab closes or reloads,
   // and an ordinary fetch is cancelled with the page.
   progress: (lectureId: string, position_seconds: number) =>
-    http.post<{ position_seconds: number; max_watched_seconds: number; completed: boolean }>(
+    http.post<{ position_seconds: number; watched_seconds: number; completed: boolean }>(
       `/lectures/${lectureId}/progress`,
       { position_seconds },
       { keepalive: true },

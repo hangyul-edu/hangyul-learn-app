@@ -419,7 +419,9 @@ export interface CheckpointInteraction extends LectureCheckpoint {
 }
 export interface LectureDetail extends Lecture {
   checkpoints: LectureCheckpoint[];
-  my_playback: { last_position_seconds: number; max_watched_seconds: number; completed: boolean } | null;
+  /** `watched_seconds`: how much of the video the server counts as watched
+   *  (its watched segments' total) — completion needs the whole duration. */
+  my_playback: { last_position_seconds: number; watched_seconds: number; completed: boolean } | null;
 }
 export interface Course {
   course_id: string;

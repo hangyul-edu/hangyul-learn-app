@@ -11,7 +11,7 @@ it("sends a lecture position save as keepalive, so it outlives a closing tab", a
   const fetchMock = vi.fn(async () => ({
     status: 200,
     ok: true,
-    text: async () => JSON.stringify({ position_seconds: 40, max_watched_seconds: 40, completed: false }),
+    text: async () => JSON.stringify({ position_seconds: 40, watched_seconds: 40, completed: false }),
   }));
   vi.stubGlobal("fetch", fetchMock);
 

@@ -1471,6 +1471,7 @@ export const en: Catalog = {
     premiumRequired: "This lecture needs a Premium subscription\nGo Premium to watch every lecture ✨", // cp_G_03_toast 784:63104 style
     practicePremiumRequired: "Extra question practice is Premium only\nGo Premium for more practice ✨",
     videoLoadError: "Couldn't load the video.", // app-authored
+    notWatchedFrom: "Your viewing wasn't recorded from {time}. Watch from there to complete the lecture.", // app-authored
     /** COU-002 (EN 2397:26192) — the lesson row's completion chip and CTA. */
     /** COU-004 (EN 784:55155) — the video player's chrome. */
     excludeSpeaking: "Skip speaking", // EN 784:55155

@@ -1,11 +1,17 @@
 import { learnApi } from "../../api/endpoints";
 
 /**
- * Seconds of playback between progress heartbeats. The server only counts a
- * lecture as watched when its frontier advances in steps of at most 60s, so
- * completion depends on these arriving while the video plays.
+ * Seconds of playback between progress heartbeats. The server counts a
+ * stretch as watched only when the beats either side of it reached it at most
+ * 60s of video apart, so completion depends on these arriving while the video
+ * plays: a longer silence is a stretch left unwatched.
  */
 export const HEARTBEAT_SECONDS = 15;
+
+/** After a beat that did not reach the server, the next try waits this long
+ * (real time) — sooner than the next 15s beat, so a short outage costs no
+ * watched time, without a request on every frame while offline. */
+export const HEARTBEAT_RETRY_MS = 3000;
 
 /** Navigation state the course page reads to show COU-021's reward. */
 export type CourseRewardState = { rewardPoints?: number };
@@ -28,15 +34,20 @@ export function progressSavesSettled(): Promise<unknown> {
   return Promise.all([...pendingSaves.values()]);
 }
 
-/** Send a position save and track it; never rejects. */
-export function saveOnExit(lectureId: string, seconds: number) {
+/** Send a position save (a beat, a pause, an exit) and track it. Resolves
+ * whether the server got it; never rejects. */
+export function savePosition(lectureId: string, seconds: number): Promise<boolean> {
   const save = learnApi
     .progress(lectureId, Math.floor(seconds))
-    .catch(() => undefined)
+    .then(
+      () => true,
+      () => false,
+    )
     .finally(() => {
       if (pendingSaves.get(lectureId) === save) pendingSaves.delete(lectureId);
     });
   pendingSaves.set(lectureId, save);
+  return save;
 }
 
 /** Hand the just-earned points to the series page we are stepping back to

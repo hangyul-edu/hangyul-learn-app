@@ -10,7 +10,7 @@ import { resolveMessage } from "../../i18n/current";
 import { SaveBookmarkButton } from "../SaveBookmarkButton";
 import type { Sentence } from "../../lib/types";
 import { Button } from "../ui/kit";
-import { Spinner } from "../ui/Spinner";
+import { ThinkingDots } from "../ui/Spinner";
 import icSpeaker from "../../assets/brand/ic-speaker-pill.svg";
 import icAlert from "../../assets/brand/ic-24-alert.svg";
 import icRetry from "../../assets/brand/ic-24-retry.svg";
@@ -59,10 +59,11 @@ export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * the permission modal drawn beside COU-007 (1565:25050).
  *
  * Once a take stops — its listening window is up — the pill stops breathing
- * at once and holds a spinner until the verdict: the take's tail and
- * transcript (the speech session's `processing`), then its grading. It is
- * not tappable meanwhile, so the model audio cannot start the next take
- * under a grade still on its way.
+ * at once and holds three pulsing dots, and the title says the reading is
+ * being checked, until the verdict: the take's tail and transcript (the
+ * speech session's `processing`), then its grading. It is not tappable
+ * meanwhile, so the model audio cannot start the next take under a grade
+ * still on its way.
  *
  * Every take names this card's sentence as its subject, so the server grades
  * it only as that sentence. In the standalone practice the screen passes its
@@ -236,7 +237,9 @@ export function SpeakingCard({
         ? "courses.speakAgain"
         : outcome === "error"
           ? "courses.speakError"
-          : "courses.speakPrompt",
+          : grading
+            ? "courses.speakChecking"
+            : "courses.speakPrompt",
   );
 
   return (
@@ -263,7 +266,7 @@ export function SpeakingCard({
               aria-label={t("courses.listenA11y")}
             >
               {grading ? (
-                <Spinner size={20} />
+                <ThinkingDots className="lspk__dots" />
               ) : (
                 <img src={icSpeaker} alt="" aria-hidden="true" width={25} height={17.76} />
               )}

@@ -643,7 +643,11 @@ describe("SessionConversation — the stop tap", () => {
     const mic = screen.getByRole("button", { name: "따라 말하기" });
     expect(mic).toBeDisabled();
     expect(mic).toHaveAttribute("aria-busy", "true");
-    expect(mic.querySelector(".spinner")).not.toBeNull();
+    // The disc keeps its place and says what it is doing: dots inside, a
+    // status line under it, announced to screen readers.
+    expect(mic).toHaveClass("is-busy");
+    expect(mic.querySelector(".dots")).not.toBeNull();
+    expect(mic).toHaveAccessibleDescription("답변을 확인하고 있어요…");
     // A second tap lands on the busy mic: nothing new is recorded or sent.
     fireEvent.click(mic);
 

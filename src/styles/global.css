@@ -1244,6 +1244,12 @@ textarea.input {
 
 /* ============================ States: loading / empty / error ============================ */
 .spinner {
+  /* A <span>: left inline, its width and height do not apply, and in a
+     block-level parent (the session's mic disc was one) the ring collapsed
+     into a thin vertical sliver the height of the line. */
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -1298,6 +1304,46 @@ textarea.input {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+/* components/ui ThinkingDots — the ask-AI reply's beat (askai-dot) in brand
+   orange; the parent sets the size with --dot. */
+.dots {
+  --dot: 8px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--dot) * 0.75);
+}
+.dots__dot {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--brand-500);
+  animation: dots-beat 1.05s ease-in-out infinite;
+}
+.dots__dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots__dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dots-beat {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-25%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots__dot {
+    animation: none;
+    opacity: 0.6;
   }
 }
 .state {
@@ -5965,6 +6011,7 @@ textarea.input {
 /* Microphone */
 .sess__mic-wrap {
   /* Group 33277 — a 79px mic 25 below the card. */
+  position: relative;
   display: flex;
   justify-content: center;
   margin-top: 25px;
@@ -5990,6 +6037,11 @@ textarea.input {
   padding: 0;
   display: block;
   cursor: pointer;
+  /* Recording ↔ checking cross-fade the fill; the disc itself never moves. */
+  transition: background-color 0.2s ease;
+}
+.sess__mic:disabled {
+  cursor: default;
 }
 
 .sess__mic-ic {
@@ -6002,10 +6054,67 @@ textarea.input {
   height: 36px;
   pointer-events: none;
 }
+/* The glyph, the stop square and the dots are stacked in the disc and
+   cross-fade, so a state change never reflows the button. */
+.sess__mic-ic,
+.sess__mic-stop,
+.sess__mic-dots {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.sess__mic-stop,
+.sess__mic-dots {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.sess__mic-stop {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: #f24147;
+  transform: translate(-50%, -50%) scale(0.6);
+}
+.sess__mic-dots {
+  transform: translate(-50%, -50%);
+}
+.sess__mic:not(.is-busy) .dots__dot {
+  animation: none;
+}
 .sess__mic.is-rec {
   background: #ffe3e3;
-  color: #f24147;
-  font-size: 22px;
+}
+.sess__mic.is-rec .sess__mic-ic,
+.sess__mic.is-busy .sess__mic-ic {
+  opacity: 0;
+  transform: scale(0.8);
+}
+.sess__mic.is-rec .sess__mic-stop {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.sess__mic.is-busy .sess__mic-dots {
+  opacity: 1;
+}
+/* What the mic is doing, under it: laid over the space below, so the line
+   coming and going never moves the card or the disc. 8 + 20 stays within
+   .sess__inner's 28px bottom padding, so it adds no scroll either. */
+.sess__mic-status {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  text-align: center;
+  color: var(--ink-2);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .sess__submit,
@@ -18217,6 +18326,10 @@ input[type="tel"] {
   border-radius: 48px;
   background: rgba(94, 206, 206, 0.2);
   cursor: pointer;
+}
+/* Checking a take: the pill holds the dots, sized to its 48px circle. */
+.lspk__dots {
+  --dot: 6px;
 }
 /* Listening: the pill breathes so the learner knows the card is hearing them. */
 .lspk__speaker.is-listening {

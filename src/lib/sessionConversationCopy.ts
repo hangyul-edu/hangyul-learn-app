@@ -26,6 +26,9 @@ export function useSessionConversationCopy() {
     recordA11y: t("sessionConversation.recordA11y"),
     stopRecordA11y: t("sessionConversation.stopRecordA11y"),
     micRetryA11y: t("sessionConversation.micRetryA11y"),
+    micConnecting: t("sessionConversation.micConnecting"),
+    micListening: t("sessionConversation.micListening"),
+    micChecking: t("sessionConversation.micChecking"),
   };
 }
 

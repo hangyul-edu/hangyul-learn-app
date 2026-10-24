@@ -7,7 +7,8 @@ import icQuestion from "../../assets/brand/ic-question.svg";
 import icAlert from "../../assets/brand/ic-24-alert.svg";
 import type { SessionConversationCopy } from "../../lib/sessionConversationCopy";
 import type { Sentence } from "../../lib/types";
-import { Spinner } from "../ui/Spinner";
+import { ThinkingDots } from "../ui/Spinner";
+import type { VoiceStatus } from "../../hooks/useSpeechInput";
 
 /** Whether the current item is bookmarked, and how to flip it. */
 export type Bookmark = { saved: boolean; onToggle: () => void };
@@ -33,13 +34,12 @@ export type AnswerInput = {
 };
 
 /**
- * Speaking the answer. `recording` turns false on the stop tap itself, and
- * `scoring` covers everything after it — the take finishing, then its
+ * Speaking the answer. `status` leaves `recording` on the stop tap itself,
+ * and `checking` covers everything after it — the take finishing, then its
  * grading — so the stop button becomes the busy, disabled mic at once.
  */
 export type VoiceControl = {
-  recording: boolean;
-  scoring: boolean;
+  status: VoiceStatus;
   onStart: () => void;
   onStop: () => void;
 };
@@ -233,31 +233,57 @@ export function AnswerSentenceCard({
       {/* Keyboard mode has no separate confirm button: the answer is submitted
           by the keyboard's action key (Enter on a physical keyboard, Go/이동 on
           a mobile keyboard) — see FillSentence's onKeyDown + enterKeyHint. */}
-      {!typingIntoBlank && (
-        <div className="sess__mic-wrap">
-          {voice.recording ? (
-            <button className="sess__mic is-rec" onClick={voice.onStop} aria-label={copy.stopRecordA11y}>
-              ■
-            </button>
-          ) : (
-            <button
-              className="sess__mic"
-              onClick={voice.onStart}
-              disabled={voice.scoring}
-              aria-busy={voice.scoring || undefined}
-              aria-label={incorrect ? copy.micRetryA11y : copy.recordA11y}
-            >
-              {voice.scoring ? (
-                <Spinner size={26} />
-              ) : (
-                /* Group 33277 (673:10472) — disc, glyph and both shadows are
-                   all inside this one export; nothing is redrawn here. */
-                <img className="sess__mic-ic" src={icMic} alt="" aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
-      )}
+      {!typingIntoBlank && <VoiceMic voice={voice} copy={copy} incorrect={incorrect} />}
     </>
+  );
+}
+
+/**
+ * The mic under the card, through one take: the mic glyph, the stop square
+ * while recording, and three pulsing dots while the microphone gets ready and
+ * while the take is checked. One button throughout — the disc never moves or
+ * resizes, its fill and contents cross-fade — and a status line under it says
+ * what is happening, announced politely to screen readers. Busy, it is
+ * disabled: a second tap starts nothing.
+ */
+function VoiceMic({
+  voice,
+  copy,
+  incorrect,
+}: {
+  voice: VoiceControl;
+  copy: SessionConversationCopy;
+  incorrect: boolean;
+}) {
+  const recording = voice.status === "recording";
+  const busy = voice.status === "connecting" || voice.status === "checking";
+  const status =
+    voice.status === "connecting"
+      ? copy.micConnecting
+      : recording
+        ? copy.micListening
+        : voice.status === "checking"
+          ? copy.micChecking
+          : "";
+  return (
+    <div className="sess__mic-wrap">
+      <button
+        className={"sess__mic" + (recording ? " is-rec" : busy ? " is-busy" : "")}
+        onClick={recording ? voice.onStop : voice.onStart}
+        disabled={busy}
+        aria-busy={busy || undefined}
+        aria-label={recording ? copy.stopRecordA11y : incorrect ? copy.micRetryA11y : copy.recordA11y}
+        aria-describedby="sess-mic-status"
+      >
+        {/* Group 33276 (673:10472) — only the glyph is an asset; the disc and
+            its shadows are CSS (see .sess__mic). */}
+        <img className="sess__mic-ic" src={icMic} alt="" aria-hidden="true" />
+        <span className="sess__mic-stop" aria-hidden="true" />
+        <ThinkingDots className="sess__mic-dots" />
+      </button>
+      <p className="sess__mic-status" id="sess-mic-status" aria-live="polite">
+        {status}
+      </p>
+    </div>
   );
 }

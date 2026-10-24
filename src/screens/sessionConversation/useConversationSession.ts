@@ -15,7 +15,7 @@ import {
   useTrackGoal,
   type StudyRef,
 } from "../../hooks/studySessionFlow";
-import { useSpeechInput } from "../../hooks/useSpeechInput";
+import { useSpeechInput, voiceStatus } from "../../hooks/useSpeechInput";
 import type { SpokenTake } from "../../lib/speech";
 import {
   clearConversationSession,
@@ -751,14 +751,13 @@ export function useConversationSession() {
     keyboard,
     typed,
     submitting,
-    // Busy while a take connects (the stop button shows only once the
-    // microphone is live), and from the stop tap on: the take's tail and
-    // transcript (the recorder's processing), then its grading — one
-    // spinner, and no second take or submission, until the verdict or the
-    // retry message is in.
-    scoring: scoring || recorder.processing || recorder.phase === "connecting",
+    // Where the spoken answer is, for the mic: getting the microphone live
+    // (the stop button shows only once it is), recording, then — from the
+    // stop tap on — checked: the take's tail and transcript (the recorder's
+    // processing), then its grading, as one state, with no second take or
+    // submission until the verdict or the retry message is in.
+    voiceStatus: voiceStatus(recorder, scoring),
     composingRef,
-    recording: recorder.recording,
     stopVoice: recorder.stop,
     prompt,
     setPrompt,

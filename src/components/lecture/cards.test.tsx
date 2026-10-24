@@ -211,7 +211,9 @@ describe("SpeakingCard", () => {
       expect(pill()).not.toHaveClass("is-listening");
       expect(pill()).toBeDisabled();
       expect(pill()).toHaveAttribute("aria-busy", "true");
-      expect(pill().querySelector(".spinner")).not.toBeNull();
+      expect(pill().querySelector(".dots")).not.toBeNull();
+      // Said in the card's title, not only to screen readers.
+      expect(screen.getByRole("heading", { name: "발음을 확인하고 있어요…" })).toBeInTheDocument();
       expect(screen.getByText("발음을 확인하고 있어요.")).toBeInTheDocument();
     } finally {
       recorder.processing = false;
@@ -219,6 +221,7 @@ describe("SpeakingCard", () => {
     // Handed over: grading keeps the same busy pill until the verdict.
     act(() => void recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE }));
     expect(pill()).toBeDisabled();
+    expect(screen.getByRole("heading", { name: "발음을 확인하고 있어요…" })).toBeInTheDocument();
     expect(speechAttempt).toHaveBeenCalledTimes(1);
     await act(async () => verdict({ correct: true }));
     expect(screen.getByText("완벽해요!")).toBeInTheDocument();

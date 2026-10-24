@@ -29,3 +29,18 @@ export function Spinner({
     .join(" ");
   return <span className={cls} aria-label={label} />;
 }
+
+/**
+ * Three dots that pulse in turn: "working on it", calmer than a ring for a
+ * wait the learner caused (a take being checked). The ask-AI reply uses the
+ * same beat. Decorative — the caller names the wait in words.
+ */
+export function ThinkingDots({ className }: { className?: string }) {
+  return (
+    <span className={"dots" + (className ? ` ${className}` : "")} aria-hidden="true">
+      <span className="dots__dot" />
+      <span className="dots__dot" />
+      <span className="dots__dot" />
+    </span>
+  );
+}

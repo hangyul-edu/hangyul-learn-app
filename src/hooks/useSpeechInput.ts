@@ -123,6 +123,25 @@ export type SpeechInput = {
   cancel: () => void;
 };
 
+/**
+ * What a speaking screen shows for its microphone, from one take's life:
+ * `connecting` until the microphone is live (nothing said yet is lost),
+ * `recording`, then `checking` from the stop tap until the verdict — the
+ * take's tail and transcript (`processing`), then the screen's own grading
+ * (`grading`) — as one state, so the mic does not flicker between the two.
+ */
+export type VoiceStatus = "idle" | "connecting" | "recording" | "checking";
+
+export function voiceStatus(
+  input: Pick<SpeechInput, "recording" | "processing" | "phase">,
+  grading: boolean,
+): VoiceStatus {
+  if (input.recording) return "recording";
+  if (grading || input.processing) return "checking";
+  if (input.phase === "connecting") return "connecting";
+  return "idle";
+}
+
 export type SpeechInputOptions = Partial<SpeechTakeHandlers> & {
   /** What the learner speaks for — recorded with the session, informational. */
   purpose: "sentence" | "blank" | "study_session" | "conversation";

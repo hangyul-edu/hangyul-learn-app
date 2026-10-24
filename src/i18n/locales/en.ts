@@ -860,6 +860,10 @@ export const en: Catalog = {
     recordA11y: "Speak the sentence",
     stopRecordA11y: "Stop recording",
     micRetryA11y: "Record again",
+    // The status line under the mic, through one take.
+    micConnecting: "Getting the mic ready…",
+    micListening: "Listening… tap to finish",
+    micChecking: "Checking your answer…",
     levelTitle: "Conversation Lv.{level}",
   },
 
@@ -1481,6 +1485,8 @@ export const en: Catalog = {
     askBubble: "Ask me anything!",
     speakPrompt: "Repeat after me!", // EN 784:50115
     speakPerfect: "Perfect!", // EN 784:50165
+    // The title while a take is being graded (not drawn in Figma).
+    speakChecking: "Checking your reading…",
     speakAgain: "Try again!", // EN 784:50221
     speakRetry: "Retry",
     speakError: "We couldn't score that. Please try again.",

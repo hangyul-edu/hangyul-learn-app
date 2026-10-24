@@ -118,8 +118,7 @@ export function SessionConversation() {
               composingRef: s.composingRef,
             }}
             voice={{
-              recording: s.recording,
-              scoring: s.scoring,
+              status: s.voiceStatus,
               onStart: () => s.startVoice(cur),
               onStop: s.stopVoice,
             }}

@@ -887,6 +887,10 @@ export const ko = {
     recordA11y: "따라 말하기",
     stopRecordA11y: "녹음 멈추기",
     micRetryA11y: "다시 녹음하기",
+    // The status line under the mic, through one take.
+    micConnecting: "마이크를 준비하고 있어요…",
+    micListening: "듣고 있어요 · 다 말했으면 탭하세요",
+    micChecking: "답변을 확인하고 있어요…",
     levelTitle: "회화 Lv.{level}",
   },
 
@@ -1501,6 +1505,8 @@ export const ko = {
     /** COU-006/007/008 (1:2570, 1:2620, 1:2676) — the in-lecture speaking card. */
     speakPrompt: "따라해보세요!",
     speakPerfect: "완벽해요!",
+    // The title while a take is being graded (not drawn in Figma).
+    speakChecking: "발음을 확인하고 있어요…",
     speakAgain: "다시 한 번 말해보세요!",
     speakRetry: "다시하기",
     speakError: "채점하지 못했어요. 다시 시도해 주세요.", // app-authored

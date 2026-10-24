@@ -13,7 +13,9 @@ const {
   recordActivity,
   summary,
   series,
+  speechAvailability,
 } = vi.hoisted(() => ({
+  speechAvailability: vi.fn(),
   series: vi.fn(),
   lecture: vi.fn(),
   lecturePlay: vi.fn(),
@@ -39,10 +41,12 @@ vi.mock("../api/endpoints", () => ({
   aiApi: {},
   quizApi: { attempt: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
   sentenceApi: { speechAttempt: vi.fn(), audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
+  // The live path is off: readying a speech session stops at the lookup.
+  speechApi: { availability: speechAvailability, openSession: vi.fn(), endSession: vi.fn() },
 }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
-import { Lecture, peekSeriesReward } from "./Lecture";
+import { Lecture, SPEAKING_WARM_AHEAD_SECONDS, peekSeriesReward } from "./Lecture";
 import { ApiError } from "../lib/http";
 import { SeriesPage } from "./Courses";
 import { I18nProvider } from "../i18n";
@@ -137,6 +141,7 @@ beforeEach(() => {
     points_earned: 100,
   });
   recordActivity.mockResolvedValue({});
+  speechAvailability.mockResolvedValue({ realtime_available: false, livekit_configured: false, agent_online: false });
   summary.mockResolvedValue({ tracks: [{ track_id: "track_conversation", goal: { achieved: false } }] });
 });
 
@@ -297,6 +302,36 @@ describe("Lecture player", () => {
     expect(video.currentTime).toBe(10);
     expect(video.play).toHaveBeenCalled();
     expect(checkpointInteraction).not.toHaveBeenCalled();
+  });
+
+  it("gets the speech session ready shortly before a speaking checkpoint, not from the start", async () => {
+    lecture.mockResolvedValue(
+      detail(null, { checkpoints: [{ checkpoint_id: "cp1", interaction_type: "speaking_exercise", at_second: 100 }] }),
+    );
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    playTo(video, 10);
+    playTo(video, 100 - SPEAKING_WARM_AHEAD_SECONDS - 1);
+    expect(speechAvailability).not.toHaveBeenCalled();
+    playTo(video, 100 - SPEAKING_WARM_AHEAD_SECONDS + 1);
+    // Ready before the card opens — and without asking for the microphone.
+    await waitFor(() => expect(speechAvailability).toHaveBeenCalledTimes(1));
+    expect(checkpointInteraction).not.toHaveBeenCalled();
+  });
+
+  it("readies no speech session for speaking checkpoints 말하기 제외 skips", async () => {
+    lecture.mockResolvedValue(
+      detail(null, { checkpoints: [{ checkpoint_id: "cp1", interaction_type: "speaking_exercise", at_second: 20 }] }),
+    );
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    fireEvent.click(screen.getByRole("checkbox", { name: /말하기 제외/ }));
+    playTo(video, 15);
+    playTo(video, 19);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(speechAvailability).not.toHaveBeenCalled();
   });
 
   it("skips speaking checkpoints when 말하기 제외 is on", async () => {

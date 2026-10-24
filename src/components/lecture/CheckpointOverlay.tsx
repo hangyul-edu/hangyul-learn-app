@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { learnApi } from "../../api/endpoints";
 import type { LectureCheckpoint } from "../../lib/types";
+import type { SpeechInput } from "../../hooks/useSpeechInput";
 import { QuestionCard } from "./QuestionCard";
 import { SpeakingCard } from "./SpeakingCard";
 
@@ -20,10 +21,13 @@ const PASS_HOLD_MS = 1200;
 export function CheckpointOverlay({
   lectureId,
   checkpoint,
+  speech,
   onClose,
 }: {
   lectureId: string;
   checkpoint: LectureCheckpoint;
+  /** The lecture's speech session, shared by its speaking cards (made ready before they open). */
+  speech?: SpeechInput;
   onClose: () => void;
 }) {
   const closeRef = useRef(onClose);
@@ -68,6 +72,7 @@ export function CheckpointOverlay({
       ) : data.sentence ? (
         <SpeakingCard
           sentence={data.sentence}
+          speech={speech}
           onMicDeclined={onClose}
           onOutcome={(outcome) => {
             if (holdRef.current) clearTimeout(holdRef.current);

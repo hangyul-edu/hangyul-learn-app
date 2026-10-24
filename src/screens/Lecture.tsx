@@ -13,6 +13,7 @@ import { learnApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { useMarkStudied } from "../hooks/learningActivity";
 import { useAutoHideControls } from "../hooks/useAutoHideControls";
+import { useSpeechInput } from "../hooks/useSpeechInput";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
 import { ApiError, errorMessage } from "../lib/http";
 import { checkpointAtResume, dueCheckpoint, isExcluded } from "../lib/lectureCheckpoints";
@@ -39,6 +40,9 @@ const SPEEDS = [1, 1.25, 1.5, 2] as const;
 /** A saved position this close to the end means the video was watched to the
  * end (finishing saves the full length): the next visit starts over. */
 const RESTART_NEAR_END_SECONDS = 3;
+
+/** A speaking checkpoint this close ahead gets the speech session ready. */
+export const SPEAKING_WARM_AHEAD_SECONDS = 15;
 
 export {
   HEARTBEAT_SECONDS,
@@ -137,6 +141,23 @@ export function Lecture() {
     [q.data],
   );
   const topik = q.data?.track_id === "track_topik";
+
+  // The lecture's speaking cards share one speech session, made ready shortly
+  // before the next one is due: its card then listens at once instead of
+  // first opening a room and waiting for the agent to join (about a second).
+  const nextSpeaking = checkpoints.find(
+    (c) =>
+      c.interaction_type === "speaking_exercise" &&
+      c.at_second >= pos &&
+      !isExcluded(c.interaction_type, q.data?.track_id ?? "", exclude),
+  );
+  const speech = useSpeechInput({
+    purpose: "sentence",
+    context: { lecture_id: lectureId, source: "lecture" },
+    warm:
+      active?.interaction_type === "speaking_exercise" ||
+      (!!nextSpeaking && nextSpeaking.at_second - pos <= SPEAKING_WARM_AHEAD_SECONDS),
+  });
 
   useEffect(() => {
     if (q.data) setPos(q.data.my_playback?.last_position_seconds ?? 0);
@@ -511,7 +532,9 @@ export function Lecture() {
         )}
       </div>
 
-      {active && <CheckpointOverlay lectureId={lectureId} checkpoint={active} onClose={closeCheckpoint} />}
+      {active && (
+        <CheckpointOverlay lectureId={lectureId} checkpoint={active} speech={speech} onClose={closeCheckpoint} />
+      )}
 
       <ChatbotBottomSheet
         open={askOpen}

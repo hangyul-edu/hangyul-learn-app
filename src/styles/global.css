@@ -8762,9 +8762,11 @@ input[type="tel"] {
   max-width: var(--app-max);
   /* TAL-008 (572:19278) — 182 tall from y=586, r16 top corners. The 29 of
      padding puts the tiles at y=615, and 42 + the home indicator closes it.
-     TAL-042's sheet (572:9786) fills at 80% white, not opaque, so the warm
-     ground tints it the way the frame shows. */
-  background: rgba(255, 255, 255, 0.8);
+     Opaque, though TAL-042's sheet (572:9786) fills at 80% white: the frame
+     only ever has the warm ground behind it, but in the app the question card
+     and its text slide under the sheet and read through an 80% fill, tangled
+     with the tiles. The scrim, not the sheet, is what lets the item show. */
+  background: var(--surface);
   border-radius: 16px 16px 0 0;
   box-shadow: 0 4px 73.6px rgba(77, 35, 57, 0.25);
   padding: 29px 0 calc(42px + var(--safe-bottom));
@@ -18415,8 +18417,9 @@ input[type="tel"] {
 .spk-page__card .lspk {
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.08);
 }
-/* COU-016 / COU-019's bottom bar: 182 tall, white@80%, top r16, two
-   131x111 r16 tiles 10 apart. */
+/* COU-016 / COU-019's bottom bar: 182 tall, top r16, two 131x111 r16 tiles
+   10 apart. The frames fill it at white@80%; it is opaque here for the same
+   reason as `.casheet` — the sentence or question card scrolls under it. */
 .spk-page__bar {
   position: sticky;
   bottom: 0;
@@ -18426,7 +18429,7 @@ input[type="tel"] {
   margin: 12px -20px 0;
   padding: 30px 20px calc(41px + var(--safe-bottom, 0px));
   border-radius: 16px 16px 0 0;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--surface);
   box-shadow: 0 4px 73.6px rgba(77, 35, 57, 0.25);
 }
 .spk-page__tile {

@@ -1,23 +1,37 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+type Handlers = {
+  onSpoken: (spoken: {
+    audio?: Blob;
+    take?: { filename: string; durationMs: number };
+    transcript?: {
+      takeId: string;
+      transcriptIds: string[];
+      text: string;
+      status: string;
+      latencyMs: number;
+      provider: string;
+    };
+  }) => Promise<void> | void;
+  onNothingHeard?: () => void;
+  onUnavailable: () => void;
+};
+
 const { attempt, speechAttempt, recorder } = vi.hoisted(() => ({
   attempt: vi.fn(),
   speechAttempt: vi.fn(),
   recorder: {
-    start: vi.fn(() => Promise.resolve()),
+    start: vi.fn((_take?: { subject?: string; handlers?: Handlers }) => Promise.resolve()),
     stop: vi.fn(),
+    cancel: vi.fn(),
     recording: false,
-    phase: "idle",
-    mode: "upload",
-    options: null as null | {
-      onSpoken: (spoken: {
-        audio?: Blob;
-        take?: { filename: string; durationMs: number };
-        transcript?: { transcriptIds: string[]; text: string; status: string; latencyMs: number; provider: string };
-      }) => Promise<void> | void;
-      onNothingHeard?: () => void;
-      onUnavailable: () => void;
+    phase: "idle" as const,
+    mode: "upload" as const,
+    /** The handlers of the take started last. */
+    take(): Handlers {
+      const calls = recorder.start.mock.calls;
+      return calls[calls.length - 1][0]!.handlers!;
     },
   },
 }));
@@ -27,10 +41,7 @@ vi.mock("../../api/endpoints", () => ({
 }));
 vi.mock("../../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
 vi.mock("../../hooks/useSpeechInput", () => ({
-  useSpeechInput: (options: typeof recorder.options) => {
-    recorder.options = options;
-    return recorder;
-  },
+  useSpeechInput: () => recorder,
 }));
 
 import { sentenceApi } from "../../api/endpoints";
@@ -64,7 +75,6 @@ const ko = (ui: React.ReactNode) => render(<I18nProvider language="ko">{ui}</I18
 
 beforeEach(() => {
   vi.clearAllMocks();
-  recorder.options = null;
 });
 
 describe("QuestionCard", () => {
@@ -124,7 +134,7 @@ describe("SpeakingCard", () => {
     expect(screen.getByText("따라해보세요!")).toBeInTheDocument();
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
-      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
     });
 
     expect(speechAttempt).toHaveBeenCalledWith("s1", expect.any(Blob), TAKE, "lecture");
@@ -138,6 +148,7 @@ describe("SpeakingCard", () => {
     ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     const transcript = {
+      takeId: "take_1",
       transcriptIds: ["trn_1"],
       text: "감사합니다",
       status: "ok",
@@ -145,7 +156,7 @@ describe("SpeakingCard", () => {
       provider: "whisper_local",
     };
     await act(async () => {
-      await recorder.options!.onSpoken({ transcript });
+      await recorder.take().onSpoken({ transcript });
     });
 
     expect(speechAttempt).toHaveBeenCalledWith("s1", transcript, undefined, "lecture");
@@ -160,7 +171,7 @@ describe("SpeakingCard", () => {
     ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
-      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
     });
 
     expect(onOutcome).toHaveBeenLastCalledWith("error");
@@ -171,9 +182,9 @@ describe("SpeakingCard", () => {
   });
 
   it("still grades the next take after the speaker cut a live take that heard nothing", async () => {
-    // Regression: a live take stopped by the speaker ends as "nothing heard",
-    // not through onSpoken, so the discard flag stayed armed and swallowed the
-    // learner's next real reading.
+    // Regression (LLRN-1): the speaker used to stop the take and arm a
+    // discard flag that a take ending as "nothing heard" never cleared, so it
+    // swallowed the learner's next real reading. It now cancels the take.
     vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn/s1.mp3" } as never);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     speechAttempt.mockResolvedValue({ correct: true });
@@ -183,13 +194,13 @@ describe("SpeakingCard", () => {
     recorder.recording = true;
     try {
       fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
-      expect(recorder.stop).toHaveBeenCalled();
+      expect(recorder.cancel).toHaveBeenCalled();
+      expect(recorder.stop).not.toHaveBeenCalled();
     } finally {
       recorder.recording = false;
     }
-    act(() => recorder.options!.onNothingHeard!());
     await act(async () => {
-      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
     });
 
     expect(speechAttempt).toHaveBeenCalledTimes(1);
@@ -217,7 +228,7 @@ describe("SpeakingCard", () => {
     ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
-      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
     });
 
     expect(onOutcome).not.toHaveBeenCalledWith("wrong");
@@ -228,7 +239,7 @@ describe("SpeakingCard", () => {
     const onMicDeclined = vi.fn();
     ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={onMicDeclined} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
-    act(() => recorder.options!.onUnavailable());
+    act(() => recorder.take().onUnavailable());
 
     expect(screen.getByText("마이크 접근을 허용해주세요")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "닫기" }));
@@ -240,11 +251,26 @@ describe("SpeakingCard", () => {
     ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
     await act(async () => {
-      await recorder.options!.onSpoken({ audio: new Blob(["x"]), take: TAKE });
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
     });
     expect(screen.getByText("다시 한 번 말해보세요!")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /다시하기/ }));
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+  });
+
+  it("names its sentence as the take's subject and drops the take when it goes away", async () => {
+    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
+    expect(recorder.start.mock.calls[0][0]).toMatchObject({ subject: "s1" });
+    view.unmount();
+    expect(recorder.cancel).toHaveBeenCalled();
+  });
+
+  it("runs its takes on the session it is given", async () => {
+    const shared = { ...recorder, start: vi.fn(() => Promise.resolve()), cancel: vi.fn() };
+    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} speech={shared} />);
+    await waitFor(() => expect(shared.start).toHaveBeenCalledTimes(1));
+    expect(recorder.start).not.toHaveBeenCalled();
   });
 
   it("listens long enough for the sentence, within bounds", () => {

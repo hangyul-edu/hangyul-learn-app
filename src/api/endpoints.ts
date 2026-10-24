@@ -3,7 +3,7 @@ import { API_BASE_URL } from "../lib/config";
 import { randomUuid } from "../lib/uuid";
 import { activeLanguage } from "../lib/language";
 import { recordingFilename, type RecordingInfo } from "../lib/recording";
-import { isTranscript, type SpokenTranscript } from "../lib/speech";
+import { isTranscript, SPEECH_PROTOCOL, type SpokenTranscript } from "../lib/speech";
 import type {
   PracticeTranscription,
   SpeechAvailability,
@@ -209,14 +209,17 @@ export const dashboardApi = {
 };
 
 /* ------------------------------ Speech ------------------------------ */
-/** The live microphone path: a LiveKit room per session, transcripts by the STT agent. */
+/**
+ * The live microphone path: a LiveKit room per session (one per practice
+ * flow), a take per recording, transcripts by the STT agent.
+ */
 export const speechApi = {
   availability: () => http.get<SpeechAvailability>("/speech/availability"),
   openSession: (body: {
     purpose: "sentence" | "blank" | "study_session" | "conversation";
     context?: Record<string, unknown>;
     language?: string;
-  }) => http.post<SpeechSessionOpened>("/speech/sessions", body),
+  }) => http.post<SpeechSessionOpened>("/speech/sessions", { ...body, protocol: SPEECH_PROTOCOL }),
   endSession: (sessionId: string) => http.post<void>(`/speech/sessions/${sessionId}/end`),
   // Transcribe-only, for practice re-answers checked on the device; never a graded answer.
   transcribe: (audio: Blob, take?: RecordingInfo) => {
@@ -231,10 +234,15 @@ export const speechApi = {
     ),
 };
 
-/** The one way a take goes into a form: the recording to transcribe, or the live transcript's id. */
+/**
+ * The one way a take goes into a form: the recording to transcribe, or the
+ * live transcripts' ids with the take they were heard in (the server grades
+ * them only for that take and the sentence it was started for).
+ */
 function appendSpoken(fd: FormData, spoken: Blob | SpokenTranscript, take: RecordingInfo | undefined): void {
   if (isTranscript(spoken)) {
     for (const id of spoken.transcriptIds) fd.append("transcript_ids", id);
+    fd.append("take_id", spoken.takeId);
     return;
   }
   fd.append("audio", spoken, take?.filename ?? recordingFilename(spoken.type));

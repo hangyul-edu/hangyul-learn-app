@@ -17,13 +17,20 @@ const api = vi.hoisted(() => ({
   speechAttempt: vi.fn(),
   start: vi.fn(),
   attempt: vi.fn(),
-  recorder: {
-    options: null as null | {
-      onSpoken: (spoken: { audio: Blob; take: { filename: string; durationMs: number } }) => Promise<void> | void;
-    },
+  // Each time a card starts listening: its take's subject and handlers.
+  listen: vi.fn(
+    (_take?: {
+      subject?: string;
+      handlers?: {
+        onSpoken: (spoken: { audio: Blob; take: { filename: string; durationMs: number } }) => Promise<void> | void;
+      };
+    }) => Promise.resolve(),
+  ),
+  /** The handlers of the take started last. */
+  take() {
+    const calls = api.listen.mock.calls;
+    return calls.length ? calls[calls.length - 1][0]?.handlers : undefined;
   },
-  // Each time a card starts listening.
-  listen: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../api/endpoints", () => ({
   learnApi: {
@@ -47,10 +54,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 vi.mock("../hooks/useSpeechInput", () => ({
-  useSpeechInput: (options: typeof api.recorder.options) => {
-    api.recorder.options = options;
-    return { recording: false, start: api.listen, stop: vi.fn() };
-  },
+  useSpeechInput: () => ({ recording: false, start: api.listen, stop: vi.fn(), cancel: vi.fn() }),
 }));
 
 import { I18nProvider } from "../i18n";
@@ -245,9 +249,9 @@ describe("SpeakPractice", () => {
     expect(screen.getByText("연습 문장 2/2")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "완료" })).toBeNull();
 
-    await waitFor(() => expect(api.recorder.options).not.toBeNull());
+    await waitFor(() => expect(api.take()).toBeDefined());
     await act(async () => {
-      await api.recorder.options!.onSpoken({
+      await api.take()!.onSpoken({
         audio: new Blob(["x"]),
         take: { filename: "attempt.webm", durationMs: 1500 },
       });
@@ -268,10 +272,10 @@ describe("SpeakPractice", () => {
     api.speechAttempt.mockResolvedValue({ correct: false });
     renderAt("/lectures/L1/speak");
     expect(await screen.findByText("연습 문장 1/1")).toBeInTheDocument();
-    await waitFor(() => expect(api.recorder.options).not.toBeNull());
+    await waitFor(() => expect(api.take()).toBeDefined());
     await waitFor(() => expect(api.listen).toHaveBeenCalledTimes(1));
     await act(async () => {
-      await api.recorder.options!.onSpoken({
+      await api.take()!.onSpoken({
         audio: new Blob(["x"]),
         take: { filename: "attempt.webm", durationMs: 1500 },
       });
@@ -286,7 +290,7 @@ describe("SpeakPractice", () => {
     await waitFor(() => expect(api.listen).toHaveBeenCalledTimes(2));
     // …and the new take is graded like the first.
     await act(async () => {
-      await api.recorder.options!.onSpoken({
+      await api.take()!.onSpoken({
         audio: new Blob(["y"]),
         take: { filename: "attempt.webm", durationMs: 1500 },
       });
@@ -301,9 +305,9 @@ describe("SpeakPractice", () => {
     await screen.findByText("반갑습니다");
     fireEvent.click(screen.getByRole("button", { name: "다음 문장" }));
     expect(await screen.findByText("감사합니다")).toBeInTheDocument();
-    await waitFor(() => expect(api.recorder.options).not.toBeNull());
+    await waitFor(() => expect(api.take()).toBeDefined());
     await act(async () => {
-      await api.recorder.options!.onSpoken({
+      await api.take()!.onSpoken({
         audio: new Blob(["x"]),
         take: { filename: "attempt.webm", durationMs: 1500 },
       });

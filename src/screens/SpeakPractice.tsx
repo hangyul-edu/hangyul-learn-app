@@ -12,6 +12,7 @@ import { SpeakingCard } from "../components/lecture/SpeakingCard";
 import type { SpeakingOutcome } from "../components/lecture/SpeakingCard";
 import { learnApi, sentenceApi } from "../api/endpoints";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
+import { useSpeechInput } from "../hooks/useSpeechInput";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
 import { errorMessage } from "../lib/http";
 import { QUERY_KEYS } from "../api/queries";
@@ -25,6 +26,11 @@ import { QUERY_KEYS } from "../api/queries";
  * ‹ › move between sentences; on the last one, once it has been tried, the
  * bottom bar offers 다시 시작 (back to the first) and 완료. Leaving early asks
  * first (511:9565).
+ *
+ * The whole practice is one speech session: the screen owns the microphone
+ * input and every sentence's card runs its takes on it, so moving between
+ * sentences re-uses the LiveKit room (and a live path that failed stays off)
+ * instead of connecting again per sentence.
  */
 export function SpeakPractice() {
   const { t, language } = useTranslation();
@@ -39,6 +45,7 @@ export function SpeakPractice() {
   const [outcome, setOutcome] = useState<SpeakingOutcome>("prompt");
   const [quitOpen, setQuitOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const speech = useSpeechInput({ purpose: "sentence", context: { lecture_id: lectureId, source: "lecture" } });
 
   // A refusal (402: a premium lecture without premium access) is final.
   const retry = (n: number, e: unknown) => !isSubscriptionRequired(e) && n < 2;
@@ -102,6 +109,7 @@ export function SpeakPractice() {
               sentence={sentence.data}
               onOutcome={setOutcome}
               onMicDeclined={() => nav(-1)}
+              speech={speech}
               prev={idx > 0 ? () => go(idx - 1) : undefined}
               next={idx < total - 1 ? () => go(idx + 1) : undefined}
             />

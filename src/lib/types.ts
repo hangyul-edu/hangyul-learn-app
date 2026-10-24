@@ -203,6 +203,8 @@ export interface SpeechAvailability {
   agent_online: boolean;
   provider: SpeechProviderInfo;
   data_topic: string;
+  /** The app ↔ agent message protocol a session needs (takes: 2). */
+  protocol: number;
 }
 export interface SpeechProviderInfo {
   provider: string;
@@ -222,6 +224,7 @@ export interface SpeechSessionOpened {
   expires_at: string;
   provider: SpeechProviderInfo;
   agent_online: boolean;
+  protocol: number;
 }
 export interface PracticeTranscription {
   text: string;
@@ -235,6 +238,10 @@ export interface SpeechTranscriptView {
   transcript_id: string;
   session_id: string;
   seq: number;
+  utterance_id: string;
+  /** The take (one recording) it was heard in, and what that take answers. */
+  take_id: string | null;
+  take_subject: string | null;
   text: string;
   status: "ok" | "no_speech" | "failed";
   error: string | null;

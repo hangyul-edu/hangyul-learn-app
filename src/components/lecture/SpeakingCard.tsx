@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { sentenceApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
-import { useSpeechInput } from "../../hooks/useSpeechInput";
+import { useSpeechInput, type SpeechInput, type SpeechTakeHandlers } from "../../hooks/useSpeechInput";
 import { errorMessage } from "../../lib/http";
 import { needsRetake, speechErrorMessage } from "../../lib/recording";
 import { isUnrelatedSpeech } from "../../lib/speech";
@@ -53,9 +53,14 @@ export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * The design draws no mic button: the card listens on its own as soon as it
  * shows, grades the take, and turns blue (완벽해요!) or red (다시 한 번
  * 말해보세요!). 다시하기 listens again. The speaker pill plays the model
- * audio; a take in progress is dropped while it plays and starts afresh
- * after. When the microphone cannot be used the card asks for it with the
- * permission modal drawn beside COU-007 (1565:25050).
+ * audio; a take in progress is dropped (cancelled) while it plays and starts
+ * afresh after. When the microphone cannot be used the card asks for it with
+ * the permission modal drawn beside COU-007 (1565:25050).
+ *
+ * Every take names this card's sentence as its subject, so the server grades
+ * it only as that sentence. In the standalone practice the screen passes its
+ * own `speech` session in — one LiveKit room for every sentence — and the
+ * card only runs takes on it; elsewhere the card's own session is used.
  */
 export function SpeakingCard({
   sentence,
@@ -63,6 +68,7 @@ export function SpeakingCard({
   onMicDeclined,
   prev,
   next,
+  speech,
 }: {
   sentence: Sentence;
   onOutcome?: (outcome: SpeakingOutcome) => void;
@@ -71,6 +77,8 @@ export function SpeakingCard({
   /** COU-015's ‹ › arrows, standalone practice only. */
   prev?: () => void;
   next?: () => void;
+  /** A speech session shared across cards (the practice screen's); the card's own otherwise. */
+  speech?: SpeechInput;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -79,7 +87,6 @@ export function SpeakingCard({
   const [scoring, setScoring] = useState(false);
   const [micBlocked, setMicBlocked] = useState(false);
   const [saved, setSaved] = useState(!!sentence.bookmarked);
-  const discardRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const sentenceRef = useRef(sentence);
@@ -92,20 +99,11 @@ export function SpeakingCard({
     outcomeRef.current?.(next);
   }, []);
 
-  // A take the speaker button cut short is dropped however it ends — a live
-  // take with nothing transcribed yet ends as "nothing heard" or "failed",
-  // not through onSpoken — so every ending clears the flag.
-  const dropped = () => {
-    if (!discardRef.current) return false;
-    discardRef.current = false;
-    return true;
-  };
-
-  const recorder = useSpeechInput({
-    purpose: "sentence",
-    context: { sentence_id: sentence.sentence_id, source: "lecture" },
+  // What a take of this card reports. Bound to the take when it starts, so a
+  // take always lands on the card (and sentence) that started it.
+  const takeHandlers = useRef<SpeechTakeHandlers>({} as SpeechTakeHandlers);
+  takeHandlers.current = {
     onSpoken: async (spoken) => {
-      if (dropped()) return;
       setScoring(true);
       try {
         const take = sentenceRef.current;
@@ -129,16 +127,16 @@ export function SpeakingCard({
         setScoring(false);
       }
     },
-    onNothingHeard: () => {
-      if (!dropped()) toast.error(resolveMessage("speechError.noSpeech"));
-    },
+    onNothingHeard: () => toast.error(resolveMessage("speechError.noSpeech")),
     onFailed: () => {
-      if (dropped()) return;
       toast.error(t("sessionConversation.evaluationError"));
       settle("error");
     },
     onUnavailable: () => setMicBlocked(true),
-  });
+  };
+
+  const ownSpeech = useSpeechInput({ purpose: "sentence", context: { source: "lecture" } });
+  const recorder = speech ?? ownSpeech;
   const recorderRef = useRef(recorder);
   recorderRef.current = recorder;
 
@@ -150,7 +148,16 @@ export function SpeakingCard({
   const listen = useCallback(async () => {
     clearTimer();
     setMicBlocked(false);
-    await recorderRef.current.start();
+    await recorderRef.current.start({
+      subject: sentenceRef.current.sentence_id,
+      // Read when the take reports, so they see the card's current state.
+      handlers: {
+        onSpoken: (spoken) => takeHandlers.current.onSpoken(spoken),
+        onNothingHeard: () => takeHandlers.current.onNothingHeard?.(),
+        onFailed: () => takeHandlers.current.onFailed?.(),
+        onUnavailable: () => takeHandlers.current.onUnavailable(),
+      },
+    });
     timerRef.current = setTimeout(() => recorderRef.current.stop(), listenWindowMs(sentenceRef.current.korean));
   }, []);
 
@@ -162,6 +169,9 @@ export function SpeakingCard({
     void listen();
     return () => {
       clearTimer();
+      // Moving on (or away) drops this sentence's take: nothing it heard is
+      // graded, here or as the next sentence.
+      recorderRef.current.cancel();
       audioRef.current?.pause();
       audioRef.current = null;
     };
@@ -169,9 +179,9 @@ export function SpeakingCard({
 
   async function playModel() {
     if (recorderRef.current.recording) {
-      discardRef.current = true;
+      // Listening to the model is not an answer: drop the take.
       clearTimer();
-      recorderRef.current.stop();
+      recorderRef.current.cancel();
     }
     // Unlocked inside the tap, before the URL fetch (iOS). Claimed now, so
     // moving on or closing the card during the fetch supersedes it and it

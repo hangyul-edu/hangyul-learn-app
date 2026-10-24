@@ -14,10 +14,10 @@ import { MAX_RECORDING_MS, pickRecordingMimeType, recordingFilename, type Record
  *
  * * **Finished** — `stop()` was called (or the take reached `maxDurationMs`),
  *   so the audio goes to `onRecorded` and the microphone is released.
- * * **Abandoned** — the screen unmounted mid-take. The microphone is released
- *   just the same, but `onRecorded` never fires: nobody is left to show the
- *   result, and grading a recording the learner walked away from would credit
- *   an attempt they never submitted.
+ * * **Abandoned** — `cancel()` was called (the learner dropped the take) or
+ *   the screen unmounted mid-take. The microphone is released just the same,
+ *   but `onRecorded` never fires: grading a recording the learner walked away
+ *   from would credit an attempt they never submitted.
  *
  * Releasing is idempotent, so the two cannot fight over a take that finishes
  * at the same moment its screen goes away.
@@ -29,6 +29,8 @@ export type VoiceRecorder = {
   start: () => Promise<void>;
   /** End the take; `onRecorded` receives the audio. */
   stop: () => void;
+  /** Drop the take: the microphone is released and `onRecorded` never fires. */
+  cancel: () => void;
 };
 
 export type VoiceRecorderOptions = {
@@ -62,6 +64,8 @@ export function useVoiceRecorder({
   const [recording, setRecording] = useState(false);
   const takeRef = useRef<ActiveTake | null>(null);
   const openingRef = useRef(false);
+  // `cancel()` while the permission prompt is up: the grant must not start it.
+  const droppedWhileOpeningRef = useRef(false);
   const mountedRef = useRef(true);
   // Callbacks are read when the take ends, so a re-render never leaves it
   // holding a stale closure over the screen's state.
@@ -83,6 +87,7 @@ export function useVoiceRecorder({
     // A take is already running, or its permission prompt is still up.
     if (takeRef.current || openingRef.current) return;
     openingRef.current = true;
+    droppedWhileOpeningRef.current = false;
     let stream: MediaStream | null;
     try {
       stream = await openMicrophone();
@@ -94,8 +99,9 @@ export function useVoiceRecorder({
       return;
     }
     // The permission prompt is asynchronous, so the screen may already be
-    // gone by the time it is answered. Hand the microphone straight back.
-    if (!mountedRef.current) {
+    // gone (or the take dropped) by the time it is answered. Hand the
+    // microphone straight back.
+    if (!mountedRef.current || droppedWhileOpeningRef.current) {
       releaseStream(stream);
       return;
     }
@@ -156,7 +162,16 @@ export function useVoiceRecorder({
     stopRecorder(take.recorder);
   }, []);
 
-  return { recording, start, stop };
+  const cancel = useCallback(() => {
+    if (openingRef.current) droppedWhileOpeningRef.current = true;
+    const take = takeRef.current;
+    takeRef.current = null;
+    if (!take) return;
+    take.release();
+    if (mountedRef.current) setRecording(false);
+  }, []);
+
+  return { recording, start, stop, cancel };
 }
 
 async function openMicrophone(): Promise<MediaStream | null> {

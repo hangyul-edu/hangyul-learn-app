@@ -15,9 +15,27 @@
  * carries the take.
  */
 import type { RecordingInfo } from "./recording";
+import { randomUuid } from "./uuid";
+
+/**
+ * The app ↔ agent message protocol this app speaks, sent when it opens a
+ * session. 2: one session spans a practice flow and every recording in it is
+ * a **take** with its own `take_id` (below). A server that needs more refuses
+ * the session and the app records and uploads instead.
+ */
+export const SPEECH_PROTOCOL = 2;
+
+/** A fresh id for one take — a retry of the same sentence is a new take. */
+export function newTakeId(): string {
+  return `take_${randomUuid()}`;
+}
 
 /** What the STT agent heard in one take of this learner's live session. */
 export type SpokenTranscript = {
+  /** The take the transcripts were heard in; submitted with them. */
+  takeId: string;
+  /** What the take was started for (a sentence or study activity id). */
+  subject?: string;
   /** The stored transcripts of the take, in the order spoken (one per utterance). */
   transcriptIds: string[];
   /** What was heard, for display only — never submitted as the answer. */
@@ -39,19 +57,29 @@ export function isTranscript(spoken: Blob | SpokenTranscript): spoken is SpokenT
 }
 
 /**
- * Messages the STT agent publishes on the session's data topic. `vad` says
- * whether the learner is being heard; `transcript` is the result of one
- * utterance (`transcript_id` is null when the agent could not store it);
- * `stopped` answers the app's `stop` once everything heard before it has
- * been reported (`in_flight`: utterances still being transcribed).
+ * Messages the STT agent publishes on the session's data topic, each stamped
+ * with the `take_id` it is about (null between takes): the app acts only on
+ * its current take's. `started` / `cancelled` acknowledge the app's messages
+ * (`cancelled` with `reason: "superseded"` when a new take replaced one
+ * still recording); `vad` says whether the learner is being heard;
+ * `transcript` is the result of one utterance (`transcript_id` is null when
+ * the agent could not store it); `stopped` answers the app's `stop` once
+ * everything heard before it has been reported (`in_flight`: utterances still
+ * being transcribed; `reason: "timeout"` when the agent stopped a take that
+ * ran too long itself); `error` with `unknown_take` means the agent never saw
+ * that take start.
  */
 export type SpeechAgentMessage =
-  | { type: "vad"; state: "speaking" | "silence"; speech_ms?: number }
-  | { type: "stopped"; in_flight: number }
-  | { type: "vad_level"; probability: number; speaking: boolean }
-  | { type: "transcribing"; utterance_id: string; audio_duration_ms: number }
+  | { type: "started"; take_id: string }
+  | { type: "cancelled"; take_id: string; reason?: "superseded" }
+  | { type: "error"; code: "unknown_take" | "take_id_required"; take_id?: string | null }
+  | { type: "vad"; take_id: string | null; state: "speaking" | "silence"; speech_ms?: number }
+  | { type: "stopped"; take_id: string; in_flight: number; reason?: "timeout" }
+  | { type: "vad_level"; take_id: string | null; probability: number; speaking: boolean }
+  | { type: "transcribing"; take_id: string; utterance_id: string; audio_duration_ms: number }
   | {
       type: "transcript";
+      take_id: string;
       utterance_id: string;
       transcript_id: string | null;
       seq: number | null;
@@ -68,10 +96,16 @@ export type SpeechAgentMessage =
     };
 
 /**
- * Messages the app publishes to the agent on the same topic. `stop`: the take
- * is over — close the utterance in flight now instead of waiting for silence.
+ * Messages the app publishes to the agent on the same topic, one take at a
+ * time. `start` opens a take (before the microphone is unmuted) and names
+ * what it answers; `stop` ends it — close the utterance in flight now instead
+ * of waiting for silence, and deliver what was heard; `cancel` drops it —
+ * nothing it heard is transcribed or delivered.
  */
-export type SpeechClientMessage = { type: "stop" };
+export type SpeechClientMessage =
+  | { type: "start"; take_id: string; subject?: string }
+  | { type: "stop"; take_id: string }
+  | { type: "cancel"; take_id: string };
 
 export function encodeClientMessage(message: SpeechClientMessage): Uint8Array<ArrayBuffer> {
   // Copied into a plain ArrayBuffer: `publishData` refuses a shared one.

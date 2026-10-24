@@ -5,6 +5,7 @@ const { speechApi, room, RoomEvent } = vi.hoisted(() => {
   const handlers: Record<string, ((...args: unknown[]) => void)[]> = {};
   const room = {
     state: "disconnected",
+    remoteParticipants: new Map<string, unknown>([["agent", {}]]),
     handlers,
     on: vi.fn((event: string, handler: (...args: unknown[]) => void) => {
       (handlers[event] ??= []).push(handler);
@@ -17,7 +18,7 @@ const { speechApi, room, RoomEvent } = vi.hoisted(() => {
       room.state = "disconnected";
     }),
     localParticipant: {
-      setMicrophoneEnabled: vi.fn(async () => undefined),
+      setMicrophoneEnabled: vi.fn(async (_on: boolean) => undefined),
       publishData: vi.fn(async () => undefined),
     },
     emit(event: string, ...args: unknown[]) {
@@ -57,8 +58,22 @@ const OPENED = {
   agent_online: true,
 };
 
+/** What the app published to the agent, in order. */
+function sent(): Record<string, unknown>[] {
+  return room.localParticipant.publishData.mock.calls.map(
+    (call) => JSON.parse(new TextDecoder().decode((call as unknown as [Uint8Array])[0])) as Record<string, unknown>,
+  );
+}
+
+/** The take the app started last. */
+function currentTake(): string {
+  const starts = sent().filter((m) => m.type === "start");
+  return String(starts[starts.length - 1]?.take_id);
+}
+
+/** An agent message about the current take (unless it names another). */
 function message(body: Record<string, unknown>): Uint8Array {
-  return new TextEncoder().encode(JSON.stringify(body));
+  return new TextEncoder().encode(JSON.stringify({ take_id: currentTake(), ...body }));
 }
 
 function transcriptMessage(id: string | null, text: string, extra: Record<string, unknown> = {}): Uint8Array {
@@ -107,6 +122,7 @@ class MockMediaRecorder {
 beforeEach(() => {
   vi.clearAllMocks();
   room.state = "disconnected";
+  room.remoteParticipants = new Map([["agent", {}]]);
   for (const key of Object.keys(room.handlers)) delete room.handlers[key];
   MockMediaRecorder.instances = [];
   (globalThis as unknown as { MediaRecorder: unknown }).MediaRecorder = MockMediaRecorder;
@@ -137,6 +153,7 @@ describe("useSpeechInput — live path", () => {
     });
 
     expect(speechApi.openSession).toHaveBeenCalledWith({ purpose: "sentence", context: undefined });
+    expect(sent()).toEqual([{ type: "start", take_id: expect.stringMatching(/^take_/) }]);
     expect(room.connect).toHaveBeenCalledWith("ws://livekit.test", "jwt");
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
     expect(result.current.mode).toBe("realtime");
@@ -156,6 +173,8 @@ describe("useSpeechInput — live path", () => {
     await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
     expect(onSpoken).toHaveBeenCalledWith({
       transcript: {
+        takeId: currentTake(),
+        subject: undefined,
         transcriptIds: ["trn_1"],
         text: "안녕하세요",
         status: "ok",
@@ -233,13 +252,13 @@ describe("useSpeechInput — live path", () => {
     await act(async () => {
       result.current.stop();
     });
-    expect(room.localParticipant.publishData).toHaveBeenCalledTimes(1);
-    const [payload, options] = room.localParticipant.publishData.mock.calls[0] as unknown as [
-      Uint8Array,
-      { topic: string; reliable: boolean },
-    ];
-    expect(JSON.parse(new TextDecoder().decode(payload))).toEqual({ type: "stop" });
-    expect(options).toEqual({ reliable: true, topic: "hangyul.speech" });
+    const take = currentTake();
+    expect(sent()).toEqual([
+      { type: "start", take_id: take },
+      { type: "stop", take_id: take },
+    ]);
+    const options = room.localParticipant.publishData.mock.calls[1] as unknown as [Uint8Array, unknown];
+    expect(options[1]).toEqual({ reliable: true, topic: "hangyul.speech" });
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
   });
 
@@ -392,5 +411,219 @@ describe("useSpeechInput — recorded fallback", () => {
     });
     expect(result.current.mode).toBe("upload");
     expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+  });
+});
+
+describe("useSpeechInput — takes in one session", () => {
+  async function started(result: { current: ReturnType<typeof useSpeechInput> }, subject?: string) {
+    await act(async () => {
+      await result.current.start(subject ? { subject } : undefined);
+    });
+    return currentTake();
+  }
+
+  it("names the take and its sentence before the microphone opens", async () => {
+    const order: string[] = [];
+    room.localParticipant.publishData.mockImplementation(async () => {
+      order.push("publish");
+    });
+    room.localParticipant.setMicrophoneEnabled.mockImplementation(async (on: boolean) => {
+      order.push(on ? "mic on" : "mic off");
+      return undefined;
+    });
+    const { result } = setup();
+    const take = await started(result, "sen_1");
+    expect(sent()[0]).toEqual({ type: "start", take_id: take, subject: "sen_1" });
+    expect(order).toEqual(["publish", "mic on"]);
+  });
+
+  it("every retry of a sentence is a new take, in the same room", async () => {
+    const { result, onSpoken } = setup();
+    const first = await started(result, "sen_1");
+    emit(transcriptMessage("trn_1", "안녕"));
+    act(() => result.current.stop());
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
+    const second = await started(result, "sen_1");
+    expect(second).not.toBe(first);
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    emit(transcriptMessage("trn_2", "안녕하세요"));
+    act(() => result.current.stop());
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(2));
+    expect(onSpoken.mock.calls[1][0].transcript).toMatchObject({
+      takeId: second,
+      subject: "sen_1",
+      transcriptIds: ["trn_2"],
+    });
+  });
+
+  it("a late transcript of a dropped take never lands in the next sentence's take", async () => {
+    const { result, onSpoken, onNothingHeard } = setup();
+    const dropped = await started(result, "sen_1");
+    emit(message({ type: "vad", state: "speaking" }));
+    act(() => result.current.cancel());
+    expect(sent()[1]).toEqual({ type: "cancel", take_id: dropped });
+    expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+    expect(result.current.recording).toBe(false);
+
+    const next = await started(result, "sen_2");
+    // The old take's events arrive late, out of order with the new take's.
+    emit(message({ take_id: dropped, type: "vad", state: "silence" }));
+    emit(transcriptMessage("trn_old", "안녕하세요", { take_id: dropped }));
+    emit(transcriptMessage("trn_new", "감사합니다"));
+    act(() => result.current.stop());
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
+    expect(onSpoken.mock.calls[0][0].transcript).toMatchObject({
+      takeId: next,
+      subject: "sen_2",
+      transcriptIds: ["trn_new"],
+    });
+    expect(onNothingHeard).not.toHaveBeenCalled();
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("a replayed transcript is one utterance, not two", async () => {
+    const { result, onSpoken } = setup();
+    await started(result);
+    emit(message({ type: "vad", state: "speaking" }));
+    emit(message({ type: "vad", state: "silence" }));
+    const once = transcriptMessage("trn_1", "네", { utterance_id: "u-1" });
+    emit(once);
+    emit(once);
+    act(() => result.current.stop());
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
+    expect(onSpoken.mock.calls[0][0].transcript.transcriptIds).toEqual(["trn_1"]);
+  });
+
+  it("messages about no take, or another, are ignored", async () => {
+    const { result, onSpoken } = setup();
+    await started(result);
+    emit(message({ take_id: null, type: "vad", state: "speaking" }));
+    expect(result.current.phase).toBe("listening");
+    emit(message({ take_id: "take_someone_else", type: "stopped", in_flight: 0 }));
+    expect(result.current.recording).toBe(true);
+    expect(onSpoken).not.toHaveBeenCalled();
+  });
+
+  it("a take the agent stopped itself (too long) ends like a stop", async () => {
+    const { result, onSpoken } = setup();
+    await started(result);
+    emit(transcriptMessage("trn_1", "네"));
+    emit(message({ type: "stopped", in_flight: 0, reason: "timeout" }));
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
+    expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+    expect(result.current.recording).toBe(false);
+  });
+
+  it("a take the agent never saw start is a failure to retry", async () => {
+    const onFailed = vi.fn();
+    const { result, onNothingHeard } = setup({ onFailed });
+    await started(result);
+    emit(message({ type: "error", code: "unknown_take" }));
+    expect(onFailed).toHaveBeenCalledTimes(1);
+    expect(onNothingHeard).not.toHaveBeenCalled();
+    expect(result.current.recording).toBe(false);
+  });
+
+  it("each take reports to the handlers it was started with", async () => {
+    const { result, onSpoken } = setup();
+    const mine = vi.fn();
+    await act(async () => {
+      await result.current.start({ subject: "sen_9", handlers: { onSpoken: mine } });
+    });
+    emit(transcriptMessage("trn_9", "네"));
+    act(() => result.current.stop());
+    await waitFor(() => expect(mine).toHaveBeenCalledTimes(1));
+    expect(onSpoken).not.toHaveBeenCalled();
+  });
+
+  it("a take dropped while connecting and the next one share one session", async () => {
+    let release = () => {};
+    speechApi.openSession.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(OPENED);
+        }),
+    );
+    const { result } = setup();
+    let first!: Promise<void>;
+    act(() => {
+      first = result.current.start({ subject: "sen_1" });
+    });
+    await waitFor(() => expect(speechApi.openSession).toHaveBeenCalledTimes(1));
+    act(() => result.current.cancel());
+    let second!: Promise<void>;
+    act(() => {
+      second = result.current.start({ subject: "sen_2" });
+    });
+    await act(async () => {
+      release();
+      await Promise.all([first, second]);
+    });
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    expect(sent().filter((m) => m.type === "start")).toEqual([
+      { type: "start", take_id: expect.any(String), subject: "sen_2" },
+    ]);
+    expect(result.current.recording).toBe(true);
+  });
+
+  it("a dropped connection ends the take and the next take re-joins the same session", async () => {
+    const { result, onSpoken } = setup();
+    await started(result);
+    emit(transcriptMessage("trn_1", "안녕"));
+    act(() => {
+      room.state = "disconnected";
+      room.emit("disconnected");
+    });
+    // Ended with what it had.
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
+    expect(speechApi.endSession).not.toHaveBeenCalled();
+
+    await started(result);
+    expect(room.connect).toHaveBeenCalledTimes(2);
+    expect(room.connect).toHaveBeenLastCalledWith("ws://livekit.test", "jwt");
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    expect(result.current.mode).toBe("realtime");
+  });
+
+  it("a re-joined room the agent has left is replaced by a new session", async () => {
+    const { result } = setup();
+    await started(result);
+    act(() => {
+      room.state = "disconnected";
+      room.emit("disconnected");
+    });
+    room.remoteParticipants = new Map();
+    speechApi.openSession.mockResolvedValueOnce({ ...OPENED, session_id: "spch_2", token: "jwt-2" });
+    await started(result);
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+    expect(speechApi.openSession).toHaveBeenCalledTimes(2);
+    expect(room.connect).toHaveBeenLastCalledWith("ws://livekit.test", "jwt-2");
+  });
+
+  it("leaving mid-take drops the take with the agent and ends the session", async () => {
+    const { result, unmount, onSpoken } = setup();
+    const take = await started(result);
+    unmount();
+    expect(sent()).toContainEqual({ type: "cancel", take_id: take });
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+    expect(onSpoken).not.toHaveBeenCalled();
+  });
+});
+
+describe("useSpeechInput — cancelling a recorded take", () => {
+  it("drops the recording instead of delivering it", async () => {
+    speechApi.availability.mockResolvedValue({
+      realtime_available: false,
+      livekit_configured: false,
+      agent_online: false,
+    });
+    const { result, onSpoken } = setup();
+    await act(async () => {
+      await result.current.start();
+    });
+    act(() => result.current.cancel());
+    expect(result.current.recording).toBe(false);
+    MockMediaRecorder.instances[0].stop();
+    expect(onSpoken).not.toHaveBeenCalled();
   });
 });

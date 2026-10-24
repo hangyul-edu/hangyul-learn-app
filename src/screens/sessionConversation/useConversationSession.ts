@@ -136,7 +136,8 @@ export function useConversationSession() {
   const exit = useExitSession("conversation", clearConversationSession);
 
   // The sentence the take was started for — bound at start, so a take is
-  // always graded against the item the learner was actually reading.
+  // always graded against the item the learner was actually reading. One
+  // speech session (room) serves the whole set; each recording is a take.
   const recordingForRef = useRef<Sentence | null>(null);
   const recorder = useSpeechInput({
     purpose: "sentence",
@@ -669,6 +670,8 @@ export function useConversationSession() {
     // The next item has its own sentence_id, so its hint stage is absent and the
     // chip resets to 힌트보기 without an explicit reset here.
     clearAttempt();
+    // A take still recording was for this item: dropped, never graded.
+    recorder.cancel();
     if (idx >= total - 1) finishOrExit();
     else setIdx((i) => i + 1);
   }
@@ -709,7 +712,9 @@ export function useConversationSession() {
 
   function startVoice(s: Sentence) {
     recordingForRef.current = s;
-    void recorder.start();
+    // The take names what it answers — the study activity, or the sentence —
+    // and the server grades its transcripts only as that.
+    void recorder.start({ subject: isStudyItem(s) && study ? s.activity_id : s.sentence_id });
   }
 
   return {

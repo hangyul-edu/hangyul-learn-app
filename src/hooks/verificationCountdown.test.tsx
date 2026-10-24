@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { countdownLabel, useVerification } from "./verification";
 import { mmss } from "../lib/format";
 import type { VerificationConfirm, VerificationStart } from "../lib/types";
-import { ApiError } from "../lib/http";
+import { ApiError, errorMessage } from "../lib/http";
 import { resolveMessage } from "../i18n/current";
 
 /* ------------------------------ the rule -------------------------------- */
@@ -175,6 +175,32 @@ describe("useVerification errors", () => {
     });
     expect(api.current!.error).toBe(resolveMessage("httpError.phoneUndeliverable"));
     expect(api.current!.error).not.toContain("cannot receive a verification SMS");
+  });
+
+  it("tells a mistyped number from one in a country we don't text", async () => {
+    const api: { current: ReturnType<typeof useVerification> | null } = { current: null };
+    let answer = new ApiError(422, "phone_number_invalid", "Phone number is too short for its country.");
+    const start = vi.fn(async (): Promise<VerificationStart> => {
+      throw answer;
+    });
+    function Screen() {
+      api.current = useVerification({ start, confirm: vi.fn() });
+      return null;
+    }
+    render(<Screen />);
+    await act(async () => {
+      await api.current!.request();
+    });
+    const invalid = api.current!.error;
+    expect(invalid).toBe(errorMessage(answer));
+    expect(invalid).not.toContain("too short");
+
+    answer = new ApiError(422, "phone_country_unsupported", "Verification SMS is not available", { country: "NG" });
+    await act(async () => {
+      await api.current!.request();
+    });
+    expect(api.current!.error).toBe(errorMessage(answer));
+    expect(api.current!.error).not.toBe(invalid);
   });
 
   it("runs the resend countdown from the server's cooldown answer", async () => {

@@ -47,6 +47,8 @@ export const apiErrorsEn: ApiErrorCatalog = {
     // Verification codes
     phone_verification_failed: "We couldn't confirm the phone verification. Please verify again.",
     phone_verification_expired: "The code has expired. Please request a new one.",
+    phone_number_invalid: "Please check the phone number, including its country code.",
+    phone_country_unsupported: "We can't send codes to numbers from this country yet. Please enter another number.",
     phone_number_undeliverable: "We can't send a code to this number. Check it or enter another number.",
     social_signup_expired: "Your sign-up timed out. Please sign in again from the start.",
     email_verification_failed: "We couldn't confirm the email verification. Please verify again.",
@@ -216,10 +218,15 @@ export const apiErrorsEn: ApiErrorCatalog = {
     challenge_not_found: "Please request a new code.",
     resend_cooldown: "You can request a new code in {retry_after_seconds} {retry_after_seconds|second|seconds}.",
     verification_hourly_limit: "Too many verification requests. Please try again in an hour.",
+    verification_daily_limit: "Too many codes were sent here today. Please try again tomorrow.",
+    verification_network_limit: "Too many code requests from your network. Please try again in a little while.",
+    verification_account_limit: "Too many code requests from your account. Please try again in a little while.",
 
     // Account
     current_password: "Your current password is incorrect.",
     no_password: "This account signs in with a social account and has no password.",
+    server_reauthentication_required:
+      "To delete your account, sign in again with the linked account to confirm it's you.",
     no_match_email_phone: "No account matches this email and phone number.",
     no_match_name_phone: "No account matches this name and phone number.",
     deleted: "This account was deleted.",

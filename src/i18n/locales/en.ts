@@ -1383,6 +1383,8 @@ export const en: Catalog = {
     fillBlank: "Fill in the blank✨", // 798:76717
     correctExclaim: "Correct!",
     correctA11y: "Correct. {korean}. {translation}",
+    // Under a solved blank answered with an accepted variant: the key's phrase.
+    otherExpression: "Also correct: {answer}",
     alreadyDone: "You already completed this one",
     sentenceLoadError: "Couldn't load the sentences.",
     questionLoadError: "Couldn't load the questions.",

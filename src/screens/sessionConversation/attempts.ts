@@ -19,6 +19,9 @@ export function blankToSpeech(blank: BlankAttempt): SpeechAttempt {
     pronunciation_score: blank.is_correct ? 100 : 0,
     feedback_code: blank.is_correct ? "correct" : "missed_words",
     points_earned: blank.points_earned,
+    // The learner's words fill the solved blank; the key's phrase is listed apart.
+    said_answer: blank.is_correct ? (blank.said_answer ?? null) : null,
+    expected_answer: blank.correct_answer,
     daily_progress: blank.daily_progress ?? null,
   };
 }

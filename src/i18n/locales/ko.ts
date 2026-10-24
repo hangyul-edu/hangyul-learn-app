@@ -1395,6 +1395,8 @@ export const ko = {
     fillBlank: "빈칸을 채워 완성해봐요✨", // 1718:30000
     correctExclaim: "정답이에요!",
     correctA11y: "정답입니다. {korean}. {translation}",
+    // Under a solved blank answered with an accepted variant: the key's phrase.
+    otherExpression: "다른 표현: {answer}",
     alreadyDone: "이 문제는 완료되었어요",
     sentenceLoadError: "문장을 불러오지 못했어요.",
     questionLoadError: "문제를 불러오지 못했어요.",

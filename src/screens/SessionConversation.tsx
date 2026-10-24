@@ -84,7 +84,12 @@ export function SessionConversation() {
         ) : result?.correct ? (
           /* Correct-answer feedback state: interactive controls replaced by the
              completed blue card. Counter/progress already updated on record. */
-          <SolvedSentenceCard sentence={cur} bookmark={bookmark} />
+          <SolvedSentenceCard
+            sentence={cur}
+            bookmark={bookmark}
+            said={result.said_answer}
+            expected={result.expected_answer}
+          />
         ) : (
           <AnswerSentenceCard
             sentence={cur}

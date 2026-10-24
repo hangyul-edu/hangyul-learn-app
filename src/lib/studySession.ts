@@ -177,14 +177,23 @@ function norm(text: string): string {
  * Practice re-answer of an activity the server has already closed (다시 시작,
  * or after the attempts ran out and the answer was shown). Nothing is recorded
  * or credited, so it is checked here against the revealed key: the blank's
- * phrase or the whole sentence, ignoring spacing and punctuation.
+ * phrase or an accepted variant — alone, or completing the whole sentence —
+ * ignoring spacing and punctuation. Returns the learner's own words in the
+ * blank (what the solved card shows), or null when it is not an answer.
  */
-export function practiceSentenceCorrect(reveal: StudyReveal | null, typed: string): boolean {
-  if (!reveal) return false;
+export function practiceSaid(reveal: StudyReveal | null, typed: string): string | null {
+  if (!reveal) return null;
   const answer = revealedBlankAnswer(reveal);
+  const blanks = reveal.answer_key?.blanks ?? [];
+  const variants = blanks.length === 1 ? (blanks[0].variants ?? []).map((v) => v.trim()).filter(Boolean) : [];
   const full = revealedKorean(reveal) ?? "";
   const t = norm(typed);
-  return !!t && (t === norm(answer) || (!!full && t === norm(full)));
+  if (!t || !answer) return null;
+  for (const phrase of [answer, ...variants]) {
+    if (t === norm(phrase)) return typed.trim().replace(/^[\s.,!?…"'“”‘’]+|[\s.,!?…"'“”‘’]+$/g, "");
+    if (full && full.includes(answer) && t === norm(full.replace(answer, phrase))) return phrase;
+  }
+  return null;
 }
 
 /** Map a session attempt onto the conversation screen's feedback shape. */
@@ -197,6 +206,9 @@ export function studyToSpeech(res: StudyAttemptResult, activityId: string, typed
     pronunciation_score: res.correct ? 100 : 0,
     feedback_code: res.correct ? "correct" : "missed_words",
     points_earned: res.points_earned,
+    // The learner's words fill the solved blank; the key's phrase is listed apart.
+    said_answer: res.correct ? (res.said_answer ?? null) : null,
+    expected_answer: revealedBlankAnswer(res.reveal) || null,
     daily_progress: res.daily_progress
       ? {
           track_id: res.daily_progress.track_id,

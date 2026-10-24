@@ -5835,6 +5835,23 @@ textarea.input {
   color: #547cf1;
   margin-top: 47px;
 }
+.sess__said {
+  /* The learner's own words in the solved blank (not drawn in Figma): the
+     sentence's blue, underlined so it reads as what they filled in. */
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.sess__other-expr {
+  /* The key's phrase when the learner used an accepted variant — under the
+     translation, quieter than it (not drawn in Figma). */
+  margin: 8px 0 0;
+  text-align: center;
+  color: #5a636a;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 19px;
+}
 .sess__bookmark {
   /* Group 427318316 (1718:26052) — 18 x 21.5. */
   flex: 0 0 auto;

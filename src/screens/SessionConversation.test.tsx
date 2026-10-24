@@ -983,3 +983,103 @@ describe("SessionConversation — adaptive session", () => {
     expect(recSentences).not.toHaveBeenCalled();
   });
 });
+
+describe("SessionConversation — the solved blank holds what the learner said", () => {
+  // The reported case (content version cv_354dd369a9bb): the key's phrase is
+  // 괜찮을까요, and 될까요 is accepted too.
+  const TEAM_REVEAL = {
+    answer_key: {
+      korean: "저희 둘이 나눠서 해도 괜찮을까요?",
+      blanks: [{ index: 0, answer: "괜찮을까요", variants: ["될까요"] }],
+    },
+    explanations: [],
+  };
+  const team = () =>
+    activity("act_1", {
+      content: { ...activity("act_1").content, display_text: "저희 둘이 나눠서 해도 ___?", translation: "May we?" },
+    });
+
+  beforeEach(() => {
+    study.start.mockResolvedValue(sessionWith([team(), activity("act_2")]));
+  });
+
+  it("a spoken variant fills the blank as said, and the key's phrase is listed apart", async () => {
+    study.voiceAttempt.mockResolvedValue(
+      studyResult({
+        correct: true,
+        activity_status: "completed",
+        attempts_left: 0,
+        reveal: TEAM_REVEAL,
+        transcription: "해도 될까요?",
+        said_answer: "될까요",
+      }),
+    );
+    renderScreen();
+    await screen.findByText(/저희 둘이/);
+    await recordVoice("따라 말하기");
+
+    const solved = await screen.findByRole("status", { name: /정답입니다/ });
+    expect(solved).toHaveTextContent("저희 둘이 나눠서 해도 될까요?");
+    expect(solved).not.toHaveTextContent("괜찮을까요");
+    expect(solved).toHaveAccessibleName(expect.stringContaining("해도 될까요?"));
+    expect(screen.getByText("다른 표현: 괜찮을까요")).toBeInTheDocument();
+  });
+
+  it("the key's own phrase fills the blank with no other expression listed", async () => {
+    study.attempt.mockResolvedValue(
+      studyResult({
+        correct: true,
+        activity_status: "completed",
+        attempts_left: 0,
+        reveal: TEAM_REVEAL,
+        said_answer: "괜찮을까요",
+      }),
+    );
+    renderScreen();
+    await screen.findByText(/저희 둘이/);
+    await typeAnswer("괜찮을까요");
+
+    const solved = await screen.findByRole("status", { name: /정답입니다/ });
+    expect(solved).toHaveTextContent("저희 둘이 나눠서 해도 괜찮을까요?");
+    expect(screen.queryByText(/다른 표현/)).not.toBeInTheDocument();
+  });
+
+  it("a practice answer of a closed activity accepts the variant and shows it as typed", async () => {
+    study.attempt
+      .mockResolvedValueOnce(studyResult({}))
+      .mockResolvedValueOnce(
+        studyResult({ attempt_no: 2, activity_status: "completed", attempts_left: 0, reveal: TEAM_REVEAL }),
+      );
+    renderScreen();
+    await screen.findByText(/저희 둘이/);
+    await typeAnswer("몰라");
+    await screen.findByText("다시 생각해보세요");
+    await typeAnswer("모르겠어");
+    await waitFor(() => expect(toastShow).toHaveBeenCalledWith(expect.stringContaining("정답")));
+
+    await typeAnswer("될까요");
+    const solved = await screen.findByRole("status", { name: /정답입니다/ });
+    expect(solved).toHaveTextContent("저희 둘이 나눠서 해도 될까요?");
+    expect(screen.getByText("다른 표현: 괜찮을까요")).toBeInTheDocument();
+    expect(study.attempt).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("SessionConversation — a recommender blank holds what the learner said", () => {
+  it("a spoken variant fills the blank as heard, with the key's phrase listed apart", async () => {
+    blankAttempt.mockResolvedValue({
+      ...CORRECT,
+      input_mode: "voice",
+      transcription: "잘 지내요 있어요",
+      normalized_answer: "잘 지내요 있어요",
+      said_answer: "지내요",
+    });
+    renderScreen();
+    await screen.findByText(/덕분에 잘/);
+    await recordVoice("따라 말하기");
+
+    const solved = await screen.findByRole("status", { name: /정답입니다/ });
+    expect(solved).toHaveTextContent("덕분에 잘 지내요 있어요.");
+    expect(screen.getByText("다른 표현: 지내고")).toBeInTheDocument();
+  });
+});

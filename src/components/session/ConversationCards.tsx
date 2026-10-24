@@ -44,12 +44,41 @@ export type VoiceControl = {
   onStop: () => void;
 };
 
+/** The answer as the learner gave it, in the sentence: their words in the
+ * blank — never the key's phrase in their place. Without the server's
+ * `said` (or a blank), the full sentence. */
+export function solvedSentenceText(sentence: Sentence, said: string | null | undefined): string {
+  if (!said || !hasBlank(sentence)) return sentence.korean;
+  return (sentence.display_text ?? "").split("___").join(said);
+}
+
+const compact = (text: string) => text.normalize("NFC").replace(/[\s.,!?…"'“”‘’]/g, "");
+
 /** The item after a correct answer: the blue completed card and a locked mic.
+ *
+ * The blank holds what the learner said or typed ("해도 될까요?" → 될까요).
+ * When that was an accepted variant, the key's phrase is listed under the
+ * translation as another way to say it — apart, never in their words' place.
  *
  * The mic stays visible (sharp behind the intermediate sheet, blurred behind
  * the final one) but disabled — an answered item is never evaluated twice. */
-export function SolvedSentenceCard({ sentence, bookmark }: { sentence: Sentence; bookmark: Bookmark }) {
+export function SolvedSentenceCard({
+  sentence,
+  bookmark,
+  said,
+  expected,
+}: {
+  sentence: Sentence;
+  bookmark: Bookmark;
+  /** The learner's own words in the blank (the attempt's `said_answer`). */
+  said?: string | null;
+  /** The key's phrase for the blank. */
+  expected?: string | null;
+}) {
   const { t } = useTranslation();
+  const filled = !!said && hasBlank(sentence);
+  const parts = filled ? (sentence.display_text ?? "").split("___") : [];
+  const other = filled && !!expected && compact(expected) !== compact(said) ? expected : null;
   return (
     <>
       <div className="sess__card sess__card--conv sess__card--correct">
@@ -70,13 +99,21 @@ export function SolvedSentenceCard({ sentence, bookmark }: { sentence: Sentence;
           className="sess__sentence sess__sentence--correct"
           role="status"
           aria-label={t("session.correctA11y", {
-            korean: sentence.korean,
+            korean: solvedSentenceText(sentence, said),
             translation: sentence.translation,
           })}
         >
-          {sentence.korean}
+          {filled
+            ? parts.map((part, index) => (
+                <span key={index}>
+                  {part}
+                  {index < parts.length - 1 && <span className="sess__said">{said}</span>}
+                </span>
+              ))
+            : sentence.korean}
         </div>
         <div className="sess__trans">{sentence.translation}</div>
+        {other && <p className="sess__other-expr">{t("session.otherExpression", { answer: other })}</p>}
       </div>
 
       <div className="sess__mic-wrap">

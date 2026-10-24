@@ -186,6 +186,9 @@ export interface BlankAttempt {
   transcription?: string | null;
   completed_sentence: string;
   correct_answer: string;
+  /** Correct only: the learner's own words in the blank, as typed or heard —
+   * an accepted variant stays the variant, never `correct_answer`. */
+  said_answer?: string | null;
   points_earned: number;
   daily_progress?: SpeechAttempt["daily_progress"];
   submitted_at: string;
@@ -270,6 +273,10 @@ export interface SpeechAttempt {
   tips?: string[];
   daily_progress?: { track_id: string; target: number; current: number; achieved: boolean } | null;
   assessment?: unknown;
+  /** A blank answered correctly: what the learner put in it (their words),
+   * and the key's phrase — listed apart on the solved card when it differs. */
+  said_answer?: string | null;
+  expected_answer?: string | null;
 }
 export interface SavedSentenceItem {
   sentence_id: string;
@@ -1053,7 +1060,7 @@ export interface StudyReveal {
   answer_key: {
     correct_answer?: string | null;
     korean?: string | null;
-    blanks?: { index?: number; label?: string; answer?: string | null }[];
+    blanks?: { index?: number; label?: string; answer?: string | null; variants?: string[] | null }[];
   } & Record<string, unknown>;
   explanations: { kind: string; choice_key: string | null; language: string; body: string }[];
 }
@@ -1102,7 +1109,10 @@ export interface StudyAttemptResult {
   daily_progress: { track_id: string; goal_key?: string; target: number; current: number; achieved: boolean } | null;
   completed_now: boolean;
   points_earned: number;
+  /** What was heard, for a spoken answer — the stored transcript, verbatim. */
   transcription?: string | null;
+  /** A correct sentence blank: the learner's own words in it (see BlankAttempt). */
+  said_answer?: string | null;
 }
 export interface StudyCustomization {
   customization_id: string;

@@ -38,7 +38,7 @@ import {
   isOpenActivity,
   isStudyItem,
   localizedMessage,
-  practiceSentenceCorrect,
+  practiceSaid,
   revealedBlankAnswer,
   revealedKorean,
   studyToSpeech,
@@ -448,7 +448,8 @@ export function useConversationSession() {
     if (!answerText) return;
     if (isStudyItem(s) && closed.has(s.sentence_id)) {
       // Practice re-answer of a closed activity: checked locally, not recorded.
-      const ok = practiceSentenceCorrect(s.reveal, answerText);
+      const said = practiceSaid(s.reveal, answerText);
+      const ok = said != null;
       record(
         {
           attempt_id: `${s.activity_id}:practice`,
@@ -458,6 +459,8 @@ export function useConversationSession() {
           pronunciation_score: ok ? 100 : 0,
           feedback_code: ok ? "correct" : "missed_words",
           points_earned: 0,
+          said_answer: said,
+          expected_answer: revealedBlankAnswer(s.reveal) || null,
         },
         s,
         "keyboard",
@@ -645,7 +648,8 @@ export function useConversationSession() {
         toast.error(resolveMessage("speechError.noSpeech"));
         return;
       }
-      const ok = practiceSentenceCorrect(sentence.reveal, heardText);
+      const said = practiceSaid(sentence.reveal, heardText);
+      const ok = said != null;
       record(
         {
           attempt_id: `${sentence.activity_id}:practice`,
@@ -655,6 +659,8 @@ export function useConversationSession() {
           pronunciation_score: ok ? 100 : 0,
           feedback_code: ok ? "correct" : "missed_words",
           points_earned: 0,
+          said_answer: said,
+          expected_answer: revealedBlankAnswer(sentence.reveal) || null,
         },
         sentence,
         "voice",

@@ -26,6 +26,7 @@ const { attempt, speechAttempt, recorder } = vi.hoisted(() => ({
     stop: vi.fn(),
     cancel: vi.fn(),
     recording: false,
+    processing: false,
     phase: "idle" as const,
     mode: "upload" as const,
     /** The handlers of the take started last. */
@@ -179,6 +180,48 @@ describe("SpeakingCard", () => {
     expect(screen.getByText("채점하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /다시하기/ }));
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+  });
+
+  it("stops breathing the moment the take ends and shows grading until the verdict", async () => {
+    let verdict!: (value: { correct: boolean }) => void;
+    speechAttempt.mockReturnValue(new Promise((r) => (verdict = r)));
+    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    await waitFor(() => expect(recorder.start).toHaveBeenCalled());
+    const pill = () => screen.getByRole("button", { name: "문장 듣기" });
+
+    recorder.recording = true;
+    view.rerender(
+      <I18nProvider language="ko">
+        <SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />
+      </I18nProvider>,
+    );
+    expect(pill()).toHaveClass("is-listening");
+    expect(pill()).toBeEnabled();
+
+    // The listening window is up: the session leaves recording at once and
+    // processes the take's tail and transcript.
+    recorder.recording = false;
+    recorder.processing = true;
+    try {
+      view.rerender(
+        <I18nProvider language="ko">
+          <SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />
+        </I18nProvider>,
+      );
+      expect(pill()).not.toHaveClass("is-listening");
+      expect(pill()).toBeDisabled();
+      expect(pill()).toHaveAttribute("aria-busy", "true");
+      expect(pill().querySelector(".spinner")).not.toBeNull();
+      expect(screen.getByText("발음을 확인하고 있어요.")).toBeInTheDocument();
+    } finally {
+      recorder.processing = false;
+    }
+    // Handed over: grading keeps the same busy pill until the verdict.
+    act(() => void recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE }));
+    expect(pill()).toBeDisabled();
+    expect(speechAttempt).toHaveBeenCalledTimes(1);
+    await act(async () => verdict({ correct: true }));
+    expect(screen.getByText("완벽해요!")).toBeInTheDocument();
   });
 
   it("still grades the next take after the speaker cut a live take that heard nothing", async () => {

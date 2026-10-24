@@ -32,7 +32,11 @@ export type AnswerInput = {
   composingRef: React.MutableRefObject<boolean>;
 };
 
-/** Speaking the answer. `scoring` covers the wait after a take is handed over. */
+/**
+ * Speaking the answer. `recording` turns false on the stop tap itself, and
+ * `scoring` covers everything after it — the take finishing, then its
+ * grading — so the stop button becomes the busy, disabled mic at once.
+ */
 export type VoiceControl = {
   recording: boolean;
   scoring: boolean;
@@ -203,6 +207,7 @@ export function AnswerSentenceCard({
               className="sess__mic"
               onClick={voice.onStart}
               disabled={voice.scoring}
+              aria-busy={voice.scoring || undefined}
               aria-label={incorrect ? copy.micRetryA11y : copy.recordA11y}
             >
               {voice.scoring ? (

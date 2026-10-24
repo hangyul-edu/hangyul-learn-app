@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MAX_RECORDING_MS, pickRecordingMimeType, recordingFilename, type RecordingInfo } from "../lib/recording";
+import {
+  MAX_RECORDING_MS,
+  pickRecordingMimeType,
+  recordingFilename,
+  STOP_TAIL_MS,
+  type RecordingInfo,
+} from "../lib/recording";
 
 /**
  * Microphone capture for the speaking screens.
@@ -14,6 +20,11 @@ import { MAX_RECORDING_MS, pickRecordingMimeType, recordingFilename, type Record
  *
  * * **Finished** — `stop()` was called (or the take reached `maxDurationMs`),
  *   so the audio goes to `onRecorded` and the microphone is released.
+ *   `recording` turns false on the `stop()` call itself, so the screen can
+ *   show the take as handed over at once; `finishing` covers the rest — the
+ *   `STOP_TAIL_MS` the microphone keeps capturing so the last syllable is not
+ *   clipped, then the recorder's flush of its final data (`stop()` emits it
+ *   before `onstop`), which is in the audio delivered.
  * * **Abandoned** — `cancel()` was called (the learner dropped the take) or
  *   the screen unmounted mid-take. The microphone is released just the same,
  *   but `onRecorded` never fires: grading a recording the learner walked away
@@ -23,11 +34,13 @@ import { MAX_RECORDING_MS, pickRecordingMimeType, recordingFilename, type Record
  * at the same moment its screen goes away.
  */
 export type VoiceRecorder = {
-  /** True between `start()` and the moment the take is handed to `onRecorded`. */
+  /** True from `start()` until the take is over from the learner's side (stopped, dropped, or at the limit). */
   recording: boolean;
+  /** True from `stop()` until the take is handed to `onRecorded`: its tail is captured and the recorder flushed. */
+  finishing: boolean;
   /** Ask for the microphone and begin a take. */
   start: () => Promise<void>;
-  /** End the take; `onRecorded` receives the audio. */
+  /** End the take — `recording` is false at once; `onRecorded` receives the audio, tail included. */
   stop: () => void;
   /** Drop the take: the microphone is released and `onRecorded` never fires. */
   cancel: () => void;
@@ -49,10 +62,11 @@ export type VoiceRecorderOptions = {
   maxDurationMs?: number;
 };
 
-/** A take in progress, and the one function that ends it. */
+/** A take in progress, and the functions that end it. */
 type ActiveTake = {
-  recorder: MediaRecorder;
-  /** Stops the recorder and releases the microphone. Safe to call twice. */
+  /** Ends the take after `tailMs` more of capture; `onRecorded` follows. Only the first call counts. */
+  end: (tailMs: number) => void;
+  /** Stops the recorder and releases the microphone, delivering nothing. Safe to call twice. */
   release: () => void;
 };
 
@@ -62,6 +76,7 @@ export function useVoiceRecorder({
   maxDurationMs = MAX_RECORDING_MS,
 }: VoiceRecorderOptions): VoiceRecorder {
   const [recording, setRecording] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const takeRef = useRef<ActiveTake | null>(null);
   const openingRef = useRef(false);
   // `cancel()` while the permission prompt is up: the grant must not start it.
@@ -121,6 +136,7 @@ export function useVoiceRecorder({
         finished?.release();
         if (!mountedRef.current) return; // abandoned — no result to deliver
         setRecording(false);
+        setFinishing(false);
         // The recorder's own type is the truth (Safari records MP4 whatever
         // was preferred); the chunks' type is the fallback, then WebM.
         const type = recorder.mimeType || chunks[0]?.type || preferred || "audio/webm";
@@ -140,13 +156,30 @@ export function useVoiceRecorder({
       return;
     }
 
+    let ending = false;
+    let tail: ReturnType<typeof setTimeout> | undefined;
+    const end = (tailMs: number) => {
+      if (ending) return; // a second tap, or the limit right after a tap
+      ending = true;
+      clearTimeout(autoStop);
+      if (mountedRef.current) {
+        setRecording(false);
+        setFinishing(true);
+      }
+      // The recorder keeps capturing through the tail; its `stop()` then
+      // emits the final data, `onstop` delivers it.
+      if (tailMs > 0) tail = setTimeout(() => stopRecorder(recorder), tailMs);
+      else stopRecorder(recorder);
+    };
     // A take the learner forgets to stop ends at the server's limit and is
-    // delivered as usual, instead of growing into an upload that is refused.
-    const autoStop = setTimeout(() => stopRecorder(recorder), maxDurationMs);
+    // delivered as usual, instead of growing into an upload that is refused
+    // (so no tail: the limit is the limit).
+    const autoStop = setTimeout(() => end(0), maxDurationMs);
     takeRef.current = {
-      recorder,
+      end,
       release: releaseOnce(() => {
         clearTimeout(autoStop);
+        clearTimeout(tail);
         recorder.ondataavailable = null;
         recorder.onstop = null;
         stopRecorder(recorder);
@@ -157,9 +190,8 @@ export function useVoiceRecorder({
   }, [maxDurationMs]);
 
   const stop = useCallback(() => {
-    const take = takeRef.current;
-    if (!take) return; // nothing running — stopping twice is harmless
-    stopRecorder(take.recorder);
+    // Nothing running, or already stopping — stopping twice is harmless.
+    takeRef.current?.end(STOP_TAIL_MS);
   }, []);
 
   const cancel = useCallback(() => {
@@ -168,10 +200,13 @@ export function useVoiceRecorder({
     takeRef.current = null;
     if (!take) return;
     take.release();
-    if (mountedRef.current) setRecording(false);
+    if (mountedRef.current) {
+      setRecording(false);
+      setFinishing(false);
+    }
   }, []);
 
-  return { recording, start, stop, cancel };
+  return { recording, finishing, start, stop, cancel };
 }
 
 async function openMicrophone(): Promise<MediaStream | null> {

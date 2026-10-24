@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
@@ -104,6 +104,8 @@ vi.mock("../api/endpoints", () => ({
 
 /* ---- minimal MediaRecorder / getUserMedia so voice attempts can be driven ---- */
 class MockMediaRecorder {
+  /** Flush like a browser: the final data and `stop` arrive as later tasks, not inside `stop()`. */
+  static asyncFlush = false;
   ondataavailable: ((e: { data: Blob }) => void) | null = null;
   onstop: (() => void) | null = null;
   state = "inactive";
@@ -112,8 +114,12 @@ class MockMediaRecorder {
   }
   stop() {
     this.state = "inactive";
-    this.ondataavailable?.({ data: new Blob(["audio"], { type: "audio/webm" }) });
-    this.onstop?.();
+    const flush = () => {
+      this.ondataavailable?.({ data: new Blob(["audio"], { type: "audio/webm" }) });
+      this.onstop?.();
+    };
+    if (MockMediaRecorder.asyncFlush) setTimeout(flush, 0);
+    else flush();
   }
 }
 
@@ -162,6 +168,7 @@ beforeEach(() => {
   study.complete.mockResolvedValue({});
   study.abandon.mockResolvedValue({});
   (globalThis as unknown as { MediaRecorder: unknown }).MediaRecorder = MockMediaRecorder;
+  MockMediaRecorder.asyncFlush = false;
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
     value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) },
@@ -458,7 +465,10 @@ const SPEECH_OK = {
 };
 
 async function recordVoice(startLabel: string) {
-  await userEvent.click(await screen.findByRole("button", { name: startLabel }));
+  const mic = await screen.findByRole("button", { name: startLabel });
+  // Busy (disabled) from a stop tap until that take's verdict is in.
+  await waitFor(() => expect(mic).toBeEnabled());
+  await userEvent.click(mic);
   await userEvent.click(await screen.findByRole("button", { name: "녹음 멈추기" }));
 }
 
@@ -605,7 +615,7 @@ describe("SessionConversation — voice incorrect state", () => {
 
     // Retry via the (relabeled) mic — still the same item, no completion.
     await recordVoice("다시 녹음하기");
-    expect(speechAttempt).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(speechAttempt).toHaveBeenCalledTimes(2));
     expect(screen.getByText(/좋은 일들이/)).toBeInTheDocument();
     expect(screen.getByTestId("counter")).toHaveTextContent("0/1");
 
@@ -613,6 +623,38 @@ describe("SessionConversation — voice incorrect state", () => {
     speechAttempt.mockResolvedValue(SPEECH_OK);
     await recordVoice("다시 녹음하기");
     expect(await screen.findByText("정답이에요!")).toBeInTheDocument();
+  });
+});
+
+describe("SessionConversation — the stop tap", () => {
+  it("turns the stop button into the busy mic at once, and grades the take once", async () => {
+    MockMediaRecorder.asyncFlush = true;
+    recSentences.mockResolvedValue({ items: [NON_BLANK] });
+    let verdict!: (value: typeof SPEECH_WRONG) => void;
+    speechAttempt.mockReturnValue(new Promise((r) => (verdict = r)));
+    renderScreen();
+    await screen.findByText(/좋은 일들이/);
+    await userEvent.click(screen.getByRole("button", { name: "따라 말하기" }));
+    const stop = await screen.findByRole("button", { name: "녹음 멈추기" });
+
+    // Synchronous: in the tap's own render, before the recorder has flushed.
+    fireEvent.click(stop);
+    expect(screen.queryByRole("button", { name: "녹음 멈추기" })).not.toBeInTheDocument();
+    const mic = screen.getByRole("button", { name: "따라 말하기" });
+    expect(mic).toBeDisabled();
+    expect(mic).toHaveAttribute("aria-busy", "true");
+    expect(mic.querySelector(".spinner")).not.toBeNull();
+    // A second tap lands on the busy mic: nothing new is recorded or sent.
+    fireEvent.click(mic);
+
+    // The take is handed over after its tail, and graded — once.
+    await waitFor(() => expect(speechAttempt).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("button", { name: "따라 말하기" })).toBeDisabled();
+    await act(async () => verdict(SPEECH_WRONG));
+    expect(await screen.findByText("다시 생각해보세요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다시 녹음하기" })).toBeEnabled();
+    expect(speechAttempt).toHaveBeenCalledTimes(1);
+    expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1);
   });
 });
 

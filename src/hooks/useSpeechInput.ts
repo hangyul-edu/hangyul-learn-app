@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Room } from "livekit-client";
 import { speechApi } from "../api/endpoints";
-import { MAX_RECORDING_MS } from "../lib/recording";
+import { MAX_RECORDING_MS, STOP_TAIL_MS } from "../lib/recording";
 import {
   encodeClientMessage,
   newTakeId,
@@ -37,10 +37,16 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * mid-sentence produces two — is delivered to `onSpoken` together, with the
  * `take_id`, as what the answer endpoints grade; they accept the transcripts
  * only for that take and its subject. The app never submits text as an
- * answer. `stop()` is final: the microphone is muted at once and the agent is
- * told (`{type:"stop", take_id}`), so it closes the utterance in flight right
- * away; the take then ends as soon as that utterance's transcript (if any) is
- * in. `cancel()` drops the take (`{type:"cancel", take_id}`): nothing it heard
+ * answer. `stop()` is final, and the screen sees it at once: `recording` is
+ * false and `processing` true in the same render as the tap, so a stop button
+ * turns into a busy one before anything else happens (a second tap has
+ * nothing to stop, and a take is delivered once). The microphone keeps
+ * capturing for `STOP_TAIL_MS` — the tail, so the last syllable is not
+ * clipped — then is muted and the agent told (`{type:"stop", take_id}`); it
+ * waits a moment more for audio still on the wire and closes the utterance in
+ * flight right away, without waiting for a pause. The take then ends as soon
+ * as that utterance's transcript (if any) is in, and `processing` goes with
+ * it. `cancel()` drops the take (`{type:"cancel", take_id}`): nothing it heard
  * is delivered, by the agent or by this hook.
  *
  * **Reconnects.** A dropped connection ends the take in progress with what it
@@ -51,8 +57,10 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * **Recorded (upload).** When the live path is off (`/speech/availability`
  * says so), refused, fails to connect, or breaks mid-screen, the take is
  * recorded with MediaRecorder and delivered as audio for the server to
- * transcribe. Both are graded by the same rules on the server, so a screen
- * does not care which it got.
+ * transcribe; its `stop()` leaves `recording` at once too, keeps the same
+ * tail, and the recorder's final data is in the audio delivered. Both are
+ * graded by the same rules on the server, so a screen does not care which it
+ * got.
  */
 export type SpeechInputPhase = "idle" | "connecting" | "listening" | "speaking" | "processing";
 export type SpeechInputMode = "realtime" | "upload";
@@ -80,15 +88,21 @@ export type SpeechTakeRequest = {
 };
 
 export type SpeechInput = {
-  /** True while a take is in progress (either path). */
+  /** True while a take is being recorded (either path); false from the moment `stop()` is called. */
   recording: boolean;
+  /**
+   * True from `stop()` until the take is handed over (or ends with nothing
+   * heard): the tail, the transcript, the recording's flush. A screen shows
+   * its grading state from here, and accepts no new take.
+   */
+  processing: boolean;
   /** Finer state of a live take, for indicators. `idle` between takes. */
   phase: SpeechInputPhase;
   /** Which path the current / last take used; null before the first take. */
   mode: SpeechInputMode | null;
   /** Ask for the microphone and begin a take. */
   start: (take?: SpeechTakeRequest) => Promise<void>;
-  /** End the take now: a live one is closed by the agent and waits only for the transcript of what was heard; a recorded one is handed over. */
+  /** End the take: `recording` is false at once; after the tail a live one is closed by the agent and waits only for the transcript of what was heard, a recorded one is handed over. */
   stop: () => void;
   /** Drop the take: nothing it heard is delivered (live or recorded), and the agent is told. */
   cancel: () => void;
@@ -139,7 +153,9 @@ type LiveTake = {
   speaking: boolean;
   /** Utterances that ended and whose transcript has not arrived yet. */
   pending: number;
-  /** `stop()` was called: the take ends once nothing is in flight. */
+  /** The learner is done (`stop()`, or the time limit): no longer recording on screen; the tail is being captured. */
+  ending: boolean;
+  /** The microphone is muted and the agent told: the take ends once nothing is in flight. */
   stopping: boolean;
   timers: ReturnType<typeof setTimeout>[];
 };
@@ -181,6 +197,8 @@ export function useSpeechInput({
 }: SpeechInputOptions): SpeechInput {
   const [phase, setPhase] = useState<SpeechInputPhase>("idle");
   const [mode, setMode] = useState<SpeechInputMode | null>(null);
+  // The live take is over from the learner's side and its result is on the way.
+  const [finishing, setFinishing] = useState(false);
   const liveRef = useRef<LiveSession | null>(null);
   const takeRef = useRef<LiveTake | null>(null);
   // The take being started (connecting, asking for the microphone): a
@@ -260,19 +278,30 @@ export function useSpeechInput({
     if (!take.stopping) void muteMicrophone();
     if (!mountedRef.current) return;
     setPhase("idle");
+    setFinishing(false);
     const spoken = combine(take);
     if (spoken) void take.handlers.onSpoken(spoken);
     else if (take.failed) take.handlers.onFailed?.();
     else take.handlers.onNothingHeard?.();
   }, [clearTake, muteMicrophone]);
 
+  /** The learner is done with the take: off "recording" on screen, into processing. */
+  const markEnding = useCallback((take: LiveTake) => {
+    take.ending = true;
+    if (mountedRef.current) {
+      setFinishing(true);
+      setPhase("processing");
+    }
+  }, []);
+
   /** The take is over from the app's side: mute, and wait only for what was heard. */
   const beginStopping = useCallback(
     (take: LiveTake) => {
+      markEnding(take);
       take.stopping = true;
       void muteMicrophone();
     },
-    [muteMicrophone],
+    [markEnding, muteMicrophone],
   );
 
   const onAgentMessage = useCallback(
@@ -281,17 +310,20 @@ export function useSpeechInput({
       // Only the current take's messages count: anything else is about a take
       // already finished or dropped (a late transcript, a replay).
       if (!take || !("take_id" in message) || message.take_id !== take.takeId) return;
+      // A take the learner has ended stays "processing" on screen whatever
+      // the agent still hears in its tail.
+      const showing = mountedRef.current && !take.ending;
       if (message.type === "vad") {
         if (message.state === "speaking") {
           take.speaking = true;
-          if (mountedRef.current) setPhase("speaking");
+          if (showing) setPhase("speaking");
         } else {
           take.speaking = false;
           take.pending += 1;
-          if (mountedRef.current) setPhase("processing");
+          if (showing) setPhase("processing");
         }
       } else if (message.type === "transcribing") {
-        if (mountedRef.current) setPhase("processing");
+        if (showing) setPhase("processing");
       } else if (message.type === "transcript") {
         if (take.seen.has(message.utterance_id)) return; // replayed
         take.seen.add(message.utterance_id);
@@ -310,7 +342,7 @@ export function useSpeechInput({
         }
         // `no_speech`: the agent heard nothing worth a transcript — not a failure.
         if (take.stopping && settled(take)) finishTake();
-        else if (!take.stopping && mountedRef.current) setPhase(take.speaking ? "speaking" : "listening");
+        else if (showing) setPhase(take.speaking ? "speaking" : "listening");
       } else if (message.type === "stopped") {
         // Everything up to the stop is accounted for: an utterance it cut
         // short has already been announced (`vad silence`), so if nothing is
@@ -438,7 +470,9 @@ export function useSpeechInput({
 
   const start = useCallback(
     async (request?: SpeechTakeRequest) => {
-      if (takeRef.current || startingRef.current || upload.recording) return;
+      // A take still being recorded, started, or finishing (a recorded one
+      // until it is handed over): one take at a time, each delivered once.
+      if (takeRef.current || startingRef.current || uploadTakeRef.current) return;
       const starting = {};
       startingRef.current = starting;
       const handlers = handlersFor(request);
@@ -477,6 +511,7 @@ export function useSpeechInput({
           failed: false,
           speaking: false,
           pending: 0,
+          ending: false,
           stopping: false,
           timers: [],
         };
@@ -499,8 +534,8 @@ export function useSpeechInput({
         }
         if (!mountedRef.current || takeRef.current !== take) return;
         setPhase("listening");
-        // A take the learner forgets to stop ends at the server's limit.
-        take.timers.push(setTimeout(() => stopRef.current(), maxDurationMs));
+        // A take the learner forgets to stop ends at the server's limit (no tail).
+        take.timers.push(setTimeout(() => endLiveRef.current(take, 0), maxDurationMs));
       } finally {
         if (startingRef.current === starting) startingRef.current = null;
       }
@@ -508,41 +543,61 @@ export function useSpeechInput({
     [clearTake, ensureLive, handlersFor, maxDurationMs, send, upload],
   );
 
-  const stop = useCallback(() => {
-    const take = takeRef.current;
-    if (!take) {
-      upload.stop();
-      return;
-    }
-    if (take.stopping) return;
-    // The recording is over: the agent closes the utterance in flight now,
-    // and the microphone has nothing more to add.
-    void send({ type: "stop", take_id: take.takeId });
-    beginStopping(take);
-    if (settled(take)) {
-      if (take.utterances.length > 0 || take.failed) {
-        finishTake();
-        return;
+  /** After the tail: the agent closes the utterance in flight now, and the microphone has nothing more to add. */
+  const closeLive = useCallback(
+    (take: LiveTake) => {
+      void send({ type: "stop", take_id: take.takeId });
+      beginStopping(take);
+      if (settled(take)) {
+        if (take.utterances.length > 0 || take.failed) {
+          finishTake();
+          return;
+        }
+        // Nothing heard yet: the agent's `stopped` reply settles whether speech
+        // had just started; if it never comes, close the take as silent.
+        take.timers.push(
+          setTimeout(() => {
+            if (takeRef.current === take && settled(take)) finishTake();
+          }, STOP_GRACE_MS),
+        );
       }
-      if (mountedRef.current) setPhase("processing");
-      // Nothing heard yet: the agent's `stopped` reply settles whether speech
-      // had just started; if it never comes, close the take as silent.
+      // Speech in flight: its transcript ends the take — within a bound, so a
+      // stalled agent never leaves the screen hanging.
       take.timers.push(
         setTimeout(() => {
-          if (takeRef.current === take && settled(take)) finishTake();
-        }, STOP_GRACE_MS),
+          if (takeRef.current === take) finishTake();
+        }, TRANSCRIPT_WAIT_MS),
       );
-    }
-    // Speech in flight: its transcript ends the take — within a bound, so a
-    // stalled agent never leaves the screen hanging.
-    take.timers.push(
-      setTimeout(() => {
-        if (takeRef.current === take) finishTake();
-      }, TRANSCRIPT_WAIT_MS),
-    );
-  }, [beginStopping, finishTake, send, upload]);
-  const stopRef = useRef(stop);
-  stopRef.current = stop;
+    },
+    [beginStopping, finishTake, send],
+  );
+
+  /**
+   * End a live take: on screen at once (out of recording, into processing),
+   * at the microphone after `tailMs`. Only the first end of a take counts —
+   * a second tap, or the time limit right after one, is nothing new.
+   */
+  const endLive = useCallback(
+    (take: LiveTake, tailMs: number) => {
+      if (take.ending) return;
+      markEnding(take);
+      const close = () => {
+        // Cancelled, cut off by a drop, or stopped by the agent meanwhile.
+        if (takeRef.current === take && !take.stopping) closeLive(take);
+      };
+      if (tailMs > 0) take.timers.push(setTimeout(close, tailMs));
+      else close();
+    },
+    [closeLive, markEnding],
+  );
+  const endLiveRef = useRef(endLive);
+  endLiveRef.current = endLive;
+
+  const stop = useCallback(() => {
+    const take = takeRef.current;
+    if (take) endLive(take, STOP_TAIL_MS);
+    else upload.stop();
+  }, [endLive, upload]);
 
   const cancel = useCallback(() => {
     startingRef.current = null;
@@ -556,11 +611,16 @@ export function useSpeechInput({
     clearTake();
     void send({ type: "cancel", take_id: take.takeId });
     if (!take.stopping) void muteMicrophone();
-    if (mountedRef.current) setPhase("idle");
+    if (mountedRef.current) {
+      setPhase("idle");
+      setFinishing(false);
+    }
   }, [clearTake, muteMicrophone, send, upload]);
 
   return {
-    recording: upload.recording || (phase !== "idle" && takeRef.current !== null) || phase === "connecting",
+    recording:
+      upload.recording || (phase !== "idle" && takeRef.current !== null && !finishing) || phase === "connecting",
+    processing: finishing || upload.finishing,
     phase,
     mode,
     start,

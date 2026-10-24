@@ -45,6 +45,7 @@ vi.mock("livekit-client", () => ({
 }));
 
 import { STOP_GRACE_MS, TRANSCRIPT_WAIT_MS, useSpeechInput } from "./useSpeechInput";
+import { STOP_TAIL_MS } from "../lib/recording";
 
 const OPENED = {
   session_id: "spch_1",
@@ -244,13 +245,15 @@ describe("useSpeechInput — live path", () => {
     expect(result.current.recording).toBe(false);
   });
 
-  it("stop() tells the agent the take is over and mutes the microphone at once", async () => {
+  it("stop() tells the agent the take is over and mutes the microphone after the tail", async () => {
+    vi.useFakeTimers();
     const { result } = setup();
     await act(async () => {
       await result.current.start();
     });
     await act(async () => {
       result.current.stop();
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
     });
     const take = currentTake();
     expect(sent()).toEqual([
@@ -286,7 +289,7 @@ describe("useSpeechInput — live path", () => {
     act(() => result.current.stop());
     expect(onNothingHeard).not.toHaveBeenCalled();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(STOP_GRACE_MS + 100);
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS + STOP_GRACE_MS + 100);
     });
     expect(onNothingHeard).toHaveBeenCalledTimes(1);
     expect(onSpoken).not.toHaveBeenCalled();
@@ -336,7 +339,7 @@ describe("useSpeechInput — live path", () => {
     emit(message({ type: "vad", state: "speaking" }));
     act(() => result.current.stop());
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(TRANSCRIPT_WAIT_MS + 10);
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS + TRANSCRIPT_WAIT_MS + 10);
     });
     expect(onNothingHeard).toHaveBeenCalledTimes(1);
   });
@@ -388,13 +391,14 @@ describe("useSpeechInput — recorded fallback", () => {
 
   it("falls back to recording when the session cannot be opened, and stays there", async () => {
     speechApi.openSession.mockRejectedValue(new Error("503"));
-    const { result } = setup();
+    const { result, onSpoken } = setup();
     await act(async () => {
       await result.current.start();
     });
     expect(result.current.mode).toBe("upload");
     expect(MockMediaRecorder.instances).toHaveLength(1);
     act(() => result.current.stop());
+    await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
 
     await act(async () => {
       await result.current.start();
@@ -411,6 +415,123 @@ describe("useSpeechInput — recorded fallback", () => {
     });
     expect(result.current.mode).toBe("upload");
     expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+  });
+});
+
+describe("useSpeechInput — the stop tap", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  it("a live take leaves recording on the tap, keeps the tail, and processes until the transcript", async () => {
+    const { result, onSpoken } = setup();
+    await act(async () => {
+      await result.current.start();
+    });
+    emit(message({ type: "vad", state: "speaking" }));
+    expect(result.current.recording).toBe(true);
+    expect(result.current.processing).toBe(false);
+
+    // Synchronous: the screen is out of recording in the tap's own render.
+    act(() => result.current.stop());
+    expect(result.current.recording).toBe(false);
+    expect(result.current.processing).toBe(true);
+    expect(result.current.phase).toBe("processing");
+    // The tail: the microphone still captures the last syllable, and the
+    // agent has not been told yet.
+    expect(sent().map((m) => m.type)).toEqual(["start"]);
+    expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+    // What the agent still hears in the tail does not bring "recording" back.
+    emit(message({ type: "vad", state: "silence", speech_ms: 900 }));
+    expect(result.current.recording).toBe(false);
+    expect(result.current.phase).toBe("processing");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
+    expect(sent().map((m) => m.type)).toEqual(["start", "stop"]);
+    expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+    emit(message({ type: "stopped", in_flight: 1 }));
+    // Still processing until the transcript of what was heard is in.
+    expect(result.current.processing).toBe(true);
+    expect(onSpoken).not.toHaveBeenCalled();
+
+    emit(transcriptMessage("trn_1", "안녕하세요"));
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+    expect(result.current.processing).toBe(false);
+    expect(result.current.recording).toBe(false);
+    expect(result.current.phase).toBe("idle");
+  });
+
+  it("a double tap stops the take once, starts nothing, and delivers it once", async () => {
+    const { result, onSpoken } = setup();
+    await act(async () => {
+      await result.current.start({ subject: "sen_1" });
+    });
+    emit(transcriptMessage("trn_1", "네"));
+    act(() => result.current.stop());
+    act(() => result.current.stop());
+    // The busy button tapped again: no new take while this one is processing.
+    await act(async () => {
+      await result.current.start({ subject: "sen_1" });
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
+    act(() => result.current.stop());
+    expect(sent().map((m) => m.type)).toEqual(["start", "stop"]);
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+    expect(onSpoken.mock.calls[0][0].transcript.transcriptIds).toEqual(["trn_1"]);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(TRANSCRIPT_WAIT_MS + STOP_GRACE_MS);
+    });
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+  });
+
+  it("a cancel during the tail drops the take: nothing is delivered", async () => {
+    const { result, onSpoken, onNothingHeard } = setup();
+    await act(async () => {
+      await result.current.start();
+    });
+    emit(transcriptMessage("trn_1", "네"));
+    act(() => result.current.stop());
+    act(() => result.current.cancel());
+    expect(result.current.processing).toBe(false);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS + TRANSCRIPT_WAIT_MS);
+    });
+    expect(sent().map((m) => m.type)).toEqual(["start", "cancel"]);
+    expect(onSpoken).not.toHaveBeenCalled();
+    expect(onNothingHeard).not.toHaveBeenCalled();
+  });
+
+  it("a recorded take leaves recording on the tap and is delivered, final data included, after the tail", async () => {
+    speechApi.availability.mockResolvedValue({
+      realtime_available: false,
+      livekit_configured: false,
+      agent_online: false,
+    });
+    const { result, onSpoken } = setup();
+    await act(async () => {
+      await result.current.start();
+    });
+    act(() => result.current.stop());
+    expect(result.current.recording).toBe(false);
+    expect(result.current.processing).toBe(true);
+    // Tapped again while it finishes: still the one take, the one recorder.
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(MockMediaRecorder.instances).toHaveLength(1);
+    expect(MockMediaRecorder.instances[0].state).toBe("recording"); // the tail
+    expect(onSpoken).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+    expect((onSpoken.mock.calls[0][0].audio as Blob).size).toBe("audio".length);
+    expect(result.current.processing).toBe(false);
   });
 });
 

@@ -10,6 +10,7 @@ import { resolveMessage } from "../../i18n/current";
 import { SaveBookmarkButton } from "../SaveBookmarkButton";
 import type { Sentence } from "../../lib/types";
 import { Button } from "../ui/kit";
+import { Spinner } from "../ui/Spinner";
 import icSpeaker from "../../assets/brand/ic-speaker-pill.svg";
 import icAlert from "../../assets/brand/ic-24-alert.svg";
 import icRetry from "../../assets/brand/ic-24-retry.svg";
@@ -56,6 +57,12 @@ export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * audio; a take in progress is dropped (cancelled) while it plays and starts
  * afresh after. When the microphone cannot be used the card asks for it with
  * the permission modal drawn beside COU-007 (1565:25050).
+ *
+ * Once a take stops — its listening window is up — the pill stops breathing
+ * at once and holds a spinner until the verdict: the take's tail and
+ * transcript (the speech session's `processing`), then its grading. It is
+ * not tappable meanwhile, so the model audio cannot start the next take
+ * under a grade still on its way.
  *
  * Every take names this card's sentence as its subject, so the server grades
  * it only as that sentence. In the standalone practice the screen passes its
@@ -139,6 +146,9 @@ export function SpeakingCard({
   const recorder = speech ?? ownSpeech;
   const recorderRef = useRef(recorder);
   recorderRef.current = recorder;
+
+  // From the end of the take to its verdict.
+  const grading = scoring || recorder.processing;
 
   const clearTimer = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -248,9 +258,15 @@ export function SpeakingCard({
             <button
               className={`lspk__speaker ${recorder.recording ? "is-listening" : ""}`}
               onClick={() => void playModel()}
+              disabled={grading}
+              aria-busy={grading || undefined}
               aria-label={t("courses.listenA11y")}
             >
-              <img src={icSpeaker} alt="" aria-hidden="true" width={25} height={17.76} />
+              {grading ? (
+                <Spinner size={20} />
+              ) : (
+                <img src={icSpeaker} alt="" aria-hidden="true" width={25} height={17.76} />
+              )}
             </button>
           ) : outcome === "correct" ? (
             <span className="badge-check lspk__badge" aria-hidden="true" />
@@ -291,11 +307,7 @@ export function SpeakingCard({
       )}
 
       <p className="sr-only" aria-live="polite">
-        {scoring || recorder.phase === "processing"
-          ? t("courses.scoringA11y")
-          : recorder.recording
-            ? t("courses.listeningA11y")
-            : ""}
+        {grading ? t("courses.scoringA11y") : recorder.recording ? t("courses.listeningA11y") : ""}
       </p>
 
       {micBlocked && (

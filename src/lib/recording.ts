@@ -13,6 +13,16 @@ import { ApiError, errorMessage } from "./http";
 /** Longest take the server accepts; the recorder stops itself here. */
 export const MAX_RECORDING_MS = 15_000;
 
+/**
+ * How long the microphone keeps capturing after the learner taps stop. The
+ * screen leaves "recording" on the tap itself; the microphone stays open this
+ * much longer so the last syllable — often still being spoken as the finger
+ * lands, and still in the capture pipeline even when it is not — is part of
+ * the take instead of being clipped. A take that reaches the time limit has
+ * no tail.
+ */
+export const STOP_TAIL_MS = 300;
+
 /** Preferred formats, best first. Opus is what speech recognition likes best. */
 const PREFERRED_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"];
 

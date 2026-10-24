@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 import { friendApi } from "../../api/endpoints";
@@ -175,9 +175,10 @@ export function FriendRequestGate() {
     };
   }, [eligible, candidate, explicitId, qc, nav, toast, t]);
 
-  // Remembered only once the sheet is on screen (this effect runs after the
-  // render that mounted it), never for a request that was merely queued.
-  useEffect(() => {
+  // Remembered only once the sheet is on screen, never for a request that was
+  // merely queued — in the same commit that mounted it (a layout effect), so a
+  // sheet seen is always a sheet remembered, even if the app goes away at once.
+  useLayoutEffect(() => {
     if (active && userId) rememberShownFriendRequest(userId, active.id);
   }, [active, userId]);
 

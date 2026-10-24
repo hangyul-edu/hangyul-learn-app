@@ -171,6 +171,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "proficiency.empty_answer": "Type or record an answer first.",
     "proficiency.item_not_found": "We couldn't find this question.",
     "proficiency.mock_content_unavailable": "There aren't enough questions for a mock exam yet.",
+    "proficiency.mock_time_up": "Time is up for this mock exam, so answers can't change. Submit it to see your result.",
     "proficiency.no_audio": "This question has no audio.",
     "proficiency.no_delayed_check_due": "Your review check isn't due yet.",
     "proficiency.no_unseen_tasks": "There are no new assessment tasks at this level.",
@@ -185,6 +186,9 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "proficiency.turns_missing": "Answer every line before finishing.",
     "proficiency.voice_empty": "We couldn't hear you. Please record again.",
     "proficiency.voice_required": "This assessment needs spoken answers.",
+    "exam.attempt_expired": "Time is up for this exam, so answers can't change.",
+    "exam.attempt_finalized": "This exam has already been submitted.",
+    "exam.unknown_question": "This question isn't part of this exam.",
 
     // AI features
     ai_content_rejected: "The AI couldn't make suitable content. Please try again.",

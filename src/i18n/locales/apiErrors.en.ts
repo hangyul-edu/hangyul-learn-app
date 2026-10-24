@@ -123,6 +123,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "session.revision_not_found": "We couldn't find this lesson. Please start again.",
     "session.activities_open": "Some questions aren't done yet. Answer or skip them before you finish.",
     "session.activity_not_found": "We couldn't find this question.",
+    "session.no_audio": "This question has no audio to play.",
     "session.activity_closed": "This question is already done.",
     "session.activity_replaced": "This question is no longer part of this lesson.",
     "session.activity_withdrawn": "This question was removed because of an error. It won't be scored.",

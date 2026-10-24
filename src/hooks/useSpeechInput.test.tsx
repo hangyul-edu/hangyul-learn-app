@@ -70,6 +70,7 @@ vi.mock("livekit-client", () => ({
 }));
 
 import {
+  IDLE_CLOSE_MS,
   MIC_SUBSCRIBE_MS,
   START_ACK_MS,
   START_RESEND_MS,
@@ -609,6 +610,148 @@ describe("useSpeechInput — starting a take", () => {
     expect(onSpoken).not.toHaveBeenCalled();
     expect(onNothingHeard).not.toHaveBeenCalled();
     expect(result.current.phase).toBe("idle");
+  });
+});
+
+describe("useSpeechInput — warming up", () => {
+  /** The microphone's capture, stopped after warming publishes it. */
+  const capture = { stop: vi.fn() };
+  const mic = () => room.localParticipant.setMicrophoneEnabled.mock.calls.map(([on]) => on);
+  function permission(state: PermissionState | null) {
+    Object.defineProperty(navigator, "permissions", {
+      configurable: true,
+      value: state === null ? undefined : { query: vi.fn(async () => ({ state })) },
+    });
+  }
+
+  beforeEach(() => {
+    capture.stop.mockClear();
+    room.localParticipant.setMicrophoneEnabled.mockImplementation(async (on: boolean) => {
+      await defaultMic(on);
+      return { track: { mediaStreamTrack: capture } } as never;
+    });
+    permission(null);
+  });
+  afterEach(() => permission(null));
+
+  async function warmed(overrides: Partial<Parameters<typeof setup>[0]> = {}) {
+    const hook = setup({ warm: true, ...overrides });
+    // Microtasks only: the warm-up must not need any time to pass.
+    await act(async () => {
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+    });
+    expect(room.connect).toHaveBeenCalled();
+    return hook;
+  }
+
+  it("joins the room at mount, before any tap, and never touches the microphone without permission", async () => {
+    permission("prompt");
+    await warmed();
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    expect(room.connect).toHaveBeenCalledWith("ws://livekit.test", "jwt");
+    // No prompt of its own: nothing asks for the microphone before a tap.
+    expect(mic()).toEqual([]);
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("an unknown permission (no Permissions API) is not a grant", async () => {
+    await warmed();
+    expect(mic()).toEqual([]);
+  });
+
+  it("the first tap only waits for the take's start round trip: no second session, no new connection", async () => {
+    vi.useFakeTimers();
+    permission("prompt");
+    const { result } = await warmed();
+    await act(async () => {
+      await result.current.start({ subject: "sen_1" });
+    });
+    expect(result.current.phase).toBe("listening");
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    expect(room.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it("with the microphone already granted, publishes it muted with its capture stopped, so the first take is live at once", async () => {
+    vi.useFakeTimers();
+    permission("granted");
+    agent.subscribes = true;
+    const { result } = await warmed();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(mic()).toEqual([true, false]);
+    expect(capture.stop).toHaveBeenCalledTimes(1);
+
+    // The agent subscribed while warming: the take does not wait for it
+    // (no MIC_SUBSCRIBE_MS timer runs — the start's round trip is all).
+    agent.subscribes = false;
+    await act(async () => {
+      await result.current.start({ subject: "sen_1" });
+    });
+    expect(result.current.recording).toBe(true);
+    expect(mic()).toEqual([true, false, true]);
+  });
+
+  it("a tap during the warm-up shares its session and is never muted by it", async () => {
+    permission("granted");
+    const { result } = setup({ warm: true });
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(speechApi.openSession).toHaveBeenCalledTimes(1);
+    expect(mic()).toEqual([true, false, true]);
+    expect(result.current.recording).toBe(true);
+  });
+
+  it("is not warmed unless asked: nothing is opened before the first tap", async () => {
+    setup();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(speechApi.availability).not.toHaveBeenCalled();
+    expect(speechApi.openSession).not.toHaveBeenCalled();
+  });
+
+  it("lets an unused warmed session go after a while; the next tap opens a new one", async () => {
+    vi.useFakeTimers();
+    const { result } = await warmed();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IDLE_CLOSE_MS - 1);
+    });
+    expect(speechApi.endSession).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+    expect(room.disconnect).toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(speechApi.openSession).toHaveBeenCalledTimes(2);
+    expect(result.current.recording).toBe(true);
+  });
+
+  it("a take keeps the session from going idle, and the idle wait starts again after it", async () => {
+    vi.useFakeTimers();
+    const { result } = await warmed();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IDLE_CLOSE_MS - 1000);
+      await result.current.start();
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(speechApi.endSession).not.toHaveBeenCalled();
+    act(() => result.current.cancel());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IDLE_CLOSE_MS);
+    });
+    expect(speechApi.endSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaving ends a warmed session", async () => {
+    const { unmount } = await warmed();
+    unmount();
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
   });
 });
 

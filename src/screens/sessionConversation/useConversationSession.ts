@@ -142,6 +142,9 @@ export function useConversationSession() {
   const recorder = useSpeechInput({
     purpose: "sentence",
     context: { source: attemptSource },
+    // The room is ready before the first tap while answers are spoken; a
+    // set finished, or answered by keyboard, needs none.
+    warm: !keyboard && !completed && !locked,
     onSpoken: (spoken) => {
       const sentence = recordingForRef.current;
       if (sentence) void gradeRecording(sentence, spoken);

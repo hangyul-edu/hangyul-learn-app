@@ -124,6 +124,7 @@ class MockMediaRecorder {
 }
 
 import { SessionConversation } from "./SessionConversation";
+import { speechApi } from "../api/endpoints";
 import { I18nProvider } from "../i18n";
 import { ApiError } from "../lib/http";
 
@@ -623,6 +624,19 @@ describe("SessionConversation — voice incorrect state", () => {
     speechAttempt.mockResolvedValue(SPEECH_OK);
     await recordVoice("다시 녹음하기");
     expect(await screen.findByText("정답이에요!")).toBeInTheDocument();
+  });
+});
+
+describe("SessionConversation — before the first tap", () => {
+  it("gets the speech session ready on arrival, without asking for the microphone", async () => {
+    recSentences.mockResolvedValue({ items: [NON_BLANK] });
+    renderScreen();
+    await screen.findByText(/좋은 일들이/);
+    // The live path is looked up (and, when on, the room joined) before any
+    // tap — so the first take waits only for its own start.
+    await waitFor(() => expect(speechApi.availability).toHaveBeenCalled());
+    expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "따라 말하기" })).toBeEnabled();
   });
 });
 

@@ -64,6 +64,17 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * the take is recorded and uploaded instead, and so is the rest of the
  * session.
  *
+ * **Warming up.** A screen that will ask for speech passes `warm`: the
+ * session is opened and its room joined as soon as it mounts, so the agent
+ * is dispatched and in the room by the first tap, which then waits only for
+ * the take's `start` round trip. When the microphone permission is already
+ * granted (an earlier take, an earlier visit), the microphone is also
+ * published — muted, its capture stopped at once — so the agent has
+ * subscribed to it before the first take too; without that permission
+ * nothing touches the microphone before a tap, so no prompt appears on its
+ * own. A session with no take for `IDLE_CLOSE_MS` is let go (the next take
+ * opens a new one), and unmounting ends it.
+ *
  * **Reconnects.** A dropped connection ends the take in progress with what it
  * has; the next take re-joins the same session (its token is still valid)
  * while the agent is still waiting in the room, and opens a new session
@@ -149,6 +160,11 @@ export type SpeechInputOptions = Partial<SpeechTakeHandlers> & {
   context?: Record<string, unknown>;
   /** The take stops itself after this long (the server's limit by default). */
   maxDurationMs?: number;
+  /**
+   * Open the session now, before the first take (see "Warming up"). A screen
+   * passes it while speech is the way it is answered — not in keyboard mode.
+   */
+  warm?: boolean;
 };
 
 /** How long `stop()` waits for the transcript of speech the agent already heard. */
@@ -165,6 +181,8 @@ export const START_RESEND_MS = 500;
 export const START_ACK_MS = 6_000;
 /** How long the first take waits for the agent to subscribe to the newly published microphone. */
 export const MIC_SUBSCRIBE_MS = 3_000;
+/** A session with no take for this long (warmed and unused, or after its last take) is let go. */
+export const IDLE_CLOSE_MS = 180_000;
 /** A session is reopened this close to its token's expiry. */
 const EXPIRY_MARGIN_MS = 30_000;
 /**
@@ -182,6 +200,8 @@ type LiveSession = {
   micSubscribed: boolean;
   /** Waiting for that subscription. */
   onMicSubscribed?: () => void;
+  /** The microphone was published (muted) while warming up. */
+  micWarm: boolean;
 };
 
 type Utterance = { id: string; text: string; latencyMs: number; provider: string; model: string };
@@ -241,10 +261,25 @@ function tokenFresh(opened: SpeechSessionOpened): boolean {
 
 const noop = () => undefined;
 
+/**
+ * Whether the microphone may be used without asking — so warming up can
+ * publish it. Unknown (no Permissions API, or no "microphone" name in it, as
+ * in older Safari and Firefox) counts as no: only a tap may prompt.
+ */
+async function microphoneGranted(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions?.query({ name: "microphone" as PermissionName });
+    return status?.state === "granted";
+  } catch {
+    return false;
+  }
+}
+
 export function useSpeechInput({
   purpose,
   context,
   maxDurationMs = MAX_RECORDING_MS,
+  warm = false,
   ...defaults
 }: SpeechInputOptions): SpeechInput {
   const [phase, setPhase] = useState<SpeechInputPhase>("idle");
@@ -290,11 +325,16 @@ export function useSpeechInput({
     maxDurationMs,
   });
 
+  // Lets an unused session go after IDLE_CLOSE_MS (see "Warming up").
+  const idleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const armIdleRef = useRef<() => void>(noop);
+
   const clearTake = useCallback(() => {
     const take = takeRef.current;
     takeRef.current = null;
     take?.timers.forEach(clearTimeout);
     take?.settleStart?.(false);
+    if (take) armIdleRef.current();
   }, []);
 
   const muteMicrophone = useCallback(async () => {
@@ -426,12 +466,21 @@ export function useSpeechInput({
     void speechApi.endSession(live.opened.session_id).catch(() => undefined);
   }, []);
 
+  armIdleRef.current = () => {
+    if (idleRef.current) clearTimeout(idleRef.current);
+    idleRef.current = setTimeout(() => {
+      idleRef.current = null;
+      if (!takeRef.current && !startingRef.current) endLiveSession();
+    }, IDLE_CLOSE_MS);
+  };
+
   /** Leave the room for good: the take in progress is dropped, the session ended. */
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       startingRef.current = null;
+      if (idleRef.current) clearTimeout(idleRef.current);
       const take = takeRef.current;
       if (take) void send({ type: "cancel", take_id: take.takeId });
       clearTake();
@@ -496,7 +545,7 @@ export function useSpeechInput({
           // Re-joined the same session; the agent is still in it (a room it
           // has left would hear nothing, so that is a new session instead).
           if (room.remoteParticipants.size > 0 && liveRef.current === current) {
-            const live = { room, opened: current.opened, droppedAt: null, micSubscribed: false };
+            const live = { room, opened: current.opened, droppedAt: null, micSubscribed: false, micWarm: false };
             liveRef.current = live;
             return live;
           }
@@ -525,10 +574,44 @@ export function useSpeechInput({
       void speechApi.endSession(opened.session_id).catch(() => undefined);
       return null;
     }
-    const live = { room, opened, droppedAt: null, micSubscribed: false };
+    const live = { room, opened, droppedAt: null, micSubscribed: false, micWarm: false };
     liveRef.current = live;
     return live;
   }
+
+  /**
+   * Warm up (see "Warming up"): the room joined, and — only when it may be
+   * used without asking — the microphone published muted, its capture
+   * stopped (the take's unmute captures afresh). Anything that fails here is
+   * left for the first take to meet and handle as it always does.
+   */
+  const warmingRef = useRef<Promise<void> | null>(null);
+  const prewarm = useCallback(() => {
+    if (liveDisabledRef.current || warmingRef.current || !mountedRef.current) return;
+    const warming = (async () => {
+      try {
+        const live = await ensureLive();
+        if (!live || live.micWarm || !mountedRef.current || !(await microphoneGranted())) return;
+        if (liveRef.current !== live || takeRef.current) return;
+        const participant = live.room.localParticipant;
+        await participant.setMicrophoneEnabled(true);
+        const publication = await participant.setMicrophoneEnabled(false);
+        publication?.track?.mediaStreamTrack.stop();
+        live.micWarm = true;
+      } catch {
+        /* the first take meets it */
+      }
+    })();
+    warmingRef.current = warming;
+    void warming.finally(() => {
+      if (warmingRef.current === warming) warmingRef.current = null;
+      if (mountedRef.current && !takeRef.current) armIdleRef.current();
+    });
+  }, [ensureLive]);
+
+  useEffect(() => {
+    if (warm) prewarm();
+  }, [warm, prewarm]);
 
   const start = useCallback(
     async (request?: SpeechTakeRequest) => {
@@ -539,11 +622,16 @@ export function useSpeechInput({
       startingRef.current = starting;
       const handlers = handlersFor(request);
       const stillStarting = () => mountedRef.current && startingRef.current === starting;
+      if (idleRef.current) clearTimeout(idleRef.current);
+      idleRef.current = null;
       try {
         let live: LiveSession | null = null;
         if (!liveDisabledRef.current) {
           if (mountedRef.current) setPhase("connecting");
           try {
+            // A warm-up still under way is this take's head start, never a
+            // second session or a microphone muted under the take.
+            await warmingRef.current;
             live = await ensureLive();
           } catch {
             // Unreachable server, refused session, failed WebRTC connection:

@@ -52,11 +52,12 @@ Copy the example file and edit if needed:
 cp .env.example .env
 ```
 
-| Variable                       | Purpose                                                                                                                                                                                                                              | Default                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
-| `VITE_API_BASE_URL`            | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.hangyul.app`. | _(empty → `/api`)_         |
-| `VITE_DEV_BACKEND`             | Where the dev proxy forwards `/api` (dev only).                                                                                                                                                                                      | `http://127.0.0.1:8000`    |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | ChannelTalk web SDK plugin key. When set, the messenger boots at startup and the FAQ support button opens it.                                                                                                                        | _(empty → SDK not loaded)_ |
+| Variable                       | Purpose                                                                                                                                                                                                                              | Default                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `VITE_API_BASE_URL`            | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.hangyul.app`. | _(empty → `/api`)_          |
+| `VITE_DEV_BACKEND`             | Where the dev proxy forwards `/api` (dev only).                                                                                                                                                                                      | `http://127.0.0.1:8000`     |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | ChannelTalk web SDK plugin key. When set, the messenger boots at startup and the FAQ support button opens it.                                                                                                                        | _(empty → SDK not loaded)_  |
+| `CSP_LIVEKIT_URL`              | Build only: the LiveKit server the page's Content-Security-Policy lets the app reach — the API's `LIVEKIT_URL`, e.g. `wss://livekit.example.com` (§7).                                                                               | _(empty → LiveKit blocked)_ |
 
 ### Setting the backend API base URL
 
@@ -234,19 +235,44 @@ admin portal is a separate Vercel project (hangyul-admin).
 
 ### Vercel project
 
-| Setting                        | Value                                                                                                                                                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                         |
-| Root Directory                 | the repository root                                                                                                                                                                                     |
-| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                       |
-| Response headers               | `vercel.json` sends `nosniff`, `strict-origin-when-cross-origin`, and no framing (`X-Frame-Options: DENY`, `frame-ancestors 'none'`) on every path; hashed `/assets/*` are cached a year as `immutable` |
-| Node.js                        | 20.19+ or 22.12+ (`engines` in `package.json`)                                                                                                                                                          |
-| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain    |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                            |
-| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                         |
+| Setting                        | Value                                                                                                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                                          |
+| Root Directory                 | the repository root                                                                                                                                                                                                      |
+| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                                        |
+| Response headers               | `vercel.json` sends `nosniff`, `strict-origin-when-cross-origin`, no framing (`X-Frame-Options: DENY`) and the Content-Security-Policy header (below) on every path; hashed `/assets/*` are cached a year as `immutable` |
+| Node.js                        | 22.x — Vercel takes it from `engines` in `package.json` (`^22.22.0`)                                                                                                                                                     |
+| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain                     |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                                             |
+| `CSP_LIVEKIT_URL`              | The API's `LIVEKIT_URL` (`wss://…`). Empty → the page's policy blocks LiveKit and speaking practice uploads recordings instead; the build log warns                                                                      |
+| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                                          |
 
 `VITE_*` values are **inlined at build time**: changing one requires a fresh
-build (redeploy with the build cache cleared), not just a restart.
+build (redeploy with the build cache cleared), not just a restart. The same
+goes for `CSP_LIVEKIT_URL`.
+
+### Content-Security-Policy
+
+Two policies are enforced together; `src/csp.ts` lists every source and why
+it is there:
+
+- **The header** (`vercel.json`, the same on every deployment): scripts only
+  from this app, Toss Payments and ChannelTalk — no inline script, no `eval`;
+  no plugins (`object-src 'none'`), `base-uri 'self'`, forms only to this app,
+  no framing (`frame-ancestors 'none'`), fetches over https/wss only.
+- **The page's `<meta>`**, written into `index.html` by the build: the same,
+  with `connect-src` narrowed to this build's `VITE_API_BASE_URL`,
+  `CSP_LIVEKIT_URL`, Cloudflare Stream, Toss and (with a plugin key)
+  ChannelTalk.
+
+`style-src` allows `'unsafe-inline'` only when ChannelTalk is configured: its
+loader and messenger write inline styles. Images and media may come from any
+https host, because the storage bucket, CDN and Stream account are
+admin-editable API settings. Moving the API or LiveKit to another host means
+updating `VITE_API_BASE_URL` / `CSP_LIVEKIT_URL` and redeploying. The build
+fails if `index.html` gains an inline script, and `src/csp.test.ts` checks
+the header against `src/csp.ts`; a new third-party script, frame or API host
+must be added to `src/csp.ts` and `vercel.json` together.
 
 ### What the API needs to know about this app
 
@@ -260,9 +286,10 @@ Set on the API (hangyul-api's `.env.example` / `docs/deployment.md`):
 Social-provider consoles register the API's callback
 (`https://<api-domain>/auth/social/<provider>/callback`), not this app.
 
-Any other static host works the same way: build with `VITE_API_BASE_URL`, and
+Any other static host works the same way: build with `VITE_API_BASE_URL`,
 **serve `index.html` for unknown routes** (SPA fallback) so deep links work on
-refresh.
+refresh, and send the response headers in `vercel.json` (the API does when it
+hosts the build itself: hangyul-api `apps/api/spa.py`).
 
 ---
 
@@ -271,12 +298,14 @@ refresh.
 ```
 hangyul-learn-app/
 ├─ index.html
-├─ vite.config.ts          # dev server + /api → backend proxy; fails a Vercel build without VITE_API_BASE_URL
+├─ vite.config.ts          # dev server + /api → backend proxy; fails a Vercel build without VITE_API_BASE_URL;
+│                          #   writes the CSP <meta>, emits the language-pack preload as a file
 ├─ vitest.config.ts        # test runner (jsdom + Testing Library; setup in src/test/setup.ts)
 ├─ vercel.json             # build command, output dir, SPA rewrite, security + asset cache headers
 ├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check)
 ├─ .env.example
 └─ src/
+   ├─ csp.ts               # the Content-Security-Policy (header + the build's <meta>)
    ├─ main.tsx             # providers: QueryClient, I18n, Toast, Auth
    ├─ App.tsx              # router (createBrowserRouter), auth gating (RequireAuth / RequireGuest),
    │                       #   retired-address redirects, app-root gates (attendance, realtime, timezone)

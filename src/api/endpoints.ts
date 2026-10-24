@@ -68,6 +68,7 @@ import type {
   SocialProvider,
   AccountDeletionBody,
   AccountDeletionMethods,
+  AccountReauthStart,
   SpeechAttempt,
   StreakCalendarResp,
   StudyAttemptResult,
@@ -113,17 +114,9 @@ export const authApi = {
   // Real web login: a full-page navigation to the backend, which redirects to
   // the provider's actual authorization screen. No token is ever handled here.
   // `clientChallenge` binds the login to this browser (see hooks/socialLogin).
-  // `purpose: "reauth"` re-authenticates a signed-in member (to confirm an
-  // account deletion): the callback hands back a `reauth_code`, no session.
-  socialStartUrl: (
-    provider: SocialProvider,
-    clientChallenge: string,
-    returnTo = "/",
-    purpose: "login" | "reauth" = "login",
-  ) =>
+  socialStartUrl: (provider: SocialProvider, clientChallenge: string, returnTo = "/") =>
     `${API_BASE_URL}/auth/social/${provider}/start?return_to=${encodeURIComponent(returnTo)}` +
-    `&client_challenge=${encodeURIComponent(clientChallenge)}` +
-    (purpose === "reauth" ? "&purpose=reauth" : ""),
+    `&client_challenge=${encodeURIComponent(clientChallenge)}`,
   // After the provider callback, the SPA swaps the one-time login_code for
   // tokens (or a first sign-in's sign-up ticket), proving it is the browser
   // that started the login.
@@ -169,6 +162,11 @@ export const authApi = {
    *  own copy separately (hooks/auth `hardSignOut`). */
   logout: (refresh_token: string) => http.post<void>("/auth/logout", { refresh_token }),
   deletionMethods: () => http.get<AccountDeletionMethods>("/auth/account/deletion-methods"),
+  /** Re-authenticate the signed-in member with a linked provider, to confirm
+   *  a deletion: the server binds the round trip to this account and session
+   *  and answers with the provider's sign-in page to navigate to. */
+  startAccountReauth: (provider: SocialProvider, client_challenge: string, return_to: string) =>
+    http.post<AccountReauthStart>("/auth/account/reauthentication", { provider, client_challenge, return_to }),
   deleteAccount: (body: AccountDeletionBody) => http.del<void>("/auth/account", { body }),
 };
 

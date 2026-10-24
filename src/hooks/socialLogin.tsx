@@ -67,11 +67,15 @@ export function takeClientVerifier(): string | null {
 /* ---- Re-authentication (confirming an account deletion) ----
  *
  * An account created by social login has no password, so deleting it is
- * confirmed by signing in with the provider again. On the web that is the
- * same redirect round trip with `purpose=reauth`: the backend verifies the
- * identity but issues no session, and `/auth/complete` receives a single-use
- * `reauth_code`. It hands that code (with this browser's verifier) to the More
- * screen through sessionStorage, which then calls DELETE /auth/account.
+ * confirmed by signing in with the provider again — now, in this session.
+ * The signed-in app asks the backend to start the round trip
+ * (POST /auth/account/reauthentication), which binds it to this account and
+ * session and asks the provider for a fresh sign-in (Kakao re-prompts even
+ * when the browser is signed in there). The backend verifies the identity is
+ * this account's but issues no session, and `/auth/complete` receives a
+ * single-use, two-minute `reauth_code`. It hands that code (with this
+ * browser's verifier) to the More screen through sessionStorage, which then
+ * calls DELETE /auth/account.
  */
 
 const PURPOSE_KEY = "hg-social-purpose";
@@ -84,16 +88,19 @@ export type PendingReauth =
   | { provider: SocialProvider; reauth_code: string; client_verifier: string }
   | { error: string };
 
+/** Leave for the provider's sign-in; rejects (staying on the page) when the
+ *  server refuses to start the round trip. */
 export async function startSocialReauth(provider: SocialProvider): Promise<void> {
   const verifier = newClientVerifier();
+  const challenge = await clientChallenge(verifier);
+  const { authorization_url } = await authApi.startAccountReauth(provider, challenge, REAUTH_RETURN_TO);
   storeVerifier(verifier);
   try {
     window.localStorage.setItem(PURPOSE_KEY, "reauth");
   } catch {
     /* storage unavailable */
   }
-  const challenge = await clientChallenge(verifier);
-  window.location.assign(authApi.socialStartUrl(provider, challenge, REAUTH_RETURN_TO, "reauth"));
+  window.location.assign(authorization_url);
 }
 
 /** Read and forget why this browser last left for the provider. */

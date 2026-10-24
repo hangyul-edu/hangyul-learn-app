@@ -5,7 +5,6 @@ import { SuccessModal } from "../../components/SuccessModal";
 import { WithdrawModal } from "../../components/WithdrawModal";
 import { WithdrawPasswordModal } from "../../components/WithdrawPasswordModal";
 import { WithdrawReauthModal } from "../../components/WithdrawReauthModal";
-import { startSocialReauth } from "../../hooks/socialLogin";
 import type { useLogoutFlow } from "./useLogoutFlow";
 import type { useWithdrawFlow } from "./useWithdrawFlow";
 
@@ -51,11 +50,11 @@ export function AccountFlowModals({
 
       <WithdrawReauthModal
         open={withdraw.reauthOpen}
-        loading={withdraw.withdrawing}
+        loading={withdraw.withdrawing || withdraw.reauthStarting}
         providers={withdraw.reauthProviders}
         error={withdraw.reauthError}
         onCancel={withdraw.cancelReauth}
-        onSelect={(provider) => void startSocialReauth(provider)}
+        onSelect={(provider) => void withdraw.startReauth(provider)}
       />
 
       <WithdrawPasswordModal

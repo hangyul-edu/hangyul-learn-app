@@ -56,14 +56,20 @@ export type SocialProvider = "google" | "apple" | "kakao" | "facebook" | "line";
 export interface AccountDeletionMethods {
   has_password: boolean;
   providers: SocialProvider[];
-  /** Providers the web can re-authenticate through the redirect flow. */
+  /** Providers the server can re-authenticate (POST /auth/account/reauthentication). */
   web_providers: SocialProvider[];
+}
+
+/** POST /auth/account/reauthentication: the provider sign-in page to navigate to. */
+export interface AccountReauthStart {
+  authorization_url: string;
 }
 
 /**
  * DELETE /auth/account body: `password` for an account that has one;
- * otherwise a provider re-authentication — on the web, the single-use
- * `reauth_code` from the `purpose=reauth` redirect plus this browser's verifier.
+ * otherwise a provider re-authentication — the single-use, two-minute
+ * `reauth_code` from the server's round trip, valid only in the session that
+ * started it, plus this browser's verifier.
  */
 export type AccountDeletionBody =
   | { password: string }

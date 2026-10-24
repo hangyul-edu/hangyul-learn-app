@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
-import { takePendingReauth, type PendingReauth } from "../../hooks/socialLogin";
+import { startSocialReauth, takePendingReauth, type PendingReauth } from "../../hooks/socialLogin";
 import { useTranslation } from "../../i18n";
 import { ApiError, NetworkError, errorMessage } from "../../lib/http";
 import type { SocialProvider } from "../../lib/types";
@@ -39,6 +39,8 @@ export function useWithdrawFlow() {
   const [reauthOpen, setReauthOpen] = useState(false);
   const [reauthProviders, setReauthProviders] = useState<SocialProvider[]>([]);
   const [reauthError, setReauthError] = useState<string | null>(null);
+  // The server is starting the provider round trip (the page then leaves).
+  const [reauthStarting, setReauthStarting] = useState(false);
   // Which confirmation step the failure modal's 확인 returns to.
   const [failReturn, setFailReturn] = useState<"password" | "reauth" | null>(null);
   const pendingRan = useRef(false);
@@ -82,8 +84,26 @@ export function useWithdrawFlow() {
   function socialErrorText(code: string): string {
     if (code === "cancelled") return t("withdrawReauth.cancelled");
     if (code === "provider_unavailable") return t("withdrawReauth.providerUnavailable");
-    if (code === "invalid_state") return t("withdrawReauth.expired");
+    // Signed in at the provider with an account not linked to this one.
+    if (code === "identity_mismatch") return t("withdrawReauth.mismatch");
+    if (code === "invalid_state" || code === "reauth_stale") return t("withdrawReauth.expired");
     return t("withdrawReauth.failed");
+  }
+
+  // A provider in the re-authentication step: the server starts a round trip
+  // bound to this session and the page leaves for the provider. A refusal
+  // (the provider isn't linked any more, the server can't reach it) stays
+  // here, explained in the modal.
+  async function startReauth(provider: SocialProvider) {
+    if (reauthStarting || withdrawing) return;
+    setReauthStarting(true);
+    setReauthError(null);
+    try {
+      await startSocialReauth(provider);
+    } catch (e) {
+      setReauthStarting(false);
+      setReauthError(reauthErrorText(e));
+    }
   }
 
   async function reopenReauth(error: string | null) {
@@ -182,8 +202,10 @@ export function useWithdrawFlow() {
     reauthOpen,
     reauthProviders,
     reauthError,
+    reauthStarting,
+    startReauth,
     cancelReauth: () => {
-      if (withdrawing) return;
+      if (withdrawing || reauthStarting) return;
       setReauthOpen(false);
       setReauthError(null);
     },

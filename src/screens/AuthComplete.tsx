@@ -17,9 +17,11 @@ import type { SocialProvider } from "../lib/types";
  * account gets a sign-up ticket instead: no account exists yet, and the phone
  * step decides which account it signs in to.
  *
- * A re-authentication (`purpose=reauth`, confirming an account deletion)
- * lands here too, with a `reauth_code` instead: it is passed — with the
- * verifier — to the More screen, which completes the deletion.
+ * A re-authentication (confirming an account deletion, started by the More
+ * screen through POST /auth/account/reauthentication) lands here too, with a
+ * `reauth_code` instead — or a `social_error` such as `identity_mismatch`: it
+ * is passed — with the verifier — to the More screen, which completes (or
+ * explains) the deletion.
  */
 const ERROR_TEXT: Record<string, TranslationKey> = {
   cancelled: "authComplete.cancelled",

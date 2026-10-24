@@ -15,8 +15,8 @@ const PROVIDER_LABEL: Record<SocialProvider, TranslationKey> = {
 /**
  * Second-step withdrawal gate for an account created by social login, which
  * has no password: the member confirms it is them by signing in again with
- * one of the account's linked providers (the same provider-redirect flow as
- * login, with `purpose=reauth` — no session is issued). Picking a provider
+ * one of the account's linked providers (a provider-redirect round trip the
+ * server starts for this session — no session is issued). Picking a provider
  * leaves the SPA; the deletion completes when the browser comes back.
  *
  * `providers` are the linked providers this server can re-authenticate on the

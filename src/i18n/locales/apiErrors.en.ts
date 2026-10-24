@@ -48,7 +48,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
     phone_verification_failed: "We couldn't confirm the phone verification. Please verify again.",
     phone_verification_expired: "The code has expired. Please request a new one.",
     phone_number_invalid: "Please check the phone number, including its country code.",
-    phone_country_unsupported: "We can't send codes to numbers from this country yet. Please enter another number.",
     phone_number_undeliverable: "We can't send a code to this number. Check it or enter another number.",
     social_signup_expired: "Your sign-up timed out. Please sign in again from the start.",
     email_verification_failed: "We couldn't confirm the email verification. Please verify again.",

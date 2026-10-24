@@ -159,7 +159,6 @@ export const apiErrorsKo = {
     "speech.transcript_used": "이미 제출한 음성이에요. 다시 말해 주세요.",
     "speech.transcript_expired": "인식된 음성이 오래되었어요. 다시 말해 주세요.",
     "speech.transcript_invalid": "인식 결과가 올바르지 않아요. 다시 말해 주세요.",
-    "speech.recognition_failed": "음성을 인식하지 못했어요. 다시 시도해 주세요.",
     "speech.agent_unauthorized": "음성 인식 서버 인증에 실패했어요.",
     "speech.agent_not_configured": "음성 인식 서버가 설정되지 않았어요.",
     speech_recognition_unavailable: "녹음을 인식하지 못했어요. 다시 시도해 주세요.",

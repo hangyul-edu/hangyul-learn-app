@@ -153,7 +153,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "speech.transcript_used": "That answer was already submitted. Please speak again.",
     "speech.transcript_expired": "That recognition is too old. Please speak again.",
     "speech.transcript_invalid": "That recognition result isn't valid. Please speak again.",
-    "speech.recognition_failed": "We couldn't recognise the speech. Please try again.",
     "speech.agent_unauthorized": "The speech recognition worker failed to authenticate.",
     "speech.agent_not_configured": "The speech recognition worker isn't configured.",
     speech_recognition_unavailable: "We couldn't recognize the recording. Please try again.",

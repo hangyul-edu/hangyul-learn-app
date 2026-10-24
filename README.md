@@ -22,7 +22,10 @@ Hangyul is three repositories that work together:
 
 ## 1. Requirements
 
-- **Node.js 20.19+ or 22.12+** (Vite 7's minimum; tested on 20/22/26) and npm.
+- **Node.js 22, 22.22 or newer** (`engines` in `package.json`, `.nvmrc`: run `nvm use`) and npm.
+  Not 20: `livekit-client` bundles `machina`, which the speaking sessions ship
+  in the app and which declares Node 22.22 as its minimum; the builds and
+  tests are run on Node 22.
 - The **Hangyul backend** running and reachable (see §5).
 
 ---

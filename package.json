@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Hangyul — Korean learning member web app (React + Vite frontend for the Hangyul API).",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^22.22.0"
   },
   "scripts": {
     "dev": "vite",

@@ -689,6 +689,9 @@ export interface PointsHistoryResponse {
 /* ---- League lifecycle (entry flow) ---- */
 export type LeagueLifecycleState =
   | "RESULT_UNVIEWED"
+  /** The member's week has ended and the server's settlement sweep has not
+   *  closed it yet: no result exists, so the client polls until one does. */
+  | "RESULT_SETTLING"
   | "RESULT_VIEWED_WAITING_NEXT_LEAGUE"
   | "NEW_LEAGUE_AVAILABLE_NOT_JOINED"
   | "ACTIVE_LEAGUE"

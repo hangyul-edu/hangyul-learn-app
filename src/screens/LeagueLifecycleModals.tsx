@@ -32,12 +32,22 @@ export const seedLifecycle =
 const betweenWeeks = (status: LeagueStatus | undefined) =>
   status?.lifecycle.state === "RESULT_VIEWED_WAITING_NEXT_LEAGUE";
 
+const settling = (status: LeagueStatus | undefined) => status?.lifecycle.state === "RESULT_SETTLING";
+
+/** How often a member watching their week being settled re-reads. The server
+ *  settles within a minute or two of the week's end, and nothing announces
+ *  the result over the realtime stream, so this polls whether or not it is
+ *  connected. */
+export const SETTLING_POLL_MS = 30_000;
+
 /** Server-authoritative League state.
  *
- *  Polls only in `RESULT_VIEWED_WAITING_NEXT_LEAGUE` — the gap between weeks,
+ *  Polls in `RESULT_VIEWED_WAITING_NEXT_LEAGUE` — the gap between weeks,
  *  which ends at a time the server already knows — and refetches on foreground
  *  so the preparing modal swaps to the new-league modal the moment the backend
- *  reports availability.
+ *  reports availability. Polls in `RESULT_SETTLING` too: the week has ended
+ *  and the server is settling it, which takes moments, and the result modal
+ *  should follow without the member having to leave and come back.
  *
  *  `WAITING_FOR_ALLOCATION` is deliberately *not* polled: it ends when other
  *  learners turn up, which no interval can predict, and a member watching that
@@ -53,13 +63,15 @@ export function useLeagueStatus<T = LeagueStatus>(select?: (status: LeagueStatus
     queryKey: STATUS_KEY,
     queryFn: gameApi.leagueStatus,
     select,
-    refetchInterval: (q) => (betweenWeeks(q.state.data) && !connected ? 60_000 : false),
+    refetchInterval: (q) =>
+      settling(q.state.data) ? SETTLING_POLL_MS : betweenWeeks(q.state.data) && !connected ? 60_000 : false,
   });
   const refetch = query.refetch;
   useEffect(() => {
     // `select` may have narrowed `data`, so the gate reads the cached status.
     const onForeground = () => {
-      if (!document.hidden && betweenWeeks(qc.getQueryData<LeagueStatus>(STATUS_KEY))) void refetch();
+      const cached = qc.getQueryData<LeagueStatus>(STATUS_KEY);
+      if (!document.hidden && (betweenWeeks(cached) || settling(cached))) void refetch();
     };
     document.addEventListener("visibilitychange", onForeground);
     window.addEventListener("focus", onForeground);
@@ -282,6 +294,36 @@ function PreparingModal({ nextStartsAt }: { nextStartsAt: string | null }) {
   );
 }
 
+/* ---------------------------- result settling --------------------------- */
+/**
+ * `RESULT_SETTLING`: the member's week has ended (Sunday 21:00 ET) and the
+ * server's settlement sweep has not closed it yet — normally a minute or two.
+ * There is no result to show and no time to promise, so this says the result
+ * is on its way and lets the member leave; the status query polls meanwhile
+ * (`SETTLING_POLL_MS`) and the result modal replaces this one when it lands.
+ * No Figma frame of its own: the between-weeks card, which it sits next to.
+ */
+function SettlingModal() {
+  const { t } = useTranslation();
+  const nav = useNavigate();
+  return (
+    <LifecycleModalShell labelledBy="llc-settle-title" describedBy="llc-settle-desc" variant="wait">
+      <PreparingIcon />
+      <div className="llc__text">
+        <h2 className="llc__title" id="llc-settle-title">
+          {t("leagueLifecycle.settlingTitle")}
+        </h2>
+        <p className="llc__desc" id="llc-settle-desc" role="status" aria-live="polite">
+          {t("leagueLifecycle.settlingDesc")}
+        </p>
+      </div>
+      <button className="llc__cta" onClick={() => nav("/home")} aria-label={t("leagueLifecycle.backToHome")}>
+        {t("leagueLifecycle.backToHome")}
+      </button>
+    </LifecycleModalShell>
+  );
+}
+
 /* ------------------------- waiting for allocation ----------------------- */
 /**
  * LEG — 3451:27233 (KO) / 3453:27320 (EN).
@@ -329,7 +371,7 @@ function WaitingForAllocationModal() {
 /**
  * Renders exactly one lifecycle modal (or none) for the given server state.
  *
- * The four modals above are deliberately not exported: which one a member sees
+ * The five modals above are deliberately not exported: which one a member sees
  * is the server's decision, so the only supported way to show any of them is
  * to hand this the state and let it choose.
  */
@@ -337,6 +379,8 @@ export function LeagueLifecycleModal({ lifecycle }: { lifecycle: LeagueLifecycle
   switch (lifecycle.state) {
     case "RESULT_UNVIEWED":
       return <PreviousResultModal />;
+    case "RESULT_SETTLING":
+      return <SettlingModal />;
     case "RESULT_VIEWED_WAITING_NEXT_LEAGUE":
       return <PreparingModal nextStartsAt={lifecycle.next_season_starts_at} />;
     case "NEW_LEAGUE_AVAILABLE_NOT_JOINED":

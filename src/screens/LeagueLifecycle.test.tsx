@@ -27,6 +27,7 @@ vi.mock("../api/endpoints", () => ({
 
 import { gameApi } from "../api/endpoints";
 import { League } from "./League";
+import { SETTLING_POLL_MS } from "./LeagueLifecycleModals";
 import { I18nProvider } from "../i18n";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -65,6 +66,12 @@ const resultUnviewed: LeagueLifecycleResponse = {
 const waiting: LeagueLifecycleResponse = {
   ...resultUnviewed,
   state: "RESULT_VIEWED_WAITING_NEXT_LEAGUE",
+  next_season_starts_at: "2026-07-20T04:00:00Z",
+};
+/** The member's week has ended and the server has not settled it yet. */
+const settlingResult: LeagueLifecycleResponse = {
+  ...active,
+  state: "RESULT_SETTLING",
   next_season_starts_at: "2026-07-20T04:00:00Z",
 };
 /** Studied, earned a league, and every league in their tier is full. */
@@ -411,6 +418,48 @@ describe("League lifecycle gate", () => {
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "홈화면으로 돌아가기" }));
     expect(await screen.findByText("HOME_SCREEN")).toBeInTheDocument();
+  });
+
+  it("RESULT_SETTLING says the result is being tallied — no result, no ranking", async () => {
+    // The week has ended and the server settles it moments later; the member
+    // is not shown last week's leaderboard as if it were still running, nor a
+    // result that does not exist yet.
+    api.leagueStatus.mockResolvedValue(status(settlingResult));
+    renderLeague();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "리그 결과를 집계하고 있어요!" })).toBeInTheDocument();
+    const desc = within(dialog).getByText("잠시 후 결과를 확인할 수 있어요");
+    expect(desc).toHaveAttribute("role", "status");
+    expect(within(dialog).queryByRole("button", { name: "결과 보러가기" })).toBeNull();
+    expect(api.ackLeagueResult).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "홈화면으로 돌아가기" }));
+    expect(await screen.findByText("HOME_SCREEN")).toBeInTheDocument();
+  });
+
+  it("keeps re-reading while the week settles, and shows the result once it lands", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      api.leagueStatus.mockResolvedValueOnce(status(settlingResult)).mockResolvedValue(status(resultUnviewed));
+      renderLeague();
+      expect(await screen.findByRole("heading", { name: "리그 결과를 집계하고 있어요!" })).toBeInTheDocument();
+      expect(api.leagueStatus).toHaveBeenCalledTimes(1);
+
+      // No realtime event announces a settled result: the poll is what moves it.
+      await vi.advanceTimersByTimeAsync(SETTLING_POLL_MS);
+
+      expect(await screen.findByRole("heading", { name: "지난 리그가 마무리됐어요!" })).toBeInTheDocument();
+      expect(screen.queryByText("리그 결과를 집계하고 있어요!")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("re-reads a settling week on foreground too", async () => {
+    api.leagueStatus.mockResolvedValueOnce(status(settlingResult)).mockResolvedValue(status(resultUnviewed));
+    renderLeague();
+    expect(await screen.findByRole("heading", { name: "리그 결과를 집계하고 있어요!" })).toBeInTheDocument();
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(await screen.findByRole("heading", { name: "지난 리그가 마무리됐어요!" })).toBeInTheDocument();
   });
 
   it("restores the correct lifecycle state on remount (server-driven)", async () => {

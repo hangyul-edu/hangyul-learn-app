@@ -1575,6 +1575,9 @@ export const en: Catalog = {
     // 3453:27323 — see the note on the Korean pair.
     waitingTitle: "Waiting for your league!",
     waitingDesc: "Your league starts once enough learners join",
+    // RESULT_SETTLING — see the note on the Korean pair.
+    settlingTitle: "Tallying your league results!",
+    settlingDesc: "Your results will be ready in a moment",
     /* LEG-006 (784:56833) / LEG-007 (960:26189) / LEG-008 (960:26295). */
     resultCongrats: "Congrats!",
     resultWellDone: "You held on!",

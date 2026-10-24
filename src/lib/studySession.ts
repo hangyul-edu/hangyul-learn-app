@@ -14,17 +14,22 @@ import type {
  * Adapters between adaptive study sessions (/study-sessions) and the shapes the
  * existing session screens already render. The screens keep their UI; only the
  * item source and the grading call change. An adapted item carries its
- * `activity_id` (and the session's reveal once allowed) so the screen can tell
- * a session activity from a legacy recommendation item.
+ * `activity_id` and `session_id` (and the session's reveal once allowed) so the
+ * screen can tell a session activity from a legacy recommendation item.
+ *
+ * The session never names the catalogue question or sentence behind an
+ * activity — its id would open the answer (`/quizzes/{id}/attempts`,
+ * `/sentences/{id}`) — so an adapted item's `quiz_id` / `sentence_id` is the
+ * activity id: it keys the screens' per-item maps, and bookmarks and audio go
+ * through the session (`studyApi.bookmark`, `studyApi.audio`).
  */
-export type StudySentence = Sentence & { activity_id: string; reveal: StudyReveal | null };
-export type StudyQuiz = Quiz & { activity_id: string; reveal: StudyReveal | null };
+type StudyItem = { activity_id: string; session_id: string; reveal: StudyReveal | null };
+export type StudySentence = Sentence & StudyItem;
+export type StudyQuiz = Quiz & StudyItem;
 
 const OPEN = new Set(["pending", "presented", "attempted"]);
 
-export function isStudyItem<T extends object>(
-  item: T | null | undefined,
-): item is T & { activity_id: string; reveal: StudyReveal | null } {
+export function isStudyItem<T extends object>(item: T | null | undefined): item is T & StudyItem {
   return !!item && "activity_id" in item;
 }
 
@@ -59,12 +64,12 @@ export function answeredCorrectly(a: StudyActivity): boolean {
   return a.attempts.some((t) => t.correct === true);
 }
 
-/** The key used by the screens' per-item maps (bookmark/audio need the catalog id). */
-export function sentenceKey(a: StudyActivity): string {
-  return a.sentence_id ?? a.activity_id;
+/** The screens' bookmark map, from the server's flag on each activity. */
+export function bookmarkedActivities(acts: StudyActivity[]): Record<string, boolean> {
+  return Object.fromEntries(acts.map((a) => [a.activity_id, a.bookmarked]));
 }
 
-export function activityToSentence(a: StudyActivity, level: number): StudySentence {
+export function activityToSentence(a: StudyActivity, s: StudySession): StudySentence {
   const c = a.content as {
     display_text?: string;
     translation?: string;
@@ -74,8 +79,10 @@ export function activityToSentence(a: StudyActivity, level: number): StudySenten
   };
   return {
     activity_id: a.activity_id,
+    session_id: s.session_id,
     reveal: a.reveal,
-    sentence_id: sentenceKey(a),
+    sentence_id: a.activity_id,
+    bookmarked: a.bookmarked,
     // The full sentence is part of the answer: known only after the reveal.
     korean: revealedKorean(a.reveal) ?? c.display_text ?? "",
     display_text: c.display_text ?? null,
@@ -89,15 +96,11 @@ export function activityToSentence(a: StudyActivity, level: number): StudySenten
     translation: c.translation ?? "",
     translation_language: c.translation_language,
     romanization: c.romanization ?? null,
-    level,
+    level: s.learner_band,
   };
 }
 
-export function quizKey(a: StudyActivity): string {
-  return a.quiz_id ?? a.activity_id;
-}
-
-export function activityToQuiz(a: StudyActivity, level: number): StudyQuiz {
+export function activityToQuiz(a: StudyActivity, s: StudySession): StudyQuiz {
   const c = a.content as {
     answer_format?: Quiz["answer"]["format"];
     material_kind?: string;
@@ -118,11 +121,13 @@ export function activityToQuiz(a: StudyActivity, level: number): StudyQuiz {
   const keys = c.choice_keys ?? [];
   return {
     activity_id: a.activity_id,
+    session_id: s.session_id,
     reveal: a.reveal,
-    quiz_id: quizKey(a),
+    quiz_id: a.activity_id,
+    bookmarked: a.bookmarked,
     prompt: c.prompt ?? "",
     prompt_translation: c.prompt_translation ?? null,
-    level,
+    level: s.learner_band,
     material: {
       kind: c.material_kind ?? "text",
       html: c.content_html ?? null,

@@ -7,6 +7,7 @@ import { hasBlank } from "../../components/session/FillSentence";
 import { useToast } from "../../hooks/toast";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import {
+  activityBookmarks,
   startStudySession,
   useBookmarks,
   useExitSession,
@@ -30,6 +31,7 @@ import { useSessionConversationCopy } from "../../lib/sessionConversationCopy";
 import {
   activityToSentence,
   answeredCorrectly,
+  bookmarkedActivities,
   explanationLanguage,
   isApiCode,
   isClosedStatus,
@@ -39,7 +41,6 @@ import {
   practiceSentenceCorrect,
   revealedBlankAnswer,
   revealedKorean,
-  sentenceKey,
   studyToSpeech,
   visibleActivities,
   type StudySentence,
@@ -222,18 +223,21 @@ export function useConversationSession() {
   }
 
   // Show an adaptive session through the existing screen state. Item progress
-  // (resolved / correct / closed) is the server's; UI-only state (hints shown,
-  // bookmarks, points) is left alone. The current item stays current when it is
-  // still in the plan (e.g. after a customization), else the first open one.
+  // (resolved / correct / closed) and bookmarks are the server's; UI-only state
+  // (hints shown, points) is left alone. Items are keyed by activity id. The
+  // current item stays current when it is still in the plan (e.g. after a
+  // customization), else the first open one.
   function applySession(s: StudySession, keepActivityId?: string) {
     const acts = visibleActivities(s);
     const resolved = acts.filter((a) => !isOpenActivity(a));
+    const key = (a: { activity_id: string }) => a.activity_id;
     setStudy({ sessionId: s.session_id, revision: s.current_revision });
-    setItems(acts.map((a) => activityToSentence(a, s.learner_band)));
-    setAnswered(new Set(resolved.map(sentenceKey)));
-    setCorrectSet(new Set(acts.filter(answeredCorrectly).map(sentenceKey)));
-    setClosed(new Set(resolved.map(sentenceKey)));
-    setMissed(new Set(resolved.filter((a) => !answeredCorrectly(a)).map(sentenceKey)));
+    setItems(acts.map((a) => activityToSentence(a, s)));
+    setSaved((m) => ({ ...m, ...bookmarkedActivities(acts) }));
+    setAnswered(new Set(resolved.map(key)));
+    setCorrectSet(new Set(acts.filter(answeredCorrectly).map(key)));
+    setClosed(new Set(resolved.map(key)));
+    setMissed(new Set(resolved.filter((a) => !answeredCorrectly(a)).map(key)));
     const kept = keepActivityId ? acts.findIndex((a) => a.activity_id === keepActivityId) : -1;
     const firstOpen = acts.findIndex(isOpenActivity);
     setIdx(kept >= 0 ? kept : firstOpen >= 0 ? firstOpen : 0);
@@ -745,7 +749,8 @@ export function useConversationSession() {
     setTyped,
     rewardOpen,
     setRewardOpen,
-    toggleSave: (s: Sentence) => toggleSaved(s.sentence_id),
+    toggleSave: (s: Sentence) =>
+      toggleSaved(s.sentence_id, isStudyItem(s) ? activityBookmarks(s.session_id) : undefined),
     customize,
     submitTyped,
     onHint,

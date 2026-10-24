@@ -63,19 +63,31 @@ export function usePresentActivity(study: StudyRef | null, activityId: string | 
   }, [study, activityId]);
 }
 
-/** Optimistic bookmark toggles keyed by item id, rolled back on failure. */
-export function useBookmarks(api: {
+type BookmarkApi = {
   bookmark: (id: string) => Promise<unknown>;
   unbookmark: (id: string) => Promise<unknown>;
-}) {
+};
+
+/** A session activity's bookmark, which stands in for the catalogue item's:
+ * the session never names that item. Keyed by the activity id. */
+export function activityBookmarks(sessionId: string): BookmarkApi {
+  return {
+    bookmark: (activityId) => studyApi.bookmark(sessionId, activityId),
+    unbookmark: (activityId) => studyApi.unbookmark(sessionId, activityId),
+  };
+}
+
+/** Optimistic bookmark toggles keyed by item id, rolled back on failure.
+ * `via` overrides the endpoints for one item (a session activity's). */
+export function useBookmarks(api: BookmarkApi) {
   const toast = useToast();
   const [saved, setSaved] = useState<Record<string, boolean>>({});
-  async function toggle(id: string) {
+  async function toggle(id: string, via: BookmarkApi = api) {
     const on = saved[id];
     setSaved((m) => ({ ...m, [id]: !on }));
     try {
-      if (on) await api.unbookmark(id);
-      else await api.bookmark(id);
+      if (on) await via.unbookmark(id);
+      else await via.bookmark(id);
     } catch (e) {
       setSaved((m) => ({ ...m, [id]: on }));
       toast.error(errorMessage(e));

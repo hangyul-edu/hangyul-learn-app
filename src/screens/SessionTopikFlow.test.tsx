@@ -37,20 +37,29 @@ vi.mock("../components/SessionCompleteModal", () => ({
     </div>
   ),
 }));
-const { questions, topikTypes, summary, attempt, recordSession, toastShow, study } = vi.hoisted(() => ({
+const { questions, topikTypes, summary, attempt, recordSession, toastShow, study, quizBookmark } = vi.hoisted(() => ({
+  quizBookmark: { bookmark: vi.fn(), unbookmark: vi.fn() },
   questions: vi.fn(),
   topikTypes: vi.fn(),
   summary: vi.fn(),
   attempt: vi.fn(),
   recordSession: vi.fn(),
   toastShow: vi.fn(),
-  study: { start: vi.fn(), present: vi.fn(), attempt: vi.fn(), complete: vi.fn(), abandon: vi.fn() },
+  study: {
+    start: vi.fn(),
+    present: vi.fn(),
+    attempt: vi.fn(),
+    complete: vi.fn(),
+    abandon: vi.fn(),
+    bookmark: vi.fn(),
+    unbookmark: vi.fn(),
+  },
 }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: toastShow }) }));
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: "ko" } }) }));
 vi.mock("../api/endpoints", () => ({
   recApi: { questions, topikQuestionTypes: topikTypes },
-  quizApi: { attempt, audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
+  quizApi: { attempt, audio: vi.fn(), ...quizBookmark },
   dashboardApi: { summary },
   learnApi: { recordSession },
   studyApi: study,
@@ -366,8 +375,7 @@ function quizActivity(id: string, over: Record<string, unknown> = {}) {
     review_kind: "none",
     status: "pending",
     content_version_id: `cv_${id}`,
-    quiz_id: `quiz_${id}`,
-    sentence_id: null,
+    bookmarked: false,
     is_custom_practice: false,
     hints_used: 0,
     answer_revealed: false,
@@ -455,6 +463,22 @@ describe("SessionTopik — adaptive session", () => {
     expect(attempt).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByTestId("counter")).toHaveTextContent("1/3"));
     expect(screen.getByRole("button", { name: "다음" })).toBeInTheDocument();
+  });
+
+  it("bookmarks through the session activity, never by a question id", async () => {
+    study.start.mockResolvedValue(topikSession([quizActivity("A", { bookmarked: true }), quizActivity("B")]));
+    study.unbookmark.mockResolvedValue(undefined);
+    study.bookmark.mockResolvedValue({});
+    renderScreen();
+    await screen.findByText("문제 A");
+    const saved = screen.getByRole("button", { name: "저장 해제" });
+    expect(saved).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(saved);
+    await waitFor(() => expect(study.unbookmark).toHaveBeenCalledWith("ss_t", "act_A"));
+    await userEvent.click(screen.getByRole("button", { name: "문제 저장" }));
+    await waitFor(() => expect(study.bookmark).toHaveBeenCalledWith("ss_t", "act_A"));
+    expect(quizBookmark.bookmark).not.toHaveBeenCalled();
+    expect(quizBookmark.unbookmark).not.toHaveBeenCalled();
   });
 
   it("a second wrong answer shows the correct option and moves on, crediting nothing", async () => {

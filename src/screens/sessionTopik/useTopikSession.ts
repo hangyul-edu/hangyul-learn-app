@@ -9,6 +9,7 @@ import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import {
+  activityBookmarks,
   startStudySession,
   useBookmarks,
   useExitSession,
@@ -21,13 +22,13 @@ import { errorMessage } from "../../lib/http";
 import {
   activityToQuiz,
   answeredCorrectly,
+  bookmarkedActivities,
   explanationLanguage,
   isApiCode,
   isClosedStatus,
   isOpenActivity,
   isStudyItem,
   localizedMessage,
-  quizKey,
   revealedChoiceKey,
   studyToQuizResult,
   visibleActivities,
@@ -122,7 +123,7 @@ export function useTopikSession() {
   // so completion is driven by finishing all items (not the goal) — otherwise the
   // met goal would end the retry after the first answer.
   const [retrying, setRetrying] = useState(false);
-  const { saved, toggle: toggleSaved } = useBookmarks(quizApi);
+  const { saved, setSaved, toggle: toggleSaved } = useBookmarks(quizApi);
   const [points, setPoints] = useState(0);
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -160,13 +161,16 @@ export function useTopikSession() {
   const startedAt = useRef(Date.now());
   const exit = useExitSession("topik", clearTopikSession);
 
+  // Items are keyed by activity id: the session never names the question.
   function applySession(s: StudySession) {
     const acts = visibleActivities(s);
+    const key = (a: { activity_id: string }) => a.activity_id;
     setStudy({ sessionId: s.session_id, revision: s.current_revision });
-    setItems(acts.map((a) => activityToQuiz(a, s.learner_band)));
-    setCorrectSet(new Set(acts.filter(answeredCorrectly).map(quizKey)));
-    setAttempted(new Set(acts.filter((a) => a.attempts.length > 0).map(quizKey)));
-    setClosed(new Set(acts.filter((a) => !isOpenActivity(a)).map(quizKey)));
+    setItems(acts.map((a) => activityToQuiz(a, s)));
+    setSaved((m) => ({ ...m, ...bookmarkedActivities(acts) }));
+    setCorrectSet(new Set(acts.filter(answeredCorrectly).map(key)));
+    setAttempted(new Set(acts.filter((a) => a.attempts.length > 0).map(key)));
+    setClosed(new Set(acts.filter((a) => !isOpenActivity(a)).map(key)));
     const firstOpen = acts.findIndex(isOpenActivity);
     setIdx(firstOpen >= 0 ? firstOpen : 0);
     resetQuestionPhase();
@@ -560,7 +564,7 @@ export function useTopikSession() {
     completed,
     error,
     saved,
-    toggleSave: (q: Quiz) => toggleSaved(q.quiz_id),
+    toggleSave: (q: Quiz) => toggleSaved(q.quiz_id, isStudyItem(q) ? activityBookmarks(q.session_id) : undefined),
     typeOptions: types.data?.items ?? [],
     typeCode,
     premium,

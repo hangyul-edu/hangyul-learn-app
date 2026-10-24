@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { quizApi } from "../../../api/endpoints";
+import { quizApi, studyApi } from "../../../api/endpoints";
+import { isStudyItem } from "../../../lib/studySession";
 import type { TopikSessionCopy } from "../../../lib/topikSessionCopy";
 import type { Quiz } from "../../../lib/types";
 import { Spinner } from "../../ui/Spinner";
@@ -33,20 +34,30 @@ export function AudioPlayer({
   const [dur, setDur] = useState(0);
   const elRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(quiz.material.audio?.url ?? null);
+  // An object URL made here (a session activity's audio), released on unmount.
+  const objectUrlRef = useRef<string | null>(null);
 
   // Pause + release on unmount / question switch so audio never bleeds across items.
   useEffect(() => {
     return () => {
       elRef.current?.pause();
       elRef.current = null;
+      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     };
   }, []);
 
   async function ensureEl(): Promise<HTMLAudioElement> {
     if (!urlRef.current) {
-      const res = await quizApi.audio(quiz.quiz_id);
-      urlRef.current = res.url;
-      if (res.duration_ms) setDur(res.duration_ms / 1000);
+      if (isStudyItem(quiz)) {
+        // A session activity's passage comes through the session as bytes: a
+        // signed storage URL would name the question (and so its answer).
+        const blob = await studyApi.audio(quiz.session_id, quiz.activity_id);
+        urlRef.current = objectUrlRef.current = URL.createObjectURL(blob);
+      } else {
+        const res = await quizApi.audio(quiz.quiz_id);
+        urlRef.current = res.url;
+        if (res.duration_ms) setDur(res.duration_ms / 1000);
+      }
     }
     if (!elRef.current) {
       const el = new Audio(urlRef.current);

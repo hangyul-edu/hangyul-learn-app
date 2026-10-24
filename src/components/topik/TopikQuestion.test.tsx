@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+const { quizAudio, studyAudio } = vi.hoisted(() => ({
+  quizAudio: vi.fn(),
+  studyAudio: vi.fn(),
+}));
 vi.mock("../../api/endpoints", () => ({
-  quizApi: { audio: vi.fn().mockResolvedValue({ url: "http://x/a.mp3", duration_ms: 20000 }) },
+  quizApi: { audio: quizAudio },
+  studyApi: { audio: studyAudio },
 }));
 
 import { TopikQuestion, questionKind, canSubmitTopik } from "./TopikQuestion";
@@ -174,6 +179,46 @@ describe("TopikQuestion rendering", () => {
     expect(screen.getByRole("button", { name: copy.audioPlay })).toBeInTheDocument();
     expect(screen.getByText("Track 1")).toBeInTheDocument();
     expect(screen.getAllByRole("radio")).toHaveLength(4);
+  });
+
+  describe("listening audio", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      quizAudio.mockReset();
+      studyAudio.mockReset();
+    });
+
+    function stubPlayback() {
+      vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+      vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    }
+
+    it("a catalogue question fetches its signed URL by question id", async () => {
+      stubPlayback();
+      quizAudio.mockResolvedValue({ url: "http://x/a.mp3", duration_ms: 20000 });
+      render(<Harness quiz={{ ...LISTENING, quiz_id: "quz_1" }} />);
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await waitFor(() => expect(quizAudio).toHaveBeenCalledWith("quz_1"));
+      expect(studyAudio).not.toHaveBeenCalled();
+    });
+
+    it("a session activity plays through the session, never by a question id", async () => {
+      stubPlayback();
+      const blob = new Blob(["ID3"], { type: "audio/mpeg" });
+      studyAudio.mockResolvedValue(blob);
+      const createObjectURL = vi.fn(() => "blob:passage");
+      const revokeObjectURL = vi.fn();
+      Object.assign(URL, { createObjectURL, revokeObjectURL });
+      // An adapted session item: its quiz_id is the activity id (see studySession.ts).
+      const activity = { ...LISTENING, quiz_id: "act_1", activity_id: "act_1", session_id: "ss_1", reveal: null };
+      const { unmount } = render(<Harness quiz={activity} />);
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await waitFor(() => expect(studyAudio).toHaveBeenCalledWith("ss_1", "act_1"));
+      expect(quizAudio).not.toHaveBeenCalled();
+      expect(createObjectURL).toHaveBeenCalledWith(blob);
+      unmount();
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:passage");
+    });
   });
 
   it("shows a safe unsupported state for an unknown type", () => {

@@ -37,6 +37,7 @@ const {
   blankAttempt,
   blankHint,
   speechAttempt,
+  sentenceBookmark,
   summary,
   toastError,
   toastShow,
@@ -49,6 +50,7 @@ const {
   blankAttempt: vi.fn(),
   blankHint: vi.fn(),
   speechAttempt: vi.fn(),
+  sentenceBookmark: { bookmark: vi.fn(), unbookmark: vi.fn() },
   summary: vi.fn(),
   toastError: vi.fn(),
   toastShow: vi.fn(),
@@ -60,6 +62,8 @@ const {
     voiceAttempt: vi.fn(),
     hint: vi.fn(),
     reveal: vi.fn(),
+    bookmark: vi.fn(),
+    unbookmark: vi.fn(),
     customize: vi.fn(),
     complete: vi.fn(),
     abandon: vi.fn(),
@@ -81,8 +85,7 @@ vi.mock("../api/endpoints", () => ({
     blankAttempt,
     blankHint,
     speechAttempt,
-    bookmark: vi.fn(),
-    unbookmark: vi.fn(),
+    ...sentenceBookmark,
     audio: vi.fn().mockResolvedValue({ url: "http://x/a.mp3" }),
   },
   dashboardApi: { summary },
@@ -684,8 +687,7 @@ function activity(id: string, over: Record<string, unknown> = {}) {
     review_kind: "none",
     status: "pending",
     content_version_id: `cv_${id}`,
-    quiz_id: null,
-    sentence_id: `sen_${id}`,
+    bookmarked: false,
     is_custom_practice: false,
     hints_used: 0,
     answer_revealed: false,
@@ -767,6 +769,23 @@ describe("SessionConversation — adaptive session", () => {
     // The solved card shows the full sentence, known only from the reveal.
     expect(screen.getByText("덕분에 잘 지내고 있어요.")).toBeInTheDocument();
     expect(screen.getByTestId("counter")).toHaveTextContent("1/2");
+  });
+
+  it("bookmarks through the session activity, never by a sentence id, from the server's state", async () => {
+    study.start.mockResolvedValue(sessionWith([activity("act_1", { bookmarked: true }), activity("act_2")]));
+    study.unbookmark.mockResolvedValue(undefined);
+    study.bookmark.mockResolvedValue({});
+    renderScreen();
+    await screen.findByText(/덕분에 잘/);
+    // Bookmarked before this session: the server says so on the activity.
+    const saved = screen.getByRole("button", { name: "저장 해제" });
+    expect(saved).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(saved);
+    await waitFor(() => expect(study.unbookmark).toHaveBeenCalledWith("ss_1", "act_1"));
+    await userEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(study.bookmark).toHaveBeenCalledWith("ss_1", "act_1"));
+    expect(sentenceBookmark.bookmark).not.toHaveBeenCalled();
+    expect(sentenceBookmark.unbookmark).not.toHaveBeenCalled();
   });
 
   it("after the second wrong answer shows the answer, and a typed practice answer moves on without credit", async () => {

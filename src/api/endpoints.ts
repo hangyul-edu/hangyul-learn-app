@@ -456,6 +456,19 @@ export const studyApi = {
     ),
   reveal: (sessionId: string, activityId: string) =>
     http.post<StudyReveal>(`/study-sessions/${sessionId}/activities/${activityId}/reveal`),
+  /** Bookmarks go through the activity: the session never names the catalogue
+   *  item (its id would open the answer). The server holds a bookmark taken
+   *  before the answer and saves it once the answer is known. */
+  bookmark: (sessionId: string, activityId: string) =>
+    http.post<unknown>(`/study-sessions/${sessionId}/activities/${activityId}/bookmark`),
+  unbookmark: (sessionId: string, activityId: string) =>
+    http.del<void>(`/study-sessions/${sessionId}/activities/${activityId}/bookmark`),
+  /** A listening activity's MP3, streamed by the API (a storage URL would name
+   *  the question): play it from an object URL. */
+  audio: (sessionId: string, activityId: string) =>
+    http.get<Blob>(`/study-sessions/${sessionId}/activities/${activityId}/audio`, undefined, {
+      responseType: "blob",
+    }),
   customize: (sessionId: string, body: { prompt: string; expected_revision: number; client_request_id: string }) =>
     http.post<StudyCustomization>(`/study-sessions/${sessionId}/customizations`, body),
   complete: (sessionId: string) => http.post<StudySession>(`/study-sessions/${sessionId}/complete`),

@@ -1047,8 +1047,9 @@ export interface StudyActivity {
   review_kind: string;
   status: "pending" | "presented" | "attempted" | "completed" | "skipped" | "withdrawn" | "replaced" | string;
   content_version_id: string;
-  quiz_id: string | null;
-  sentence_id: string | null;
+  /** In the learner's bookmarks, or will be once the answer is known (a
+   * bookmark taken on an open activity is held by the server until then). */
+  bookmarked: boolean;
   is_custom_practice: boolean;
   hints_used: number;
   answer_revealed: boolean;

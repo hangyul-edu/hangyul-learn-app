@@ -158,8 +158,9 @@ interface RequestOptions {
   /** internal: prevents infinite refresh loops. */
   _retry?: boolean;
   signal?: AbortSignal;
-  /** "text" returns the raw body (e.g. a CSV download) instead of parsed JSON. */
-  responseType?: "json" | "text";
+  /** "text" returns the raw body (e.g. a CSV download) instead of parsed JSON;
+   *  "blob" the bytes (audio the API streams itself). */
+  responseType?: "json" | "text" | "blob";
   /** Let the request outlive the page (a save sent as the tab closes): the
    *  browser cancels ordinary fetches at unload. Small bodies only (64 KB). */
   keepalive?: boolean;
@@ -224,6 +225,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
 
   if (res.status === 204) return undefined as T;
 
+  if (res.ok && responseType === "blob") return (await res.blob()) as T;
   let data: any = null;
   const text = await res.text();
   if (res.ok && responseType === "text") return text as T;

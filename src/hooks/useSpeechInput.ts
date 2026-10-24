@@ -25,7 +25,8 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * for all of them. Each recording within it is a *take*: `start({subject})`
  * gives it a fresh `take_id` and names what it answers (the sentence or study
  * activity), tells the agent (`{type:"start", take_id, subject}`) and unmutes
- * the microphone; every message the agent sends back carries the `take_id`,
+ * the microphone once the agent has acknowledged it (`{type:"started"}`);
+ * every message the agent sends back carries the `take_id`,
  * and anything not about the current take — a late transcript of a take
  * already dropped, a replay — is ignored. A retry of the same sentence is a
  * new take.
@@ -48,6 +49,20 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * as that utterance's transcript (if any) is in, and `processing` goes with
  * it. `cancel()` drops the take (`{type:"cancel", take_id}`): nothing it heard
  * is delivered, by the agent or by this hook.
+ *
+ * **Starting a take.** The agent joins a new session's room a moment after
+ * the app does, and LiveKit delivers data only to who is in the room then — a
+ * `start` sent into the empty room is lost, and the agent would refuse that
+ * take's `stop` as an unknown take. So a take's `start` is resent every
+ * `START_RESEND_MS` until the agent's `started` (a replayed start is a no-op
+ * there), and the microphone is unmuted only after it: no speech falls in a
+ * window the agent cannot attribute. The first take of a session also waits
+ * (within `MIC_SUBSCRIBE_MS`) for the agent to subscribe to the newly
+ * published microphone, whose audio would otherwise be lost. Only then is the
+ * take `recording` (phase `listening`); until then it is `connecting`. An
+ * agent that never acknowledges within `START_ACK_MS` is a failed live path:
+ * the take is recorded and uploaded instead, and so is the rest of the
+ * session.
  *
  * **Reconnects.** A dropped connection ends the take in progress with what it
  * has; the next take re-joins the same session (its token is still valid)
@@ -125,6 +140,12 @@ export const TRANSCRIPT_WAIT_MS = 15_000;
  * the fallback for a reply that never comes.
  */
 export const STOP_GRACE_MS = 1_200;
+/** A take's `start` is resent this often until the agent acknowledges it. */
+export const START_RESEND_MS = 500;
+/** With no `started` from the agent within this long, the take is recorded and uploaded instead. */
+export const START_ACK_MS = 6_000;
+/** How long the first take waits for the agent to subscribe to the newly published microphone. */
+export const MIC_SUBSCRIBE_MS = 3_000;
 /** A session is reopened this close to its token's expiry. */
 const EXPIRY_MARGIN_MS = 30_000;
 /**
@@ -134,7 +155,15 @@ const EXPIRY_MARGIN_MS = 30_000;
  */
 export const REJOIN_WINDOW_MS = 15_000;
 
-type LiveSession = { room: Room; opened: SpeechSessionOpened; droppedAt: number | null };
+type LiveSession = {
+  room: Room;
+  opened: SpeechSessionOpened;
+  droppedAt: number | null;
+  /** The agent has subscribed to the microphone published in this room. */
+  micSubscribed: boolean;
+  /** Waiting for that subscription. */
+  onMicSubscribed?: () => void;
+};
 
 type Utterance = { id: string; text: string; latencyMs: number; provider: string; model: string };
 
@@ -157,6 +186,10 @@ type LiveTake = {
   ending: boolean;
   /** The microphone is muted and the agent told: the take ends once nothing is in flight. */
   stopping: boolean;
+  /** The agent's `started` arrived: it attributes the take's audio. */
+  acked: boolean;
+  /** Ends the wait for that acknowledgement (true: it came). */
+  settleStart?: (acked: boolean) => void;
   timers: ReturnType<typeof setTimeout>[];
 };
 
@@ -242,6 +275,7 @@ export function useSpeechInput({
     const take = takeRef.current;
     takeRef.current = null;
     take?.timers.forEach(clearTimeout);
+    take?.settleStart?.(false);
   }, []);
 
   const muteMicrophone = useCallback(async () => {
@@ -313,7 +347,10 @@ export function useSpeechInput({
       // A take the learner has ended stays "processing" on screen whatever
       // the agent still hears in its tail.
       const showing = mountedRef.current && !take.ending;
-      if (message.type === "vad") {
+      if (message.type === "started") {
+        take.acked = true;
+        take.settleStart?.(true);
+      } else if (message.type === "vad") {
         if (message.state === "speaking") {
           take.speaking = true;
           if (showing) setPhase("speaking");
@@ -393,6 +430,12 @@ export function useSpeechInput({
         const message = parseAgentMessage(payload);
         if (message) onAgentMessage(message);
       });
+      room.on(RoomEvent.LocalTrackSubscribed, () => {
+        const live = liveRef.current;
+        if (live?.room !== room) return;
+        live.micSubscribed = true;
+        live.onMicSubscribed?.();
+      });
       room.on(RoomEvent.Disconnected, () => {
         const live = liveRef.current;
         if (live?.room !== room) return; // left on purpose
@@ -434,7 +477,7 @@ export function useSpeechInput({
           // Re-joined the same session; the agent is still in it (a room it
           // has left would hear nothing, so that is a new session instead).
           if (room.remoteParticipants.size > 0 && liveRef.current === current) {
-            const live = { room, opened: current.opened, droppedAt: null };
+            const live = { room, opened: current.opened, droppedAt: null, micSubscribed: false };
             liveRef.current = live;
             return live;
           }
@@ -463,7 +506,7 @@ export function useSpeechInput({
       void speechApi.endSession(opened.session_id).catch(() => undefined);
       return null;
     }
-    const live = { room, opened, droppedAt: null };
+    const live = { room, opened, droppedAt: null, micSubscribed: false };
     liveRef.current = live;
     return live;
   }
@@ -494,11 +537,14 @@ export function useSpeechInput({
           if (mountedRef.current) setPhase("idle");
           return;
         }
-        if (!live) {
+        const recordInstead = async () => {
           setPhase("idle");
           setMode("upload");
           uploadTakeRef.current = handlers;
           await upload.start();
+        };
+        if (!live) {
+          await recordInstead();
           return;
         }
         setMode("realtime");
@@ -513,11 +559,44 @@ export function useSpeechInput({
           pending: 0,
           ending: false,
           stopping: false,
+          acked: false,
           timers: [],
         };
         takeRef.current = take;
-        // The agent knows the take before any of its audio arrives.
-        await send({ type: "start", take_id: take.takeId, ...(take.subject ? { subject: take.subject } : {}) });
+        // The agent knows the take before any of its audio arrives: the
+        // start is resent until it says so (it may not be in the room yet).
+        const startMessage: SpeechClientMessage = {
+          type: "start",
+          take_id: take.takeId,
+          ...(take.subject ? { subject: take.subject } : {}),
+        };
+        const acked = await new Promise<boolean>((resolve) => {
+          let resend: ReturnType<typeof setTimeout> | undefined;
+          const limit = setTimeout(() => take.settleStart?.(false), START_ACK_MS);
+          take.settleStart = (ok) => {
+            take.settleStart = undefined;
+            clearTimeout(resend);
+            clearTimeout(limit);
+            resolve(ok);
+          };
+          const publish = () => {
+            void send(startMessage);
+            resend = setTimeout(publish, START_RESEND_MS);
+          };
+          publish();
+        });
+        if (!acked) {
+          // Cancelled (or the screen left) meanwhile: nothing more to do.
+          if (takeRef.current !== take || !stillStarting()) return;
+          // No agent to hear it: this take, and the rest of the session, are
+          // recorded and uploaded instead — never a take the agent refuses.
+          clearTake();
+          void send({ type: "cancel", take_id: take.takeId });
+          liveDisabledRef.current = true;
+          endLiveSession();
+          await recordInstead();
+          return;
+        }
         try {
           await live.room.localParticipant.setMicrophoneEnabled(true);
         } catch {
@@ -532,6 +611,19 @@ export function useSpeechInput({
           }
           return;
         }
+        if (!live.micSubscribed) {
+          // The microphone was just published: its audio reaches the agent
+          // once it has subscribed — wait for that (bounded) before saying so.
+          await new Promise<void>((resolve) => {
+            const limit = setTimeout(done, MIC_SUBSCRIBE_MS);
+            function done() {
+              clearTimeout(limit);
+              if (live!.onMicSubscribed === done) live!.onMicSubscribed = undefined;
+              resolve();
+            }
+            live!.onMicSubscribed = done;
+          });
+        }
         if (!mountedRef.current || takeRef.current !== take) return;
         setPhase("listening");
         // A take the learner forgets to stop ends at the server's limit (no tail).
@@ -540,7 +632,7 @@ export function useSpeechInput({
         if (startingRef.current === starting) startingRef.current = null;
       }
     },
-    [clearTake, ensureLive, handlersFor, maxDurationMs, send, upload],
+    [clearTake, endLiveSession, ensureLive, handlersFor, maxDurationMs, send, upload],
   );
 
   /** After the tail: the agent closes the utterance in flight now, and the microphone has nothing more to add. */
@@ -595,7 +687,10 @@ export function useSpeechInput({
 
   const stop = useCallback(() => {
     const take = takeRef.current;
-    if (take) endLive(take, STOP_TAIL_MS);
+    // Stopped before the microphone was live: nothing was recorded, so the
+    // take is dropped rather than handed over empty.
+    if (take && (!take.acked || startingRef.current)) cancelRef.current();
+    else if (take) endLive(take, STOP_TAIL_MS);
     else upload.stop();
   }, [endLive, upload]);
 
@@ -616,10 +711,14 @@ export function useSpeechInput({
       setFinishing(false);
     }
   }, [clearTake, muteMicrophone, send, upload]);
+  const cancelRef = useRef(cancel);
+  cancelRef.current = cancel;
 
   return {
+    // Only once the microphone is live (and heard): a take still connecting
+    // is not recording yet, so nothing the learner says is lost to it.
     recording:
-      upload.recording || (phase !== "idle" && takeRef.current !== null && !finishing) || phase === "connecting",
+      upload.recording || (phase !== "idle" && phase !== "connecting" && takeRef.current !== null && !finishing),
     processing: finishing || upload.finishing,
     phase,
     mode,

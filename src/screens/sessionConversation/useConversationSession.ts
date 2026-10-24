@@ -745,10 +745,12 @@ export function useConversationSession() {
     keyboard,
     typed,
     submitting,
-    // Busy from the stop tap on: the take's tail and transcript (the
-    // recorder's processing), then its grading — one spinner, and no second
-    // take or submission, until the verdict or the retry message is in.
-    scoring: scoring || recorder.processing,
+    // Busy while a take connects (the stop button shows only once the
+    // microphone is live), and from the stop tap on: the take's tail and
+    // transcript (the recorder's processing), then its grading — one
+    // spinner, and no second take or submission, until the verdict or the
+    // retry message is in.
+    scoring: scoring || recorder.processing || recorder.phase === "connecting",
     composingRef,
     recording: recorder.recording,
     stopVoice: recorder.stop,

@@ -188,7 +188,7 @@ export function SpeakingCard({
   }, [sentence, listen]);
 
   async function playModel() {
-    if (recorderRef.current.recording) {
+    if (recorderRef.current.recording || recorderRef.current.phase === "connecting") {
       // Listening to the model is not an answer: drop the take.
       clearTimer();
       recorderRef.current.cancel();

@@ -1,8 +1,26 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { speechApi, room, RoomEvent } = vi.hoisted(() => {
+const { speechApi, room, agent, defaultPublish, defaultMic, RoomEvent } = vi.hoisted(() => {
   const handlers: Record<string, ((...args: unknown[]) => void)[]> = {};
+  /**
+   * The agent in the room: it acknowledges each take's first `start` it
+   * receives (a replay is a no-op there) and subscribes to the microphone
+   * once published. Tests switch these off to play an agent not there yet.
+   */
+  const agent = { acks: true, subscribes: true, acked: new Set<string>() };
+  const later = (fn: () => void) => void Promise.resolve().then(fn);
+  const defaultPublish = async (payload: Uint8Array) => {
+    const m = JSON.parse(new TextDecoder().decode(payload)) as { type: string; take_id: string };
+    if (m.type === "start" && agent.acks && !agent.acked.has(m.take_id)) {
+      agent.acked.add(m.take_id);
+      const ack = new TextEncoder().encode(JSON.stringify({ type: "started", take_id: m.take_id }));
+      later(() => room.emit("dataReceived", ack, undefined, undefined, "hangyul.speech"));
+    }
+  };
+  const defaultMic = async (on: boolean) => {
+    if (on && agent.subscribes) later(() => room.emit("localTrackSubscribed"));
+  };
   const room = {
     state: "disconnected",
     remoteParticipants: new Map<string, unknown>([["agent", {}]]),
@@ -18,8 +36,8 @@ const { speechApi, room, RoomEvent } = vi.hoisted(() => {
       room.state = "disconnected";
     }),
     localParticipant: {
-      setMicrophoneEnabled: vi.fn(async (_on: boolean) => undefined),
-      publishData: vi.fn(async () => undefined),
+      setMicrophoneEnabled: vi.fn(defaultMic),
+      publishData: vi.fn(defaultPublish),
     },
     emit(event: string, ...args: unknown[]) {
       for (const handler of handlers[event] ?? []) handler(...args);
@@ -27,7 +45,14 @@ const { speechApi, room, RoomEvent } = vi.hoisted(() => {
   };
   return {
     room,
-    RoomEvent: { DataReceived: "dataReceived", Disconnected: "disconnected" },
+    agent,
+    defaultPublish,
+    defaultMic,
+    RoomEvent: {
+      DataReceived: "dataReceived",
+      Disconnected: "disconnected",
+      LocalTrackSubscribed: "localTrackSubscribed",
+    },
     speechApi: {
       availability: vi.fn(),
       openSession: vi.fn(),
@@ -44,7 +69,14 @@ vi.mock("livekit-client", () => ({
   RoomEvent,
 }));
 
-import { STOP_GRACE_MS, TRANSCRIPT_WAIT_MS, useSpeechInput } from "./useSpeechInput";
+import {
+  MIC_SUBSCRIBE_MS,
+  START_ACK_MS,
+  START_RESEND_MS,
+  STOP_GRACE_MS,
+  TRANSCRIPT_WAIT_MS,
+  useSpeechInput,
+} from "./useSpeechInput";
 import { STOP_TAIL_MS } from "../lib/recording";
 
 const OPENED = {
@@ -122,6 +154,11 @@ class MockMediaRecorder {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  agent.acks = true;
+  agent.subscribes = true;
+  agent.acked.clear();
+  room.localParticipant.publishData.mockImplementation(defaultPublish);
+  room.localParticipant.setMicrophoneEnabled.mockImplementation(defaultMic);
   room.state = "disconnected";
   room.remoteParticipants = new Map([["agent", {}]]);
   for (const key of Object.keys(room.handlers)) delete room.handlers[key];
@@ -418,6 +455,163 @@ describe("useSpeechInput — recorded fallback", () => {
   });
 });
 
+describe("useSpeechInput — starting a take", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  const starts = () => sent().filter((m) => m.type === "start");
+  const micOpened = () => room.localParticipant.setMicrophoneEnabled.mock.calls.some(([on]) => on === true);
+
+  it("the agent not in the room yet: the start is resent until it is acknowledged, and only then is the take live", async () => {
+    agent.acks = false; // a fresh session: the agent has not joined yet
+    const { result, onSpoken } = setup();
+    let started!: Promise<void>;
+    await act(async () => {
+      started = result.current.start({ subject: "sen_1" });
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(starts()).toHaveLength(1);
+    // Not live: the microphone stays shut and the screen does not say recording.
+    expect(micOpened()).toBe(false);
+    expect(result.current.recording).toBe(false);
+    expect(result.current.phase).toBe("connecting");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(START_RESEND_MS * 2);
+    });
+    expect(starts()).toHaveLength(3);
+    expect(micOpened()).toBe(false);
+
+    agent.acks = true; // the agent is in: the next resend reaches it
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(START_RESEND_MS);
+      await started;
+    });
+    // One take, named the same in every resend.
+    expect(new Set(starts().map((m) => m.take_id)).size).toBe(1);
+    expect(starts()[0]).toEqual({ type: "start", take_id: currentTake(), subject: "sen_1" });
+    expect(micOpened()).toBe(true);
+    expect(result.current.recording).toBe(true);
+    expect(result.current.phase).toBe("listening");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(START_RESEND_MS * 3);
+    });
+    expect(starts()).toHaveLength(4); // no resend once acknowledged
+
+    // The take is the agent's: its transcript is delivered, nothing refused.
+    emit(transcriptMessage("trn_1", "안녕하세요"));
+    act(() => result.current.stop());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+    expect(onSpoken.mock.calls[0][0].transcript).toMatchObject({ subject: "sen_1", transcriptIds: ["trn_1"] });
+  });
+
+  it("a start lost on the way is resent, and the acknowledgement opens the microphone", async () => {
+    // The first publish never reaches the agent; the room itself is fine.
+    room.localParticipant.publishData.mockImplementationOnce(async () => undefined);
+    const { result } = setup();
+    let started!: Promise<void>;
+    await act(async () => {
+      started = result.current.start();
+      await vi.advanceTimersByTimeAsync(START_RESEND_MS - 1);
+    });
+    expect(micOpened()).toBe(false);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+      await started;
+    });
+    expect(starts()).toHaveLength(2);
+    expect(micOpened()).toBe(true);
+    expect(result.current.phase).toBe("listening");
+  });
+
+  it("no acknowledgement in time: the take is recorded and uploaded instead, never refused", async () => {
+    agent.acks = false;
+    const onFailed = vi.fn();
+    const { result, onSpoken } = setup({ onFailed });
+    let started!: Promise<void>;
+    await act(async () => {
+      started = result.current.start({ subject: "sen_1" });
+      await vi.advanceTimersByTimeAsync(START_ACK_MS);
+      await started;
+    });
+    const take = currentTake();
+    expect(sent().filter((m) => m.type !== "start")).toEqual([{ type: "cancel", take_id: take }]);
+    expect(micOpened()).toBe(false);
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
+    expect(result.current.mode).toBe("upload");
+    expect(result.current.recording).toBe(true);
+    expect(MockMediaRecorder.instances).toHaveLength(1);
+
+    act(() => result.current.stop());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
+    expect(onSpoken).toHaveBeenCalledTimes(1);
+    expect(onSpoken.mock.calls[0][0].audio).toBeInstanceOf(Blob);
+    expect(onFailed).not.toHaveBeenCalled();
+    expect(sent().some((m) => m.type === "stop")).toBe(false);
+  });
+
+  it("the first take waits for the agent to subscribe to the new microphone before it is recording", async () => {
+    agent.subscribes = false;
+    const { result } = setup();
+    let started!: Promise<void>;
+    await act(async () => {
+      started = result.current.start();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(micOpened()).toBe(true);
+    expect(result.current.recording).toBe(false);
+    await act(async () => {
+      room.emit("localTrackSubscribed");
+      await started;
+    });
+    expect(result.current.recording).toBe(true);
+
+    // Later takes reuse the published microphone: no wait.
+    act(() => result.current.cancel());
+    await act(async () => {
+      await result.current.start();
+    });
+    expect(result.current.recording).toBe(true);
+  });
+
+  it("a subscription that never shows does not hold the take up for long", async () => {
+    agent.subscribes = false;
+    const { result } = setup();
+    let started!: Promise<void>;
+    await act(async () => {
+      started = result.current.start();
+      await vi.advanceTimersByTimeAsync(MIC_SUBSCRIBE_MS);
+      await started;
+    });
+    expect(result.current.recording).toBe(true);
+  });
+
+  it("stopped before the take was live, it is dropped: nothing is sent as a stop", async () => {
+    agent.acks = false;
+    const { result, onSpoken, onNothingHeard } = setup();
+    await act(async () => {
+      void result.current.start();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    act(() => result.current.stop());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(START_ACK_MS);
+    });
+    expect(sent().filter((m) => m.type !== "start")).toEqual([{ type: "cancel", take_id: currentTake() }]);
+    expect(starts()).toHaveLength(1); // the resends stopped with it
+    expect(micOpened()).toBe(false);
+    expect(onSpoken).not.toHaveBeenCalled();
+    expect(onNothingHeard).not.toHaveBeenCalled();
+    expect(result.current.phase).toBe("idle");
+  });
+});
+
 describe("useSpeechInput — the stop tap", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -545,12 +739,13 @@ describe("useSpeechInput — takes in one session", () => {
 
   it("names the take and its sentence before the microphone opens", async () => {
     const order: string[] = [];
-    room.localParticipant.publishData.mockImplementation(async () => {
+    room.localParticipant.publishData.mockImplementation(async (payload: Uint8Array) => {
       order.push("publish");
+      await defaultPublish(payload);
     });
     room.localParticipant.setMicrophoneEnabled.mockImplementation(async (on: boolean) => {
       order.push(on ? "mic on" : "mic off");
-      return undefined;
+      await defaultMic(on);
     });
     const { result } = setup();
     const take = await started(result, "sen_1");

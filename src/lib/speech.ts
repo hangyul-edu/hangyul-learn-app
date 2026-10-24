@@ -98,13 +98,16 @@ export type SpeechAgentMessage =
 /**
  * Messages the app publishes to the agent on the same topic, one take at a
  * time. `start` opens a take (before the microphone is unmuted) and names
- * what it answers; `stop` ends it — close the utterance in flight now instead
- * of waiting for silence, and deliver what was heard; `cancel` drops it —
- * nothing it heard is transcribed or delivered.
+ * what it answers; `stop` ends it — close the utterance in flight instead of
+ * waiting for silence, and deliver what was heard. It is sent on the tap,
+ * while the microphone stays open `tail_ms` longer: the agent closes the
+ * utterance once that tail is in, and can start transcribing a learner who
+ * has already fallen silent straight away. `cancel` drops it — nothing it
+ * heard is transcribed or delivered.
  */
 export type SpeechClientMessage =
   | { type: "start"; take_id: string; subject?: string }
-  | { type: "stop"; take_id: string }
+  | { type: "stop"; take_id: string; tail_ms?: number }
   | { type: "cancel"; take_id: string };
 
 export function encodeClientMessage(message: SpeechClientMessage): Uint8Array<ArrayBuffer> {

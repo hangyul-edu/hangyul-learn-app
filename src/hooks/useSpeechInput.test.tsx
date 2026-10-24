@@ -283,24 +283,28 @@ describe("useSpeechInput — live path", () => {
     expect(result.current.recording).toBe(false);
   });
 
-  it("stop() tells the agent the take is over and mutes the microphone after the tail", async () => {
+  it("stop() tells the agent on the tap, with the tail, and mutes the microphone after the tail", async () => {
     vi.useFakeTimers();
     const { result } = setup();
     await act(async () => {
       await result.current.start();
     });
-    await act(async () => {
-      result.current.stop();
-      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
-    });
+    act(() => result.current.stop());
     const take = currentTake();
+    // On the tap: the agent can start on a learner already done speaking,
+    // and knows the microphone is open STOP_TAIL_MS longer.
     expect(sent()).toEqual([
       { type: "start", take_id: take },
-      { type: "stop", take_id: take },
+      { type: "stop", take_id: take, tail_ms: STOP_TAIL_MS },
     ]);
     const options = room.localParticipant.publishData.mock.calls[1] as unknown as [Uint8Array, unknown];
     expect(options[1]).toEqual({ reliable: true, topic: "hangyul.speech" });
+    expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS);
+    });
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+    expect(sent()).toHaveLength(2); // told once
   });
 
   it("stop() with nothing heard ends the take as soon as the agent confirms nothing was in flight", async () => {
@@ -774,9 +778,9 @@ describe("useSpeechInput — the stop tap", () => {
     expect(result.current.recording).toBe(false);
     expect(result.current.processing).toBe(true);
     expect(result.current.phase).toBe("processing");
-    // The tail: the microphone still captures the last syllable, and the
-    // agent has not been told yet.
-    expect(sent().map((m) => m.type)).toEqual(["start"]);
+    // The tail: the microphone still captures the last syllable; the agent
+    // was told on the tap, and how long the tail is.
+    expect(sent().map((m) => m.type)).toEqual(["start", "stop"]);
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
     // What the agent still hears in the tail does not bring "recording" back.
     emit(message({ type: "vad", state: "silence", speech_ms: 900 }));
@@ -837,7 +841,8 @@ describe("useSpeechInput — the stop tap", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(STOP_TAIL_MS + TRANSCRIPT_WAIT_MS);
     });
-    expect(sent().map((m) => m.type)).toEqual(["start", "cancel"]);
+    // The stop went on the tap; the cancel drops the take after it.
+    expect(sent().map((m) => m.type)).toEqual(["start", "stop", "cancel"]);
     expect(onSpoken).not.toHaveBeenCalled();
     expect(onNothingHeard).not.toHaveBeenCalled();
   });

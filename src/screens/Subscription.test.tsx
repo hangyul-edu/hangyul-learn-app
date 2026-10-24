@@ -218,8 +218,6 @@ describe("Subscription — coupon redemption", () => {
       plan_name: "수강권 30일",
       subscription_type: "course_pass_coupon",
       duration_days: 30,
-      activated: true,
-      queue_position: 0,
       effective_start_at: "2026-09-01T00:00:00Z",
       effective_end_at: "2026-10-01T00:00:00Z",
     });
@@ -241,8 +239,6 @@ describe("Subscription — coupon redemption", () => {
       plan_name: "Partner pass",
       subscription_type: "course_pass_coupon",
       duration_days: 30,
-      activated: true,
-      queue_position: 1,
       effective_start_at: "2026-09-01T00:00:00Z",
       effective_end_at: "2026-10-01T00:00:00Z",
     });
@@ -265,5 +261,52 @@ describe("Subscription — coupon redemption", () => {
     expect(
       await screen.findByText("쿠폰 등록은 24시간에 10번까지 시도할 수 있어요. 나중에 다시 시도해 주세요."),
     ).toBeInTheDocument();
+  });
+
+  // SUBS-1: a coupon is registered only without a subscription in force. It
+  // used to be queued behind a renewing subscription, with a start date that
+  // never came.
+  it.each(["trial", "active", "payment_pending", "payment_failed", "grace_period"])(
+    "tells a member on a %s subscription to wait for it to end instead of taking a code",
+    async (status) => {
+      mine.mockResolvedValue(sub(status));
+      renderPage();
+      await userEvent.click(await screen.findByRole("button", { name: "등록하기" }));
+      expect(await screen.findByText("이미 구독 중이에요")).toBeInTheDocument();
+      const notice = screen.getByRole("alertdialog");
+      expect(notice).toHaveTextContent("구독 중에는 쿠폰을 등록할 수 없어요");
+      expect(notice).toHaveTextContent("현재 구독이 끝난 뒤에 등록할 수 있어요");
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+      expect(redeemCoupon).not.toHaveBeenCalled();
+    },
+  );
+
+  it("names the day a cancelled subscription or a coupon pass ends", async () => {
+    mine.mockResolvedValue(sub("active", { cancel_at_period_end: true, current_period_end: "2026-10-10T00:00:00Z" }));
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "등록하기" }));
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("현재 구독이 2026.10.10에 끝나요");
+  });
+
+  it("shows the same notice when the server refuses a subscribed member", async () => {
+    // The screen's copy of the subscription can be stale; the server decides.
+    mine.mockResolvedValue(NO_SUB);
+    redeemCoupon.mockRejectedValue(
+      new ApiError(
+        409,
+        "coupon_subscription_active",
+        "A coupon can only be registered when you have no subscription.",
+        {
+          subscription_status: "active",
+          ends_at: "2026-11-30T00:00:00Z",
+        },
+      ),
+    );
+    renderPage();
+    await submitCode("ABCD-1234-EFGH");
+    expect(await screen.findByText("이미 구독 중이에요")).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("현재 구독이 2026.11.30에 끝나요");
+    // Not the invalid-code failure: the code may well be fine for later.
+    expect(screen.queryByText("쿠폰 등록에 실패했습니다")).not.toBeInTheDocument();
   });
 });

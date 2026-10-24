@@ -9,7 +9,8 @@ import { Spinner } from "./ui/Spinner";
  * only 등록하기 triggers the parent's `onSubmit(code)`, which runs the redemption
  * and refreshes authoritative entitlement state. The `code` is controlled by the parent so it survives a swap
  * to the failure modal and back (edit-and-retry). The server decides validity,
- * eligibility, immediate-vs-scheduled application, and one-time use.
+ * eligibility (no subscription in force — a code is never held for later) and
+ * one-time use.
  *
  * Backdrop is non-dismissable; X / Escape close without submitting, both disabled
  * while a request is in flight. Focus is trapped and the input is focused on open.

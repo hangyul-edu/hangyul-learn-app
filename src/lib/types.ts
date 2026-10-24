@@ -832,9 +832,8 @@ export interface CouponRedemption {
   plan_name: string;
   subscription_type: "course_pass_coupon";
   duration_days: number;
-  /** false → queued behind the running subscription (see `queue_position`). */
-  activated: boolean;
-  queue_position: number;
+  /** The pass starts at redemption: a coupon is only accepted from a member
+   *  who is not subscribed (409 `coupon_subscription_active` otherwise). */
   effective_start_at: string;
   effective_end_at: string;
 }

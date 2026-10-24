@@ -248,12 +248,17 @@ export const ko = {
     loadMore: "다시 불러오기",
     planFallback: "프리미엄",
     voucherType: "구독권 쿠폰 적용", // MOR-018 — 수강권 was the same slip already fixed on voucherLabel
-    voucherScheduled: "{plan} 구독이 예약되었어요",
     voucherApplied: "{plan} 구독이 적용되었어요",
     subPending: "결제를 확인하고 있어요. 완료되면 바로 이용할 수 있어요.",
     cancelScheduled: "해지 예약되었어요",
     resumed: "구독을 다시 시작했어요",
     voucherFailTitle: "쿠폰 등록에 실패했습니다",
+    /** 2258:24705. A coupon is registered only without a subscription; it is
+        never held for when the current one ends. */
+    voucherSubscribedTitle: "이미 구독 중이에요",
+    voucherSubscribedUntil: "현재 구독이 {date}에 끝나요",
+    voucherSubscribedRenewing: "구독 중에는 쿠폰을 등록할 수 없어요",
+    voucherSubscribedAfter: "현재 구독이 끝난 뒤에 등록할 수 있어요",
     cancelConfirmTitle: "구독을 해지하시겠어요?", // 624:10158
     cancelConfirmText: "해지 후에는 일부 학습 기능이 제한됩니다", // 624:10159
     /** 624:10255 sets this as two lines. */
@@ -681,7 +686,9 @@ export const ko = {
     codeA11y: "구독권 코드",
     empty: "코드를 입력해주세요.",
     note1: "코드 확인 후 즉시 구독 적용",
-    note2: "기존 구독 종료 후 순차 적용",
+    // The frame said 기존 구독 종료 후 순차 적용: coupons are no longer
+    // queued behind a subscription (SUBS-1).
+    note2: "이용 중인 구독이 끝난 뒤에만 등록 가능",
     submit: "등록하기",
   },
 

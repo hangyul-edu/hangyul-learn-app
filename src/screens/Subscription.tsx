@@ -11,7 +11,7 @@ import { useSubscriptionActions } from "./subscription/useSubscriptionActions";
 export function Subscription() {
   const { t } = useTranslation();
   const mine = useMySubscription();
-  const a = useSubscriptionActions();
+  const a = useSubscriptionActions(mine.data);
 
   return (
     <div className="screen subm">

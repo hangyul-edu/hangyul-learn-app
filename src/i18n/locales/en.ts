@@ -237,12 +237,15 @@ export const en: Catalog = {
     loadMore: "Load more",
     planFallback: "Premium",
     voucherType: "Subscription code applied",
-    voucherScheduled: "Your {plan} subscription is scheduled",
     voucherApplied: "Your {plan} subscription is active",
     subPending: "We're confirming your payment. You'll get access as soon as it goes through.",
     cancelScheduled: "Cancellation scheduled",
     resumed: "Your subscription has resumed",
     voucherFailTitle: "Coupon Registration Failed", // 2165:24873
+    voucherSubscribedTitle: "You're Already Subscribed", // 2258:24714
+    voucherSubscribedUntil: "Your current subscription ends on {date}",
+    voucherSubscribedRenewing: "Coupons can't be registered during a subscription",
+    voucherSubscribedAfter: "You can register it after your current subscription ends",
     cancelConfirmTitle: "Cancel your subscription?", // 893:33756
     cancelConfirmText: "Some features will be limited after cancellation.", // 893:33757
     cancelConfirmText2:
@@ -656,7 +659,9 @@ export const en: Catalog = {
     codeA11y: "Subscription code",
     empty: "Enter a code.",
     note1: "Subscription activated immediately upon verification",
-    note2: "Applied after your current subscription ends",
+    // The frame promised queuing behind the current subscription, which
+    // no longer happens (SUBS-1).
+    note2: "Can only be registered once your current subscription ends",
     submit: "Redeem",
   },
 

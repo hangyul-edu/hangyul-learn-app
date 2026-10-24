@@ -4,6 +4,7 @@ import { FailModal } from "../../components/FailModal";
 import { VoucherModal } from "../../components/VoucherModal";
 import { VoucherSuccessModal } from "../../components/VoucherSuccessModal";
 import { useTranslation } from "../../i18n";
+import { formatYmd } from "../../lib/format";
 import type { useSubscriptionActions } from "./useSubscriptionActions";
 
 /** The voucher and cancellation modals, driven by useSubscriptionActions. */
@@ -35,6 +36,23 @@ export function SubscriptionModals({ actions: a }: { actions: ReturnType<typeof 
           </>
         }
         onClose={a.voucher.closeFail}
+      />
+
+      {/* 2258:24705 — a coupon waits for no subscription: it can be
+        registered once the current one has ended. */}
+      <FailModal
+        open={!!a.voucher.subscribed}
+        title={t("subscription.voucherSubscribedTitle")}
+        description={
+          <>
+            {a.voucher.subscribed?.endsAt
+              ? t("subscription.voucherSubscribedUntil", { date: formatYmd(a.voucher.subscribed.endsAt, ".") })
+              : t("subscription.voucherSubscribedRenewing")}
+            <br />
+            {t("subscription.voucherSubscribedAfter")}
+          </>
+        }
+        onClose={a.voucher.closeSubscribed}
       />
 
       <VoucherSuccessModal open={!!a.voucher.success} data={a.voucher.success} onClose={a.voucher.closeSuccess} />

@@ -111,6 +111,8 @@ export const apiErrorsEn: ApiErrorCatalog = {
     coupon_already_redeemed: "This coupon has already been used.",
     coupon_revoked: "This coupon is no longer valid.",
     coupon_expired: "This coupon has expired.",
+    coupon_subscription_active:
+      "Coupons can't be registered during a subscription. Register it after your current subscription ends.",
 
     // Learning sessions
     "session.not_found": "We couldn't find this lesson.",

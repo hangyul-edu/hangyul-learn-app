@@ -7,33 +7,53 @@ import { useToast } from "../../hooks/toast";
 import { useTranslation, type Translate } from "../../i18n";
 import { formatYmd } from "../../lib/format";
 import { ApiError, errorMessage } from "../../lib/http";
-import type { CancellationReason, CouponRedemption } from "../../lib/types";
+import { hasLiveSubscription } from "../../lib/subscription";
+import type { CancellationReason, CouponRedemption, MySubscription } from "../../lib/types";
 import { QUERY_KEYS } from "../../api/queries";
 
 /**
- * The success modal's detail, straight from the redemption. A grant that is
- * not `activated` is queued behind the running subscription; its effective
- * dates are then a projection. `t` is passed in because this runs outside the
- * component tree.
+ * The success modal's detail, straight from the redemption: the pass runs from
+ * now (a coupon is never held for later). `t` is passed in because this runs
+ * outside the component tree.
  */
 function buildSuccess(grant: CouponRedemption, t: Translate): VoucherSuccess {
   const plan = grant.plan_name || t("subscription.planFallback");
   const from = formatYmd(grant.effective_start_at, ".");
   const to = formatYmd(grant.effective_end_at, ".");
   return {
-    subtitle: t(grant.activated ? "subscription.voucherApplied" : "subscription.voucherScheduled", { plan }),
+    subtitle: t("subscription.voucherApplied", { plan }),
     plan,
     type: t("subscription.voucherType"),
     validity: from && to ? `${from}~${to}` : to ? `~${to}` : "-",
   };
 }
 
+/** The "already subscribed" notice: when the subscription ends, if it will. */
+export interface SubscribedNotice {
+  endsAt: string | null;
+}
+
+/**
+ * When a subscription in force ends on its own — a cancelled period or a
+ * coupon pass — or null while it renews (or a charge is being decided). The
+ * server's `details.ends_at` on `coupon_subscription_active` says the same.
+ */
+function subscriptionEnd(sub: MySubscription): string | null {
+  if (sub.status === "payment_pending") return null;
+  return sub.cancel_at_period_end || sub.coupon_backed ? (sub.current_period_end ?? null) : null;
+}
+
 /**
  * What Subscription Management changes: redeeming a voucher (input → success
  * or failure modal), the two-step cancellation (MOR-011 → the reason step
  * MOR-012) and resuming a scheduled cancellation. One request at a time.
+ *
+ * A coupon is registered only without a subscription in force: with one, the
+ * register button explains that instead of opening the code entry, and a
+ * `coupon_subscription_active` refusal (the server decides; the screen's copy
+ * of the subscription can be stale) shows the same notice.
  */
-export function useSubscriptionActions() {
+export function useSubscriptionActions(subscription?: MySubscription | null) {
   const { t } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
@@ -44,6 +64,7 @@ export function useSubscriptionActions() {
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [couponFailOpen, setCouponFailOpen] = useState(false);
   const [voucherSuccess, setVoucherSuccess] = useState<VoucherSuccess | null>(null);
+  const [subscribedNotice, setSubscribedNotice] = useState<SubscribedNotice | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
 
@@ -58,9 +79,10 @@ export function useSubscriptionActions() {
   }
 
   // Redemption is server-authoritative: one POST validates and applies (active
-  // now, or queued behind the running subscription). Entitlement is never
-  // updated locally — refresh() re-reads it. A code-domain rejection (invalid /
-  // already used / revoked / expired) shows the dedicated failure modal. The
+  // from now). Entitlement is never updated locally — refresh() re-reads it.
+  // A subscribed member is refused before the code is looked at, and told
+  // when they can register it. A code-domain rejection (invalid / already
+  // used / revoked / expired) shows the dedicated failure modal. The
   // 10-per-24h attempt cap (429) and temporary failures (network / 5xx) stay
   // inline in the voucher modal — the code itself may well be fine.
   async function redeem(code: string) {
@@ -73,7 +95,12 @@ export function useSubscriptionActions() {
       setVoucherOpen(false);
       setVoucherSuccess(buildSuccess(grant, t)); // → success modal
     } catch (e) {
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429) {
+      if (e instanceof ApiError && e.code === "coupon_subscription_active") {
+        const endsAt = e.details?.ends_at;
+        setVoucherOpen(false);
+        setSubscribedNotice({ endsAt: typeof endsAt === "string" ? endsAt : null });
+        refresh(); // the screen thought there was no subscription
+      } else if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 429) {
         // Code-domain rejection — replace the input modal with the failure modal
         // (code preserved for edit-and-retry). No entitlement change.
         setVoucherOpen(false);
@@ -122,6 +149,10 @@ export function useSubscriptionActions() {
       setCode: setVoucherCode,
       error: voucherError,
       start: () => {
+        if (subscription && hasLiveSubscription(subscription)) {
+          setSubscribedNotice({ endsAt: subscriptionEnd(subscription) });
+          return;
+        }
         setVoucherCode(""); // fresh entry
         setVoucherError(null);
         setVoucherOpen(true);
@@ -141,6 +172,8 @@ export function useSubscriptionActions() {
       },
       success: voucherSuccess,
       closeSuccess: () => setVoucherSuccess(null),
+      subscribed: subscribedNotice,
+      closeSubscribed: () => setSubscribedNotice(null),
     },
     cancel: {
       confirmOpen: cancelOpen,

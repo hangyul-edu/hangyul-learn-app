@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
+import { ToastProvider } from "../hooks/ToastProvider";
 
 vi.mock("../api/endpoints", () => ({
   gameApi: {},
@@ -28,7 +28,7 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { user_id: "me1", app_la
 
 import { friendApi } from "../api/endpoints";
 import { Social } from "./Social";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import {
   resetShownFriendRequests,
   shownFriendRequests,
@@ -51,7 +51,7 @@ function renderSocial(initial = "/social") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     // Mirrors <LanguageSync>: the provider adopts the profile language.
-    <I18nProvider language={mockLang}>
+    <InLanguage language={mockLang}>
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter initialEntries={["/league", initial]} initialIndex={1}>
@@ -62,7 +62,7 @@ function renderSocial(initial = "/social") {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

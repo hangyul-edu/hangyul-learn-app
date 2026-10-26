@@ -22,7 +22,7 @@ const { attempt, speechAttempt, recorder } = vi.hoisted(() => ({
   attempt: vi.fn(),
   speechAttempt: vi.fn(),
   recorder: {
-    start: vi.fn((_take?: { subject?: string; handlers?: Handlers }) => Promise.resolve()),
+    start: vi.fn<(take?: { subject?: string; handlers?: Handlers }) => Promise<void>>(() => Promise.resolve()),
     stop: vi.fn(),
     cancel: vi.fn(),
     recording: false,
@@ -41,15 +41,13 @@ vi.mock("../../api/endpoints", () => ({
   sentenceApi: { speechAttempt, audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
 }));
 vi.mock("../../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
-vi.mock("../../hooks/useSpeechInput", () => ({
-  useSpeechInput: () => recorder,
-}));
 
 import { sentenceApi } from "../../api/endpoints";
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 import { ApiError } from "../../lib/http";
 import { QuestionCard } from "./QuestionCard";
-import { SpeakingCard, koreanSize, listenWindowMs } from "./SpeakingCard";
+import { SpeakingCard } from "./SpeakingCard";
+import type { SpeechInput } from "../../hooks/useSpeechInput";
 import type { Quiz, Sentence } from "../../lib/types";
 
 const QUIZ = {
@@ -72,7 +70,7 @@ const SENTENCE = {
   level: 1,
 } as Sentence;
 
-const ko = (ui: React.ReactNode) => render(<I18nProvider language="ko">{ui}</I18nProvider>);
+const ko = (ui: React.ReactNode) => render(<InLanguage language="ko">{ui}</InLanguage>);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -125,12 +123,14 @@ describe("QuestionCard", () => {
 });
 
 const TAKE = { filename: "attempt.m4a", durationMs: 1800 };
+/** The screen's speech session the card runs its takes on (SpeakPractice's or the lecture's). */
+const session = recorder as unknown as SpeechInput;
 
 describe("SpeakingCard", () => {
   it("listens as soon as it shows and turns blue on a good take", async () => {
     const onOutcome = vi.fn();
     speechAttempt.mockResolvedValue({ correct: true });
-    ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
 
     expect(screen.getByText("따라해보세요!")).toBeInTheDocument();
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
@@ -146,7 +146,7 @@ describe("SpeakingCard", () => {
   it("submits a live transcript by id and grades on the server's verdict, not on hearing speech", async () => {
     const onOutcome = vi.fn();
     speechAttempt.mockResolvedValue({ correct: false, feedback_code: "unrelated_speech" });
-    ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     const transcript = {
       takeId: "take_1",
@@ -169,7 +169,7 @@ describe("SpeakingCard", () => {
   it("treats a failed grading as an error to retry, never as a wrong reading", async () => {
     const onOutcome = vi.fn();
     speechAttempt.mockRejectedValue(new ApiError(503, "speech_recognition_unavailable", "down"));
-    ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
       await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
@@ -185,15 +185,15 @@ describe("SpeakingCard", () => {
   it("stops breathing the moment the take ends and shows grading until the verdict", async () => {
     let verdict!: (value: { correct: boolean }) => void;
     speechAttempt.mockReturnValue(new Promise((r) => (verdict = r)));
-    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    const view = ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     const pill = () => screen.getByRole("button", { name: "문장 듣기" });
 
     recorder.recording = true;
     view.rerender(
-      <I18nProvider language="ko">
-        <SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />
-      </I18nProvider>,
+      <InLanguage language="ko">
+        <SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />
+      </InLanguage>,
     );
     expect(pill()).toHaveClass("is-listening");
     expect(pill()).toBeEnabled();
@@ -204,9 +204,9 @@ describe("SpeakingCard", () => {
     recorder.processing = true;
     try {
       view.rerender(
-        <I18nProvider language="ko">
-          <SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />
-        </I18nProvider>,
+        <InLanguage language="ko">
+          <SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />
+        </InLanguage>,
       );
       expect(pill()).not.toHaveClass("is-listening");
       expect(pill()).toBeDisabled();
@@ -234,7 +234,7 @@ describe("SpeakingCard", () => {
     vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn/s1.mp3" } as never);
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     speechAttempt.mockResolvedValue({ correct: true });
-    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
 
     recorder.recording = true;
@@ -257,7 +257,7 @@ describe("SpeakingCard", () => {
     let resolveAudio!: (value: { url: string }) => void;
     vi.mocked(sentenceApi.audio).mockReturnValue(new Promise((r) => (resolveAudio = r)) as never);
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    const view = ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
 
     fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
@@ -271,7 +271,7 @@ describe("SpeakingCard", () => {
   it("does not count a silent take as wrong", async () => {
     const onOutcome = vi.fn();
     speechAttempt.mockRejectedValue(new ApiError(422, "speech.no_speech", "Nothing was heard."));
-    ko(<SpeakingCard sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
       await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
@@ -283,7 +283,7 @@ describe("SpeakingCard", () => {
 
   it("asks for the microphone when it cannot be used, and lets the learner decline", async () => {
     const onMicDeclined = vi.fn();
-    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={onMicDeclined} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={onMicDeclined} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     act(() => recorder.take().onUnavailable());
 
@@ -294,7 +294,7 @@ describe("SpeakingCard", () => {
 
   it("shows 다시 한 번 말해보세요! on a weak take and listens again on 다시하기", async () => {
     speechAttempt.mockResolvedValue({ correct: false });
-    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
     await act(async () => {
       await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
@@ -305,31 +305,48 @@ describe("SpeakingCard", () => {
   });
 
   it("names its sentence as the take's subject and drops the take when it goes away", async () => {
-    const view = ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    const view = ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
     expect(recorder.start.mock.calls[0][0]).toMatchObject({ subject: "s1" });
     view.unmount();
     expect(recorder.cancel).toHaveBeenCalled();
   });
 
-  it("runs its takes on the session it is given", async () => {
-    const shared = { ...recorder, start: vi.fn(() => Promise.resolve()), cancel: vi.fn() };
-    ko(<SpeakingCard sentence={SENTENCE} onMicDeclined={vi.fn()} speech={shared} />);
-    await waitFor(() => expect(shared.start).toHaveBeenCalledTimes(1));
-    expect(recorder.start).not.toHaveBeenCalled();
-  });
-
-  it("listens long enough for the sentence, within bounds", () => {
-    expect(listenWindowMs("반갑습니다")).toBe(3250);
-    expect(listenWindowMs("네")).toBe(2500);
-    expect(listenWindowMs("가".repeat(40))).toBe(8000);
+  it("listens long enough for the sentence, within bounds, then ends the take", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      // [korean, how long the take listens]
+      const cases: [string, number][] = [
+        ["반갑습니다", 3250],
+        ["네", 2500],
+        ["가".repeat(40), 8000],
+      ];
+      for (const [korean, windowMs] of cases) {
+        recorder.stop.mockClear();
+        const view = ko(<SpeakingCard speech={session} sentence={{ ...SENTENCE, korean }} onMicDeclined={vi.fn()} />);
+        await act(async () => {}); // the take has started
+        act(() => void vi.advanceTimersByTime(windowMs - 1));
+        expect(recorder.stop).not.toHaveBeenCalled();
+        act(() => void vi.advanceTimersByTime(1));
+        expect(recorder.stop).toHaveBeenCalledTimes(1);
+        view.unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("sets a short phrase at the designed size and steps longer sentences down", () => {
-    expect(koreanSize("안녕하세요")).toBe("lg");
+    const size = (korean: string) => {
+      const view = ko(<SpeakingCard speech={session} sentence={{ ...SENTENCE, korean }} onMicDeclined={vi.fn()} />);
+      const cls = view.container.querySelector(".lspk__korean")!.className;
+      view.unmount();
+      return cls.replace(/.*lspk__korean--/, "");
+    };
+    expect(size("안녕하세요")).toBe("lg");
     // Spaces do not count: it is the syllables that fill a line.
-    expect(koreanSize("주말에 친구들과 공원에 갔어요")).toBe("md");
-    expect(koreanSize("주말에 친구들과 함께 한강 공원에 가서 자전거를 타고 치킨을 먹었어요")).toBe("sm");
-    expect(koreanSize("가".repeat(41))).toBe("xs");
+    expect(size("주말에 친구들과 공원에 갔어요")).toBe("md");
+    expect(size("주말에 친구들과 함께 한강 공원에 가서 자전거를 타고 치킨을 먹었어요")).toBe("sm");
+    expect(size("가".repeat(41))).toBe("xs");
   });
 });

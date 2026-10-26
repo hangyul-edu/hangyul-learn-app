@@ -3,7 +3,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { recApi, sentenceApi, studyApi, speechApi } from "../../api/endpoints";
-import { hasBlank } from "../../components/session/FillSentence";
+import { hasBlank } from "../../lib/fillBlank";
 import { useToast } from "../../hooks/toast";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import {
@@ -51,6 +51,7 @@ import { withKey, withoutEntry, withoutKey } from "../../lib/collections";
 import { isSubscriptionRequired } from "../../hooks/premiumLecture";
 import { blankToSpeech, type AttemptMode, type HintStage } from "./attempts";
 import { QUERY_KEYS } from "../../api/queries";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 /**
  * The conversation session's state machine: the set (adaptive session, or the
@@ -280,7 +281,7 @@ export function useConversationSession() {
   // restored from the snapshot. A new set is requested only when there is
   // nothing to resume. Waits for the dashboard, which sizes the set.
   const bootedRef = useRef(false);
-  useEffect(() => {
+  const boot = useEffectEvent(() => {
     if (bootedRef.current) return;
     if (isReview) {
       bootedRef.current = true;
@@ -300,8 +301,8 @@ export function useConversationSession() {
     if (!ready) return;
     bootedRef.current = true;
     void bootStudy(snap);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  });
+  useEffect(() => boot(), [ready]);
 
   const total = items?.length ?? 0;
   const cur = items?.[idx];

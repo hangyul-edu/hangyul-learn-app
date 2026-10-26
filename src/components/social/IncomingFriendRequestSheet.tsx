@@ -9,7 +9,8 @@ import { friendApi } from "../../api/endpoints";
 import { useRefreshSocial } from "../../api/queries";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
-import { InfoBox, SheetHeader, nameOf } from "./sheetParts";
+import { memberName } from "../../lib/format";
+import { InfoBox, SheetHeader } from "./sheetParts";
 import icClose from "../../assets/brand/ic-sheet-close.svg";
 
 /** Incoming friend-request sheet copy (`incomingRequest.*`). */
@@ -59,7 +60,7 @@ export function IncomingFriendRequestSheet({
     enabled: open && !!requestId,
   });
   const request = q.data;
-  const requesterName = useMemo(() => (request ? nameOf(request, t("home.defaultNickname")) : ""), [request, t]);
+  const requesterName = useMemo(() => (request ? memberName(request, t) : ""), [request, t]);
 
   async function respond(fn: () => Promise<unknown>, done: string, notice = false) {
     if (busy || !requestId) return;

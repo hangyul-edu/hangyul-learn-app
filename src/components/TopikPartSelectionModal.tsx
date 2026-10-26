@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
 import { useTranslation, type TranslationKey } from "../i18n";
 
@@ -50,9 +50,12 @@ export function TopikPartSelectionModal({
   const [selected, setSelected] = useState<TopikSection>("listening");
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (open) setSelected("listening"); // reset each open
-  }, [open]);
+  // Back to the default each time it opens.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setSelected("listening");
+  }
   useModalFocus({ open, containerRef: dialogRef, onEscape: onClose });
 
   if (!open) return null;

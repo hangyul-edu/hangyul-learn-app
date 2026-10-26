@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { TrackDashboard } from "./TrackDashboard";
 import type { DashboardTrack } from "../lib/types";
 // Compared by the imported asset, not its file name: vite may inline a small
@@ -41,7 +41,7 @@ const TOPIK = "TOPIK";
 
 function renderTabs(tab: number) {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <TrackDashboard
           tracks={TRACKS}
@@ -56,7 +56,7 @@ function renderTabs(tab: number) {
           onStart={() => {}}
         />
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -91,7 +91,7 @@ describe("learning-mode tab glyphs", () => {
     const user = userEvent.setup();
     let current = 0;
     const { rerender } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <MemoryRouter>
           <TrackDashboard
             tracks={TRACKS}
@@ -108,7 +108,7 @@ describe("learning-mode tab glyphs", () => {
             onStart={() => {}}
           />
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(glyphSrc(CONVERSATION)).toBe(speakingSelected);
 
@@ -116,7 +116,7 @@ describe("learning-mode tab glyphs", () => {
     expect(current).toBe(1);
 
     rerender(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <MemoryRouter>
           <TrackDashboard
             tracks={TRACKS}
@@ -131,7 +131,7 @@ describe("learning-mode tab glyphs", () => {
             onStart={() => {}}
           />
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(glyphSrc(CONVERSATION)).toBe(speakingUnselected);
   });

@@ -35,10 +35,11 @@ export function LoadMoreSentinel({
   onLoadMore: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useLoadMoreSentinel(ref, { enabled: hasNext && !isFetching, onHit: onLoadMore, rootMargin: "240px" }, [
-    hasNext,
-    isFetching,
-  ]);
+  useLoadMoreSentinel(
+    ref,
+    { enabled: hasNext && !isFetching, onHit: onLoadMore, rootMargin: "240px" },
+    `${hasNext}:${isFetching}`,
+  );
 
   if (!hasNext) return null;
   return (

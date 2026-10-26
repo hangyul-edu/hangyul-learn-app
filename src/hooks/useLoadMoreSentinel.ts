@@ -1,13 +1,13 @@
-import { useEffect, useRef, type DependencyList, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * Infinite lists: call `onHit` when the sentinel at the end of the list comes
  * within `rootMargin` of the viewport (or of `rootRef`, the list's own
  * scroller), while `enabled` (a page is left and none is in flight).
  *
- * The observer is rebuilt when `deps` change — after a page lands — because
- * observing fires at once for a sentinel still in view, so a short page keeps
- * loading until the list fills the screen.
+ * The observer is rebuilt when `rebuildKey` changes — after a page lands, or
+ * the list is replaced — because observing fires at once for a sentinel still
+ * in view, so a short page keeps loading until the list fills the screen.
  */
 export function useLoadMoreSentinel(
   sentinelRef: RefObject<Element | null>,
@@ -22,10 +22,12 @@ export function useLoadMoreSentinel(
     rootRef?: RefObject<Element | null>;
     rootMargin: string;
   },
-  deps: DependencyList,
+  rebuildKey: string,
 ) {
   const latest = useRef({ enabled, onHit });
-  latest.current = { enabled, onHit };
+  useLayoutEffect(() => {
+    latest.current = { enabled, onHit };
+  });
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
@@ -37,6 +39,5 @@ export function useLoadMoreSentinel(
     );
     observer.observe(el);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [sentinelRef, rootRef, rootMargin, rebuildKey]);
 }

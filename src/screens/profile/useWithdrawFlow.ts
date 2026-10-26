@@ -6,6 +6,7 @@ import { startSocialReauth, takePendingReauth, type PendingReauth } from "../../
 import { useTranslation } from "../../i18n";
 import { ApiError, NetworkError, errorMessage } from "../../lib/http";
 import type { SocialProvider } from "../../lib/types";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 // A temporary / unexpected failure (network, timeout, 5xx, unknown) gets the
 // dedicated failure modal; a 4xx (wrong password / validation) stays inline in
@@ -148,13 +149,15 @@ export function useWithdrawFlow() {
     }
   }
 
+  // A sign-in that came back to confirm the deletion finishes it, once on mount.
+  const resumePendingReauth = useEffectEvent(() => {
+    const pending = takePendingReauth();
+    if (pending) void withdrawWithReauth(pending);
+  });
   useEffect(() => {
     if (pendingRan.current) return;
     pendingRan.current = true;
-    const pending = takePendingReauth();
-    if (pending) void withdrawWithReauth(pending);
-    // Intentionally once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    resumePendingReauth();
   }, []);
 
   // Password step's 탈퇴: server verifies the password and withdraws atomically.

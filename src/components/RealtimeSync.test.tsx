@@ -31,7 +31,7 @@ vi.mock("../lib/realtime", () => ({
   },
 }));
 
-import { LIVE_QUERY_KEYS, RealtimeSync } from "./RealtimeSync";
+import { RealtimeSync } from "./RealtimeSync";
 
 const emit = (event: RealtimeEvent) => act(() => instances[instances.length - 1].opts.onEvent(event));
 const status = (s: RealtimeStatus) => act(() => instances[instances.length - 1].opts.onStatus?.(s));
@@ -56,6 +56,15 @@ function renderSync() {
   );
 }
 const keys = (...k: (readonly string[])[]) => k.map((x) => JSON.stringify([...x]));
+/** What a (re)connection must re-read: everything the stream would have
+ *  reported while it was down — the bell, the friend lists, the league. */
+const LIVE = keys(
+  ["notif-unread"],
+  ["friend-requests-received"],
+  ["friends"],
+  ["friend-requests-sent"],
+  ["league-status"],
+);
 
 beforeEach(() => {
   instances.length = 0;
@@ -122,10 +131,9 @@ describe("RealtimeSync", () => {
     // status query the League screen is built on.
     emit(ev("notification.created", { category: "league" }, "1-6"));
     expect(invalidated).toEqual(keys(["notif-unread"], ["league-status"]));
-    expect(LIVE_QUERY_KEYS).toContainEqual(["league-status"]);
     invalidated = [];
     emit(ev("resync", {}, null));
-    expect(invalidated).toEqual(keys(...LIVE_QUERY_KEYS));
+    expect(invalidated).toEqual(LIVE);
 
     expect(seen).toEqual([
       "friend.request.received",
@@ -147,7 +155,7 @@ describe("RealtimeSync", () => {
     emit(ev("hello", { resumed: true }, null));
     expect(invalidated).toEqual([]); // resumed: the server replayed what was missed
     emit(ev("hello", { resumed: false }, null));
-    expect(invalidated).toEqual(keys(...LIVE_QUERY_KEYS)); // a new connection with no id to resume from
+    expect(invalidated).toEqual(LIVE); // a new connection with no id to resume from
   });
 
   it("wakes the stream when the tab comes back", () => {

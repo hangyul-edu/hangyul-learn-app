@@ -226,7 +226,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
   if (res.status === 204) return undefined as T;
 
   if (res.ok && responseType === "blob") return (await res.blob()) as T;
-  let data: any = null;
+  let data: unknown = null;
   const text = await res.text();
   if (res.ok && responseType === "text") return text as T;
   if (text) {
@@ -238,11 +238,21 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
   }
 
   if (!res.ok) {
-    const code = data?.code || data?.title || "error";
-    const detail = data?.detail || friendlyFallback(res.status);
-    throw new ApiError(res.status, code, detail, data?.details, pickFieldErrors(data?.errors));
+    // The problem body (RFC 7807 plus our `code` / `details` / `errors`), when there is one.
+    const problem: ProblemBody = data && typeof data === "object" ? data : {};
+    const code = problem.code || problem.title || "error";
+    const detail = problem.detail || friendlyFallback(res.status);
+    throw new ApiError(res.status, code, detail, problem.details, pickFieldErrors(problem.errors));
   }
   return data as T;
+}
+
+interface ProblemBody {
+  code?: string;
+  title?: string;
+  detail?: string;
+  details?: Record<string, unknown>;
+  errors?: unknown;
 }
 
 function friendlyFallback(status: number): string {

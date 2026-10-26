@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 
 const toastError = vi.fn();
@@ -59,11 +59,11 @@ function renderTrack(language: AppLanguage = "ko") {
   );
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

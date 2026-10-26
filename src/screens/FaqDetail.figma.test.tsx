@@ -22,7 +22,7 @@ import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 
 // Read from disk: a CSS import resolves to an empty string under `css: false`,
@@ -80,13 +80,13 @@ async function mount(language: AppLanguage = "ko") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={qc}>
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <MemoryRouter initialEntries={["/faq/faq_1"]}>
           <Routes>
             <Route path="/faq/:faqId" element={<FaqDetail />} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>,
   );
   await screen.findByText(/구독은 언제 결제 되나요\?/);

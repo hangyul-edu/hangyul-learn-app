@@ -4,7 +4,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { NotificationItem } from "../lib/types";
 
 vi.mock("../api/endpoints", () => ({
@@ -17,7 +17,7 @@ vi.mock("../api/endpoints", () => ({
 import { notifApi } from "../api/endpoints";
 import { Notifications } from "./Notifications";
 import { emitUserEvent } from "../lib/userEvents";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = notifApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -93,7 +93,7 @@ function LocationProbe() {
 function renderScreen() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/notifications"]}>
           <ToastProvider>
@@ -104,7 +104,7 @@ function renderScreen() {
           </ToastProvider>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -184,7 +184,7 @@ describe("Notifications screen", () => {
     api.list.mockResolvedValue(page([notif({ notification_id: "s", title: "긴급 소식", read: false })]));
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <StrictMode>
           <QueryClientProvider client={qc}>
             <MemoryRouter initialEntries={["/notifications"]}>
@@ -196,7 +196,7 @@ describe("Notifications screen", () => {
             </MemoryRouter>
           </QueryClientProvider>
         </StrictMode>
-      </I18nProvider>,
+      </InLanguage>,
     );
     const card = (await screen.findByText("긴급 소식")).closest(".ntf__card") as HTMLElement;
     expect(card.className).toContain("is-unread"); // still highlighted after mount→unmount→mount

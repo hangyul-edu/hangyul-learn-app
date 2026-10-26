@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { settingsOrigin } from "../lib/settingsNav";
 
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
@@ -88,11 +88,11 @@ function renderFlow(origin: "home" | "recommend") {
   );
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
   return router;
 }
@@ -186,11 +186,11 @@ describe("Practice Settings back — opened cold (no origin)", () => {
     );
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={qc}>
           <RouterProvider router={router} />
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await screen.findByRole("button", { name: "뒤로 가기" });
 

@@ -60,7 +60,7 @@ export function NoticeList() {
       onHit: () => void list.fetchNextPage(),
       rootMargin: "280px",
     },
-    [list.hasNextPage, list.isFetchingNextPage],
+    `${list.hasNextPage}:${list.isFetchingNextPage}`,
   );
 
   // No in-app history (deep link / refresh) → fall back to More rather than

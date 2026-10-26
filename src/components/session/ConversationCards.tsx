@@ -1,6 +1,7 @@
 import { SaveBookmarkButton } from "../SaveBookmarkButton";
 import { useTranslation } from "../../i18n";
-import { FillSentence, hasBlank } from "./FillSentence";
+import { FillSentence } from "./FillSentence";
+import { hasBlank } from "../../lib/fillBlank";
 import { PronunciationPanel } from "./PronunciationPanel";
 import icMic from "../../assets/brand/ic-session-mic.svg";
 import icQuestion from "../../assets/brand/ic-question.svg";
@@ -47,7 +48,7 @@ export type VoiceControl = {
 /** The answer as the learner gave it, in the sentence: their words in the
  * blank — never the key's phrase in their place. Without the server's
  * `said` (or a blank), the full sentence. */
-export function solvedSentenceText(sentence: Sentence, said: string | null | undefined): string {
+function solvedSentenceText(sentence: Sentence, said: string | null | undefined): string {
   if (!said || !hasBlank(sentence)) return sentence.korean;
   return (sentence.display_text ?? "").split("___").join(said);
 }

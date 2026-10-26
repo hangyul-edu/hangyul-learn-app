@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { rectInFrame } from "../lib/frame";
+import { useEffectEvent } from "./useEffectEvent";
 
 type FrameRect = ReturnType<typeof rectInFrame>;
 
@@ -15,24 +16,22 @@ export function useAnchoredPosition(
   place: (rect: FrameRect) => { top: number; left: number },
 ) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  // Measured before paint (a layout effect), so an opening menu never shows
+  // where it last was.
+  const measure = useEffectEvent(() => {
+    const r = triggerRef.current ? rectInFrame(triggerRef.current) : null;
+    if (r) setPos(place(r));
+  });
   useLayoutEffect(() => {
-    if (!open) {
-      setPos(null);
-      return;
-    }
-    const measure = () => {
-      const r = triggerRef.current ? rectInFrame(triggerRef.current) : null;
-      if (r) setPos(place(r));
-    };
+    if (!open) return;
+    const onChange = () => measure();
     measure();
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", onChange);
+    window.addEventListener("scroll", onChange, true);
     return () => {
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", onChange);
+      window.removeEventListener("scroll", onChange, true);
     };
-    // `place` is a fixed formula per caller.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-  return pos;
+  return open ? pos : null;
 }

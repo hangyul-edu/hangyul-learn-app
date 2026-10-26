@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSettingsBack } from "../lib/settingsNav";
 import { useTranslation, type TranslationKey } from "../i18n";
@@ -66,21 +66,17 @@ export function TrackSettings() {
 
   const [draftLevel, setDraftLevel] = useState<number | null>(null);
   const [draftGoal, setDraftGoal] = useState<number | null>(null);
-  const origRef = useRef<{ level: number; goal: number } | null>(null);
+  const [orig, setOrig] = useState<{ level: number; goal: number } | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const seqRef = useRef(0);
 
   // Capture the server-confirmed originals once, then seed the draft.
-  useEffect(() => {
-    if (pref && origRef.current == null) {
-      origRef.current = { level: pref.level, goal: pref.daily_goal };
-      setDraftLevel(pref.level);
-      setDraftGoal(pref.daily_goal);
-    }
-  }, [pref]);
-
-  const orig = origRef.current;
+  if (pref && orig == null) {
+    setOrig({ level: pref.level, goal: pref.daily_goal });
+    setDraftLevel(pref.level);
+    setDraftGoal(pref.daily_goal);
+  }
   const dirty =
     !!orig && draftLevel != null && draftGoal != null && (draftLevel !== orig.level || draftGoal !== orig.goal);
 
@@ -108,7 +104,7 @@ export function TrackSettings() {
       if (mySeq !== seqRef.current) return; // superseded
       qc.setQueryData(QUERY_KEYS.learningPrefs, res);
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard }); // Home + Custom Learning
-      origRef.current = { level: draftLevel, goal: draftGoal }; // clear dirty
+      setOrig({ level: draftLevel, goal: draftGoal }); // clear dirty
       guard.allowLeave(); // deliberate exit — don't trip the blocker
       // Success feedback is the cp_G_01_modals dialog; returning to the list
       // waits for its 확인.

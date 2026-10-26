@@ -1,14 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { useTranslation, type TranslationKey } from "../../i18n";
-import {
-  AVATAR_KEYS,
-  CharacterAvatar,
-  ProfilePlaceholder,
-  avatarBg,
-  avatarLabelKey,
-  characterArtSrc,
-  characterArtStyle,
-} from "../brand/ProfileAssets";
+import { CharacterAvatar, ProfilePlaceholder } from "../brand/ProfileAssets";
+import { AVATAR_KEYS, avatarBg, avatarLabelKey, characterArtSrc, characterArtStyle } from "../brand/characterArt";
 import { Spinner } from "../ui/Spinner";
 import type { NicknameMessage, useProfileImage } from "../../hooks/useProfileForm";
 

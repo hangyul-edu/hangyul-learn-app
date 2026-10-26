@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { setAuthHandlers, ApiError, NetworkError } from "../lib/http";
@@ -7,46 +7,19 @@ import { resetChannelTalkUser } from "../lib/channelTalk";
 import { clearLearningDrafts } from "../lib/learningDrafts";
 import { clearSession, loadSession, saveSession } from "../lib/storage";
 import type { StoredSession } from "../lib/storage";
-import type { Me, TokenResponse } from "../lib/types";
-
-/**
- * - `booting` — the launch check of a stored session is running.
- * - `unreachable` — that check got no answer (timeout, offline, server
- *   error). The session is kept; `retryStartup` runs the check again.
- */
-type Status = "booting" | "unreachable" | "signed-out" | "signed-in";
-
-/** How long the launch check waits for an answer before offering a retry. */
-export const STARTUP_TIMEOUT_MS = 15_000;
+import type { Me } from "../lib/types";
+import { useEffectEvent } from "./useEffectEvent";
+import { AuthContext, STARTUP_TIMEOUT_MS, sameSignIn, sessionIdOf, type AuthCtx, type Status } from "./auth";
 
 const TIMED_OUT = Symbol("timed out");
 
-interface AuthCtx {
-  status: Status;
-  me: Me | null;
-  /** Run the launch check again after it found the server unreachable. */
-  retryStartup: () => void;
-  /** Store the token pair after a login/social/refresh flow. */
-  applyTokens: (
-    t: TokenResponse | { access_token: string; refresh_token: string; expires_in: number },
-    autoLogin: boolean,
-  ) => void;
-  /** Load /users/me and mark signed-in. Returns the profile. */
-  bootstrapMe: () => Promise<Me>;
-  setMe: (m: Me | ((prev: Me | null) => Me)) => void;
-  /** Best-effort server-side session revocation only (no local sign-out). Lets a
-   *  caller show a success step before clearing local state via hardSignOut. */
-  revokeSession: () => Promise<void>;
-  hardSignOut: () => void;
-}
-
-const Ctx = createContext<AuthCtx | null>(null);
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
-  const [status, setStatus] = useState<Status>("booting");
+  const [storedAtLaunch] = useState(loadSession);
+  // With no stored session there is nothing to check at launch.
+  const [status, setStatus] = useState<Status>(storedAtLaunch ? "booting" : "signed-out");
   const [me, setMeState] = useState<Me | null>(null);
-  const sessionRef = useRef<StoredSession | null>(loadSession());
+  const sessionRef = useRef<StoredSession | null>(storedAtLaunch);
   // Counts sign-ins and sign-outs. Refreshing or adopting a rotated pair
   // replaces sessionRef.current but stays the same sign-in, so it is not
   // counted.
@@ -60,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // so this tab neither sends a revoked refresh token nor signs everyone out
   // after losing that race. A different session (another account signed in
   // elsewhere) is never adopted — this tab keeps acting as the user it shows.
-  function currentSession(): StoredSession | null {
+  const currentSession = useCallback((): StoredSession | null => {
     const held = sessionRef.current;
     if (!held) return null;
     const stored = loadSession();
@@ -69,7 +42,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (sid !== null && sid === sessionIdOf(stored.refreshToken)) sessionRef.current = stored;
     }
     return sessionRef.current;
-  }
+  }, []);
+
+  const hardSignOut = useCallback(() => {
+    const held = sessionRef.current;
+    signInsRef.current += 1;
+    sessionRef.current = null;
+    // Storage is shared by every tab. When another tab has since signed in as
+    // someone else, that session is theirs: this tab never adopted it (see
+    // currentSession), so signing out here must not delete it either.
+    const stored = loadSession();
+    if (!stored || !held || sameSignIn(stored.refreshToken, held.refreshToken)) clearSession();
+    setMeState(null);
+    setStatus("signed-out");
+    qc.clear();
+    // The support messenger is still booted as this member; on a shared
+    // device the next person would otherwise see their chats.
+    resetChannelTalkUser();
+    // Likewise the study sets and drafts this tab kept for resuming.
+    clearLearningDrafts();
+  }, [qc]);
 
   // Wire the http layer to this provider's session (token read + refresh + expiry).
   useEffect(() => {
@@ -93,56 +85,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       onExpired: () => hardSignOut(),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentSession, hardSignOut]);
 
-  function applyTokens(t: { access_token: string; refresh_token: string; expires_in: number }, autoLogin: boolean) {
-    const s: StoredSession = {
-      accessToken: t.access_token,
-      refreshToken: t.refresh_token,
-      accessExpiresAt: Date.now() + (t.expires_in ?? 1800) * 1000,
-      autoLogin,
-    };
-    signInsRef.current += 1;
-    sessionRef.current = s;
-    saveSession(s);
-  }
+  const applyTokens = useCallback(
+    (t: { access_token: string; refresh_token: string; expires_in: number }, autoLogin: boolean) => {
+      const s: StoredSession = {
+        accessToken: t.access_token,
+        refreshToken: t.refresh_token,
+        accessExpiresAt: Date.now() + (t.expires_in ?? 1800) * 1000,
+        autoLogin,
+      };
+      signInsRef.current += 1;
+      sessionRef.current = s;
+      saveSession(s);
+    },
+    [],
+  );
 
-  async function bootstrapMe(): Promise<Me> {
+  const bootstrapMe = useCallback(async (): Promise<Me> => {
     const profile = await userApi.me();
     setMeState(profile);
     setStatus("signed-in");
     return profile;
-  }
+  }, []);
 
-  function setMe(m: Me | ((prev: Me | null) => Me)) {
+  const setMe = useCallback((m: Me | ((prev: Me | null) => Me)) => {
     setMeState((prev) => (typeof m === "function" ? (m as (p: Me | null) => Me)(prev) : m));
-  }
-
-  function hardSignOut() {
-    const held = sessionRef.current;
-    signInsRef.current += 1;
-    sessionRef.current = null;
-    // Storage is shared by every tab. When another tab has since signed in as
-    // someone else, that session is theirs: this tab never adopted it (see
-    // currentSession), so signing out here must not delete it either.
-    const stored = loadSession();
-    if (!stored || !held || sameSignIn(stored.refreshToken, held.refreshToken)) clearSession();
-    setMeState(null);
-    setStatus("signed-out");
-    qc.clear();
-    // The support messenger is still booted as this member; on a shared
-    // device the next person would otherwise see their chats.
-    resetChannelTalkUser();
-    // Likewise the study sets and drafts this tab kept for resuming.
-    clearLearningDrafts();
-  }
+  }, []);
 
   // Server-side revocation only (no local sign-out). Resolves on success and on
   // a definitive 4xx (an already-invalid/expired session is effectively logged
   // out). THROWS only for temporary/retryable failures (5xx or network), so the
   // caller can keep the user signed in and surface a failure modal.
-  async function revokeSession() {
+  const revokeSession = useCallback(async () => {
     const refresh = sessionRef.current?.refreshToken;
     if (!refresh) return; // nothing to revoke → treat as done
     try {
@@ -151,16 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (isTransient(e)) throw e;
       /* 4xx / already-revoked → normalize as effectively logged out (done) */
     }
-  }
+  }, []);
 
-  // Auto-login on cold start: if a stored session exists, try to load the profile.
-  async function startupCheck() {
+  // Auto-login on cold start: with a stored session, load the profile. The
+  // status is already "booting" when this starts.
+  const startupCheck = useCallback(async () => {
     const attempt = ++startupRef.current;
-    if (!sessionRef.current) {
-      setStatus("signed-out");
-      return;
-    }
-    setStatus("booting");
     // A sign-in can finish while this check is in flight — returning from a
     // social provider reloads the app with the previous session stored, and
     // the completion screen applies the new one. The answer then concerns a
@@ -198,73 +169,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(timer);
       abort.abort();
     }
-  }
+  }, [hardSignOut]);
 
+  const checkAtLaunch = useEffectEvent(() => void startupCheck());
   useEffect(() => {
-    void startupCheck();
+    if (storedAtLaunch) checkAtLaunch();
     return () => {
       startupRef.current += 1;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [storedAtLaunch]);
 
-  function retryStartup() {
+  const retryStartup = useCallback(() => {
+    if (!sessionRef.current) {
+      setStatus("signed-out");
+      return;
+    }
+    setStatus("booting");
     void startupCheck();
-  }
+  }, [startupCheck]);
 
   // Daily attendance check-in + completion modal live in <AttendanceGate>,
   // mounted at the app root — it reads this provider's signed-in status.
 
   const value = useMemo<AuthCtx>(
     () => ({ status, me, retryStartup, applyTokens, bootstrapMe, setMe, revokeSession, hardSignOut }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [status, me],
+    [status, me, retryStartup, applyTokens, bootstrapMe, setMe, revokeSession, hardSignOut],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 /** A failure that says nothing about the session itself: no answer, or a 5xx. */
 function isTransient(e: unknown): boolean {
   return e instanceof NetworkError || (e instanceof ApiError && e.status >= 500);
-}
-
-/**
- * The server session id (`sid` claim) a token belongs to, or null when the
- * token is not a readable JWT. Rotation keeps the sid, so two refresh tokens
- * with the same sid are successive pairs of one sign-in. Read without
- * verification — it only decides which of our own stored pairs is newer.
- */
-export function sessionIdOf(token: string): string | null {
-  try {
-    const payload = token.split(".")[1];
-    if (!payload) return null;
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    const sid = (JSON.parse(json) as { sid?: unknown }).sid;
-    return typeof sid === "string" ? sid : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Two refresh tokens of one sign-in: the same token, or pairs of the same sid. */
-function sameSignIn(a: string, b: string): boolean {
-  if (a === b) return true;
-  const sid = sessionIdOf(a);
-  return sid !== null && sid === sessionIdOf(b);
-}
-
-export function useAuth(): AuthCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useAuth must be used within AuthProvider");
-  return c;
-}
-
-/**
- * Non-throwing view of the auth context, for components that legitimately
- * render outside a provider (unauthenticated routes, isolated render tests).
- * Returns null there instead of blowing up. Use `useAuth` anywhere a session is
- * genuinely required.
- */
-export function useAuthOptional(): AuthCtx | null {
-  return useContext(Ctx) ?? null;
 }

@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { Policy, PolicyList } from "./Policy";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { POLICIES, type PolicyId } from "../lib/policies";
 import type { AppLanguage } from "../lib/language";
 
 function tree(language: AppLanguage, initial: string) {
   return (
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <MemoryRouter initialEntries={["/profile", initial]} initialIndex={1}>
         <Routes>
           <Route path="/profile" element={<div>MORE</div>} />
@@ -17,7 +17,7 @@ function tree(language: AppLanguage, initial: string) {
           <Route path="/policy/:doc" element={<Policy />} />
         </Routes>
       </MemoryRouter>
-    </I18nProvider>
+    </InLanguage>
   );
 }
 

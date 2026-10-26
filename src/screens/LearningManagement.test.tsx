@@ -11,7 +11,7 @@ const { management } = vi.hoisted(() => ({ management: vi.fn() }));
 vi.mock("../api/endpoints", () => ({ learnApi: { management } }));
 
 import { LearningManagement } from "./LearningManagement";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function Loc() {
   return <div data-testid="loc">{useLocation().pathname}</div>;
@@ -20,7 +20,7 @@ function Loc() {
 function renderPage(language: "ko" | "en" = "ko") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/learning-management"]}>
           <Routes>
@@ -54,7 +54,7 @@ function renderPage(language: "ko" | "en" = "ko") {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

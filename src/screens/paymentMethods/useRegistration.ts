@@ -16,6 +16,7 @@ import {
 import { isUserCancel, requestEasyPayBillingAuth, requestTossBillingAuth } from "../../lib/tossPayments";
 import { PURCHASE_PATH, rememberReturnTo, takeReturnTo, type ReturnTo } from "./returnTo";
 import { QUERY_KEYS } from "../../api/queries";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 const RETURN_URL = () => window.location.origin + "/account/payment";
 
@@ -78,10 +79,7 @@ export function useRegistration() {
 
   /* --- return from a provider's registration window --- */
   const handledReturn = useRef(false);
-  useEffect(() => {
-    if (handledReturn.current || !hasReturnParams(location.search)) return;
-    handledReturn.current = true;
-    const search = location.search;
+  const handleReturn = useEffectEvent((search: string) => {
     // Drop the provider's parameters so a reload does not confirm again.
     navigate({ pathname: location.pathname }, { replace: true, state: location.state });
     const returnTo = takeReturnTo();
@@ -125,8 +123,12 @@ export function useRegistration() {
         setConfirming(false);
         setConfirmingReturn(false);
       });
-    // Runs once per arrival; the handled flag guards StrictMode's re-run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  // Runs once per arrival; the handled flag guards StrictMode's re-run.
+  useEffect(() => {
+    if (handledReturn.current || !hasReturnParams(location.search)) return;
+    handledReturn.current = true;
+    handleReturn(location.search);
   }, [location.search]);
 
   async function start(key: string, open: () => Promise<Flow | null>) {

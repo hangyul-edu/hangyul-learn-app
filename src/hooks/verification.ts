@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { mmss, secondsUntil } from "../lib/format";
 import { ApiError, errorMessage } from "../lib/http";
 import { resolveMessage } from "../i18n/current";
@@ -31,8 +31,10 @@ import type { VerificationStart, VerificationConfirm } from "../lib/types";
 export function useVerification(opts: {
   start: () => Promise<VerificationStart>;
   confirm: (verificationId: string, code: string) => Promise<VerificationConfirm>;
+  /** Runs when a code is confirmed, in the same update that marks it verified. */
+  onVerified?: () => void;
 }) {
-  const { start, confirm } = opts;
+  const { start, confirm, onVerified } = opts;
   const [vid, setVid] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
@@ -43,10 +45,11 @@ export function useVerification(opts: {
   const [verified, setVerified] = useState(false);
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const startRef = useRef(start);
-  const confirmRef = useRef(confirm);
-  startRef.current = start;
-  confirmRef.current = confirm;
+  // Read when a request or confirmation runs, so it uses the screen's latest.
+  const callbacks = useRef({ start, confirm, onVerified });
+  useLayoutEffect(() => {
+    callbacks.current = { start, confirm, onVerified };
+  });
   // Numbers code requests and edits of the field: an answer that arrives after
   // the field changed (or after a newer request) is for a value no longer on
   // screen, so it is dropped rather than showing a code row for it.
@@ -91,7 +94,7 @@ export function useVerification(opts: {
     setToken("");
     const attempt = ++attemptRef.current;
     try {
-      const res = await startRef.current();
+      const res = await callbacks.current.start();
       if (attempt !== attemptRef.current) return;
       setVid(res.verification_id);
       setExpiresAt(res.expires_at);
@@ -123,10 +126,11 @@ export function useVerification(opts: {
     setError(null);
     const attempt = attemptRef.current;
     try {
-      const res = await confirmRef.current(vid, code);
+      const res = await callbacks.current.confirm(vid, code);
       if (attempt !== attemptRef.current) return;
       setToken(res.verification_token);
       setVerified(true);
+      callbacks.current.onVerified?.();
       // Clearing `expiresAt` tears down the ticking effect; zeroing the seconds
       // leaves no stale remainder behind it. Neither is what hides the timer —
       // `countdown` below does that — but a confirmed code genuinely has no

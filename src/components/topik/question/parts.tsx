@@ -1,7 +1,7 @@
 import { sanitizeHtml } from "../../../lib/sanitizeHtml";
 import type { TopikSessionCopy } from "../../../lib/topikSessionCopy";
 import type { Quiz } from "../../../lib/types";
-import type { AnswerValue } from "../../QuestionView";
+import type { AnswerValue } from "../../../lib/quizAnswer";
 
 /** What every answer format takes. */
 export type FormatProps = {

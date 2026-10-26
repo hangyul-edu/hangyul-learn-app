@@ -61,7 +61,6 @@ export function CountrySelect({
   // ~245 rows it may be far down the list.
   useEffect(() => {
     if (!open) return;
-    setQuery("");
     const selected = rootRef.current?.querySelector<HTMLElement>(".country-select__item.is-selected");
     selected?.scrollIntoView?.({ block: "nearest" });
   }, [open]);
@@ -71,7 +70,10 @@ export function CountrySelect({
       <button
         type="button"
         className={`country-select__trigger ${className}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) setQuery("");
+          setOpen(!open);
+        }}
         aria-label={t("ui.countrySelectA11y", { name: currentName })}
         aria-haspopup="listbox"
         aria-expanded={open}

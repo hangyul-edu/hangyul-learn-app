@@ -3,16 +3,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { CorrectAnswerSheet } from "./CorrectAnswerSheet";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function setup(mode: "next" | "complete", over = {}) {
   const onRetry = vi.fn();
   const onNext = vi.fn();
   const onComplete = vi.fn();
   const utils = render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <CorrectAnswerSheet mode={mode} onRetry={onRetry} onNext={onNext} onComplete={onComplete} {...over} />
-    </I18nProvider>,
+    </InLanguage>,
   );
   return { onRetry, onNext, onComplete, ...utils };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
 import { useTranslation } from "../i18n";
 import closeIcon from "../assets/brand/ic-modal-close.svg";
@@ -41,10 +41,12 @@ export function VoucherModal({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Reset only transient validation UI on open; the code itself is parent-owned.
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     setEmptyErr(false);
     setDirty(false);
-  }, [open]);
+  }
 
   useModalFocus({
     open,

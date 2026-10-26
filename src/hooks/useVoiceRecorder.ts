@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   MAX_RECORDING_MS,
   pickRecordingMimeType,
@@ -85,7 +85,9 @@ export function useVoiceRecorder({
   // Callbacks are read when the take ends, so a re-render never leaves it
   // holding a stale closure over the screen's state.
   const handlers = useRef({ onRecorded, onUnavailable });
-  handlers.current = { onRecorded, onUnavailable };
+  useLayoutEffect(() => {
+    handlers.current = { onRecorded, onUnavailable };
+  });
 
   useEffect(() => {
     mountedRef.current = true;

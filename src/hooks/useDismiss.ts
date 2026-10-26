@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * Close a backdrop-less popup (a dropdown) on a press outside `ref` or on
@@ -10,7 +10,9 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, cl
   // `close` is a fresh closure each render; the listeners are tied to `open`
   // alone and always call the latest one.
   const closeRef = useRef(close);
-  closeRef.current = close;
+  useLayoutEffect(() => {
+    closeRef.current = close;
+  });
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: MouseEvent) {

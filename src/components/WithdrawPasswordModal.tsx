@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
 import { useTranslation } from "../i18n";
 import { Spinner } from "./ui/Spinner";
@@ -37,11 +37,13 @@ export function WithdrawPasswordModal({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Reset secure state whenever the modal (re)opens; clear on close.
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     setPassword("");
     setEmptyErr(false);
     setDirty(false);
-  }, [open]);
+  }
 
   // The field takes focus once the dialog is presented.
   useModalFocus({

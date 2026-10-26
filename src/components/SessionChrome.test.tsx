@@ -3,11 +3,11 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { SessionChrome } from "./SessionChrome";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function renderChrome(minimal: boolean) {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <SessionChrome
           title="저장한 문제"
@@ -22,7 +22,7 @@ function renderChrome(minimal: boolean) {
           <div>CARD</div>
         </SessionChrome>
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

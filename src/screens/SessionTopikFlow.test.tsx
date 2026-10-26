@@ -66,7 +66,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { SessionTopik } from "./SessionTopik";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
 function mc(id: string) {
@@ -120,11 +120,11 @@ function renderScreen(qc = new QueryClient({ defaultOptions: { queries: { retry:
     initialEntries: [{ pathname: "/", state: { section: "reading" } }],
   });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

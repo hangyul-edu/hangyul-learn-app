@@ -40,7 +40,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { SessionConversation } from "./SessionConversation";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
 const SENTENCE = {
@@ -76,11 +76,11 @@ function renderReview() {
     { initialEntries: ["/saved", "/review/sentence/sen_thanks_01"], initialIndex: 1 },
   );
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

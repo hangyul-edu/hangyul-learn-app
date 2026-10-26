@@ -46,7 +46,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { SessionTopik } from "./SessionTopik";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const KEY = "hangyul.session.topik.v1";
 
@@ -65,11 +65,11 @@ function renderScreen() {
     initialEntries: [{ pathname: "/", state: { section: "writing" } }],
   });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

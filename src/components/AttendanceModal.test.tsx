@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AttendanceModal } from "./AttendanceModal";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function renderModal(props: Partial<Parameters<typeof AttendanceModal>[0]> = {}, language: "ko" | "en" = "ko") {
   const onClose = vi.fn();
   render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <AttendanceModal pointsAwarded={5} streakDays={3} onClose={onClose} {...props} />
-    </I18nProvider>,
+    </InLanguage>,
   );
   return { onClose };
 }
@@ -52,9 +52,9 @@ describe("AttendanceModal", () => {
 
   it("is a modal dialog and blocks background scrolling while open", () => {
     const { unmount } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <AttendanceModal pointsAwarded={5} streakDays={1} onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");

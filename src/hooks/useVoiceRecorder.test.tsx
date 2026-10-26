@@ -6,7 +6,7 @@
  * refused — and assert the two things that matter each time: the microphone
  * tracks are stopped, and a take nobody is waiting for is not delivered.
  */
-import { act, render } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useVoiceRecorder, type VoiceRecorder } from "./useVoiceRecorder";
 import { STOP_TAIL_MS, type RecordingInfo } from "../lib/recording";
@@ -102,17 +102,14 @@ function mountRecorder(
     maxDurationMs?: number;
   } = {},
 ) {
-  const api: { current: VoiceRecorder | null } = { current: null };
-  function Screen() {
-    api.current = useRecorderUnderTest({
+  const { result: api, unmount } = renderHook(() =>
+    useRecorderUnderTest({
       onRecorded: handlers.onRecorded ?? vi.fn(),
       onUnavailable: handlers.onUnavailable ?? vi.fn(),
       maxDurationMs: handlers.maxDurationMs,
-    });
-    return null;
-  }
-  const view = render(<Screen />);
-  return { api, unmount: view.unmount };
+    }),
+  );
+  return { api, unmount };
 }
 
 async function startRecording(api: { current: VoiceRecorder | null }) {

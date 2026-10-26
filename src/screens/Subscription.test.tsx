@@ -20,18 +20,18 @@ vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: v
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ bootstrapMe }) }));
 
 import { Subscription } from "./Subscription";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/subscription"]}>
           <Subscription />
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -167,14 +167,12 @@ describe("Subscription — cancellation reason", () => {
 describe("Subscription — billing history", () => {
   const invoice = (over: Record<string, unknown>) => ({
     invoice_id: "inv_1",
-    plan_id: "p_year",
     plan_name: "Annual",
     total: { amount_cents: 7188, currency: "USD" },
     status: "paid",
     period_start: "2026-09-01T00:00:00Z",
     period_end: "2026-10-01T00:00:00Z",
     paid_at: "2026-09-01T00:00:00Z",
-    receipt_url: null,
     ...over,
   });
 

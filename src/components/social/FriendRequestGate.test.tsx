@@ -4,7 +4,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Link, MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { ToastProvider } from "../../hooks/toast";
+import { ToastProvider } from "../../hooks/ToastProvider";
 import { ApiError } from "../../lib/http";
 import { SOCIAL_KEYS } from "../../api/queries";
 import { openFriendRequestPrompt, resetShownFriendRequests, shownFriendRequests } from "../../lib/friendRequestPrompts";
@@ -24,7 +24,7 @@ vi.mock("../../hooks/auth", () => ({ useAuth: () => mockAuth }));
 
 import { friendApi } from "../../api/endpoints";
 import { FriendRequestGate } from "./FriendRequestGate";
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -79,7 +79,7 @@ let qc: QueryClient;
 function renderAt(path: string) {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter initialEntries={[path]}>
@@ -109,7 +109,7 @@ function renderAt(path: string) {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

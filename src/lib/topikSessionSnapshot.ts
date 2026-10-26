@@ -1,5 +1,5 @@
 import { createSessionSnapshotStore } from "./sessionSnapshot";
-import type { AnswerValue } from "../components/QuestionView";
+import type { AnswerValue } from "./quizAnswer";
 import type { Quiz, TopikSection } from "./types";
 
 /**

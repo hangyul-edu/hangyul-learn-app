@@ -19,10 +19,11 @@ import { useRefreshSocial } from "../../api/queries";
 import { useBusyKeys } from "../../hooks/useBusyKeys";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
+import { memberName } from "../../lib/format";
 import { DEFAULT_PHONE_COUNTRY, applyPhoneInput, hashPhone, isLikelyPhone, phoneExample } from "../../lib/phone";
 import { getContactPhoneHashes } from "../../lib/contacts";
 import type { RecommendedUser } from "../../lib/types";
-import { InfoBox, SearchIcon, SheetHeader, nameOf } from "./sheetParts";
+import { InfoBox, SearchIcon, SheetHeader } from "./sheetParts";
 import { CancelRequestDialog } from "./CancelRequestDialog";
 
 export { IncomingFriendRequestSheet } from "./IncomingFriendRequestSheet";
@@ -86,7 +87,7 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
   const { t } = useTranslation();
   // A member without a nickname (the server never sends a non-friend's
   // account name) is shown by the default name, as elsewhere in social.
-  const shownName = (u: RecommendedUser) => nameOf(u, t("home.defaultNickname"));
+  const shownName = (u: RecommendedUser) => memberName(u, t);
   const [cancelTarget, setCancelTarget] = useState<RecommendedUser | null>(null);
   async function confirmCancel() {
     const target = cancelTarget;
@@ -186,7 +187,7 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
             act(
               u.user_id,
               () => friendApi.accept(u.request_id!),
-              t("friends.toastAccepted", { name: nameOf(u, t("home.defaultNickname")) }),
+              t("friends.toastAccepted", { name: memberName(u, t) }),
             ),
         };
       case "friends":
@@ -327,7 +328,7 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
       </div>
       {/* Inside the sheet so it stacks above it and shares its frame. */}
       <CancelRequestDialog
-        name={cancelTarget ? nameOf(cancelTarget, t("home.defaultNickname")) : null}
+        name={cancelTarget ? memberName(cancelTarget, t) : null}
         busy={cancelTarget ? busy.has(cancelTarget.user_id) : false}
         onBack={() => setCancelTarget(null)}
         onConfirm={confirmCancel}

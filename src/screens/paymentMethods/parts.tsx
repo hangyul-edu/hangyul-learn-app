@@ -1,10 +1,9 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { useTranslation, type TranslationKey } from "../../i18n";
-import { NaverPayLogo, TossPayLogo } from "../../components/brand/PayBrand";
+import { useTranslation } from "../../i18n";
 import { Spinner } from "../../components/ui/Spinner";
 import { NOTICE_GUIDANCE_KEY, failureModalKeys, formatRetryAt, noticeReasonKey } from "../../lib/paymentRecovery";
 import { useModalFocus } from "../../hooks/useModalFocus";
-import type { MethodProvider, PaymentMethod, PaymentRecovery } from "../../lib/types";
+import type { PaymentMethod, PaymentRecovery } from "../../lib/types";
 import cardArt from "../../assets/brand/pm-card-art.svg";
 import trashIcon from "../../assets/brand/ic-trash.svg";
 import successIcon from "../../assets/brand/ic-modal-success.svg";
@@ -41,16 +40,6 @@ const WarnTriangle = () => (
 );
 /* Ellipse 1111 + Polygon 18 (1542:23329/23330) — the 60px success badge. */
 const CheckMark = () => <img src={successIcon} alt="" aria-hidden="true" />;
-
-/** The Korean wallets, in display order. */
-export const EASY_PAY: {
-  provider: MethodProvider;
-  labelKey: TranslationKey;
-  Logo: () => JSX.Element;
-}[] = [
-  { provider: "toss_pay", labelKey: "paymentMethods.tossPay", Logo: TossPayLogo },
-  { provider: "naver_pay", labelKey: "paymentMethods.naverPay", Logo: NaverPayLogo },
-];
 
 /**
  * A method on file: a row that makes it the primary (Enter / Space too) with

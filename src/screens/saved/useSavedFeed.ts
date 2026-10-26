@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 import { quizApi, sentenceApi } from "../../api/endpoints";
 import { useLoadMoreSentinel } from "../../hooks/useLoadMoreSentinel";
 import {
@@ -49,30 +50,45 @@ export function useSavedFeed({
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const saveType = source === "wrong" ? "auto_wrong" : "favorite";
-  const key = useMemo(() => JSON.stringify({ mode, source, sort, skill, dq }), [mode, source, sort, skill, dq]);
-
-  async function fetchPage(cur?: string): Promise<{ items: SavedItem[]; next: string | null }> {
-    if (mode === "sentence") {
-      const page = await sentenceApi.saved({
+  const fetchPage = useCallback(
+    async (cur?: string): Promise<{ items: SavedItem[]; next: string | null }> => {
+      if (mode === "sentence") {
+        const page = await sentenceApi.saved({
+          save_type: saveType,
+          sort: SENT_SORT[sort],
+          q: dq || undefined,
+          cursor: cur,
+        });
+        return { items: page.items, next: page.next_cursor };
+      }
+      const page = await quizApi.bookmarks({
         save_type: saveType,
-        sort: SENT_SORT[sort],
+        section: skill,
+        sort: QUIZ_SORT[sort],
         q: dq || undefined,
         cursor: cur,
       });
-      return { items: page.items, next: page.next_cursor };
-    }
-    const page = await quizApi.bookmarks({
-      save_type: saveType,
-      section: skill,
-      sort: QUIZ_SORT[sort],
-      q: dq || undefined,
-      cursor: cur,
-    });
-    return { items: page.items, next: page.next_cursor ?? null };
+      return { items: page.items, next: page.next_cursor ?? null };
+    },
+    [mode, saveType, sort, skill, dq],
+  );
+
+  // A new query (or a retry) starts from an empty, loading list — set while
+  // rendering, so no frame shows the old list under the new query. A restored
+  // snapshot is already the list for the query it opens with.
+  const query = `${JSON.stringify({ mode, source, sort, skill, dq })}#${reloadTick}`;
+  const [listedQuery, setListedQuery] = useState(query);
+  if (listedQuery !== query) {
+    setListedQuery(query);
+    setStatus("loading");
+    setItems([]);
+    setCursor(null);
+    setMore("idle");
   }
 
-  // Reload page 1 whenever the composite query (or retry tick) changes. On the
-  // very first run after restoring a snapshot, skip the fetch and re-apply the
+  const reloadStarted = useEffectEvent(() => onReload());
+  // Reload page 1 whenever the query (or retry tick) changes. On the very
+  // first run after restoring a snapshot, skip the fetch and re-apply the
   // saved scroll position instead — the loaded pages are already in state.
   const firstRun = useRef(true);
   useEffect(() => {
@@ -87,11 +103,7 @@ export function useSavedFeed({
       }
     }
     const mySeq = ++seqRef.current;
-    setStatus("loading");
-    setItems([]);
-    setCursor(null);
-    setMore("idle");
-    onReload();
+    reloadStarted();
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     (async () => {
       try {
@@ -105,8 +117,7 @@ export function useSavedFeed({
         if (mySeq === seqRef.current) setStatus("error");
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, reloadTick]);
+  }, [fetchPage, reloadTick, snap]);
 
   async function loadMore() {
     if (moreLoadingRef.current || cursor == null) return;
@@ -130,7 +141,7 @@ export function useSavedFeed({
   useLoadMoreSentinel(
     sentinel,
     { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
-    [more, cursor, items.length],
+    `${more}:${cursor}:${items.length}`,
   );
 
   return {

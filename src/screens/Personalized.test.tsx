@@ -9,7 +9,7 @@ const { summary } = vi.hoisted(() => ({ summary: vi.fn() }));
 vi.mock("../api/endpoints", () => ({ dashboardApi: { summary } }));
 
 import { Personalized } from "./Personalized";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function Loc() {
   const l = useLocation();
@@ -36,7 +36,7 @@ const track = (category: "conversation" | "topik", name: string) => ({
 function renderPage(entry = "/recommend") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
@@ -70,7 +70,7 @@ function renderPage(entry = "/recommend") {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

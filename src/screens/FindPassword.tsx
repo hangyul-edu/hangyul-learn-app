@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { authApi } from "../api/endpoints";
@@ -37,18 +37,14 @@ export function FindPassword() {
   const phone = useMemo(() => checkPhone(country, localPhone), [country, localPhone]);
   const e164 = phone.ok ? phone.e164 : "";
 
-  const phoneV = useVerification({
-    start: () => authApi.startPhone(e164, "reset_password"),
-    confirm: authApi.confirmPhone,
-  });
-
   // Snapshot the phone identity that was verified; changing phone/country
   // invalidates it so a stale code/token can't be submitted.
   const [verifiedFor, setVerifiedFor] = useState<{ e164: string; country: string } | null>(null);
-  useEffect(() => {
-    if (phoneV.verified) setVerifiedFor({ e164, country });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phoneV.verified]);
+  const phoneV = useVerification({
+    start: () => authApi.startPhone(e164, "reset_password"),
+    confirm: authApi.confirmPhone,
+    onVerified: () => setVerifiedFor({ e164, country }),
+  });
 
   // Any change to an identity-tied value invalidates SMS verification and
   // requires re-verifying (email is validated together with the phone at reset).

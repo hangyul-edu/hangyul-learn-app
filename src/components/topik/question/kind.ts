@@ -1,6 +1,6 @@
 import { countTopikChars } from "../../../lib/topikChars";
 import type { Quiz, TopikQuestionFormat } from "../../../lib/types";
-import type { AnswerValue } from "../../QuestionView";
+import type { AnswerValue } from "../../../lib/quizAnswer";
 
 /** The five learner-facing TOPIK formats plus a safe fallback. */
 export type Kind = TopikQuestionFormat | "unsupported";

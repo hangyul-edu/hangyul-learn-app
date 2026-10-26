@@ -47,7 +47,8 @@ describe("useDragReorder", () => {
     const { result, onDrop } = setup();
     act(() => result.current.beginDrag(press(25), 0));
     act(() => move(130)); // the first row's centre is now past the third's
-    expect(result.current.targetIndex).toBe(2);
+    // The held row follows the pointer; the two it passed move up a row.
+    expect([0, 1, 2].map(result.current.itemTransform)).toEqual([105, -50, -50]);
     act(() => fire("pointerup"));
     expect(onDrop).toHaveBeenCalledWith(0, 2);
     expect(result.current.dragIndex).toBeNull();

@@ -7,6 +7,7 @@ import { REAUTH_RETURN_TO, savePendingReauth, takeClientVerifier, takeSocialPurp
 import { isSignupPending, savePendingSignup, SOCIAL_SIGNUP_PHONE_PATH } from "../hooks/socialSignup";
 import { LoadingState, ErrorState } from "../components/ui/states";
 import type { SocialProvider } from "../lib/types";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 /**
  * Landing page for the social-login callback. The backend has already verified
@@ -41,9 +42,9 @@ export function AuthComplete() {
   const ran = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (ran.current) return;
-    ran.current = true;
+  // Redeems the callback's parameters once: the verifier it consumes is
+  // single-use, so a re-run (StrictMode, a re-render) must not repeat it.
+  const redeem = useEffectEvent(() => {
     const socialError = params.get("social_error");
     const loginCode = params.get("login_code");
     const reauthCode = params.get("reauth_code");
@@ -86,8 +87,11 @@ export function AuthComplete() {
         setError("login_failed");
       }
     })();
-    // Intentionally run once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (ran.current) return;
+    ran.current = true;
+    redeem();
   }, []);
 
   if (error) {

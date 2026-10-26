@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { sentenceApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
-import { useSpeechInput, type SpeechInput, type SpeechTakeHandlers } from "../../hooks/useSpeechInput";
+import type { SpeechInput, SpeechTakeHandlers } from "../../hooks/useSpeechInput";
 import { errorMessage } from "../../lib/http";
 import { needsRetake, speechErrorMessage } from "../../lib/recording";
 import { isUnrelatedSpeech } from "../../lib/speech";
@@ -28,7 +28,7 @@ export type SpeakingOutcome = "prompt" | "correct" | "wrong" | "error";
  * How long a take listens before it is graded: long enough to read the
  * sentence aloud at a learner's pace, never so long the card feels stuck.
  */
-export function listenWindowMs(korean: string): number {
+function listenWindowMs(korean: string): number {
   const syllables = korean.replace(/\s/g, "").length;
   return Math.min(8000, Math.max(2500, 1500 + syllables * 350));
 }
@@ -38,7 +38,7 @@ export function listenWindowMs(korean: string): number {
  * about seven syllables a line in the card; longer sentences step down so
  * they stay within three or four lines rather than filling the card.
  */
-export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
+function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
   const syllables = korean.replace(/\s/g, "").length;
   if (syllables <= 12) return "lg";
   if (syllables <= 24) return "md";
@@ -68,8 +68,7 @@ export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * Every take names this card's sentence as its subject, so the server grades
  * it only as that sentence. The screen passes its `speech` session in — the
  * standalone practice's, or the lecture's (through CheckpointOverlay): one
- * LiveKit room for every card — and the card only runs takes on it. Without
- * one the card opens its own.
+ * LiveKit room for every card — and the card only runs takes on it.
  */
 export function SpeakingCard({
   sentence,
@@ -86,8 +85,8 @@ export function SpeakingCard({
   /** COU-015's ‹ › arrows, standalone practice only. */
   prev?: () => void;
   next?: () => void;
-  /** A speech session shared across cards (the practice screen's or the lecture's); the card's own otherwise. */
-  speech?: SpeechInput;
+  /** The speech session shared across cards (the practice screen's or the lecture's). */
+  speech: SpeechInput;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -98,10 +97,15 @@ export function SpeakingCard({
   const [saved, setSaved] = useState(!!sentence.bookmarked);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // The latest props, for takes, timers and audio that outlive a render.
   const sentenceRef = useRef(sentence);
-  sentenceRef.current = sentence;
   const outcomeRef = useRef(onOutcome);
-  outcomeRef.current = onOutcome;
+  const recorderRef = useRef(speech);
+  useLayoutEffect(() => {
+    sentenceRef.current = sentence;
+    outcomeRef.current = onOutcome;
+    recorderRef.current = speech;
+  });
 
   const settle = useCallback((next: SpeakingOutcome) => {
     setOutcome(next);
@@ -110,8 +114,7 @@ export function SpeakingCard({
 
   // What a take of this card reports. Bound to the take when it starts, so a
   // take always lands on the card (and sentence) that started it.
-  const takeHandlers = useRef<SpeechTakeHandlers>({} as SpeechTakeHandlers);
-  takeHandlers.current = {
+  const handlers: SpeechTakeHandlers = {
     onSpoken: async (spoken) => {
       setScoring(true);
       try {
@@ -143,14 +146,13 @@ export function SpeakingCard({
     },
     onUnavailable: () => setMicBlocked(true),
   };
-
-  const ownSpeech = useSpeechInput({ purpose: "sentence", context: { source: "lecture" } });
-  const recorder = speech ?? ownSpeech;
-  const recorderRef = useRef(recorder);
-  recorderRef.current = recorder;
+  const takeHandlers = useRef(handlers);
+  useLayoutEffect(() => {
+    takeHandlers.current = handlers;
+  });
 
   // From the end of the take to its verdict.
-  const grading = scoring || recorder.processing;
+  const grading = scoring || speech.processing;
 
   const clearTimer = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -159,7 +161,6 @@ export function SpeakingCard({
 
   const listen = useCallback(async () => {
     clearTimer();
-    setMicBlocked(false);
     await recorderRef.current.start({
       subject: sentenceRef.current.sentence_id,
       // Read when the take reports, so they see the card's current state.
@@ -174,10 +175,15 @@ export function SpeakingCard({
   }, []);
 
   // Each new sentence starts fresh and listens straight away.
-  useEffect(() => {
+  const [shownSentence, setShownSentence] = useState(sentence);
+  if (shownSentence !== sentence) {
+    setShownSentence(sentence);
     setOutcome("prompt");
     setUnrelated(false);
     setSaved(!!sentence.bookmarked);
+    setMicBlocked(false);
+  }
+  useEffect(() => {
     void listen();
     return () => {
       clearTimer();
@@ -188,6 +194,12 @@ export function SpeakingCard({
       audioRef.current = null;
     };
   }, [sentence, listen]);
+
+  /** Another take on the same sentence (the microphone asked for again). */
+  function listenAgain() {
+    setMicBlocked(false);
+    void listen();
+  }
 
   async function playModel() {
     if (recorderRef.current.recording || recorderRef.current.phase === "connecting") {
@@ -205,7 +217,7 @@ export function SpeakingCard({
       const { url } = await sentenceApi.audio(sentence.sentence_id);
       if (audioRef.current !== audio) return;
       audio.onended = () => {
-        if (outcome === "prompt") void listen();
+        if (outcome === "prompt") listenAgain();
       };
       await playOn(audio, url);
     } catch (e) {
@@ -217,7 +229,7 @@ export function SpeakingCard({
     setUnrelated(false);
     setOutcome("prompt");
     outcomeRef.current?.("prompt");
-    void listen();
+    listenAgain();
   }
 
   async function toggleSave() {
@@ -260,7 +272,7 @@ export function SpeakingCard({
         <div className="lspk__glyph">
           {outcome === "prompt" ? (
             <button
-              className={`lspk__speaker ${recorder.recording ? "is-listening" : ""}`}
+              className={`lspk__speaker ${speech.recording ? "is-listening" : ""}`}
               onClick={() => void playModel()}
               disabled={grading}
               aria-busy={grading || undefined}
@@ -311,7 +323,7 @@ export function SpeakingCard({
       )}
 
       <p className="sr-only" aria-live="polite">
-        {grading ? t("courses.scoringA11y") : recorder.recording ? t("courses.listeningA11y") : ""}
+        {grading ? t("courses.scoringA11y") : speech.recording ? t("courses.listeningA11y") : ""}
       </p>
 
       {micBlocked && (
@@ -325,7 +337,7 @@ export function SpeakingCard({
               <Button variant="ghost" block onClick={onMicDeclined}>
                 {t("courses.micClose")}
               </Button>
-              <Button variant="primary" block onClick={() => void listen()}>
+              <Button variant="primary" block onClick={listenAgain}>
                 {t("courses.micAllow")}
               </Button>
             </div>

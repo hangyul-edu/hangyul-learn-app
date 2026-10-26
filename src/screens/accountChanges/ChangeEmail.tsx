@@ -9,7 +9,8 @@ import { errorMessage } from "../../lib/http";
 import { isEmailLike } from "../../lib/validation";
 import { Spinner } from "../../components/ui/Spinner";
 import { AcctHeader } from "../../components/layout/AcctHeader";
-import { CodeTimer, useOtpClock } from "./otp";
+import { CodeTimer } from "./otp";
+import { useOtpClock } from "./otpClock";
 
 /**
  * Email change — single screen matching the reference. Reuses the authenticated

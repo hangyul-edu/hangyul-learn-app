@@ -1,6 +1,8 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { render, screen, act } from "@testing-library/react";
-import { I18nProvider, useI18n, T } from "./context";
+import { I18nProvider, T } from "./I18nProvider";
+import { useI18n } from "./context";
+import { InLanguage } from "../test/InLanguage";
 import { interpolate, parts, plain, resolve, translate } from "./translate";
 import { ko } from "./locales/ko";
 import { en } from "./locales/en";
@@ -112,9 +114,9 @@ describe("I18nProvider", () => {
 
   it("renders the emphasised segment as <b> where the design puts it", () => {
     render(
-      <I18nProvider language="en">
+      <InLanguage language="en">
         <Probe />
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(screen.getByText("Ana!").tagName).toBe("B");
     expect(screen.getByText("Welcome,", { exact: false })).toBeInTheDocument();

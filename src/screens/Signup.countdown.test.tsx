@@ -14,8 +14,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
-import { I18nProvider } from "../i18n";
+import { ToastProvider } from "../hooks/ToastProvider";
+import { InLanguage } from "../test/InLanguage";
 
 vi.mock("../hooks/loginFlow", () => ({ useLoginFlow: () => vi.fn() }));
 vi.mock("../api/endpoints", () => ({
@@ -48,13 +48,13 @@ function started(expiresInSeconds: number) {
 
 function renderSignup() {
   return render(
-    <I18nProvider language="en">
+    <InLanguage language="en">
       <ToastProvider>
         <MemoryRouter>
           <Signup />
         </MemoryRouter>
       </ToastProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

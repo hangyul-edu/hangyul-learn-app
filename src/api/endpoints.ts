@@ -587,7 +587,7 @@ export const billingApi = {
     http.get<{ invoices: Invoice[]; next_cursor: string | null }>("/billing/invoices", { cursor, limit: 20 }),
   /** Consolidated failed-automatic-payment recovery state (single source of truth). */
   recovery: () => http.get<PaymentRecovery>("/billing/recovery"),
-  invoice: (invoiceId: string) => http.get<{ invoice: Invoice; payments: unknown[] }>(`/billing/invoices/${invoiceId}`),
+  invoice: (invoiceId: string) => http.get<{ invoice: Invoice }>(`/billing/invoices/${invoiceId}`),
   /** Retry the outstanding invoice against the user's current default method.
    *  The invoice id is the idempotency anchor — a paid invoice returns 409. */
   retryInvoice: (invoiceId: string) =>

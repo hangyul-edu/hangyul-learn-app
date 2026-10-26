@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LEAGUE_POINT_RULES } from "../lib/league";
-import { I18nProvider, translate } from "../i18n";
+import { translate } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 /** The guide's copy now lives in the catalogs; assert against the Korean. */
 const ko = (key: Parameters<typeof translate>[1]) => translate("ko", key);
@@ -12,9 +13,9 @@ function renderGuide() {
   const onClose = vi.fn();
   const utils = render(
     // Assertions are written against the Korean design frames.
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <LeagueGuideSheet onClose={onClose} />
-    </I18nProvider>,
+    </InLanguage>,
   );
   return { onClose, ...utils };
 }

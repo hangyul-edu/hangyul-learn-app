@@ -3,8 +3,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { I18nProvider } from "../i18n";
-import { ToastProvider } from "../hooks/toast";
+import { InLanguage } from "../test/InLanguage";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { Me } from "../lib/types";
 
 /* ------------------------------ mocks ---------------------------------- */
@@ -56,13 +56,13 @@ function renderEdit() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     // Assertions below are written against the Korean design frames.
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <RouterProvider router={router} />
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

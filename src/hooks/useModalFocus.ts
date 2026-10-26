@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * The keyboard and scroll contract of the app's centred alert modals, while
@@ -35,9 +35,13 @@ export function useModalFocus({
   trap?: boolean;
 }) {
   const onEscapeRef = useRef(onEscape);
-  onEscapeRef.current = onEscape;
+  useLayoutEffect(() => {
+    onEscapeRef.current = onEscape;
+  });
   const settings = useRef({ initialFocus, focusDelayMs, focusables, trap });
-  settings.current = { initialFocus, focusDelayMs, focusables, trap };
+  useLayoutEffect(() => {
+    settings.current = { initialFocus, focusDelayMs, focusables, trap };
+  });
 
   useEffect(() => {
     if (!open) return;

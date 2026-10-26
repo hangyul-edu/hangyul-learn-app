@@ -39,7 +39,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { SessionTopik } from "./SessionTopik";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
 /** Two real entries from TOPIK_QUESTION_TYPES — the API sends both titles. */
@@ -82,11 +82,11 @@ function renderScreen(language: "ko" | "en") {
     initialEntries: [{ pathname: "/", state: { section: "reading" } }],
   });
   return render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

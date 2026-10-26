@@ -94,7 +94,6 @@ export function AttendanceGate() {
         const res = await gameApi.checkIn();
         if (!isValidResponse(res)) {
           // Malformed: never show the modal or imply success.
-          // eslint-disable-next-line no-console
           console.error("[attendance] malformed check-in response", res);
           return;
         }

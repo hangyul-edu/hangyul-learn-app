@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import { LearningSectionSwitcher, type LearningSection } from "./LearningSectionSwitcher";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function Loc() {
   return <div data-testid="loc">{useLocation().pathname}</div>;
@@ -12,7 +12,7 @@ function Loc() {
 
 function renderAt(current: LearningSection, path = "/streak") {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route
@@ -35,7 +35,7 @@ function renderAt(current: LearningSection, path = "/streak") {
           />
         </Routes>
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
   // Guard against an unused-var lint when current isn't the route default.
   void current;
@@ -91,7 +91,7 @@ describe("LearningSectionSwitcher", () => {
 
   it("closes when the backdrop is tapped, without navigating", async () => {
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <MemoryRouter initialEntries={["/streak"]}>
           <Routes>
             <Route
@@ -105,7 +105,7 @@ describe("LearningSectionSwitcher", () => {
             />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await userEvent.click(trigger());
     const overlay = container.querySelector(".lsw__overlay")!;

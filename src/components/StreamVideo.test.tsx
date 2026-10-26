@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
-import { StreamVideo, isHlsUrl } from "./StreamVideo";
+import { StreamVideo } from "./StreamVideo";
 
 // A stand-in hls.js: records what the component asks of it and lets a test
 // raise the library's events (ERROR, FRAG_LOADED) by name.
@@ -67,10 +67,12 @@ describe("StreamVideo", () => {
     hls.supported = true;
   });
 
-  it("recognises the provider's HLS playlists, signed or not", () => {
-    expect(isHlsUrl("https://cdn.example/v/manifest/video.m3u8?token=abc")).toBe(true);
-    expect(isHlsUrl("https://cdn.example/v/manifest/video.m3u8")).toBe(true);
-    expect(isHlsUrl(MP4)).toBe(false);
+  it("streams a signed HLS playlist (query string after .m3u8) through hls.js", async () => {
+    const signed = "https://cdn.example/v/manifest/video.m3u8?token=abc";
+    const { container } = render(<StreamVideo src={signed} />);
+    await waitFor(() => expect(hls.instances).toHaveLength(1));
+    expect(hls.instances[0].source).toBe(signed);
+    expect(container.querySelector("video")?.getAttribute("src")).toBeNull();
   });
 
   it("plays a plain file (the offline provider's MP4) directly", () => {

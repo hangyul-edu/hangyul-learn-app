@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HangyulAiMessage } from "./HangyulAiMessage";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 describe("HangyulAiMessage (shared 한귤AI response)", () => {
   it("renders the avatar, default sender name, and bubble content", () => {
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <HangyulAiMessage>무엇이든 물어보세요!</HangyulAiMessage>
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(screen.getByText("한귤AI")).toBeInTheDocument();
     expect(screen.getByText("무엇이든 물어보세요!")).toBeInTheDocument();
@@ -19,11 +19,11 @@ describe("HangyulAiMessage (shared 한귤AI response)", () => {
 
   it("forwards a bubble class + aria-label (e.g. the typing state)", () => {
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <HangyulAiMessage bubbleClassName="askai__msg--loading" bubbleAriaLabel="답변을 불러오는 중">
           <span />
         </HangyulAiMessage>
-      </I18nProvider>,
+      </InLanguage>,
     );
     const bubble = container.querySelector(".askai__msg--ai");
     expect(bubble).toHaveClass("askai__msg--loading");

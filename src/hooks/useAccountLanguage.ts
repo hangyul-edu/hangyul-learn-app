@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { settingsApi } from "../api/endpoints";
 import { useI18n } from "../i18n";
 import { normalizeLanguage } from "../lib/language";
@@ -32,7 +32,9 @@ export function useAccountLanguage(): void {
   // their saved language changes — not when the app switches language, and
   // not on every render (`setMe` is a fresh function each time).
   const latest = useRef({ language, setLanguage, setMe });
-  latest.current = { language, setLanguage, setMe };
+  useLayoutEffect(() => {
+    latest.current = { language, setLanguage, setMe };
+  });
 
   const signedIn = !!me;
   const account = me?.app_language;

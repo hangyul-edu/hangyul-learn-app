@@ -17,7 +17,7 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: mockLang
 
 import { gameApi } from "../api/endpoints";
 import { LeagueHistory } from "./LeagueHistory";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -122,7 +122,7 @@ function renderScreen() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     // Mirrors <LanguageSync>: the provider adopts the profile language.
-    <I18nProvider language={mockLang}>
+    <InLanguage language={mockLang}>
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/league", "/league/history"]} initialIndex={1}>
           <Routes>
@@ -131,7 +131,7 @@ function renderScreen() {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
-import { I18nProvider } from "../i18n";
+import { ToastProvider } from "../hooks/ToastProvider";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 
 vi.mock("../hooks/loginFlow", () => ({ useLoginFlow: () => vi.fn() }));
@@ -30,13 +30,13 @@ const api = authApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function renderSignup(language: AppLanguage = "en") {
   return render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <ToastProvider>
         <MemoryRouter>
           <Signup />
         </MemoryRouter>
       </ToastProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

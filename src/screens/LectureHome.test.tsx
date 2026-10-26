@@ -17,7 +17,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { LectureHome } from "./LectureHome";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const banner = (id: string) => ({
   banner_id: id,
@@ -65,7 +65,7 @@ function Where() {
 function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/courses"]}>
           <Routes>
@@ -74,7 +74,7 @@ function renderPage() {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

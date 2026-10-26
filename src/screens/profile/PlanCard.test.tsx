@@ -12,16 +12,16 @@ vi.mock("../../api/queries", () => ({
   useMySubscription: () => ({ data: sub.data, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 import { PlanCard } from "./PlanCard";
 
 function renderCard() {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <PlanCard />
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

@@ -16,7 +16,7 @@ const EMPTY_EN = "There are no notices yet";
 
 import { supportApi } from "../api/endpoints";
 import { NoticeList } from "./NoticeList";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = supportApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -55,11 +55,11 @@ function renderScreen(language: "ko" | "en" = "ko") {
     { initialEntries: ["/profile", "/more/notices"], initialIndex: 1 },
   );
   return render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

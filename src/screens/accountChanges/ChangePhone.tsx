@@ -3,7 +3,6 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
-import { INTL_OPTIONS_QK } from "../../components/InternationalCardSheet";
 import { useAuth } from "../../hooks/auth";
 import { nextSetupPath, useLoginFlow } from "../../hooks/loginFlow";
 import { clearPendingSignup, loadPendingSignup } from "../../hooks/socialSignup";
@@ -25,7 +24,8 @@ import { usePhoneProblemMessage } from "../../hooks/phoneProblem";
 import { CountrySelect } from "../../components/ui/CountrySelect";
 import { Spinner } from "../../components/ui/Spinner";
 import { AcctHeader } from "../../components/layout/AcctHeader";
-import { CodeTimer, useOtpClock } from "./otp";
+import { CodeTimer } from "./otp";
+import { useOtpClock } from "./otpClock";
 import { QUERY_KEYS } from "../../api/queries";
 
 /**
@@ -202,7 +202,12 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
       // card the member may register. A replacement stays in its country, but
       // an account's first number can move both (from the next billing date
       // for a running subscription): drop what was read for the old one.
-      for (const key of [QUERY_KEYS.paymentMethods, QUERY_KEYS.offers, QUERY_KEYS.subscription, INTL_OPTIONS_QK]) {
+      for (const key of [
+        QUERY_KEYS.paymentMethods,
+        QUERY_KEYS.offers,
+        QUERY_KEYS.subscription,
+        QUERY_KEYS.intlCardOptions,
+      ]) {
         void qc.invalidateQueries({ queryKey: key });
       }
       if (setup) {

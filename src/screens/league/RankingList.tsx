@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "../../i18n";
-import { MedalIcon, RankAvatar, withSelfProfile } from "../../components/brand/RankBits";
+import { MedalIcon, RankAvatar } from "../../components/brand/RankBits";
+import { withSelfProfile } from "../../lib/selfProfile";
 import { useAuthOptional } from "../../hooks/auth";
 import type { RankingEntry } from "../../lib/types";
 
@@ -40,7 +41,7 @@ export function RankingList({ entries, meId }: { entries: RankingEntry[]; meId?:
             <span className="lg__rank-no">{e.rank}</span>
             <RankAvatar entry={withSelfProfile(e, me)} />
             <span className="lg__rank-name">{e.nickname ?? t("league.defaultNickname")}</span>
-            {medal && <MedalIcon rank={e.rank} />}
+            {medal && <MedalIcon />}
             <span className="lg__rank-pts">{e.points}P</span>
           </li>
         );

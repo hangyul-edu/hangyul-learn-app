@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { learnApi } from "../../api/endpoints";
 import { ApiError } from "../../lib/http";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 /** At most this many fresh playback URLs per window before giving up on the stream. */
 const STREAM_REFRESH_LIMIT = 3;
@@ -48,10 +49,10 @@ export function useLectureStream({
         else setPlayFailed(true);
       });
   }
+  const playWhenReady = useEffectEvent(() => requestPlay());
   useEffect(() => {
     if (!ready || playRequestedRef.current) return;
-    requestPlay();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    playWhenReady();
   }, [ready]);
 
   function refreshStream() {

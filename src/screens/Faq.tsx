@@ -12,6 +12,7 @@ import type { Faq as FaqItem } from "../lib/types";
 import icSearch from "../assets/brand/ic-24-search.svg";
 import icChevron from "../assets/brand/ic-16-chevron-gray.svg";
 import { flattenPages } from "../lib/collections";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 /** Remembers each list's scroll offset so returning from a detail restores it.
  * Keyed by the URL search string (category / query), which fully identifies a
@@ -45,15 +46,17 @@ export function Faq() {
   // it must not add a history entry: typing, editing and clearing all stay on
   // one entry, so backing out takes the same number of presses however the
   // screen was reached (from More, from FAQ-001, or via /faq?q=… directly).
-  useEffect(() => {
+  // Only a new debounced value writes: the URL changing otherwise (a category
+  // link, back) must not be overwritten with the box's text.
+  const writeQuery = useEffectEvent((q: string) => {
     const current = (params.get("q") ?? "").trim();
-    if (debounced === current) return;
+    if (q === current) return;
     const next = new URLSearchParams(params);
-    if (debounced) next.set("q", debounced);
+    if (q) next.set("q", q);
     else next.delete("q");
     setParams(next, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  });
+  useEffect(() => writeQuery(debounced), [debounced]);
 
   const mode: "landing" | "category" | "search" = urlQuery ? "search" : category ? "category" : "landing";
 
@@ -94,7 +97,6 @@ export function Faq() {
     if (!el || !contentReady) return;
     const saved = scrollPositions.get(scrollKey);
     if (saved != null) el.scrollTop = saved;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollKey, contentReady]);
 
   // Only a settled, successful, empty result is FAQ-(empty); loading and

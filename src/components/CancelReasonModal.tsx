@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
 import { useTranslation, type TranslationKey } from "../i18n";
 import type { CancellationReason } from "../lib/types";
@@ -52,10 +52,13 @@ export function CancelReasonModal({
   const [detail, setDetail] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  // Each opening starts unpicked (and closing forgets the pick).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     setPicked(null);
     setDetail("");
-  }, [open]);
+  }
 
   useModalFocus({
     open,

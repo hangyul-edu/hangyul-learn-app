@@ -56,7 +56,7 @@ export function InvoiceList() {
       onHit: () => void inv.fetchNextPage(),
       rootMargin: "240px",
     },
-    [inv.hasNextPage, inv.isFetchingNextPage],
+    `${inv.hasNextPage}:${inv.isFetchingNextPage}`,
   );
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "../i18n";
@@ -43,15 +43,6 @@ const RESTART_NEAR_END_SECONDS = 3;
 
 /** A speaking checkpoint this close ahead gets the speech session ready. */
 export const SPEAKING_WARM_AHEAD_SECONDS = 15;
-
-export {
-  HEARTBEAT_SECONDS,
-  clearSeriesReward,
-  peekSeriesReward,
-  progressSavesSettled,
-  type CourseRewardState,
-  type LectureEntryState,
-} from "./lecture/progress";
 
 /**
  * The lecture player — COU-004 (conversation, 230:7011) and COU-005 (TOPIK,
@@ -159,9 +150,12 @@ export function Lecture() {
       (!!nextSpeaking && nextSpeaking.at_second - pos <= SPEAKING_WARM_AHEAD_SECONDS),
   });
 
-  useEffect(() => {
-    if (q.data) setPos(q.data.my_playback?.last_position_seconds ?? 0);
-  }, [q.data]);
+  // The saved position, until the video reports its own.
+  const [positionFrom, setPositionFrom] = useState(q.data);
+  if (q.data && positionFrom !== q.data) {
+    setPositionFrom(q.data);
+    setPos(q.data.my_playback?.last_position_seconds ?? 0);
+  }
 
   // Hidden controls cannot take focus, so for keyboard users Tab is the
   // "tap": it brings them up to be tabbed through.
@@ -169,10 +163,8 @@ export function Lecture() {
   // the controls come up it appears beside the mascot and fades itself out
   // (or goes with the controls if they hide first), and never returns.
   const [prompt, setPrompt] = useState<"pending" | "showing" | "done">("pending");
-  useEffect(() => {
-    if (controls.visible && prompt === "pending") setPrompt("showing");
-    if (!controls.visible && prompt === "showing") setPrompt("done");
-  }, [controls.visible, prompt]);
+  if (controls.visible && prompt === "pending") setPrompt("showing");
+  if (!controls.visible && prompt === "showing") setPrompt("done");
 
   const showControls = controls.show;
   useEffect(() => {
@@ -187,7 +179,9 @@ export function Lecture() {
   // switching lecture or app — not only on pause: closing mid-play used to
   // keep only the last 15s beat, or nothing in the first 15 seconds.
   const finishedRef = useRef(false);
-  finishedRef.current = !!finished;
+  useLayoutEffect(() => {
+    finishedRef.current = !!finished;
+  });
   // Coming back — online again, or the app in front again — reports where the
   // video is at once: beats lost meanwhile left the server measuring from the
   // last one it got, and the sooner it hears again, the less of the stretch
@@ -263,7 +257,9 @@ export function Lecture() {
     if (lastBeatRef.current === seconds) lastBeatRef.current = previous;
     retryAtRef.current = Date.now() + HEARTBEAT_RETRY_MS;
   }
-  heartbeatRef.current = heartbeat;
+  useLayoutEffect(() => {
+    heartbeatRef.current = heartbeat;
+  });
 
   function onTime(v: HTMLVideoElement) {
     const now = v.currentTime;

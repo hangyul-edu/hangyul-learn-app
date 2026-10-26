@@ -6,7 +6,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { useState } from "react";
 import { I18nProvider, useI18n } from "../i18n";
 import { LANGUAGE_STORAGE_KEY } from "../lib/language";
 import type { Me } from "../lib/types";
@@ -20,26 +19,29 @@ import { useAccountLanguage } from "./useAccountLanguage";
 
 const setLanguageApi = settingsApi.setLanguage as unknown as ReturnType<typeof vi.fn>;
 
-let rerenderWith: (me: Partial<Me> | null) => void = () => {};
-
 function Harness() {
-  const [, force] = useState(0);
-  rerenderWith = (me) => {
-    auth.me = me;
-    force((n) => n + 1);
-  };
   useAccountLanguage();
   return <span data-testid="lang">{useI18n().language}</span>;
 }
 
+const app = () => (
+  <I18nProvider>
+    <Harness />
+  </I18nProvider>
+);
+
+let rerender: (ui: React.ReactNode) => void;
+
 function renderWith(device: "en" | "ko", me: Partial<Me> | null) {
   localStorage.setItem(LANGUAGE_STORAGE_KEY, device);
   auth.me = me;
-  render(
-    <I18nProvider>
-      <Harness />
-    </I18nProvider>,
-  );
+  ({ rerender } = render(app()));
+}
+
+/** The signed-in account changes (`useAuth` now answers with `me`). */
+function rerenderWith(me: Partial<Me> | null) {
+  auth.me = me;
+  rerender(app());
 }
 
 const member = (app_language: string): Partial<Me> => ({ user_id: "u1", nickname: "ana", app_language });

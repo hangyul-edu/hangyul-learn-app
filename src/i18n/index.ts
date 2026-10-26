@@ -4,7 +4,8 @@
  * Screens should import from here (`import { useTranslation } from "../i18n"`)
  * rather than reaching into the individual modules.
  */
-export { I18nProvider, useI18n, useTranslation, T } from "./context";
+export { I18nProvider, T } from "./I18nProvider";
+export { useI18n, useTranslation } from "./context";
 export { translate, resolve, interpolate, parts, plain } from "./translate";
 export { loadLanguagePack, hasLanguagePack } from "./catalogs";
 export { tCurrent, resolveMessage, isMessageKey, setCurrentLanguage, getCurrentLanguage } from "./current";

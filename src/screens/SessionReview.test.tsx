@@ -46,7 +46,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { SessionReview } from "./SessionReview";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
 const QUIZ = {
@@ -88,11 +88,11 @@ function renderReview() {
   );
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

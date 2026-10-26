@@ -7,12 +7,12 @@ import { UserEventStream, type RealtimeEvent } from "../lib/realtime";
 import { SOCIAL_KEYS, QUERY_KEYS } from "../api/queries";
 import { USER_EVENT, emitUserEvent, setRealtimeStatus } from "../lib/userEvents";
 
-export const EVENTS_STREAM_PATH = "/events/stream";
+const EVENTS_STREAM_PATH = "/events/stream";
 
 /** The query keys a (re)connection re-reads: what the stream would have told
  *  us about while it was down. Cheap, and each one is read by an open screen
  *  anyway. */
-export const LIVE_QUERY_KEYS: readonly (readonly string[])[] = [
+const LIVE_QUERY_KEYS: readonly (readonly string[])[] = [
   QUERY_KEYS.notifUnread,
   SOCIAL_KEYS.received,
   SOCIAL_KEYS.friends,

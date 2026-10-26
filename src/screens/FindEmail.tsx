@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { authApi } from "../api/endpoints";
@@ -35,18 +35,14 @@ export function FindEmail() {
   const phone = useMemo(() => checkPhone(country, localPhone), [country, localPhone]);
   const e164 = phone.ok ? phone.e164 : "";
 
-  const phoneV = useVerification({
-    start: () => authApi.startPhone(e164, "recover_email"),
-    confirm: authApi.confirmPhone,
-  });
-
   // Snapshot the identity that was verified; changing any of it invalidates the
   // verification so a stale code/token can't be submitted.
   const [verifiedFor, setVerifiedFor] = useState<{ name: string; e164: string; country: string } | null>(null);
-  useEffect(() => {
-    if (phoneV.verified) setVerifiedFor({ name: name.trim(), e164, country });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phoneV.verified]);
+  const phoneV = useVerification({
+    start: () => authApi.startPhone(e164, "recover_email"),
+    confirm: authApi.confirmPhone,
+    onVerified: () => setVerifiedFor({ name: name.trim(), e164, country }),
+  });
 
   function invalidateOnChange() {
     if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();

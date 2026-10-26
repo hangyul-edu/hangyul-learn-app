@@ -21,19 +21,19 @@ vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: toastError, success
 
 import { authApi } from "../api/endpoints";
 import { ChangePhone } from "./AccountChanges";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = authApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function renderScreen(qc = new QueryClient()) {
   return render(
-    <I18nProvider language="en">
+    <InLanguage language="en">
       <QueryClientProvider client={qc}>
         <MemoryRouter>
           <ChangePhone />
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

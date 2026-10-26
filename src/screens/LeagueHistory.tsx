@@ -135,7 +135,9 @@ export function LeagueHistory() {
 
   const seasons = useQuery({ queryKey: ["league-history-seasons"], queryFn: gameApi.leagueHistorySeasons });
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The member's pick, else the backend's default season once the list arrives.
+  const [pickedId, setSelectedId] = useState<string | null>(null);
+  const selectedId = pickedId ?? seasons.data?.default_season_id ?? null;
   const [dropOpen, setDropOpen] = useState(false);
 
   const [items, setItems] = useState<LeagueHistoryItem[]>([]);
@@ -148,20 +150,21 @@ export function LeagueHistory() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
 
-  // Adopt the backend's default season once the list arrives.
-  useEffect(() => {
-    if (selectedId == null && seasons.data) setSelectedId(seasons.data.default_season_id);
-  }, [seasons.data, selectedId]);
-
-  // (Re)load page 1 whenever the selected season changes. A seq guard discards
+  // (Re)load page 1 whenever the selected season changes (or on a retry),
+  // from an empty, loading list set while rendering. A seq guard discards
   // late responses so switching seasons never shows the previous season's rows.
-  useEffect(() => {
-    if (!selectedId) return;
-    const mySeq = ++seqRef.current;
+  const query = `${selectedId}#${reloadKey}`;
+  const [listedQuery, setListedQuery] = useState(query);
+  if (listedQuery !== query) {
+    setListedQuery(query);
     setItems([]);
     setCursor(null);
     setPhase("loading");
     setMore("idle");
+  }
+  useEffect(() => {
+    if (!selectedId) return;
+    const mySeq = ++seqRef.current;
     loadingRef.current = true;
     gameApi
       .leagueHistory({ seasonId: selectedId })
@@ -202,7 +205,7 @@ export function LeagueHistory() {
   useLoadMoreSentinel(
     sentinel,
     { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
-    [more, cursor, items.length, selectedId],
+    `${more}:${cursor}:${items.length}:${selectedId}`,
   );
 
   const selectedSeason = seasons.data?.seasons.find((s) => s.season_id === selectedId);

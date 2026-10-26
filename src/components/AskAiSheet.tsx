@@ -7,6 +7,7 @@ import { aiDailyLimit, useAiLimitNotice } from "../lib/aiQuestionLimit";
 import { isApiCode } from "../lib/studySession";
 import { randomUuid } from "../lib/uuid";
 import type { ChatMessage, TutorAnswer } from "../lib/types";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 export interface AskContext {
   /** Which study artefact the conversation is anchored to. `sentence`/`quiz`
@@ -105,12 +106,12 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
   }
 
   // Create the thread on the first open (once per context).
+  const startOnFirstOpen = useEffectEvent(() => void startThread());
   useEffect(() => {
     if (open && !started.current) {
       started.current = true;
-      void startThread();
+      startOnFirstOpen();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function send() {
@@ -229,12 +230,14 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
     if (alive.current) setLoading(false);
   }
 
+  const askOnFirstOpen = useEffectEvent(() => {
+    if (context.autoExplain) void autoAsk();
+  });
   useEffect(() => {
     if (open && !started.current) {
       started.current = true;
-      if (context.autoExplain) void autoAsk();
+      askOnFirstOpen();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function send() {

@@ -13,7 +13,7 @@ function countdown(endsAt: string, now = Date.now()): { d: number; h: number; m:
 /** The season's live countdown, re-ticked once a minute while on screen. */
 export function SeasonTimer({ endsAt }: { endsAt: string }) {
   const { t } = useTranslation();
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60_000);
     return () => clearInterval(id);

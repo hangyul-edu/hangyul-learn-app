@@ -9,7 +9,6 @@ import { useBlockingOverlayPresent } from "../../hooks/useBlockingOverlay";
 import { useTranslation } from "../../i18n";
 import { ApiError } from "../../lib/http";
 import {
-  openFriendRequestPrompt,
   promptEligiblePath,
   promptOrder,
   rememberShownFriendRequest,
@@ -103,11 +102,14 @@ export function FriendRequestGate() {
   const overlay = useBlockingOverlayPresent();
   const [active, setActive] = useState<Active | null>(null);
   const activeRef = useRef<Active | null>(null);
-  activeRef.current = active;
+  useLayoutEffect(() => {
+    activeRef.current = active;
+  });
   const [cooldown, setCooldown] = useState(false);
   const [explicitQueue, setExplicitQueue] = useState<string[]>([]);
-  // Requests the server no longer knows (404 on re-read), until the list catches up.
-  const goneRef = useRef(new Set<string>());
+  // Requests the server no longer knows (404 on re-read, or withdrawn), until the list catches up.
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
+  const markGone = useCallback((id: string) => setGone((g) => (g.has(id) ? g : new Set(g).add(id))), []);
   const confirmingRef = useRef(false);
 
   useEffect(
@@ -120,20 +122,22 @@ export function FriendRequestGate() {
   );
 
   // Signing out drops everything queued for the previous account.
-  useEffect(() => {
-    if (userId) return;
-    setExplicitQueue([]);
-    setActive(null);
-    goneRef.current.clear();
-  }, [userId]);
+  const [queuedFor, setQueuedFor] = useState(userId);
+  if (queuedFor !== userId) {
+    setQueuedFor(userId);
+    if (!userId) {
+      setExplicitQueue([]);
+      setActive(null);
+      setGone(new Set());
+    }
+  }
 
   const eligible = !!userId && promptEligiblePath(loc.pathname) && !overlay && !active && !cooldown;
   const explicitId = explicitQueue[0] ?? null;
   const nextAuto = explicitId
     ? null
-    : (promptOrder(received.data?.requests ?? []).find(
-        (r) => !shown.has(r.request_id) && !goneRef.current.has(r.request_id),
-      )?.request_id ?? null);
+    : (promptOrder(received.data?.requests ?? []).find((r) => !shown.has(r.request_id) && !gone.has(r.request_id))
+        ?.request_id ?? null);
   const candidate = explicitId ?? nextAuto;
 
   // Open the next request once the screen allows it, after confirming with
@@ -153,9 +157,9 @@ export function FriendRequestGate() {
         setActive({ id, explicit });
       } catch (e) {
         if (cancelled) return;
-        const gone = e instanceof ApiError && e.status === 404;
-        if (gone) goneRef.current.add(id);
-        if (explicit && gone) {
+        const notFound = e instanceof ApiError && e.status === 404;
+        if (notFound) markGone(id);
+        if (explicit && notFound) {
           // The request was handled (or withdrawn) meanwhile: show its current
           // state — the Received tab, with a notice.
           toast.show(t("incomingRequest.noLongerPending"), "notice");
@@ -173,7 +177,7 @@ export function FriendRequestGate() {
       cancelled = true;
       confirmingRef.current = false;
     };
-  }, [eligible, candidate, explicitId, qc, nav, toast, t]);
+  }, [eligible, candidate, explicitId, qc, nav, toast, t, markGone]);
 
   // Remembered only once the sheet is on screen, never for a request that was
   // merely queued — in the same commit that mounted it (a layout effect), so a
@@ -206,18 +210,16 @@ export function FriendRequestGate() {
         if (event.type !== USER_EVENT.friendRequestCancelled) return;
         const id = event.data.request_id;
         if (typeof id !== "string") return;
-        goneRef.current.add(id);
+        markGone(id);
         setExplicitQueue((q) => q.filter((x) => x !== id));
         if (activeRef.current?.id === id) {
           toast.show(t("incomingRequest.noLongerPending"), "notice");
           close();
         }
       }),
-    [toast, t, close],
+    [toast, t, close, markGone],
   );
 
   if (!userId) return null;
   return <IncomingFriendRequestSheet open={!!active} requestId={active?.id ?? null} onClose={close} />;
 }
-
-export { openFriendRequestPrompt };

@@ -8,7 +8,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 
 const toastShow = vi.fn();
@@ -32,11 +32,11 @@ function renderTrack(category: string, language: AppLanguage = "ko") {
   });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

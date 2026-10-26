@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -9,9 +9,9 @@ function setup(overrides: Partial<Parameters<typeof TopikPartSelectionModal>[0]>
   const onClose = vi.fn();
   const onStart = vi.fn();
   render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <TopikPartSelectionModal open onClose={onClose} onStart={onStart} {...overrides} />
-    </I18nProvider>,
+    </InLanguage>,
   );
   return { onClose, onStart };
 }
@@ -88,9 +88,9 @@ describe("TopikPartSelectionModal", () => {
     const onClose = vi.fn();
     const onStart = vi.fn();
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <TopikPartSelectionModal open={false} onClose={onClose} onStart={onStart} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(screen.queryByText("학습할 파트를 선택하세요")).not.toBeInTheDocument();
   });

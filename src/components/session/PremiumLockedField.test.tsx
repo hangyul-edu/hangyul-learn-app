@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 import { PREMIUM_TAG_MS, PremiumLockedField } from "./PremiumLockedField";
 
 beforeEach(() => vi.useFakeTimers());
@@ -13,9 +13,9 @@ afterEach(() => vi.useRealTimers());
 
 function renderField() {
   return render(
-    <I18nProvider language="en">
+    <InLanguage language="en">
       <PremiumLockedField placeholder="✨ Choose a question type to focus on" />
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

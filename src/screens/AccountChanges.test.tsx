@@ -7,15 +7,15 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ hardSignOut: vi.fn(), me: nu
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
 import { ChangePassword } from "./AccountChanges";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function renderScreen() {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <ChangePassword />
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

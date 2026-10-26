@@ -12,7 +12,7 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: mockLang
 
 import { gameApi } from "../api/endpoints";
 import { MyPoints } from "./MyPoints";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -42,11 +42,11 @@ function renderPoints(uiLanguage: "ko" | "en" = mockLang) {
   return render(
     // Mirrors <LanguageSync>: the provider adopts the profile language unless
     // the viewer has made a local choice (`uiLanguage`).
-    <I18nProvider language={uiLanguage}>
+    <InLanguage language={uiLanguage}>
       <QueryClientProvider client={qc}>
         <MyPoints />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

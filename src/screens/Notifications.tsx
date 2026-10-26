@@ -13,6 +13,7 @@ import { uniqueBy } from "../lib/collections";
 import { isSocialLink } from "../lib/friendRequestPrompts";
 import { USER_EVENT, subscribeUserEvents } from "../lib/userEvents";
 import { QUERY_KEYS } from "../api/queries";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 const notificationId = (n: NotificationItem) => n.notification_id;
 
@@ -40,6 +41,12 @@ const BADGE_FG: Record<NotificationGroup, string> = {
 // StrictMode remount can cancel the fake-unmount's scheduled read-all.
 let leaveReadAllTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** One page of the inbox, its sections flattened (they are regrouped by day here). */
+async function fetchPage(filter: Filter, cursor?: string) {
+  const page = await notifApi.list({ group: filter === "all" ? undefined : filter, cursor });
+  return { items: (page.sections ?? []).flatMap((s) => s.items), next: page.next_cursor ?? null };
+}
+
 /* -------------------------------- screen -------------------------------- */
 export function Notifications() {
   const { t } = useTranslation();
@@ -61,30 +68,29 @@ export function Notifications() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [more, setMore] = useState<"idle" | "loading" | "error" | "done">("idle");
   const [reloadTick, setReloadTick] = useState(0);
-  const [refreshTick, setRefreshTick] = useState(0);
 
   const seqRef = useRef(0);
   const moreLoadingRef = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
 
-  async function fetchPage(cur?: string) {
-    const page = await notifApi.list({ group: filter === "all" ? undefined : filter, cursor: cur });
-    return { items: (page.sections ?? []).flatMap((s) => s.items), next: page.next_cursor ?? null };
+  // Back to an empty, loading list: the first load, a filter change, a retry.
+  function startReload() {
+    setStatus("loading");
+    setItems([]);
+    setCursor(null);
+    setMore("idle");
+    setReloadTick((n) => n + 1);
   }
 
   // Reload page 1 on filter change / retry. Guards against stale responses so a
   // slow request for an old filter can never overwrite the current one.
   useEffect(() => {
     const mySeq = ++seqRef.current;
-    setStatus("loading");
-    setItems([]);
-    setCursor(null);
-    setMore("idle");
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     (async () => {
       try {
-        const page = await fetchPage(undefined);
+        const page = await fetchPage(filter, undefined);
         if (mySeq !== seqRef.current) return;
         setItems(uniqueBy(page.items, notificationId));
         setCursor(page.next);
@@ -94,44 +100,39 @@ export function Notifications() {
         if (mySeq === seqRef.current) setStatus("error");
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `reloadTick` is the retry: the same filter, read again.
   }, [filter, reloadTick]);
 
   // A notification that arrives while the inbox is open (realtime stream), or
-  // a reconnection that may have missed some, re-reads the first page.
-  useEffect(
-    () =>
-      subscribeUserEvents((event) => {
-        if (event.type === USER_EVENT.notificationCreated || event.type === USER_EVENT.resync) {
-          setRefreshTick((n) => n + 1);
-        }
-      }),
-    [],
-  );
-
-  // …in the background, merged on top of what is loaded: resetting like a
-  // filter change blanked the list to a skeleton, dropped every older page
-  // the learner had scrolled through and jumped back to the top. The loaded
+  // a reconnection that may have missed some, re-reads the first page in the
+  // background, merged on top of what is loaded: resetting like a filter
+  // change blanked the list to a skeleton, dropped every older page the
+  // learner had scrolled through and jumped back to the top. The loaded
   // cursor still continues from the oldest item shown. A list that is not
   // showing yet (loading, error) just loads again.
-  useEffect(() => {
-    if (refreshTick === 0) return;
+  const refreshFirstPage = useEffectEvent(() => {
     if (status !== "ready") {
-      setReloadTick((n) => n + 1);
+      startReload();
       return;
     }
     const mySeq = seqRef.current;
     (async () => {
       try {
-        const page = await fetchPage(undefined);
+        const page = await fetchPage(filter, undefined);
         if (mySeq !== seqRef.current) return;
         setItems((prev) => uniqueBy([...page.items, ...prev], notificationId));
       } catch {
         /* keep the list as it is; the next event or visit re-reads it */
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshTick]);
+  });
+  useEffect(
+    () =>
+      subscribeUserEvents((event) => {
+        if (event.type === USER_EVENT.notificationCreated || event.type === USER_EVENT.resync) refreshFirstPage();
+      }),
+    [],
+  );
 
   async function loadMore() {
     if (moreLoadingRef.current || cursor == null) return;
@@ -139,7 +140,7 @@ export function Notifications() {
     const mySeq = seqRef.current;
     setMore("loading");
     try {
-      const page = await fetchPage(cursor);
+      const page = await fetchPage(filter, cursor);
       if (mySeq !== seqRef.current) return;
       setItems((prev) => uniqueBy([...prev, ...page.items], notificationId)); // append + dedupe by id
       setCursor(page.next);
@@ -154,7 +155,7 @@ export function Notifications() {
   useLoadMoreSentinel(
     sentinel,
     { enabled: more === "idle", onHit: () => void loadMore(), rootRef: scrollRef, rootMargin: "300px" },
-    [more, cursor, items.length],
+    `${more}:${cursor}:${items.length}`,
   );
 
   // Mark everything read when the user LEAVES the page — NOT on enter — so the
@@ -195,7 +196,7 @@ export function Notifications() {
       else out.push({ key, label: bucketLabel(n.created_at, t, now), items: [n] });
     }
     return out;
-  }, [items]);
+  }, [items, t]);
 
   const filtered = filter !== "all";
   const emptyTitle = t(filtered ? "notifications.emptyFiltered" : "notifications.emptyAll");
@@ -214,7 +215,11 @@ export function Notifications() {
               aria-selected={active}
               aria-label={t("notifications.filterA11y", { name: t(f.l) })}
               className={`ntf__chip ${active ? "is-active" : ""}`}
-              onClick={() => filter !== f.v && setFilter(f.v)}
+              onClick={() => {
+                if (filter === f.v) return;
+                startReload();
+                setFilter(f.v);
+              }}
             >
               {!active && f.dot && <span className="ntf__chip-dot" style={{ background: f.dot }} aria-hidden="true" />}
               {t(f.l)}
@@ -231,7 +236,7 @@ export function Notifications() {
         ) : status === "error" ? (
           <div className="ntf__state">
             <span>{t("notifications.loadError")}</span>
-            <button className="ntf__retry" onClick={() => setReloadTick((n) => n + 1)}>
+            <button className="ntf__retry" onClick={startReload}>
               {t("common.retry")}
             </button>
           </div>

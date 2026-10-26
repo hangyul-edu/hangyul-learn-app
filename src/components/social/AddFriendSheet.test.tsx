@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ToastProvider } from "../../hooks/toast";
+import { ToastProvider } from "../../hooks/ToastProvider";
 import type { ReactNode } from "react";
 import { phoneExample } from "../../lib/phone";
 
@@ -23,7 +23,7 @@ vi.mock("../../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: mockL
 
 import { friendApi } from "../../api/endpoints";
 import { AddFriendSheet, IncomingFriendRequestSheet } from "./AddFriendSheet";
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -39,11 +39,11 @@ function wrap(node: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     // Mirrors <LanguageSync>: the provider adopts the profile language.
-    <I18nProvider language={mockLang}>
+    <InLanguage language={mockLang}>
       <QueryClientProvider client={qc}>
         <ToastProvider>{node}</ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

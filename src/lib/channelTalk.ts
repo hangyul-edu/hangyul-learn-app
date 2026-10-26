@@ -39,7 +39,7 @@ export function isChannelTalkConfigured(): boolean {
 /** Command-queue shape the bootstrap installs before the real SDK loads. */
 type ChannelIOQueue = ((...args: unknown[]) => void) & {
   q?: unknown[][];
-  c?: (args: IArguments) => void;
+  c?: (args: unknown[]) => void;
 };
 
 /** `boot` callback: `error` is set when ChannelTalk refused the boot (e.g. a
@@ -54,13 +54,12 @@ let bootedAs: string | null | undefined;
 function loadSdk(): void {
   const w = window;
   if (typeof w.ChannelIO !== "function") {
-    const ch = function (this: unknown) {
-      // eslint-disable-next-line prefer-rest-params
-      ch.c?.(arguments);
-    } as ChannelIOQueue;
+    // ChannelTalk's install snippet: calls made before the SDK loads are
+    // queued, each as its argument list, and replayed by the SDK.
+    const ch: ChannelIOQueue = (...args: unknown[]) => ch.c?.(args);
     ch.q = [];
     ch.c = (args) => {
-      ch.q?.push(Array.prototype.slice.call(args));
+      ch.q?.push(args);
     };
     w.ChannelIO = ch;
   }

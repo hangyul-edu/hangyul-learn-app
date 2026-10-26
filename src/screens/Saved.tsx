@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "../i18n";
@@ -75,9 +75,7 @@ export function Saved() {
   // throwaway first mount would consume it and leave the real second mount with
   // nothing. The locKey/userId guard already prevents a stale entry from being
   // reused (a fresh visit has a different key).
-  const snapRef = useRef<SavedSnapshot | null | undefined>(undefined);
-  if (snapRef.current === undefined) snapRef.current = resumableSnapshot(loc.key, userId);
-  const snap = snapRef.current;
+  const [snap] = useState(() => resumableSnapshot(loc.key, userId));
   // Idempotent, key-scoped read (never consumed — StrictMode-safe).
   const modeHint: Mode | null = readSavedTab(loc.key);
 
@@ -126,8 +124,15 @@ export function Saved() {
   const audio = useSavedAudio();
   const stopAudio = audio.stop;
 
-  const feed = useSavedFeed({ snap, mode, source, sort, skill, dq, onReload: stopAudio });
-  const { items, setItems, cursor, more, status, scrollRef } = feed;
+  const { items, setItems, cursor, more, status, scrollRef, sentinel, reload, retryMore } = useSavedFeed({
+    snap,
+    mode,
+    source,
+    sort,
+    skill,
+    dq,
+    onReload: stopAudio,
+  });
 
   async function removeItem(it: SavedItem) {
     const id = itemId(it);
@@ -150,8 +155,11 @@ export function Saved() {
 
   // Keep a live mirror of everything the snapshot needs, so arming it at
   // navigation time is a cheap copy (no dependency on stale closures).
-  const live = useRef<Omit<SavedSnapshot, "scrollTop">>(null!);
-  live.current = { userId, locKey: loc.key, mode, source, sort, skill, query, dq, items, cursor, more, status };
+  const mirror = { userId, locKey: loc.key, mode, source, sort, skill, query, dq, items, cursor, more, status };
+  const live = useRef<Omit<SavedSnapshot, "scrollTop">>(mirror);
+  useLayoutEffect(() => {
+    live.current = mirror;
+  });
 
   // Handed to a review session so 완료 / back come back to THIS category and
   // feed. `rememberSavedTab` covers the same-session return (and lets Saved
@@ -334,7 +342,7 @@ export function Saved() {
           ) : status === "error" ? (
             <div className="rev__state">
               <span>{t("saved.loadError")}</span>
-              <button className="rev__retry" onClick={feed.reload}>
+              <button className="rev__retry" onClick={reload}>
                 {t("common.retry")}
               </button>
             </div>
@@ -367,11 +375,11 @@ export function Saved() {
                   />
                 ),
               )}
-              <div className="rev__foot" ref={feed.sentinel}>
+              <div className="rev__foot" ref={sentinel}>
                 {more === "loading" ? (
                   <Spinner size={20} stroke={2} />
                 ) : more === "error" ? (
-                  <button className="rev__retry" onClick={feed.retryMore}>
+                  <button className="rev__retry" onClick={retryMore}>
                     {t("saved.loadMore")}
                   </button>
                 ) : null}

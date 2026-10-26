@@ -3,8 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
-import { I18nProvider } from "../i18n";
+import { ToastProvider } from "../hooks/ToastProvider";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 
 /* -------------------------------- mocks --------------------------------- */
@@ -39,13 +39,13 @@ function renderScreen(language: AppLanguage = "en") {
     { initialEntries: ["/profile", "/settings/language"], initialIndex: 1 },
   );
   return render(
-    <I18nProvider language={language}>
+    <InLanguage language={language}>
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <RouterProvider router={router} />
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

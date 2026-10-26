@@ -20,9 +20,9 @@ export function noticeReasonKey(failureClass?: string | null): TranslationKey {
       return "paymentRecovery.reasonCardExpired";
     case "declined_generic":
       return "paymentRecovery.reasonDeclined";
+    // An unreadable stored billing key: nothing was charged and the method
+    // must be registered again — to the member, an unusable method.
     case "method_revoked":
-    // The stored billing key could not be read: nothing was charged and the
-    // method must be registered again — to the member, an unusable method.
     case "billing_key_unreadable":
       return "paymentRecovery.reasonMethodRevoked";
     case "provider_outage":

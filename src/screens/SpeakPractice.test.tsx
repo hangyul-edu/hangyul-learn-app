@@ -73,7 +73,7 @@ vi.mock("livekit-client", () => ({
 }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { SpeakPractice } from "./SpeakPractice";
 
 const sentence = (id: string, korean: string) => ({ sentence_id: id, korean, translation: `${korean} (en)`, level: 1 });
@@ -93,7 +93,7 @@ function agentSays(body: Record<string, unknown>) {
 function renderPractice() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/lectures/L1/speak"]}>
           <Routes>
@@ -101,7 +101,7 @@ function renderPractice() {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

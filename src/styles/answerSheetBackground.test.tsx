@@ -35,7 +35,7 @@ vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: v
 import { CorrectAnswerSheet } from "../components/CorrectAnswerSheet";
 import { ReviewCompleteSheet } from "../components/ReviewCompleteSheet";
 import { Practice } from "../screens/Practice";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { ReviewSessionCopy } from "../lib/reviewSessionCopy";
 
 const THEME: string = readFileSync("src/styles/theme.css", "utf8");
@@ -97,9 +97,9 @@ const COPY = { rewardTitle: "학습 완료", complete: "완료" } as unknown as 
 describe("answer sheets over a question are opaque white", () => {
   it.each(["next", "complete"] as const)("the correct-answer sheet (%s)", (mode) => {
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <CorrectAnswerSheet mode={mode} onRetry={vi.fn()} onNext={vi.fn()} onComplete={vi.fn()} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     expectOpaqueWhite(container.querySelector(".casheet")!);
   });
@@ -130,7 +130,7 @@ describe("answer sheets over a question are opaque white", () => {
       ],
     });
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <MemoryRouter initialEntries={["/lectures/L1/practice"]}>
             <Routes>
@@ -138,7 +138,7 @@ describe("answer sheets over a question are opaque white", () => {
             </Routes>
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
     await userEvent.click(await screen.findByRole("radio", { name: /하나/ }));

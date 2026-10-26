@@ -3,8 +3,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
-import { ToastProvider } from "../hooks/toast";
+import { InLanguage } from "../test/InLanguage";
+import { ToastProvider } from "../hooks/ToastProvider";
 
 vi.mock("../api/endpoints", () => ({
   friendApi: { resolveInvitation: vi.fn(), request: vi.fn(), accept: vi.fn() },
@@ -19,7 +19,7 @@ const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 function renderInvite(token = "tok-1", qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return render(
     // Assertions below are written against the Korean design frames.
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter initialEntries={[`/friend/invite/${token}`]}>
@@ -31,7 +31,7 @@ function renderInvite(token = "tok-1", qc = new QueryClient({ defaultOptions: { 
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

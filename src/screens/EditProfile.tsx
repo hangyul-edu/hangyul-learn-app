@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
-import type { AvatarKey } from "../components/brand/ProfileAssets";
+import type { AvatarKey } from "../components/brand/characterArt";
 import { UnsavedChangesModal } from "../components/UnsavedChangesModal";
 import { userApi } from "../api/endpoints";
 import { useAuth } from "../hooks/auth";

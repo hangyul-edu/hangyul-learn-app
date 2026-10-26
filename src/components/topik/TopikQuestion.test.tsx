@@ -12,11 +12,13 @@ vi.mock("../../api/endpoints", () => ({
   studyApi: { audio: studyAudio },
 }));
 
-import { TopikQuestion, questionKind, canSubmitTopik } from "./TopikQuestion";
-import type { AnswerValue } from "../QuestionView";
+import { TopikQuestion } from "./TopikQuestion";
+import { questionKind, canSubmitTopik } from "./question/kind";
+import type { AnswerValue } from "../../lib/quizAnswer";
 import { countTopikChars } from "../../lib/topikChars";
 import { buildTopikSessionCopy } from "../../lib/topikSessionCopy";
-import { I18nProvider, translate } from "../../i18n";
+import { translate } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 import type { AnswerFormat, Quiz } from "../../lib/types";
 
 /** Assertions below are written against the Korean design copy. */
@@ -88,9 +90,9 @@ const ESSAY = makeQuiz({
 function Harness({ quiz, initial = {} }: { quiz: Quiz; initial?: AnswerValue }) {
   const [value, setValue] = useState<AnswerValue>(initial);
   return (
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <TopikQuestion quiz={quiz} value={value} onChange={setValue} copy={copy} />
-    </I18nProvider>
+    </InLanguage>
   );
 }
 

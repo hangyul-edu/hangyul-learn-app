@@ -12,8 +12,8 @@ import { render, screen, cleanup } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
-import { ToastProvider } from "../hooks/toast";
+import { InLanguage } from "../test/InLanguage";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { AppLanguage } from "../lib/language";
 
 vi.mock("../api/endpoints", () => ({
@@ -35,9 +35,9 @@ const { Policy } = await import("./Policy");
 function wrap(language: AppLanguage, children: React.ReactNode) {
   return (
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <ToastProvider>{children}</ToastProvider>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>
   );
 }

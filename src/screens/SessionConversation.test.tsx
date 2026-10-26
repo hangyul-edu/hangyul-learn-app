@@ -124,7 +124,7 @@ class MockMediaRecorder {
 
 import { SessionConversation } from "./SessionConversation";
 import { speechApi } from "../api/endpoints";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
 const SENTENCE = {
@@ -144,11 +144,11 @@ function renderScreen() {
     initialEntries: ["/"],
   });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <RouterProvider router={router} />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

@@ -15,7 +15,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const faqs = vi.fn();
 vi.mock("../api/endpoints", () => ({
@@ -44,7 +44,7 @@ function mount(entries: string[]) {
   return render(
     <StrictMode>
       <QueryClientProvider client={qc}>
-        <I18nProvider language="ko">
+        <InLanguage language="ko">
           <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
             <Back />
             <Routes>
@@ -53,7 +53,7 @@ function mount(entries: string[]) {
               <Route path="/faq" element={<Faq />} />
             </Routes>
           </MemoryRouter>
-        </I18nProvider>
+        </InLanguage>
       </QueryClientProvider>
     </StrictMode>,
   );

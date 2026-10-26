@@ -9,21 +9,31 @@ import { useMySubscription, QUERY_KEYS } from "../api/queries";
 import { useToast } from "../hooks/toast";
 import { currencyLabel, currencyMismatchText, paymentErrorMessage } from "../lib/paymentErrors";
 import { InternationalCardSheet } from "../components/InternationalCardSheet";
-import { useTranslation } from "../i18n";
-import type { PaymentMethod, PaymentMethodList } from "../lib/types";
+import { useTranslation, type TranslationKey } from "../i18n";
+import type { MethodProvider, PaymentMethod, PaymentMethodList } from "../lib/types";
+import { NaverPayLogo, TossPayLogo } from "../components/brand/PayBrand";
 import { isPayLaunched } from "../lib/launch";
 import { DetailHeader } from "../components/DetailHeader";
 import {
   AddMethodButton,
   CardGlyph,
   CardRegisteredModal,
-  EASY_PAY,
   MethodRow,
   PaymentResultModal,
   RecoveryNotice,
 } from "./paymentMethods/parts";
 import { useRecoveryRetry } from "./paymentMethods/useRecoveryRetry";
 import { useRegistration } from "./paymentMethods/useRegistration";
+
+/** The Korean wallets, in display order. */
+const EASY_PAY: {
+  provider: MethodProvider;
+  labelKey: TranslationKey;
+  Logo: () => JSX.Element;
+}[] = [
+  { provider: "toss_pay", labelKey: "paymentMethods.tossPay", Logo: TossPayLogo },
+  { provider: "naver_pay", labelKey: "paymentMethods.naverPay", Logo: NaverPayLogo },
+];
 
 function cardName(m: PaymentMethod): string {
   if (m.issuer) return m.issuer;

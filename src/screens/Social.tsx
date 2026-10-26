@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useTranslation, type Translate } from "../i18n";
+import { useTranslation } from "../i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "../components/ui/kit";
 import { Dialog } from "../components/ui/Modal";
@@ -11,7 +11,7 @@ import { CancelRequestDialog } from "../components/social/CancelRequestDialog";
 import { friendApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
-import { localeFor, timeAgo } from "../lib/format";
+import { localeFor, memberName, timeAgo } from "../lib/format";
 import type { Friend, FriendRequest } from "../lib/types";
 import { DetailHeader } from "../components/DetailHeader";
 import { PlusIcon } from "../components/PlusIcon";
@@ -72,17 +72,16 @@ function useFmCopy() {
 }
 
 /** Display name with the shared fallback; `t` is passed since this is not a hook. */
-const nameOf = (u: { nickname?: string | null }, t: Translate) => u.nickname ?? t("home.defaultNickname");
 
 /* -------------------------------- rows ---------------------------------- */
 function FriendRow({ friend, copy, onRemove }: { friend: Friend; copy: FmCopy; onRemove: () => void }) {
   const { t } = useTranslation();
   return (
-    <li className="fm__row" aria-label={`${nameOf(friend, t)}, ${copy.remove}`}>
+    <li className="fm__row" aria-label={`${memberName(friend, t)}, ${copy.remove}`}>
       <span className="fm__row-avatar">
         <RankAvatar entry={friend} size={48} />
       </span>
-      <span className="fm__row-name">{nameOf(friend, t)}</span>
+      <span className="fm__row-name">{memberName(friend, t)}</span>
       <button className="fm__pill" onClick={onRemove}>
         {copy.remove}
       </button>
@@ -112,15 +111,15 @@ function RequestRow({
         <RankAvatar entry={req} size={48} />
       </span>
       <div className="fm__row-main">
-        <div className="fm__row-name">{nameOf(req, t)}</div>
+        <div className="fm__row-name">{memberName(req, t)}</div>
         <div className="fm__row-age">{age}</div>
       </div>
     </>
   );
   return (
-    <li className="fm__row" aria-label={`${nameOf(req, t)}, ${age}, ${actions.map((a) => a.label).join(", ")}`}>
+    <li className="fm__row" aria-label={`${memberName(req, t)}, ${age}, ${actions.map((a) => a.label).join(", ")}`}>
       {onOpen ? (
-        <button className="fm__row-open" onClick={onOpen} aria-label={`${nameOf(req, t)} ${copy.openRequest}`}>
+        <button className="fm__row-open" onClick={onOpen} aria-label={`${memberName(req, t)} ${copy.openRequest}`}>
           {identity}
         </button>
       ) : (
@@ -312,7 +311,7 @@ export function Social() {
                         act(
                           r.request_id,
                           () => friendApi.accept(r.request_id),
-                          copy.toastAccepted(nameOf(r, t)),
+                          copy.toastAccepted(memberName(r, t)),
                           "notice",
                         ),
                     },
@@ -347,7 +346,7 @@ export function Social() {
       {/* Friend deletion confirmation — backdrop does not dismiss (no onClose). */}
       <Dialog
         open={!!deleteTarget}
-        title={deleteTarget ? copy.modalTitle(nameOf(deleteTarget, t)) : ""}
+        title={deleteTarget ? copy.modalTitle(memberName(deleteTarget, t)) : ""}
         text={copy.modalDesc}
       >
         {/* LEG-013 (I1815:24869;841:23566): both slots are cp_C_01_primaryBtn —
@@ -365,7 +364,7 @@ export function Social() {
       </Dialog>
 
       <CancelRequestDialog
-        name={cancelTarget ? nameOf(cancelTarget, t) : null}
+        name={cancelTarget ? memberName(cancelTarget, t) : null}
         busy={cancelling}
         onBack={() => setCancelTarget(null)}
         onConfirm={confirmCancel}

@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ko } from "../i18n/locales/ko";
 import { en } from "../i18n/locales/en";
 
@@ -27,11 +27,11 @@ describe("Account management", () => {
   ] as const)("shows %s 'not registered' for an account without an email", (language, text) => {
     auth.me = { name: "회원", phone: "+821012345678", email: null };
     render(
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <MemoryRouter>
           <Account />
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(emailField()).toHaveTextContent(text);
     expect(emailField().textContent).not.toContain("@");
@@ -40,11 +40,11 @@ describe("Account management", () => {
   it("shows a real email as it is", () => {
     auth.me = { name: "회원", phone: "+821012345678", email: "me@talkhangyul.co.kr" };
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <MemoryRouter>
           <Account />
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(emailField()).toHaveTextContent("me@talkhangyul.co.kr");
   });
@@ -53,14 +53,14 @@ describe("Account management", () => {
 describe("Find email result", () => {
   function renderResult(state: unknown) {
     return render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <MemoryRouter initialEntries={[{ pathname: "/find-email/result", state }]}>
           <Routes>
             <Route path="/find-email/result" element={<FindEmailResult />} />
             <Route path="/forgot" element={<p>lookup form</p>} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
   }
 

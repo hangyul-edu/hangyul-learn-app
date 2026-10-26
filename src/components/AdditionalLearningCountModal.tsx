@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
 import { useTranslation } from "../i18n";
 import { Spinner } from "./ui/Spinner";
@@ -38,9 +38,12 @@ export function AdditionalLearningCountModal({
   const [selected, setSelected] = useState<AdditionalCount>(5);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (open) setSelected(5); // reset to the default each open
-  }, [open]);
+  // Back to the default each time it opens.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setSelected(5);
+  }
   useModalFocus({ open, containerRef: dialogRef, onEscape: onClose });
 
   if (!open) return null;

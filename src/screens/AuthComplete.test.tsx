@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 vi.mock("../api/endpoints", () => ({
   authApi: {
@@ -28,14 +28,14 @@ const exchange = authApi.socialExchange as unknown as ReturnType<typeof vi.fn>;
 
 function renderAt(url: string) {
   return render(
-    <I18nProvider language="en">
+    <InLanguage language="en">
       <MemoryRouter initialEntries={[url]}>
         <Routes>
           <Route path="/auth/complete" element={<AuthComplete />} />
           <Route path="/signup/phone" element={<p>phone step</p>} />
         </Routes>
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -124,14 +124,14 @@ describe("social login browser binding", () => {
 describe("re-authentication for account deletion", () => {
   function renderWithMore(url: string) {
     return render(
-      <I18nProvider language="en">
+      <InLanguage language="en">
         <MemoryRouter initialEntries={[url]}>
           <Routes>
             <Route path="/auth/complete" element={<AuthComplete />} />
             <Route path="/profile" element={<p>more screen</p>} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>,
+      </InLanguage>,
     );
   }
 

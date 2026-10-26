@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "../../i18n";
+import { InLanguage } from "../../test/InLanguage";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -8,9 +8,9 @@ import { CountrySelect } from "./CountrySelect";
 function renderSelect(value = "KR") {
   const onChange = vi.fn();
   const utils = render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <CountrySelect value={value} onChange={onChange} />
-    </I18nProvider>,
+    </InLanguage>,
   );
   const trigger = screen.getByRole("button", { name: /국가 선택/ });
   return { onChange, trigger, ...utils };
@@ -56,9 +56,9 @@ describe("CountrySelect", () => {
   it("sorts A–Z in English", async () => {
     const user = userEvent.setup();
     render(
-      <I18nProvider language="en">
+      <InLanguage language="en">
         <CountrySelect value="KR" onChange={vi.fn()} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     await user.click(screen.getByRole("button", { name: /Select country/ }));
     const names = screen.getAllByRole("option").map((o) => o.querySelector(".country-select__label")!.textContent!);

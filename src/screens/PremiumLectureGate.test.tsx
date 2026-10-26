@@ -50,7 +50,7 @@ vi.mock("../hooks/auth", () => ({
   }),
 }));
 
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { SeriesPage } from "./Courses";
 import { Lecture } from "./Lecture";
 import { SpeakPractice } from "./SpeakPractice";
@@ -68,7 +68,7 @@ function Where() {
 function renderAt(entries: string[]) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
           <Routes>
@@ -80,7 +80,7 @@ function renderAt(entries: string[]) {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

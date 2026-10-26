@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Async, SkeletonList } from "../components/ui/states";
-import { MedalIcon, RankAvatar, withSelfProfile } from "../components/brand/RankBits";
+import { MedalIcon, RankAvatar } from "../components/brand/RankBits";
+import { withSelfProfile } from "../lib/selfProfile";
 import { AddFriendSheet } from "../components/social/AddFriendSheet";
 import { gameApi } from "../api/endpoints";
 import { TIER_META, type LeagueTier } from "../lib/league";
@@ -210,7 +211,7 @@ function FriendRow({ entry, meId }: { entry: RankingEntry; meId?: string }) {
         </span>
       </span>
       <span className="fl__row-right">
-        {medal && <MedalIcon rank={entry.rank} size={22} />}
+        {medal && <MedalIcon size={22} />}
         <span className="fl__row-pts">{entry.points}P</span>
       </span>
     </li>

@@ -37,7 +37,7 @@ vi.mock("../lib/timezone", async (importOriginal) => ({
 }));
 
 import { AttendanceGate } from "./AttendanceGate";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { resetTimezoneSync } from "../lib/timezoneSync";
 
 const FRESH = {
@@ -52,11 +52,11 @@ const ALREADY = { ...FRESH, checked_in_today: true, points_awarded: 0 };
 function renderGate() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <AttendanceGate />
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -164,11 +164,11 @@ describe("AttendanceGate", () => {
     // Must keep the same wrapper shape, or React remounts the gate and the
     // check-in fires a second time for reasons unrelated to the gate's guard.
     rerender(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={new QueryClient()}>
           <AttendanceGate />
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await new Promise((r) => setTimeout(r, 0));
     expect(checkIn).toHaveBeenCalledTimes(1);

@@ -5,6 +5,7 @@ import { Button } from "./ui/kit";
 import { TextField } from "./ui/Field";
 import { SkeletonList } from "./ui/states";
 import { payApi, type InternationalCardRegistration } from "../api/endpoints";
+import { QUERY_KEYS } from "../api/queries";
 import { useTranslation, type TranslationKey } from "../i18n";
 import {
   CARD_BRAND_NAMES,
@@ -20,9 +21,6 @@ import {
 import { currencyLabel, intlCardError } from "../lib/paymentErrors";
 import { randomUuid } from "../lib/uuid";
 import type { PaymentMethod } from "../lib/types";
-
-/** Options are not card data, so they may live in the query cache. */
-export const INTL_OPTIONS_QK = ["intl-card-options"] as const;
 
 const PROBLEM_KEY: Record<CardField, Partial<Record<CardFieldProblem, TranslationKey>>> = {
   currency: { required: "paymentMethods.intl.errors.currencyRequired" },
@@ -65,13 +63,14 @@ export function InternationalCardSheet({
 }) {
   const { t } = useTranslation();
   const optionsQ = useQuery({
-    queryKey: INTL_OPTIONS_QK,
+    queryKey: QUERY_KEYS.intlCardOptions,
     queryFn: payApi.internationalCardOptions,
     enabled: open,
     staleTime: 0,
   });
 
-  const [currency, setCurrency] = useState("");
+  // The member's pick; `currency` below is what the form uses.
+  const [pickedCurrency, setCurrency] = useState("");
   const [cardNumber, setCardNumber] = useState(""); // digits only
   const [expiry, setExpiry] = useState(""); // "MM/YY"
   const [birthDate, setBirthDate] = useState(""); // "YYMMDD"
@@ -95,18 +94,23 @@ export function InternationalCardSheet({
     setBirthDate("");
   };
 
-  // Closing wipes everything, card data first.
+  // Closing wipes everything, card data first — as it closes, not a frame later.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) {
+      clearCardFields();
+      setFieldErrors({});
+      setFormError(null);
+      setCleared(false);
+      setUnavailable(false);
+      setCurrency("");
+      setConsented(false);
+      setConsentError(null);
+    }
+  }
   useEffect(() => {
-    if (open) return;
-    clearCardFields();
-    setFieldErrors({});
-    setFormError(null);
-    setCleared(false);
-    setUnavailable(false);
-    setCurrency("");
-    setConsented(false);
-    setConsentError(null);
-    retryKeyRef.current = null;
+    if (!open) retryKeyRef.current = null;
   }, [open]);
 
   const listed = optionsQ.data?.available ? optionsQ.data.currencies : [];
@@ -116,13 +120,8 @@ export function InternationalCardSheet({
   const offered = required ? listed.filter((o) => o.currency === required) : listed;
   const requiredMissing = !!required && listed.length > 0 && offered.length === 0;
 
-  // Pick a currency once the options arrive (or when the current one vanished).
-  useEffect(() => {
-    if (!open || offered.length === 0) return;
-    if (offered.some((o) => o.currency === currency)) return;
-    setCurrency(offered[0].currency);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, optionsQ.data]);
+  // The first offered currency until the member picks one (or when theirs is no longer offered).
+  const currency = offered.some((o) => o.currency === pickedCurrency) ? pickedCurrency : (offered[0]?.currency ?? "");
 
   const option = offered.find((o) => o.currency === currency);
   const requiresBirthDate = !!option?.requires_holder_birth_date;

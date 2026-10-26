@@ -1,17 +1,7 @@
-import { useTranslation, type TranslationKey } from "../i18n";
+import { useTranslation } from "../i18n";
 
 import { SunIcon } from "./brand/HomeIcons";
 import { useDashboard } from "../api/queries";
-
-/**
- * A11y copy for the sun. Kept in one place so the label stays consistent across
- * every render site. (These are i18n catalog keys; callers translate with `t()`.)
- */
-export const SUN_COPY_KEYS = {
-  lit: "misc.sunStudied",
-  unlit: "misc.sunNotStudied",
-  loading: "misc.sunLoading",
-} as const satisfies Record<string, TranslationKey>;
 
 /**
  * The single, server-backed daily-learning sun. Every mounted instance reads the
@@ -29,7 +19,7 @@ export function DailyLearningSun({ size }: { size?: number }) {
   return (
     <span
       role="img"
-      aria-label={isPending ? t(SUN_COPY_KEYS.loading) : studied ? t(SUN_COPY_KEYS.lit) : t(SUN_COPY_KEYS.unlit)}
+      aria-label={t(isPending ? "misc.sunLoading" : studied ? "misc.sunStudied" : "misc.sunNotStudied")}
       style={{
         // inline-flex so the SVG centers on the flex cross-axis instead of
         // sitting on the text baseline (which nudged the sun above the number).

@@ -17,7 +17,7 @@ import { readFileSync } from "node:fs";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 import type { Faq as FaqItem } from "../lib/types";
 
@@ -48,13 +48,13 @@ function mount(url: string, language: AppLanguage = "ko") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <MemoryRouter initialEntries={[url]}>
           <Routes>
             <Route path="/faq" element={<Faq />} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>,
   );
 }

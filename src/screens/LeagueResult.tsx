@@ -10,7 +10,7 @@ import { gameApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
 import type { LeagueResultOutcome, LeagueResultSummary } from "../lib/types";
-import { STATUS_KEY, seedLifecycle, useLeagueLifecycle } from "./LeagueLifecycleModals";
+import { STATUS_KEY, seedLifecycle, useLeagueLifecycle } from "./league/useLeagueStatus";
 import { QUERY_KEYS } from "../api/queries";
 
 /* --------------------------------- icon --------------------------------- */

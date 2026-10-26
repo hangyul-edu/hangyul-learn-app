@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Room } from "livekit-client";
 import { speechApi } from "../api/endpoints";
 import { MAX_RECORDING_MS, STOP_TAIL_MS } from "../lib/recording";
@@ -301,7 +301,9 @@ export function useSpeechInput({
   // mid-exercise should not wait on a reconnect attempt per take.
   const liveDisabledRef = useRef(false);
   const options = useRef({ defaults, purpose, context });
-  options.current = { defaults, purpose, context };
+  useLayoutEffect(() => {
+    options.current = { defaults, purpose, context };
+  });
 
   const handlersFor = useCallback((request?: SpeechTakeRequest): SpeechTakeHandlers => {
     const d = options.current.defaults;
@@ -469,13 +471,15 @@ export function useSpeechInput({
     void speechApi.endSession(live.opened.session_id).catch(() => undefined);
   }, []);
 
-  armIdleRef.current = () => {
-    if (idleRef.current) clearTimeout(idleRef.current);
-    idleRef.current = setTimeout(() => {
-      idleRef.current = null;
-      if (!takeRef.current && !startingRef.current) endLiveSession();
-    }, IDLE_CLOSE_MS);
-  };
+  useLayoutEffect(() => {
+    armIdleRef.current = () => {
+      if (idleRef.current) clearTimeout(idleRef.current);
+      idleRef.current = setTimeout(() => {
+        idleRef.current = null;
+        if (!takeRef.current && !startingRef.current) endLiveSession();
+      }, IDLE_CLOSE_MS);
+    };
+  }, [endLiveSession]);
 
   /** Leave the room for good: the take in progress is dropped, the session ended. */
   useEffect(() => {
@@ -527,14 +531,14 @@ export function useSpeechInput({
    * and the next sentence's) share one attempt: never two sessions.
    */
   const ensuringRef = useRef<Promise<LiveSession | null> | null>(null);
+  // Set to the latest `openOrReuse` below.
+  const openOrReuseRef = useRef<() => Promise<LiveSession | null>>(async () => null);
   const ensureLive = useCallback((): Promise<LiveSession | null> => {
     ensuringRef.current ??= openOrReuseRef.current().finally(() => {
       ensuringRef.current = null;
     });
     return ensuringRef.current;
   }, []);
-  const openOrReuseRef = useRef(openOrReuse);
-  openOrReuseRef.current = openOrReuse;
 
   async function openOrReuse(): Promise<LiveSession | null> {
     const current = liveRef.current;
@@ -581,6 +585,9 @@ export function useSpeechInput({
     liveRef.current = live;
     return live;
   }
+  useLayoutEffect(() => {
+    openOrReuseRef.current = openOrReuse;
+  });
 
   /**
    * Warm up (see "Warming up"): the room joined, and — only when it may be
@@ -795,7 +802,12 @@ export function useSpeechInput({
     [closeLive, markEnding, send],
   );
   const endLiveRef = useRef(endLive);
-  endLiveRef.current = endLive;
+  useLayoutEffect(() => {
+    endLiveRef.current = endLive;
+  });
+
+  // Set to the latest `cancel` below (a take stopped before it started is cancelled).
+  const cancelRef = useRef<() => void>(noop);
 
   const stop = useCallback(() => {
     const take = takeRef.current;
@@ -823,14 +835,15 @@ export function useSpeechInput({
       setFinishing(false);
     }
   }, [clearTake, muteMicrophone, send, upload]);
-  const cancelRef = useRef(cancel);
-  cancelRef.current = cancel;
+  useLayoutEffect(() => {
+    cancelRef.current = cancel;
+  });
 
   return {
     // Only once the microphone is live (and heard): a take still connecting
     // is not recording yet, so nothing the learner says is lost to it.
-    recording:
-      upload.recording || (phase !== "idle" && phase !== "connecting" && takeRef.current !== null && !finishing),
+    // (A live take is under way whenever the phase is past connecting.)
+    recording: upload.recording || (phase !== "idle" && phase !== "connecting" && !finishing),
     processing: finishing || upload.finishing,
     phase,
     mode,

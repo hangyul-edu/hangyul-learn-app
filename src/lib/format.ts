@@ -2,6 +2,11 @@ import type { Translate } from "../i18n";
 import type { AppLanguage } from "./language";
 import { deviceTimeZone } from "./timezone";
 
+/** A member's nickname, or the generic one for a member who has none. */
+export function memberName(u: { nickname?: string | null }, t: Translate): string {
+  return u.nickname ?? t("home.defaultNickname");
+}
+
 /** Format seconds as MM:SS (e.g. 180 → "03:00"; fractions and negatives floor to whole, non-negative seconds). */
 export function mmss(total: number): string {
   const s = Math.max(0, Math.floor(total));

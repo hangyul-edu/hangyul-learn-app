@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { CloseIcon } from "../brand/Glyphs";
 
-/** A member's nickname, or `fallback` when they have none. */
-export const nameOf = (u: { nickname?: string | null }, fallback: string) => u.nickname ?? fallback;
-
 export const SearchIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />

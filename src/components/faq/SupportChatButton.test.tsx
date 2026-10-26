@@ -3,8 +3,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { I18nProvider } from "../../i18n";
-import { ToastProvider } from "../../hooks/toast";
+import { InLanguage } from "../../test/InLanguage";
+import { ToastProvider } from "../../hooks/ToastProvider";
 
 vi.mock("../../api/endpoints", () => ({
   supportApi: { channelTalkIdentity: vi.fn() },
@@ -28,11 +28,11 @@ function wrap(node: ReactNode) {
   // tests assert on it.
   const qc = new QueryClient();
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <ToastProvider>{node}</ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -157,13 +157,13 @@ describe("SupportChatButton identity", () => {
     mockMe = { user_id: "usr_b", name: "민지", nickname: "민지" };
     identity.mockResolvedValue({ member_hash: "hash_b" });
     view.rerender(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={new QueryClient()}>
           <ToastProvider>
             <SupportChatButton />
           </ToastProvider>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await waitFor(() => expect(identity).toHaveBeenCalledTimes(2));
 

@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import type { AppLanguage } from "../lib/language";
 import type { Faq as FaqItem } from "../lib/types";
 
@@ -77,13 +77,13 @@ function client() {
 function listTree(language: AppLanguage, url: string) {
   return (
     <QueryClientProvider client={client()}>
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <MemoryRouter initialEntries={[url]}>
           <Routes>
             <Route path="/faq" element={<Faq />} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>
   );
 }
@@ -91,13 +91,13 @@ function listTree(language: AppLanguage, url: string) {
 function detailTree(language: AppLanguage) {
   return (
     <QueryClientProvider client={client()}>
-      <I18nProvider language={language}>
+      <InLanguage language={language}>
         <MemoryRouter initialEntries={["/faq/faq_1"]}>
           <Routes>
             <Route path="/faq/:faqId" element={<FaqDetail />} />
           </Routes>
         </MemoryRouter>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>
   );
 }

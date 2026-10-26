@@ -158,12 +158,17 @@ export function MyPoints() {
   const loadingRef = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  // A retry starts again from an empty, loading list.
+  function reload() {
     setItems([]);
     setCursor(null);
     setPhase("loading");
     setMore("idle");
+    setReloadKey((k) => k + 1);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
     loadingRef.current = true;
     gameApi
       .pointsHistory()
@@ -201,11 +206,11 @@ export function MyPoints() {
     }
   }
 
-  useLoadMoreSentinel(sentinel, { enabled: more === "idle", onHit: () => void loadMore(), rootMargin: "300px" }, [
-    more,
-    cursor,
-    items.length,
-  ]);
+  useLoadMoreSentinel(
+    sentinel,
+    { enabled: more === "idle", onHit: () => void loadMore(), rootMargin: "300px" },
+    `${more}:${cursor}:${items.length}`,
+  );
 
   // Gate on the authoritative total so we never flash 0 p (or 0 on error).
   if (bal.isLoading && bal.data === undefined) return <LoadingState />;
@@ -230,7 +235,7 @@ export function MyPoints() {
           <SkeletonList rows={6} height={52} />
         </div>
       ) : phase === "error" ? (
-        <ErrorState message={copy.error} onRetry={() => setReloadKey((k) => k + 1)} />
+        <ErrorState message={copy.error} onRetry={reload} />
       ) : items.length === 0 ? (
         <EmptyState emoji="⚡" title={copy.emptyTitle} text={copy.emptyDesc} />
       ) : (

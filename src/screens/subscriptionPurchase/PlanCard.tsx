@@ -15,7 +15,7 @@ function money(cents: number, currency = "USD", language?: string): string {
  *  totals, monthly equivalents, discount %). GET /subscriptions/offers computes
  *  them on every plan, the member's new-member price included, so nothing is
  *  derived here. */
-export function pricing(p: Plan) {
+function pricing(p: Plan) {
   return {
     isYear: p.interval === "year",
     original: p.original_total_cents,

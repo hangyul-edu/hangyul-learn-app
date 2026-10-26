@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 /**
  * Pointer drag-to-reorder for a vertical list whose children are the rows.
@@ -25,7 +25,9 @@ export function useDragReorder({
   const [dragDy, setDragDy] = useState(0);
   // The window listeners outlive the render that added them: read the latest.
   const handlers = useRef({ onDrop, onCancel });
-  handlers.current = { onDrop, onCancel };
+  useLayoutEffect(() => {
+    handlers.current = { onDrop, onCancel };
+  });
 
   function onMove(e: PointerEvent) {
     const di = dragIdxRef.current;
@@ -119,10 +121,7 @@ export function useDragReorder({
 
   return {
     dragIndex,
-    targetIndex,
     beginDrag,
     itemTransform,
-    /** A drag is under way (server data must not reshuffle the rows). */
-    isDragging: () => dragIdxRef.current != null,
   };
 }

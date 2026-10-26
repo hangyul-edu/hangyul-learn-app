@@ -42,7 +42,7 @@ vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: toastError, success
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ bootstrapMe }) }));
 
 import { SubscriptionPurchase } from "./SubscriptionPurchase";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function Loc() {
   const l = useLocation();
@@ -106,7 +106,7 @@ function Back() {
 function renderPage(entry: string | { pathname: string; state?: unknown } = "/subscription/start") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
@@ -142,7 +142,7 @@ function renderPage(entry: string | { pathname: string; state?: unknown } = "/su
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

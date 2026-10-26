@@ -1,14 +1,11 @@
 import type { TopikSessionCopy } from "../../lib/topikSessionCopy";
 import type { Quiz } from "../../lib/types";
-import type { AnswerValue } from "../QuestionView";
+import type { AnswerValue } from "../../lib/quizAnswer";
 import { FillBlanks } from "./question/FillBlanks";
 import { questionKind } from "./question/kind";
 import { MultipleChoice } from "./question/MultipleChoice";
 import { UnsupportedQuestion, type OptionResultState } from "./question/parts";
 import { Writing } from "./question/Writing";
-
-export { canSubmitTopik, questionKind } from "./question/kind";
-export type { OptionResultState } from "./question/parts";
 
 /** One TOPIK question in its answer format (see ./question). */
 export function TopikQuestion({

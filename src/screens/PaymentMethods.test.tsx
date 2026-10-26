@@ -3,8 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { I18nProvider } from "../i18n";
-import { ToastProvider } from "../hooks/toast";
+import { InLanguage } from "../test/InLanguage";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { PaymentMethod } from "../lib/types";
 
 // Mock only the network boundary — the tests never hit a real backend.
@@ -113,7 +113,7 @@ function renderScreen(
 ) {
   return render(
     // Assertions below are written against the Korean copy.
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[entry]}>
           <ToastProvider>
@@ -121,7 +121,7 @@ function renderScreen(
           </ToastProvider>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 
@@ -618,7 +618,7 @@ describe("PaymentMethods screen", () => {
     function renderAt(entry: Entry, behind: Entry[] = []) {
       const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
       return render(
-        <I18nProvider language="ko">
+        <InLanguage language="ko">
           <QueryClientProvider client={qc}>
             <MemoryRouter initialEntries={[...behind, entry]} initialIndex={behind.length}>
               <ToastProvider>
@@ -627,7 +627,7 @@ describe("PaymentMethods screen", () => {
               </ToastProvider>
             </MemoryRouter>
           </QueryClientProvider>
-        </I18nProvider>,
+        </InLanguage>,
       );
     }
     async function registerManually() {
@@ -823,7 +823,7 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     setRecovery(RECOVERY);
     billing.retryInvoice.mockResolvedValue({ attempt_id: "pa_1", queued_at: "x" });
-    billing.invoice.mockResolvedValue({ invoice: { status: "paid" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "paid" } });
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     expect(billing.retryInvoice).toHaveBeenCalledWith("inv_1");
@@ -894,7 +894,7 @@ describe("PaymentMethods recovery flow", () => {
     // required → then cleared after success
     billing.recovery.mockResolvedValueOnce(RECOVERY).mockResolvedValue(NO_RECOVERY);
     billing.retryInvoice.mockResolvedValue({ attempt_id: "pa", queued_at: "x" });
-    billing.invoice.mockResolvedValue({ invoice: { status: "paid" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "paid" } });
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     await userEvent.click(await screen.findByRole("button", { name: "결제 완료 확인" }));
@@ -910,7 +910,7 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     billing.recovery.mockResolvedValueOnce(RECOVERY).mockResolvedValue(NO_RECOVERY);
     billing.retryInvoice.mockResolvedValue({ attempt_id: "pa", queued_at: "x" });
-    billing.invoice.mockResolvedValue({ invoice: { status: "paid" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "paid" } });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     qc.setQueryData(["dashboard"], { paywall_required: true });
     qc.setQueryData(["invoices-inf"], { pages: [], pageParams: [] });
@@ -925,7 +925,7 @@ describe("PaymentMethods recovery flow", () => {
     setMethods(card());
     setRecovery({ ...RECOVERY, failure_class: "insufficient_funds" });
     billing.retryInvoice.mockResolvedValue({ attempt_id: "pa", queued_at: "x" });
-    billing.invoice.mockResolvedValue({ invoice: { status: "open" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "open" } });
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     expect(await screen.findByRole("dialog", { name: "결제 실패" })).toBeInTheDocument();
@@ -953,7 +953,7 @@ describe("PaymentMethods recovery flow", () => {
     const err = Object.assign(new Error("paid"), { status: 409 });
     Object.setPrototypeOf(err, (await import("../lib/http")).ApiError.prototype);
     billing.retryInvoice.mockRejectedValue(err);
-    billing.invoice.mockResolvedValue({ invoice: { status: "paid" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "paid" } });
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     expect(await screen.findByRole("dialog", { name: "결제 완료" })).toBeInTheDocument();
@@ -966,7 +966,7 @@ describe("PaymentMethods recovery flow", () => {
     billing.retryInvoice.mockRejectedValue(
       new ApiError(409, "billing.charge_in_progress", "The last payment for this invoice is still being processed."),
     );
-    billing.invoice.mockResolvedValue({ invoice: { status: "open" }, payments: [] });
+    billing.invoice.mockResolvedValue({ invoice: { status: "open" } });
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
     expect(await screen.findByText(/결제 결과를 확인하고 있어요/)).toBeInTheDocument();

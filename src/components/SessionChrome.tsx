@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { AskAiSheet, type AskContext } from "./AskAiSheet";
@@ -59,9 +59,7 @@ export function SessionChrome({
   const shownCorrect = Math.max(0, Math.min(correct, total));
 
   // Close the sheet when there is no current item so a stale chat can't linger.
-  useEffect(() => {
-    if (!askContext) setSheetOpen(false);
-  }, [askContext]);
+  if (!askContext && sheetOpen) setSheetOpen(false);
 
   return (
     <div className={`screen sess ${minimal ? "sess--minimal" : ""}`}>

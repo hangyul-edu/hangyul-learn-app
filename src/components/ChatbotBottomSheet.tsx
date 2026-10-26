@@ -5,6 +5,7 @@ import { ChatSheetView } from "./ChatSheetView";
 import { errorMessage } from "../lib/http";
 import { aiDailyLimit, useAiLimitNotice } from "../lib/aiQuestionLimit";
 import type { ChatMessage } from "../lib/types";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 /**
  * Page-level 물어보기 chatbot, opened from the floating button on the
@@ -67,12 +68,12 @@ export function ChatbotBottomSheet({
   }
 
   // Create the conversation the first time the sheet opens (once per mount).
+  const startOnFirstOpen = useEffectEvent(() => void start());
   useEffect(() => {
     if (open && !started.current) {
       started.current = true;
-      void start();
+      startOnFirstOpen();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function send() {

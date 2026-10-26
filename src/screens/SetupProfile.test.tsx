@@ -15,15 +15,15 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ setMe: vi.fn() }) }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
 import { SetupProfile } from "./SetupProfile";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 function renderSetup() {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <SetupProfile />
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

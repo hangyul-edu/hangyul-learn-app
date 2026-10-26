@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "../../i18n";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
@@ -57,7 +57,9 @@ function useLockScroll(open: boolean) {
 function useHardwareBackClose(open: boolean, onClose: () => void) {
   const closing = useRef(false);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  });
   useEffect(() => {
     if (!open) return;
     closing.current = false;

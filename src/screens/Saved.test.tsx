@@ -32,7 +32,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { Saved } from "./Saved";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { useSavedReturn } from "../lib/savedReturn";
 
 const QUIZ = {
@@ -93,13 +93,13 @@ function renderRoundTrip(
     { initialEntries: ["/home", savedEntry], initialIndex: 1 },
   );
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <StrictMode>
           <RouterProvider router={router} />
         </StrictMode>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

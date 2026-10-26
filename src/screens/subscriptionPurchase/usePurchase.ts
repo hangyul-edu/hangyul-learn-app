@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { payApi, subApi } from "../../api/endpoints";
@@ -8,7 +8,6 @@ import { useTranslation } from "../../i18n";
 import { ApiError } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import type { Plan } from "../../lib/types";
-import { pricing } from "./PlanCard";
 import { QUERY_KEYS } from "../../api/queries";
 
 export type ScreenStatus = "loading" | "ready" | "submitting" | "missing_plans" | "failed";
@@ -37,7 +36,7 @@ export function usePurchase() {
   // The plan picked before going to register a payment method: the payment
   // screen comes back with it, and Back finds it on this history entry.
   const returned = loc.state as { selectedPlanId?: string; from?: string } | null;
-  const [selectedId, setSelectedId] = useState<string | null>(returned?.selectedPlanId ?? null);
+  const [pickedId, setSelectedId] = useState<string | null>(returned?.selectedPlanId ?? null);
   const [payModal, setPayModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -68,11 +67,10 @@ export function usePurchase() {
   // flag on the plan today, so annual is the effective recommendation.)
   // A selection that is no longer offered (taken off sale while the member was
   // away registering a card) falls back the same way.
-  useEffect(() => {
-    if (plans.length === 0 || plans.some((p) => p.plan_id === selectedId)) return;
-    const annual = plans.find((p) => p.interval === "year");
-    setSelectedId((annual ?? plans[0]).plan_id);
-  }, [plans, selectedId]);
+  const selectedId =
+    plans.length === 0 || plans.some((p) => p.plan_id === pickedId)
+      ? pickedId
+      : (plans.find((p) => p.interval === "year") ?? plans[0]).plan_id;
 
   // The methods decide what the CTA does (register one first, or explain a
   // currency mismatch), so the screen waits for them as for the offers.
@@ -107,7 +105,7 @@ export function usePurchase() {
     }
     // What this screen shows is what is charged: the server refuses (409
     // subscription.price_changed) rather than charge another currency or amount.
-    const quote = { currency: planCur, quoted_amount_cents: pricing(plan).current };
+    const quote = { currency: planCur, quoted_amount_cents: plan.current_total_cents };
     submittingRef.current = true;
     setSubmitting(true);
     try {

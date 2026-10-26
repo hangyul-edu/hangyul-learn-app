@@ -13,7 +13,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { ko } from "../i18n/locales/ko";
 
 const { auth, toast } = vi.hoisted(() => ({
@@ -46,7 +46,7 @@ function Loc() {
 
 function renderStep(path = "/setup/phone") {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter initialEntries={["/account", path]} initialIndex={1}>
           <Routes>
@@ -56,7 +56,7 @@ function renderStep(path = "/setup/phone") {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

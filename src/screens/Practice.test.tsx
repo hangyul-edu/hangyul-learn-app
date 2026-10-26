@@ -18,7 +18,7 @@ vi.mock("../api/endpoints", () => ({
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
 import { Practice } from "./Practice";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 /** A listening question as the server sends it: the clip has no URL. */
 const LISTENING = {
@@ -43,7 +43,7 @@ describe("Practice — listening clip", () => {
     // Regression: the player read material.audio.url, which the server never
     // sends, so listening practice had no audio at all.
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <MemoryRouter initialEntries={["/lectures/L1/practice"]}>
             <Routes>
@@ -51,7 +51,7 @@ describe("Practice — listening clip", () => {
             </Routes>
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
     await userEvent.click(await screen.findByRole("button", { name: "듣기 재생" }));

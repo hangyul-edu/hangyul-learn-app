@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import type { Me } from "./lib/types";
-import { I18nProvider } from "./i18n";
+import { InLanguage } from "./test/InLanguage";
 
 const auth = vi.hoisted(() => ({ status: "signed-in", me: null as Partial<Me> | null }));
 vi.mock("./hooks/auth", () => ({ useAuth: () => auth }));
@@ -113,7 +113,7 @@ describe("RequireAuth — launch check without an answer", () => {
     Object.assign(auth, { status: "unreachable", me: null, retryStartup });
     try {
       render(
-        <I18nProvider language="ko">
+        <InLanguage language="ko">
           <MemoryRouter initialEntries={["/home"]}>
             <Routes>
               <Route
@@ -126,7 +126,7 @@ describe("RequireAuth — launch check without an answer", () => {
               />
             </Routes>
           </MemoryRouter>
-        </I18nProvider>,
+        </InLanguage>,
       );
       expect(screen.getByRole("alert")).toHaveTextContent("인터넷 연결을 확인해주세요");
       expect(screen.queryByTestId("where")).not.toBeInTheDocument();

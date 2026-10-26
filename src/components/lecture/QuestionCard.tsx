@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
-import { QuestionView, QuizAudio, isAnswered, quizAttemptBody } from "../QuestionView";
-import type { AnswerValue } from "../QuestionView";
+import { QuestionView, QuizAudio } from "../QuestionView";
+import { isAnswered, quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
 import { quizApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
@@ -56,13 +56,18 @@ export function QuestionCard({
   const inFlightRef = useRef(false);
   const requestRef = useRef<{ answer: string; id: string } | null>(null);
 
-  useEffect(() => {
-    requestRef.current = null;
+  // A new question starts unanswered.
+  const [shownQuiz, setShownQuiz] = useState(quiz);
+  if (shownQuiz !== quiz) {
+    setShownQuiz(quiz);
     setValue({});
     setRejected(null);
     setResult(null);
     setAttempts(0);
     setSaved(!!quiz.bookmarked);
+  }
+  useEffect(() => {
+    requestRef.current = null;
   }, [quiz]);
 
   const answerKey = JSON.stringify(value);

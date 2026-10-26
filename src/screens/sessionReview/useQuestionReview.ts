@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { quizApi } from "../../api/endpoints";
-import { canSubmitTopik } from "../../components/topik/TopikQuestion";
-import { quizAttemptBody, type AnswerValue } from "../../components/QuestionView";
+import { canSubmitTopik } from "../../components/topik/question/kind";
+import { quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
 import { useToast } from "../../hooks/toast";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import { isSubscriptionRequired } from "../../hooks/premiumLecture";
@@ -42,20 +42,23 @@ export function useQuestionReview(quizId: string) {
   const [sessionPoints, setSessionPoints] = useState(0);
   const [rewardOpen, setRewardOpen] = useState(false);
   const [saved, setSaved] = useState(false);
-  const startedAt = useRef(Date.now());
+  // When answering this item began (set as it loads, and by a restart).
+  const startedAt = useRef(0);
   // Identifies THIS review session to the server so review points are awarded
   // once per session. Regenerated when the item (or mount) changes — i.e. a new
   // session — but deliberately preserved across `restart()`, so re-answering the
   // same item after a restart collides on the key and is not re-awarded.
-  const reviewSessionId = useRef(randomUuid());
+  const reviewSessionId = useRef("");
 
   const draftKey = `${QUIZ_REVIEW_DRAFT_PREFIX}${quizId}`;
 
   // Fetch the exact saved question (never generate/replace). Keyed on the URL id
   // so a refresh restores the same item. Every (re)initialization starts fully
-  // reset: no option selected, no result, no highlight.
-  useEffect(() => {
-    let cancelled = false;
+  // reset: no option selected, no result, no highlight — set while rendering,
+  // so the previous item's answer never shows under the new one.
+  const [shownQuizId, setShownQuizId] = useState(quizId);
+  if (shownQuizId !== quizId) {
+    setShownQuizId(quizId);
     setQuiz(null);
     setError(false);
     setResult(null);
@@ -64,8 +67,12 @@ export function useQuestionReview(quizId: string) {
     setRewardPoints(null);
     setSessionPoints(0);
     setRewardOpen(false);
+  }
+  useEffect(() => {
+    let cancelled = false;
     // A different item is a new review session — start a fresh award key.
     reviewSessionId.current = randomUuid();
+    startedAt.current = Date.now();
     quizApi
       .get(quizId)
       .then((q) => {
@@ -95,8 +102,7 @@ export function useQuestionReview(quizId: string) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizId]);
+  }, [quizId, draftKey]);
 
   // Persist the working answer so a refresh keeps the writing draft. Only text
   // answers are persisted — MC selections are intentionally never stored, so a

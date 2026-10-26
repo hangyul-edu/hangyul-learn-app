@@ -2,7 +2,8 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AuthProvider, STARTUP_TIMEOUT_MS, sessionIdOf, useAuth } from "./auth";
+import { AuthProvider } from "./AuthProvider";
+import { STARTUP_TIMEOUT_MS, sessionIdOf, useAuth } from "./auth";
 import { http } from "../lib/http";
 import { loadSession, saveSession } from "../lib/storage";
 

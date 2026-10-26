@@ -8,8 +8,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { I18nProvider } from "../i18n";
-import { ToastProvider } from "../hooks/toast";
+import { InLanguage } from "../test/InLanguage";
+import { ToastProvider } from "../hooks/ToastProvider";
 import { ko } from "../i18n/locales/ko";
 
 const { agreeSocialTerms, setMe, revokeSession, hardSignOut } = vi.hoisted(() => ({
@@ -30,7 +30,7 @@ function Loc() {
 function renderScreen() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ToastProvider>
           <MemoryRouter initialEntries={["/signup/terms"]}>
             <Routes>
@@ -39,7 +39,7 @@ function renderScreen() {
             </Routes>
           </MemoryRouter>
         </ToastProvider>
-      </I18nProvider>
+      </InLanguage>
     </QueryClientProvider>,
   );
 }

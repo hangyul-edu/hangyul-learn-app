@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { useAuthOptional } from "./auth";
 import { useToast } from "./toast";
+import { useEffectEvent } from "./useEffectEvent";
 import { ApiError } from "../lib/http";
 
 /** What the member was refused: a premium lecture (its page, video and
@@ -59,12 +60,14 @@ export function useLeaveLockedLecture(refused: boolean, gate: PremiumGate = "lec
   const location = useLocation();
   const { notify } = usePremiumLectureGate();
   const left = useRef(false);
-  useEffect(() => {
-    if (!refused || left.current) return;
-    left.current = true;
+  const leave = useEffectEvent(() => {
     notify(gate);
     if (location.key === "default") nav(fallback, { replace: true });
     else nav(-1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (!refused || left.current) return;
+    left.current = true;
+    leave();
   }, [refused]);
 }

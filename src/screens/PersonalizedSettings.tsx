@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { settingsOrigin, useSettingsBack } from "../lib/settingsNav";
 import { useTranslation, type TranslationKey, type Translate } from "../i18n";
@@ -92,11 +92,6 @@ export function PersonalizedSettings() {
   const handleRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const seqRef = useRef(0);
 
-  // Sync from server whenever it changes and we're not mid-drag.
-  useEffect(() => {
-    if (q.data && !drag.isDragging()) setItems(sortByOrder(q.data));
-  }, [q.data]);
-
   const canReorder = items.length > 1 && !q.isLoading && !q.isError;
   const drag = useDragReorder({
     listRef,
@@ -106,6 +101,14 @@ export function PersonalizedSettings() {
     onCancel: () => q.data && setItems(sortByOrder(q.data)),
   });
   const { dragIndex, beginDrag, itemTransform } = drag;
+
+  // Sync from the server whenever its answer changes, unless a row is held
+  // (that answer is then skipped: the drop sends the order that wins).
+  const [syncedFrom, setSyncedFrom] = useState<typeof q.data>(undefined);
+  if (q.data && syncedFrom !== q.data) {
+    setSyncedFrom(q.data);
+    if (dragIndex == null) setItems(sortByOrder(q.data));
+  }
 
   async function persist(next: CategoryPref[]) {
     const mySeq = ++seqRef.current;

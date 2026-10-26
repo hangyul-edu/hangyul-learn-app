@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -30,9 +30,9 @@ beforeEach(() => {
 describe("ChatbotBottomSheet (shared page chatbot)", () => {
   it("shows the sheet chrome, greeting, and creates a conversation on open", async () => {
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(screen.getByRole("dialog", { name: "물어보기" })).toBeInTheDocument();
     expect(screen.getByText("무엇이든 물어보세요!")).toBeInTheDocument();
@@ -43,9 +43,9 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
 
   it("sends a message and appends the reply", async () => {
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     const input = screen.getByPlaceholderText("채팅을 입력하세요.");
     await userEvent.type(input, "안녕");
@@ -64,9 +64,9 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
       }),
     );
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     const send = screen.getByRole("button", { name: "메시지 보내기" });
     expect(send).toBeDisabled(); // empty input
@@ -81,9 +81,9 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
   it("tags the opening surface and closes via the X", async () => {
     const onClose = vi.fn();
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ChatbotBottomSheet open source="lecture" onClose={onClose} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     expect(screen.getByRole("dialog")).toHaveAttribute("data-source", "lecture");
     await userEvent.click(screen.getByRole("button", { name: "물어보기 창 닫기" }));
@@ -97,9 +97,9 @@ describe("ChatbotBottomSheet — the daily question limit (744:48051 / 784:55468
   it("blocks the 6th question with the notice at the top, keeps the draft, and hides it after a while", async () => {
     api.sendMessage.mockRejectedValue(dailyLimit());
     render(
-      <I18nProvider language="en">
+      <InLanguage language="en">
         <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     const input = screen.getByPlaceholderText("Type a message.");
     await userEvent.type(input, "one more");
@@ -120,9 +120,9 @@ describe("ChatbotBottomSheet — the daily question limit (744:48051 / 784:55468
   it("any other failure is still an error, not the limit notice", async () => {
     api.sendMessage.mockRejectedValue(new ApiError(429, "rate_limited", "", { reason: "something_else" }));
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <ChatbotBottomSheet open source="lecture" onClose={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
     await userEvent.type(screen.getByPlaceholderText("채팅을 입력하세요."), "질문");
     const send = screen.getByRole("button", { name: "메시지 보내기" });

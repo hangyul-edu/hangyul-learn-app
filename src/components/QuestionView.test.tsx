@@ -7,7 +7,7 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 import { quizApi } from "../api/endpoints";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { QuestionView } from "./QuestionView";
 import type { Quiz } from "../lib/types";
 
@@ -22,9 +22,9 @@ describe("QuestionView listening material", () => {
   it("fetches the signed clip URL on demand, since the payload carries none", async () => {
     // The question payload's audio is { duration_ms } only (QuizAudioMeta).
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QuestionView quiz={listening} value={{}} onChange={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
 
     await userEvent.click(screen.getByRole("button", { name: "듣기 재생" }));
@@ -42,9 +42,9 @@ describe("QuestionView reading material", () => {
       material: { kind: "text", html: '<p>지문<img src=x onerror="alert(1)"></p>', image_url: null, audio: null },
     } as unknown as Quiz;
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QuestionView quiz={reading} value={{}} onChange={() => {}} />
-      </I18nProvider>,
+      </InLanguage>,
     );
 
     expect(screen.getByText("지문")).toBeInTheDocument();

@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { RankingResponse } from "../lib/types";
 
 vi.mock("../api/endpoints", () => ({
@@ -26,7 +26,7 @@ vi.mock("../hooks/auth", () => ({
 
 import { gameApi } from "../api/endpoints";
 import { FriendLeague } from "./FriendLeague";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -56,7 +56,7 @@ function renderFriend() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     // Mirrors <LanguageSync>: the provider adopts the profile language.
-    <I18nProvider language={mockLang}>
+    <InLanguage language={mockLang}>
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter initialEntries={["/league"]}>
@@ -66,7 +66,7 @@ function renderFriend() {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

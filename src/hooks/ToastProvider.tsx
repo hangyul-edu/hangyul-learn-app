@@ -1,28 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ToastContext, type ToastCtx, type ToastKind, type ToastOptions } from "./toast";
 
-/** `notice`: Figma cp_G_03_toast — icon-less and centred, in its one-line
- *  (335x37) or, for a message with a line break, two-line (300x57) variant. */
-type ToastKind = "default" | "success" | "error" | "notice";
-interface ToastOptions {
-  /** Show the leading status icon (default true; pass false for a clean message). */
-  icon?: boolean;
-  /** Visible time in ms before auto-dismiss (default 3000). */
-  duration?: number;
-}
 interface Toast {
   id: number;
   kind: ToastKind;
   message: string;
   icon: boolean;
 }
-interface ToastCtx {
-  show: (message: string, kind?: ToastKind, opts?: ToastOptions) => void;
-  success: (m: string) => void;
-  error: (m: string) => void;
-}
 
-const Ctx = createContext<ToastCtx | null>(null);
 let seq = 1;
 const DEFAULT_DURATION = 3000;
 
@@ -91,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [show],
   );
   return (
-    <Ctx.Provider value={value}>
+    <ToastContext.Provider value={value}>
       {children}
       {/* "hg-" prefix: plain ".toast" classes are hidden by ad-blocker
           cosmetic filters (EasyList carries a ##.toast rule). */}
@@ -110,12 +96,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
-    </Ctx.Provider>
+    </ToastContext.Provider>
   );
-}
-
-export function useToast(): ToastCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useToast must be used within ToastProvider");
-  return c;
 }

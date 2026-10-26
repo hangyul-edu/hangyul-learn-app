@@ -64,7 +64,6 @@ export function LeagueCarousel({ currentTier }: { currentTier: LeagueTier }) {
   useLayoutEffect(() => {
     recenter("auto");
     updateFocused();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTier]);
 
   // Recompute focus continuously as the user drags; snap back once it settles.

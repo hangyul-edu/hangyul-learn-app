@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -37,9 +37,9 @@ const activityContext = (over: Partial<AskContext> = {}): AskContext => ({
 
 function renderSheet(context: AskContext) {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <AskAiSheet open context={context} onClose={() => {}} />
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

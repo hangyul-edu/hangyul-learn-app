@@ -46,6 +46,8 @@ export function LearningSectionSwitcher({ current }: { current: LearningSection 
 
   useEffect(() => {
     if (!open) return;
+    // The trigger that opened the menu gets focus back when it closes.
+    const trigger = triggerRef.current;
     // Push a history entry so hardware/browser back closes the menu instead of
     // leaving the page. Removed again on in-place close; left in place when we
     // navigate away (it shares the current URL, so it's invisible).
@@ -79,7 +81,7 @@ export function LearningSectionSwitcher({ current }: { current: LearningSection 
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       // Restore focus to the trigger unless we're navigating away.
-      if (!navigatingRef.current) triggerRef.current?.focus();
+      if (!navigatingRef.current) trigger?.focus();
       // Drop the dummy history entry on in-place close (back already popped it
       // when pushedRef is false; skip while navigating so we don't fight the
       // pending route change).

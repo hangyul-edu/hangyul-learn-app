@@ -1,7 +1,7 @@
 import type { SessionConversationCopy } from "../../lib/sessionConversationCopy";
 
 /** Clamp any returned score to a safe 0–100 integer for display + a11y. */
-export function clampScore(score: number): number {
+function clampScore(score: number): number {
   if (!Number.isFinite(score)) return 0;
   return Math.max(0, Math.min(100, Math.round(score)));
 }

@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ToastProvider } from "../hooks/toast";
+import { ToastProvider } from "../hooks/ToastProvider";
 import type { LeagueLifecycleResponse, LeaguePosition, LeagueStatus } from "../lib/types";
 import { QUERY_KEYS } from "../api/queries";
 
@@ -27,8 +27,8 @@ vi.mock("../api/endpoints", () => ({
 
 import { gameApi } from "../api/endpoints";
 import { League } from "./League";
-import { SETTLING_POLL_MS } from "./LeagueLifecycleModals";
-import { I18nProvider } from "../i18n";
+import { SETTLING_POLL_MS } from "./league/useLeagueStatus";
+import { InLanguage } from "../test/InLanguage";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -114,7 +114,7 @@ let qc: QueryClient;
 function renderLeague(path = "/league") {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <MemoryRouter initialEntries={[path]}>
@@ -128,7 +128,7 @@ function renderLeague(path = "/league") {
           </MemoryRouter>
         </ToastProvider>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

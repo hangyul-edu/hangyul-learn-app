@@ -3,8 +3,8 @@ import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { quizApi, recApi, studyApi } from "../../api/endpoints";
-import { quizAttemptBody, type AnswerValue } from "../../components/QuestionView";
-import { canSubmitTopik } from "../../components/topik/TopikQuestion";
+import { quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
+import { canSubmitTopik } from "../../components/topik/question/kind";
 import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
@@ -42,6 +42,7 @@ import {
 } from "../../lib/topikSessionSnapshot";
 import type { Quiz, QuizAttemptResult, StudySession, TopikSection } from "../../lib/types";
 import { randomUuid } from "../../lib/uuid";
+import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 /**
  * Explicit per-question answer phase. The whole result/retry/next flow is
@@ -70,6 +71,9 @@ function isRetryableWrong(result: QuizAttemptResult): boolean {
 function withWrongKey(keys: string[], key: string | undefined): string[] {
   return !key || keys.includes(key) ? keys : [...keys, key];
 }
+
+/** The working answer of a question nothing has been entered for yet. */
+const NO_ANSWER: AnswerValue = {};
 
 /**
  * The TOPIK session's state machine: the set for the chosen part (adaptive
@@ -256,9 +260,7 @@ export function useTopikSession() {
   // refresh — so we never regenerate content or drop drafts; otherwise fetch a
   // fresh set once the dashboard (remaining goal) has settled.
   const booted = useRef(false);
-  useEffect(() => {
-    if (booted.current || !ready) return;
-    booted.current = true;
+  const boot = useEffectEvent(() => {
     const snap = readTopikSession();
     if (snap && snap.section === section && snap.studySessionId) {
       // Adaptive: items and progress come back from the server session.
@@ -292,7 +294,11 @@ export function useTopikSession() {
       setGoalTarget(topik?.goal.target ?? 0);
       void loadSet();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    if (booted.current || !ready) return;
+    booted.current = true;
+    boot();
   }, [ready]);
 
   const total = items?.length ?? 0;
@@ -318,7 +324,7 @@ export function useTopikSession() {
   // then presented as a bottom-up sheet.
   const isLastStep = idx >= total - 1 || (!retrying && targetReached);
   // The current item's working answer, derived from the per-item draft map.
-  const value: AnswerValue = cur ? (drafts[cur.quiz_id] ?? {}) : {};
+  const value: AnswerValue = (cur && drafts[cur.quiz_id]) || NO_ANSWER;
   const setValue = (v: AnswerValue) => {
     if (!cur) return;
     setDrafts((d) => ({ ...d, [cur.quiz_id]: v }));

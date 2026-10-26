@@ -5,29 +5,9 @@ import { TextArea, TextField } from "./ui/Field";
 import { quizApi } from "../api/endpoints";
 import { sanitizeHtml } from "../lib/sanitizeHtml";
 import type { Quiz } from "../lib/types";
-
-export interface AnswerValue {
-  choiceKey?: string;
-  blanks?: string[];
-  text?: string;
-}
+import type { AnswerValue } from "../lib/quizAnswer";
 
 const CIRCLE = ["①", "②", "③", "④", "⑤"];
-
-export function isAnswered(quiz: Quiz, v: AnswerValue): boolean {
-  const f = quiz.answer.format;
-  if (f === "single_choice") return !!v.choiceKey;
-  if (f === "short_answer") return (v.blanks ?? []).some((b) => b.trim().length > 0);
-  return (v.text ?? "").trim().length > 0;
-}
-
-/** Body for POST /quizzes/{id}/attempts. */
-export function quizAttemptBody(quiz: Quiz, v: AnswerValue): Record<string, unknown> {
-  const f = quiz.answer.format;
-  if (f === "single_choice") return { answer: v.choiceKey };
-  if (f === "short_answer") return { blank_answers: (v.blanks ?? []).map((t) => ({ text: t.trim() })) };
-  return { answer: (v.text ?? "").trim() };
-}
 
 export function QuestionView({
   quiz,

@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { Welcome } from "./Welcome";
 
 const start = vi.fn();
@@ -14,11 +14,11 @@ vi.mock("../hooks/socialLogin", () => ({ useSocialLogin: () => ({ start }) }));
 
 function renderWelcome() {
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <MemoryRouter>
         <Welcome />
       </MemoryRouter>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

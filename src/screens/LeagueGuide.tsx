@@ -11,6 +11,7 @@ import {
 } from "../lib/league";
 import { CitrusBadge, GuideBanner, RewardIcon } from "../components/brand/LeagueGuideArt";
 import { CloseIcon } from "../components/brand/Glyphs";
+import { useEffectEvent } from "../hooks/useEffectEvent";
 
 /**
  * Regular League guide, presented as a native bottom-up sheet (slide from the
@@ -39,6 +40,11 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
     }
     onClose();
   };
+  // Hardware / browser back dismisses the sheet instead of leaving /league.
+  const closeOnPop = useEffectEvent(() => {
+    viaPopRef.current = true;
+    finishClose();
+  });
 
   // Animated dismissal (button / backdrop). Guarded against repeat taps; a
   // timeout backstops environments where animationend never fires (e.g. jsdom).
@@ -56,12 +62,8 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
     // during the slide-up the close button is still off-screen, and a scrolling
     // focus would drag the (fixed) background along with it.
     cardRef.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-    // Hardware / browser back dismisses the sheet instead of leaving /league.
     window.history.pushState({ lgGuide: true }, "");
-    const onPop = () => {
-      viaPopRef.current = true;
-      finishClose();
-    };
+    const onPop = () => closeOnPop();
     window.addEventListener("popstate", onPop);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -69,7 +71,6 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
       if (timerRef.current) clearTimeout(timerRef.current);
       prevFocus?.focus?.();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

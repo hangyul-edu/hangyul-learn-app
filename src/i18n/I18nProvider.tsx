@@ -12,41 +12,21 @@
  * Every applied language is also stored on the device, so a reload or the
  * signed-out screens open in it straight away.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { detectLanguage, loadStoredLanguage, saveStoredLanguage, type AppLanguage } from "../lib/language";
 import { parts, plain, translate, type TranslationKey } from "./translate";
 import { hasLanguagePack, loadLanguagePack } from "./catalogs";
 import { setCurrentLanguage } from "./current";
+import { I18nContext, useI18n, type I18nCtx } from "./context";
 import type { MessageVars } from "./types";
-
-interface I18nCtx {
-  language: AppLanguage;
-  /** Apply a language and store it on the device. */
-  setLanguage: (language: AppLanguage) => void;
-  /** Translate a key, substituting `{placeholder}` vars. Emphasis markers are stripped. */
-  t: (key: TranslationKey, vars?: MessageVars) => string;
-}
-
-const Ctx = createContext<I18nCtx | null>(null);
 
 function initialLanguage(): AppLanguage {
   return loadStoredLanguage() ?? detectLanguage();
 }
 
-export function I18nProvider({
-  children,
-  /** Test seam: forces a language and skips detection/persistence. */
-  language: forced,
-}: {
-  children: ReactNode;
-  language?: AppLanguage;
-}) {
-  const [language, setLanguageState] = useState<AppLanguage>(() => forced ?? initialLanguage());
-
-  useEffect(() => {
-    if (forced !== undefined) setLanguageState(forced);
-  }, [forced]);
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguageState] = useState<AppLanguage>(initialLanguage);
 
   // A language's messages are a separate file (i18n/catalogs): one already
   // loaded applies at once, another is fetched first so nothing renders in
@@ -73,18 +53,7 @@ export function I18nProvider({
   const t = useCallback((key: TranslationKey, vars?: MessageVars) => plain(translate(language, key, vars)), [language]);
 
   const value = useMemo<I18nCtx>(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
-
-export function useI18n(): I18nCtx {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useI18n must be used within I18nProvider");
-  return c;
-}
-
-/** The common case: `const { t } = useTranslation()`. */
-export function useTranslation(): I18nCtx {
-  return useI18n();
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 /**

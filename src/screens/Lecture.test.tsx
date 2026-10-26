@@ -46,10 +46,11 @@ vi.mock("../api/endpoints", () => ({
 }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
 
-import { Lecture, SPEAKING_WARM_AHEAD_SECONDS, peekSeriesReward } from "./Lecture";
+import { Lecture, SPEAKING_WARM_AHEAD_SECONDS } from "./Lecture";
+import { peekSeriesReward } from "./lecture/progress";
 import { ApiError } from "../lib/http";
 import { SeriesPage } from "./Courses";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 
 const QUESTION = {
   quiz_id: "q1",
@@ -93,7 +94,7 @@ function CourseProbe() {
 
 function renderLecture(qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const utils = render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={["/lectures/L1"]}>
           <Routes>
@@ -102,7 +103,7 @@ function renderLecture(qc = new QueryClient({ defaultOptions: { queries: { retry
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
   return { ...utils, qc };
 }
@@ -741,7 +742,7 @@ describe("Lecture player — history and saved position", () => {
       );
     }
     const utils = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={qc}>
           <MemoryRouter
             initialEntries={["/courses", "/series/S1", { pathname: "/lectures/L1", state: { fromSeriesId: "S1" } }]}
@@ -754,7 +755,7 @@ describe("Lecture player — history and saved position", () => {
             </Routes>
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     return { ...utils, qc };
   }
@@ -852,7 +853,7 @@ describe("바로 학습하기 after watching a lesson", () => {
       }),
     );
     const { container } = render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <MemoryRouter initialEntries={["/series/S1"]}>
             <Routes>
@@ -861,7 +862,7 @@ describe("바로 학습하기 after watching a lesson", () => {
             </Routes>
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
 
     // Watch L2 for a few seconds from its row, then close it.

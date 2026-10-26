@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { learnApi } from "../../api/endpoints";
 import type { LectureCheckpoint } from "../../lib/types";
@@ -27,11 +27,13 @@ export function CheckpointOverlay({
   lectureId: string;
   checkpoint: LectureCheckpoint;
   /** The lecture's speech session, shared by its speaking cards (made ready before they open). */
-  speech?: SpeechInput;
+  speech: SpeechInput;
   onClose: () => void;
 }) {
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useLayoutEffect(() => {
+    closeRef.current = onClose;
+  });
   const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const interaction = useQuery({

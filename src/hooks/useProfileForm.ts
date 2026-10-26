@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { userApi } from "../api/endpoints";
-import type { AvatarKey } from "../components/brand/ProfileAssets";
+import type { AvatarKey } from "../components/brand/characterArt";
 import { useTranslation } from "../i18n";
 import { errorMessage } from "../lib/http";
 import type { ProfileImageType } from "../lib/types";
@@ -18,7 +18,9 @@ export function useNicknameCheck({ initial = "", current }: { initial?: string; 
   const { t } = useTranslation();
   const [nickname, setNickname] = useState(initial);
   const nicknameRef = useRef(nickname);
-  nicknameRef.current = nickname;
+  useLayoutEffect(() => {
+    nicknameRef.current = nickname;
+  });
   const [checkToken, setCheckToken] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState<NicknameMessage | null>(null);

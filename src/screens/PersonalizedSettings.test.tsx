@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { QUERY_KEYS } from "../api/queries";
 import type { LearningPreferences } from "../lib/types";
 
@@ -39,13 +39,13 @@ describe("PersonalizedSettings reorder", () => {
     updateLearningOrder.mockReturnValue(new Promise(() => {}));
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <I18nProvider language="ko">
+      <InLanguage language="ko">
         <QueryClientProvider client={qc}>
           <MemoryRouter>
             <PersonalizedSettings />
           </MemoryRouter>
         </QueryClientProvider>
-      </I18nProvider>,
+      </InLanguage>,
     );
     const handles = await screen.findAllByRole("button", { name: /순서/ });
     handles[0].focus();

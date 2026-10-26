@@ -18,14 +18,14 @@ const api = vi.hoisted(() => ({
   start: vi.fn(),
   attempt: vi.fn(),
   // Each time a card starts listening: its take's subject and handlers.
-  listen: vi.fn(
-    (_take?: {
+  listen: vi.fn<
+    (take?: {
       subject?: string;
       handlers?: {
         onSpoken: (spoken: { audio: Blob; take: { filename: string; durationMs: number } }) => Promise<void> | void;
       };
-    }) => Promise.resolve(),
-  ),
+    }) => Promise<void>
+  >(() => Promise.resolve()),
   /** The handlers of the take started last. */
   take() {
     const calls = api.listen.mock.calls;
@@ -57,7 +57,7 @@ vi.mock("../hooks/useSpeechInput", () => ({
   useSpeechInput: () => ({ recording: false, start: api.listen, stop: vi.fn(), cancel: vi.fn() }),
 }));
 
-import { I18nProvider } from "../i18n";
+import { InLanguage } from "../test/InLanguage";
 import { CourseRedirect, SeriesPage } from "./Courses";
 import { SpeakPractice } from "./SpeakPractice";
 import { Practice } from "./Practice";
@@ -70,7 +70,7 @@ function Where() {
 function renderAt(path: string, state?: unknown) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <I18nProvider language="ko">
+    <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <MemoryRouter initialEntries={[{ pathname: path, state }]}>
           <Routes>
@@ -82,7 +82,7 @@ function renderAt(path: string, state?: unknown) {
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
-    </I18nProvider>,
+    </InLanguage>,
   );
 }
 

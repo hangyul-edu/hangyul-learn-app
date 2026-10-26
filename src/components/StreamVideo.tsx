@@ -1,8 +1,8 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { VideoHTMLAttributes } from "react";
 
 /** True for an HLS playlist URL (the hosting provider's signed stream). */
-export function isHlsUrl(url: string): boolean {
+function isHlsUrl(url: string): boolean {
   return /\.m3u8(\?|#|$)/i.test(url);
 }
 
@@ -37,7 +37,9 @@ export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(functi
   const videoRef = useRef<HTMLVideoElement>(null);
   useImperativeHandle(ref, () => videoRef.current as HTMLVideoElement);
   const onStreamErrorRef = useRef(onStreamError);
-  onStreamErrorRef.current = onStreamError;
+  useLayoutEffect(() => {
+    onStreamErrorRef.current = onStreamError;
+  });
   // While hls.js drives the element it reports failures itself; the element's
   // own `error` event would then announce the same failure a second time.
   const hlsActiveRef = useRef(false);

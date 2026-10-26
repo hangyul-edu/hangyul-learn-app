@@ -4,7 +4,8 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 vi.mock("./hooks/auth", () => ({ useAuth: () => ({ status: "signed-in", me: null }) }));
 
-import { RETIRED_SCREENS, RetiredRedirect } from "./App";
+import { RetiredRedirect } from "./App";
+import { RETIRED_SCREENS } from "./retiredScreens";
 
 function Where() {
   const { pathname, search, hash } = useLocation();

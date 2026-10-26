@@ -569,7 +569,6 @@ export interface Invoice {
   period_start: string;
   period_end: string;
   paid_at: string | null;
-  receipt_url: string | null;
 }
 
 /* ---- Gamification ---- */

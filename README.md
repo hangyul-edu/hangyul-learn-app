@@ -331,11 +331,14 @@ Design principles: a single typed API layer (`api/endpoints.ts`), a reusable UI
 kit + consistent design tokens, `@tanstack/react-query` for
 loading/error/retry/caching, and central token/refresh handling in `lib/http.ts`.
 
-Checks: `npm run check` runs all three — `npm run typecheck` (tsc, unused
-locals/parameters are errors), `npm run format:check` (Prettier, config in
+Checks: `npm run check` runs all four — `npm run typecheck` (tsc, unused
+locals/parameters are errors), `npm run lint` (ESLint 9, `eslint.config.js`:
+the recommended JavaScript, TypeScript and React Hooks rules — the React
+Compiler ones included — plus React Refresh's; a disable comment that
+suppresses nothing is an error), `npm run format:check` (Prettier, config in
 `.prettierrc.json`: the defaults plus a 120-column width; `npm run format`
 rewrites in place) and `npm test` (vitest; tests mock the API boundary and
-never hit a backend). There is no linter beyond tsc's own checks.
+never hit a backend).
 
 ---
 

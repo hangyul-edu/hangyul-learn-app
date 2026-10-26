@@ -79,10 +79,8 @@ function card(over: Partial<PaymentMethod> = {}): PaymentMethod {
     status: "active",
     is_default: true,
     display_name: "Shinhan Card (5327********0518)",
-    brand: "visa",
     issuer: "Shinhan Card",
     masked_card_number: "5327********0518",
-    card_type: "credit",
     ...over,
   };
 }
@@ -289,7 +287,6 @@ describe("PaymentMethods screen", () => {
   const walletWindow = (easyPay: "TOSSPAY" | "NAVERPAY", clientKey = "test_ck_w") => ({
     client_key: clientKey,
     easy_pay: easyPay,
-    flow_mode: "DIRECT",
     success_url: "https://app/account/payment",
     fail_url: "https://app/account/payment",
   });

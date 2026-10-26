@@ -533,7 +533,6 @@ export type EasyPayIntent = {
   window: {
     client_key: string;
     easy_pay: "TOSSPAY" | "NAVERPAY";
-    flow_mode: "DIRECT";
     success_url: string;
     fail_url: string;
   };

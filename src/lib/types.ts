@@ -501,16 +501,8 @@ export interface PaymentMethod {
   status: "active" | "inactive" | "revoked";
   is_default: boolean;
   display_name: string;
-  brand?: string | null;
   issuer?: string | null;
-  first_four?: string | null;
-  last_four?: string | null;
   masked_card_number?: string | null;
-  card_type?: string | null;
-  expiry_month?: number | null;
-  expiry_year?: number | null;
-  registered_at?: string;
-  revoked_at?: string | null;
   /** Cards only; null for wallets. */
   card_region?: CardRegion | null;
   /** The only currency this method can be charged in (e.g. "USD"); null = no restriction tracked. */

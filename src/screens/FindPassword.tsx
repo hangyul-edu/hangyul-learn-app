@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { authApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
@@ -24,6 +25,7 @@ import { RecoveryPhoneFields } from "../components/RecoveryPhoneFields";
 export function FindPassword() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
 
   const [email, setEmail] = useState("");
@@ -95,7 +97,7 @@ export function FindPassword() {
     <div className="screen findemail">
       <div className="findemail__scroll">
         <div className="findemail__inner">
-          <button className="findemail__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="findemail__back" onClick={() => back("/login")} aria-label={t("common.back")}>
             <BackChevronIcon />
           </button>
 

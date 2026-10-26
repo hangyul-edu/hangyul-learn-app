@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { learnApi, studyApi } from "../api/endpoints";
 import { errorMessage } from "../lib/http";
@@ -106,7 +106,7 @@ export function useBookmarks(api: BookmarkApi) {
  * repeated taps never double-record.
  */
 export function useExitSession(category: DailyTrack, clearSnapshot: () => void) {
-  const nav = useNavigate();
+  const back = useBack();
   const qc = useQueryClient();
   const finalizingRef = useRef(false);
   return async function exitSession({
@@ -128,7 +128,7 @@ export function useExitSession(category: DailyTrack, clearSnapshot: () => void) 
     }
     if (!attempted) {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
-      nav(-1);
+      back();
       return;
     }
     const duration_seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
@@ -140,6 +140,6 @@ export function useExitSession(category: DailyTrack, clearSnapshot: () => void) 
     } catch {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
     }
-    nav(-1);
+    back();
   };
 }

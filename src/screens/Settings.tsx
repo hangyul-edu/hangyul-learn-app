@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
@@ -46,7 +46,7 @@ function Switch({
 }
 
 export function Settings() {
-  const nav = useNavigate();
+  const back = useBack();
   const qc = useQueryClient();
   const toast = useToast();
   const { t } = useTranslation();
@@ -79,7 +79,7 @@ export function Settings() {
   return (
     <div className="screen nset">
       <header className="nset__header">
-        <button className="nset__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+        <button className="nset__back" onClick={() => back("/profile")} aria-label={t("common.back")}>
           <BackChevronIcon color="#262c31" />
         </button>
         <h1 className="nset__title">{t("notificationSettings.title")}</h1>

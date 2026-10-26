@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { BackChevronIcon } from "../components/brand/Glyphs";
 
@@ -13,6 +14,7 @@ import { BackChevronIcon } from "../components/brand/Glyphs";
 export function FindEmailNoMatch() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const location = useLocation();
   const valid = (location.state as { noMatch?: boolean } | null)?.noMatch === true;
 
@@ -23,7 +25,7 @@ export function FindEmailNoMatch() {
     <div className="screen findemail fenm">
       <div className="findemail__scroll">
         <div className="findemail__inner">
-          <button className="findemail__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="findemail__back" onClick={() => back("/login")} aria-label={t("common.back")}>
             <BackChevronIcon size={26} />
           </button>
 
@@ -50,7 +52,7 @@ export function FindEmailNoMatch() {
           <button
             type="button"
             className="findemail__submit"
-            onClick={() => nav(-1)}
+            onClick={() => back("/login")}
             aria-label={t("findEmailNoMatch.retryA11y")}
           >
             {t("findEmailNoMatch.retry")}

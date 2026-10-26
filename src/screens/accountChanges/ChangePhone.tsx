@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { useBack } from "../../lib/goBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
@@ -53,6 +54,7 @@ import { QUERY_KEYS } from "../../api/queries";
 export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "signup" }) {
   const { t, language } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const qc = useQueryClient();
   const toast = useToast();
   const { me, setMe, bootstrapMe, revokeSession, hardSignOut } = useAuth();
@@ -219,7 +221,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
         return;
       }
       toast.success(t("accountChanges.phoneChanged"));
-      nav(-1);
+      back("/account");
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -269,7 +271,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
         <div className="acct__inner">
           <AcctHeader
             title={t(setup ? "phoneSetup.title" : "accountChanges.phoneTitle")}
-            onBack={setup ? quitSetup : () => nav(-1)}
+            onBack={setup ? quitSetup : () => back("/account")}
             quitLabel={setup ? t("phoneSetup.quitA11y") : undefined}
           />
           {setup && <p className="pchg__intro">{t("phoneSetup.intro")}</p>}

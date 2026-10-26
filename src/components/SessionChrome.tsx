@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { AskAiSheet, type AskContext } from "./AskAiSheet";
 import icAiHandle from "../assets/brand/ic-ai-handle.svg";
@@ -52,7 +52,7 @@ export function SessionChrome({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const back = useBack();
   const [collapsed, setCollapsed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
@@ -66,7 +66,7 @@ export function SessionChrome({
       <div className="sess__scroll">
         <div className="sess__inner">
           <header className="sess__header">
-            <button className="sess__back" onClick={onBack ?? (() => nav(-1))} aria-label={t("session.backA11y")}>
+            <button className="sess__back" onClick={onBack ?? (() => back())} aria-label={t("session.backA11y")}>
               <BackChevronIcon size={26} />
             </button>
             <h1 className="sess__title">{title}</h1>

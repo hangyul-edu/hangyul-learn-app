@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../../lib/goBack";
 import { useTranslation } from "../../i18n";
 
 function TopBar({
@@ -16,13 +16,13 @@ function TopBar({
   transparent?: boolean;
 }) {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const goBack = useBack();
   return (
     <div className="topbar" style={transparent ? { background: "transparent", borderColor: "transparent" } : undefined}>
       {back && (
         <button
           className="topbar__btn topbar__btn--ghost"
-          onClick={onBack ?? (() => nav(-1))}
+          onClick={onBack ?? (() => goBack())}
           aria-label={t("common.back")}
         >
           ‹

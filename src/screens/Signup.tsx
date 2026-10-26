@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { CountrySelect } from "../components/ui/CountrySelect";
 import { PolicySheet } from "./Policy";
@@ -19,7 +19,7 @@ import { useAgreements } from "../hooks/useAgreements";
 
 export function Signup() {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const completeLogin = useLoginFlow();
   const [busy, setBusy] = useState(false);
@@ -124,7 +124,7 @@ export function Signup() {
     <div className="screen signup">
       <div className="signup__scroll">
         <div className="signup__inner">
-          <button className="signup__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="signup__back" onClick={() => back("/welcome")} aria-label={t("common.back")}>
             <BackChevronIcon />
           </button>
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useAuth } from "./auth";
 import { useToast } from "./toast";
@@ -55,14 +55,12 @@ export function isSubscriptionRequired(e: unknown): boolean {
  * lecture tab) when the link was the first page opened.
  */
 export function useLeaveLockedLecture(refused: boolean, gate: PremiumGate = "lecture", fallback = "/courses"): void {
-  const nav = useNavigate();
-  const location = useLocation();
+  const back = useBack();
   const { notify } = usePremiumLectureGate();
   const left = useRef(false);
   const leave = useEffectEvent(() => {
     notify(gate);
-    if (location.key === "default") nav(fallback, { replace: true });
-    else nav(-1);
+    back(fallback);
   });
   useEffect(() => {
     if (!refused || left.current) return;

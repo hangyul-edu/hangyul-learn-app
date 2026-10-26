@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, LoadingState, SkeletonList, Spinner } from "../components/ui/states";
 import { CitrusBadge } from "../components/brand/LeagueGuideArt";
@@ -129,7 +129,7 @@ function HistoryRow({ item }: { item: LeagueHistoryItem }) {
 
 /* -------------------------------- screen -------------------------------- */
 export function LeagueHistory() {
-  const nav = useNavigate();
+  const back = useBack();
   const copy = useLhCopy();
   const labelOf = (s: LeagueHistorySeason) => copy.optionLabel(s.year, s.quarter as Quarter);
 
@@ -214,7 +214,7 @@ export function LeagueHistory() {
     <div className="screen lh">
       {/* Header */}
       <header className="lh__header">
-        <button className="lh__back" onClick={() => nav(-1)} aria-label={copy.back}>
+        <button className="lh__back" onClick={() => back("/league")} aria-label={copy.back}>
           <BackChevronIcon color="#262c31" />
         </button>
         <h1 className="lh__title">{copy.title}</h1>

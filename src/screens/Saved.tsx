@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "../i18n";
 import { SkeletonList } from "../components/ui/states";
@@ -63,6 +64,7 @@ const SearchIcon = () => (
 export function Saved() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const loc = useLocation();
   const toast = useToast();
   const { me } = useAuth();
@@ -209,7 +211,7 @@ export function Saved() {
             className="rev__back"
             onClick={() => {
               stopAudio();
-              nav(-1);
+              back();
             }}
             aria-label={t("common.back")}
           >

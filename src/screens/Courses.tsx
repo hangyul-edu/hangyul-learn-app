@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Async, SkeletonList } from "../components/ui/states";
@@ -105,6 +106,7 @@ export function SeriesPage() {
   const { t, language } = useTranslation();
   const { seriesId = "" } = useParams();
   const nav = useNavigate();
+  const back = useBack();
   const location = useLocation();
   // Never stale, so it refetches on every visit: coming back from a lesson
   // must move 바로 학습하기 to where the learner just stopped. The read waits
@@ -146,7 +148,7 @@ export function SeriesPage() {
   return (
     <div className="screen cdet">
       <header className="cdet__nav">
-        <button className="cdet__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+        <button className="cdet__back" onClick={() => back("/courses")} aria-label={t("common.back")}>
           <img src={icBack} alt="" aria-hidden="true" width={24} height={24} />
         </button>
       </header>

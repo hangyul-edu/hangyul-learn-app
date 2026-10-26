@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useGoBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { supportApi } from "../api/endpoints";
@@ -18,7 +19,6 @@ type NoticesPage = { items: NoticeSummary[]; next_cursor: string | null };
 export function NoticeDetail() {
   const { noticeId = "" } = useParams();
   const nav = useNavigate();
-  const loc = useLocation();
   const qc = useQueryClient();
   // Notice bodies are server-localized, so the request language must be the
   // language the chrome is rendering in — that is the i18n layer's, which the
@@ -85,11 +85,8 @@ export function NoticeDetail() {
   }, [detail.data, detail.isPlaceholderData, noticeId, markRead]);
 
   const goToList = useCallback(() => nav("/more/notices"), [nav]);
-  const goBack = useCallback(() => {
-    // Deep link / refresh (no in-app history) → fall back to the list.
-    if (loc.key === "default") goToList();
-    else nav(-1);
-  }, [loc.key, nav, goToList]);
+  // Deep link (no in-app history) → fall back to the list.
+  const goBack = useGoBack("/more/notices");
 
   const notFound = !noticeId || isNotFound(detail.error);
   const data = detail.data;

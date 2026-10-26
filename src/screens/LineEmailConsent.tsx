@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { LineIcon } from "../components/brand/AuthBrand";
 import { PolicySheet } from "./Policy";
@@ -20,16 +20,14 @@ const PRIVACY_POLICY: PolicyId = "purchase-privacy";
  */
 export function LineEmailConsent() {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const back = useBack();
   const social = useSocialLogin();
   const [policyOpen, setPolicyOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   function close() {
     // Opened from the welcome screen normally; a direct visit has no history.
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) nav(-1);
-    else nav("/welcome", { replace: true });
+    back("/welcome");
   }
 
   async function agree() {

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useGoBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { supportApi } from "../api/endpoints";
@@ -19,7 +20,6 @@ const scrollByLang = new Map<string, number>();
 
 export function NoticeList() {
   const nav = useNavigate();
-  const loc = useLocation();
   // Notice bodies are server-localized, so the request language must be the
   // language the chrome is rendering in — that is the i18n layer's, which the
   // profile only seeds.
@@ -63,12 +63,9 @@ export function NoticeList() {
     `${list.hasNextPage}:${list.isFetchingNextPage}`,
   );
 
-  // No in-app history (deep link / refresh) → fall back to More rather than
-  // popping out of the app.
-  const goBack = useCallback(() => {
-    if (loc.key === "default") nav("/profile");
-    else nav(-1);
-  }, [loc.key, nav]);
+  // No in-app history (deep link) → fall back to More rather than popping
+  // out of the app.
+  const goBack = useGoBack("/profile");
 
   const openDetail = (noticeId: string) => nav(`/more/notices/${encodeURIComponent(noticeId)}`);
 

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { canGoBack } from "./goBack";
 
 /**
  * Origin handed to a settings page in its route state: the path of the screen
@@ -28,9 +29,12 @@ export const settingsOrigin = (from: string): SettingsOrigin => ({ from });
  */
 export function useSettingsBack(parent: string): () => void {
   const nav = useNavigate();
-  const from = (useLocation().state as SettingsOrigin | null)?.from ?? null;
+  const { state, key } = useLocation();
+  const from = (state as SettingsOrigin | null)?.from ?? null;
   return useCallback(() => {
-    if (from) nav(-1);
+    // An origin whose entry is gone (the tab was reopened on this page with
+    // its state but no history behind it) has nothing to pop to.
+    if (from && canGoBack(key)) nav(-1);
     else nav(parent, { replace: true });
-  }, [nav, from, parent]);
+  }, [nav, from, key, parent]);
 }

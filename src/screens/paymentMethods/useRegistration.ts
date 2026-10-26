@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PaymentMethod } from "../../lib/types";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../../lib/goBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { payApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
@@ -49,6 +50,7 @@ export function useRegistration() {
   const qc = useQueryClient();
   const location = useLocation();
   const navigate = useNavigate();
+  const back = useBack();
   // Arriving from the purchase screen: where to go back to once a method is
   // registered, and maybe a request to open the overseas-card form at once.
   const navState = location.state as (ReturnTo & { addCard?: string }) | null;
@@ -73,8 +75,9 @@ export function useRegistration() {
    *  stack a second copy its close button would land on. */
   const backToPurchase = (returnTo: ReturnTo | null, viaWindow = false) => {
     if (returnTo?.from !== PURCHASE_PATH) return;
-    if (!viaWindow) navigate(-1);
-    else navigate(PURCHASE_PATH, { replace: true, state: { selectedPlanId: returnTo.selectedPlanId ?? null } });
+    const state = { selectedPlanId: returnTo.selectedPlanId ?? null };
+    if (!viaWindow) back(PURCHASE_PATH, { state });
+    else navigate(PURCHASE_PATH, { replace: true, state });
   };
 
   /* --- return from a provider's registration window --- */

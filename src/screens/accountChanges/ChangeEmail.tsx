@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../../lib/goBack";
 import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
@@ -21,7 +21,7 @@ import { useOtpClock } from "./otpClock";
  */
 export function ChangeEmail() {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const { me, setMe } = useAuth();
 
@@ -114,7 +114,7 @@ export function ChangeEmail() {
       const res = await authApi.changeEmail(emailNorm, token!);
       if (me) setMe({ ...me, email: res.email ?? emailNorm });
       toast.success(t("accountChanges.emailChanged"));
-      nav(-1);
+      back("/account");
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -136,7 +136,7 @@ export function ChangeEmail() {
     <div className="screen acct echg">
       <div className="acct__scroll">
         <div className="acct__inner">
-          <AcctHeader title={t("accountChanges.emailTitle")} onBack={() => nav(-1)} />
+          <AcctHeader title={t("accountChanges.emailTitle")} onBack={() => back("/account")} />
 
           {/* Email */}
           <div className="acct__label" id="echg-email-label">

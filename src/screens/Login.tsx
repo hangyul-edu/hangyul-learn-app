@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { AuthDecor, HangyulLogo } from "../components/brand/AuthBrand";
 import { authApi } from "../api/endpoints";
@@ -23,6 +24,7 @@ import { BackChevronIcon, CheckIcon } from "../components/brand/Glyphs";
 export function Login() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const completeLogin = useLoginFlow();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,7 +61,7 @@ export function Login() {
 
       <div className="login__scroll">
         <div className="login__inner">
-          <button className="login__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="login__back" onClick={() => back("/welcome")} aria-label={t("common.back")}>
             <BackChevronIcon />
           </button>
 

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "../components/ui/kit";
@@ -59,6 +60,7 @@ export function Lecture() {
   const { t, language } = useTranslation();
   const { lectureId = "" } = useParams();
   const nav = useNavigate();
+  const back = useBack();
   const entry = useLocation().state as LectureEntryState | null;
   const toast = useToast();
   const qc = useQueryClient();
@@ -331,12 +333,12 @@ export function Lecture() {
     const l = q.data;
     if (l?.series_id && entry?.fromSeriesId === l.series_id) {
       if (rewardPoints > 0) stashSeriesReward(l.series_id, rewardPoints);
-      nav(-1);
+      back(`/series/${l.series_id}`);
     } else if (l?.series_id) {
       const state: CourseRewardState = { rewardPoints };
       nav(`/series/${l.series_id}`, { replace: true, state });
     } else {
-      nav(-1);
+      back("/courses");
     }
   }
 

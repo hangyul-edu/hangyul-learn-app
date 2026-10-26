@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import icBack from "../assets/brand/ic-topnav-back.svg";
 
@@ -23,7 +23,7 @@ export function DetailHeader({
   className,
 }: {
   title: ReactNode;
-  /** Defaults to browser-back. */
+  /** Defaults to back, or home when the page was opened directly (`useBack`). */
   onBack?: () => void;
   /** Overrides the default "back" a11y label. */
   backLabel?: string;
@@ -33,10 +33,10 @@ export function DetailHeader({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const nav = useNavigate();
+  const back = useBack();
   return (
     <header className={`topnav${className ? ` ${className}` : ""}`}>
-      <button className="topnav__back" onClick={onBack ?? (() => nav(-1))} aria-label={backLabel ?? t("common.back")}>
+      <button className="topnav__back" onClick={onBack ?? (() => back())} aria-label={backLabel ?? t("common.back")}>
         <img src={icBack} alt="" aria-hidden="true" />
       </button>
       <h1 className="topnav__title">{title}</h1>

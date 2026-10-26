@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { authApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
@@ -21,6 +22,7 @@ import { BackChevronIcon } from "../components/brand/Glyphs";
 export function ResetPassword() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const location = useLocation();
   const resetToken = (location.state as { reset_token?: string } | null)?.reset_token;
@@ -60,7 +62,12 @@ export function ResetPassword() {
     <div className="screen findemail resetpw">
       <form className="findemail__scroll" onSubmit={submit}>
         <div className="findemail__inner">
-          <button type="button" className="findemail__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button
+            type="button"
+            className="findemail__back"
+            onClick={() => back("/login")}
+            aria-label={t("common.back")}
+          >
             <BackChevronIcon size={26} />
           </button>
 

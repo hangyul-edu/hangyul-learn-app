@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "../i18n";
 import { Screen } from "../components/layout/Screen";
@@ -35,7 +36,7 @@ import { QUERY_KEYS } from "../api/queries";
 export function SpeakPractice() {
   const { t, language } = useTranslation();
   const { lectureId = "" } = useParams();
-  const nav = useNavigate();
+  const back = useBack();
   const [idx, setIdx] = useState(0);
   // Bumped by 다시 시작 so the card starts over — prompt state, listening —
   // even when the practice is already on its first sentence (a lesson with
@@ -108,7 +109,7 @@ export function SpeakPractice() {
               key={`${round}-${sentence.data.sentence_id}`}
               sentence={sentence.data}
               onOutcome={setOutcome}
-              onMicDeclined={() => nav(-1)}
+              onMicDeclined={() => back(`/lectures/${lectureId}`)}
               speech={speech}
               prev={idx > 0 ? () => go(idx - 1) : undefined}
               next={idx < total - 1 ? () => go(idx + 1) : undefined}
@@ -125,7 +126,7 @@ export function SpeakPractice() {
             <button className="spk-page__tile" onClick={restart}>
               {t("courses.restart")}
             </button>
-            <button className="spk-page__tile spk-page__tile--done" onClick={() => nav(-1)}>
+            <button className="spk-page__tile spk-page__tile--done" onClick={() => back(`/lectures/${lectureId}`)}>
               {t("courses.finish")}
             </button>
           </div>
@@ -154,7 +155,7 @@ export function SpeakPractice() {
         <DetailHeader
           className="topnav--practice"
           title={lecture.data?.title ?? ""}
-          onBack={() => (total ? setQuitOpen(true) : nav(-1))}
+          onBack={() => (total ? setQuitOpen(true) : back(`/lectures/${lectureId}`))}
         />
       }
     >
@@ -166,7 +167,7 @@ export function SpeakPractice() {
         cancelLabel={t("courses.keepGoing")}
         confirmLabel={t("courses.stopHere")}
         onCancel={() => setQuitOpen(false)}
-        onConfirm={() => nav(-1)}
+        onConfirm={() => back(`/lectures/${lectureId}`)}
       />
     </Screen>
   );

@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { BackChevronIcon } from "../components/brand/Glyphs";
 
@@ -13,6 +14,7 @@ import { BackChevronIcon } from "../components/brand/Glyphs";
 export function FindEmailResult() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const location = useLocation();
   const state = location.state as { found?: boolean; email?: string | null } | null;
   const email = state?.email ?? null;
@@ -24,7 +26,7 @@ export function FindEmailResult() {
     <div className="screen findemail feres">
       <div className="findemail__scroll">
         <div className="findemail__inner">
-          <button className="findemail__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="findemail__back" onClick={() => back("/login")} aria-label={t("common.back")}>
             <BackChevronIcon size={26} />
           </button>
 

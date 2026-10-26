@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { T, useTranslation } from "../i18n";
 import payLetterG from "../assets/brand/pay-letter-g.svg";
 import payLetterR from "../assets/brand/pay-letter-r.svg";
@@ -23,6 +24,7 @@ import { needsOverseasCard, usePurchase } from "./subscriptionPurchase/usePurcha
 export function SubscriptionPurchase() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const p = usePurchase();
   const block = p.currencyBlock;
 
@@ -43,7 +45,7 @@ export function SubscriptionPurchase() {
         <img className="subp__deco subp__deco--b" src={payLetterB} alt="" />
         <img className="subp__deco subp__deco--o" src={payLetterO} alt="" />
       </div>
-      <button className="subp__close" onClick={() => nav(-1)} aria-label={t("purchase.close")}>
+      <button className="subp__close" onClick={() => back()} aria-label={t("purchase.close")}>
         <CloseIcon color="#9aa0a6" weight={2} />
       </button>
 

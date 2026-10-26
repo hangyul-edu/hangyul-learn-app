@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { canGoBack } from "./goBack";
 
 /** The two saved-learning categories, as Saved's tab dropdown names them. */
 export type SavedTab = "sentence" | "problem";
@@ -50,7 +51,7 @@ export function useSavedReturn(fallbackTab: SavedTab): () => void {
 
   return useCallback(() => {
     const tab = origin?.tab ?? fallbackTab;
-    if (origin) {
+    if (origin && canGoBack(loc.key)) {
       // Re-arm the tab hint from the session's OWN route state. The hint is a
       // module value, so a refresh mid-session drops it; without this, Saved
       // would fall back to the Practice Settings default and a TOPIK review
@@ -61,12 +62,12 @@ export function useSavedReturn(fallbackTab: SavedTab): () => void {
       nav(-1);
       return;
     }
-    // No origin: nothing of ours is behind this entry, so open the matching
+    // No origin (or its entry is gone): nothing of ours is behind this entry, so open the matching
     // Saved view instead of popping into whatever the browser has. `replace`
     // keeps the finished session out of the back stack.
     nav("/saved", {
       replace: true,
       state: { tab: tab === "problem" ? "quiz" : "sentence" },
     });
-  }, [nav, origin, fallbackTab]);
+  }, [nav, origin, loc.key, fallbackTab]);
 }

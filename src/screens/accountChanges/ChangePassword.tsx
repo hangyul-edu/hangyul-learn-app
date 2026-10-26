@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBack } from "../../lib/goBack";
 import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
@@ -19,6 +20,7 @@ import { BackChevronIcon } from "../../components/brand/Glyphs";
 export function ChangePassword() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const { hardSignOut } = useAuth();
   const [cur, setCur] = useState("");
@@ -65,7 +67,7 @@ export function ChangePassword() {
     <div className="screen setupp pwch">
       <div className="setupp__scroll">
         <div className="setupp__inner">
-          <button className="setupp__back" onClick={() => nav(-1)} aria-label={t("common.back")}>
+          <button className="setupp__back" onClick={() => back("/account")} aria-label={t("common.back")}>
             <BackChevronIcon size={27} />
           </button>
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Screen } from "../components/layout/Screen";
@@ -32,7 +33,7 @@ import { QUERY_KEYS } from "../api/queries";
 export function Practice() {
   const { t, language } = useTranslation();
   const { lectureId = "" } = useParams();
-  const nav = useNavigate();
+  const back = useBack();
   const toast = useToast();
   const [items, setItems] = useState<Quiz[] | null>(null);
   const [starting, setStarting] = useState(false);
@@ -115,7 +116,11 @@ export function Practice() {
              blurred scrim, not as an inline 2x2 grid. */
           <div className="overlay overlay--center qcount__overlay">
             <div className="qcount" role="dialog" aria-modal="true" aria-labelledby="qcount-title">
-              <button className="qcount__close" onClick={() => nav(-1)} aria-label={t("common.close")}>
+              <button
+                className="qcount__close"
+                onClick={() => back(`/lectures/${lectureId}`)}
+                aria-label={t("common.close")}
+              >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M1 1l14 14M15 1L1 15" stroke="#262c31" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
@@ -184,7 +189,7 @@ export function Practice() {
           learningSessionId={learningSessionId}
           onWrong={(r) => setWrongAttempt(r.attempt_id)}
           onSolved={() => setSolved(true)}
-          onDone={() => (last ? nav(-1) : goTo(idx + 1))}
+          onDone={() => (last ? back(`/lectures/${lectureId}`) : goTo(idx + 1))}
         />
 
         {last && solved && (
@@ -192,7 +197,7 @@ export function Practice() {
             <button className="spk-page__tile" onClick={restart}>
               {t("courses.retryQuiz")}
             </button>
-            <button className="spk-page__tile spk-page__tile--done" onClick={() => nav(-1)}>
+            <button className="spk-page__tile spk-page__tile--done" onClick={() => back(`/lectures/${lectureId}`)}>
               {t("courses.finish")}
             </button>
           </div>
@@ -217,7 +222,7 @@ export function Practice() {
         cancelLabel={t("courses.keepGoing")}
         confirmLabel={t("courses.stopHere")}
         onCancel={() => setQuitOpen(false)}
-        onConfirm={() => nav(-1)}
+        onConfirm={() => back(`/lectures/${lectureId}`)}
       />
     </Screen>
   );

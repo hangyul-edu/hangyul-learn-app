@@ -939,7 +939,6 @@ export interface StreakCalendarResp {
   current_streak: number;
   best_streak: number;
   freeze_tokens: number;
-  motivation?: { message: string };
   month: {
     year: number;
     month: number;

@@ -188,10 +188,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "proficiency.turns_missing": "Answer every line before finishing.",
     "proficiency.voice_empty": "We couldn't hear you. Please record again.",
     "proficiency.voice_required": "This assessment needs spoken answers.",
-    "exam.attempt_expired": "Time is up for this exam, so answers can't change.",
-    "exam.question_in_sitting": "This question is in the exam you're taking. You can try it on its own after the exam.",
-    "exam.attempt_finalized": "This exam has already been submitted.",
-    "exam.unknown_question": "This question isn't part of this exam.",
 
     // AI features
     ai_content_rejected: "The AI couldn't make suitable content. Please try again.",

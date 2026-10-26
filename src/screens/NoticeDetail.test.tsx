@@ -49,7 +49,6 @@ const DETAIL = {
   body: "안녕하세요, 한귤입니다.\n\n**지금 바로 시작해보세요.**\n\n- 회화 학습\n- TOPIK 대비",
   published_at: "2026-06-29T00:00:00+09:00",
   is_new: true,
-  content_format: "markdown" as const,
 };
 
 beforeEach(() => {

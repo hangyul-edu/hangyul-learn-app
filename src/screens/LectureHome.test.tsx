@@ -24,7 +24,6 @@ const banner = (id: string) => ({
   image_url: `http://x/${id}.png`,
   alt_text: `배너 ${id}`,
   action_url: null,
-  sort_order: 0,
 });
 const series = (id: string, extra: Record<string, unknown> = {}) => ({
   series_id: id,

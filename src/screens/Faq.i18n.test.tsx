@@ -42,7 +42,7 @@ vi.mock("../api/endpoints", () => ({
   supportApi: {
     faqs: (...args: unknown[]) => faqs(...args),
     faq: (...args: unknown[]) => faq(...args),
-    channelTalkIdentity: vi.fn().mockResolvedValue({ member_id: "m", member_hash: null }),
+    channelTalkIdentity: vi.fn().mockResolvedValue({ member_hash: null }),
   },
 }));
 

@@ -473,7 +473,6 @@ export interface Banner {
   image_crop?: ImageCrop | null;
   alt_text: string;
   action_url: string | null;
-  sort_order: number;
 }
 
 /* ---- Payment / billing ---- */
@@ -987,11 +986,10 @@ export interface Faq {
    *  has no translation in it and the server fell back. */
   locale: string;
 }
-/** Identity the client feeds to the ChannelTalk SDK. `member_hash` is present
- * only when the backend has a verification secret configured; otherwise the
- * user is identified without verification. */
+/** Identity the client feeds to the ChannelTalk SDK: `member_hash` signs the
+ * member's `user_id`. Present only when the backend has a verification secret
+ * configured; otherwise the user is identified without verification. */
 export interface ChannelTalkIdentity {
-  member_id: string;
   member_hash: string | null;
 }
 /** Notice list-row shape — summary fields only (no body). Title is already
@@ -1009,9 +1007,8 @@ export interface NoticeSummary {
 
 /** Notice detail — the full notice, including the localized Markdown body. */
 export interface Notice extends NoticeSummary {
+  /** Authored as Markdown; rendered with a safe Markdown renderer. */
   body: string;
-  /** Body authoring format; the client renders it with a safe Markdown renderer. */
-  content_format?: "markdown";
 }
 
 /* ---- Adaptive study sessions (/study-sessions) ---- */

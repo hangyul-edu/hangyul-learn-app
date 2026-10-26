@@ -29,7 +29,7 @@ const flush = () =>
 
 beforeEach(() => {
   recordActivity.mockReset();
-  recordActivity.mockResolvedValue({ studied_today: true, learning_day_created: true, total_learning_days: 1 });
+  recordActivity.mockResolvedValue({ studied_today: true });
 });
 afterEach(() => vi.useRealTimers());
 

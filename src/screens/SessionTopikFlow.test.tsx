@@ -173,7 +173,7 @@ describe("SessionTopik — answer flow (incorrect → retry → correct)", () =>
     // Regression: exit invalidated a ["my-learning"] key no query uses, so the
     // Learning Management screen (["management", period]) kept stale totals.
     attempt.mockResolvedValueOnce(wrongRes("A"));
-    recordSession.mockResolvedValue({ leveled_up: false });
+    recordSession.mockResolvedValue({ session_id: "ses_1", session_type: "sentence", duration_seconds: 60 });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     qc.setQueryData(["management", "7d"], { period: "7d" });
     renderScreen(qc);

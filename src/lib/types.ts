@@ -139,8 +139,6 @@ export interface DashboardSummary {
 /** Response from POST /learning/activity — recording a qualifying view. */
 export interface DailyLearningActivity {
   studied_today: boolean;
-  learning_day_created: boolean;
-  total_learning_days: number;
 }
 
 /* ---- Sentences ---- */
@@ -421,9 +419,6 @@ export interface Course {
   cover_image_url: string | null;
   lesson_count: number;
   completed_lesson_count: number;
-  lessons_preview?: Lecture[];
-  /** Cursor for this course's next horizontal lecture page (GET /courses/{id}/lessons). */
-  lessons_next_cursor?: string | null;
   lessons?: Lecture[];
   /** The course's series in order (COU-001's row); series without lessons are left out. */
   series?: SeriesSummary[];
@@ -887,22 +882,10 @@ export interface LearningPreferences {
 }
 
 /* ---- Learning session finalize (POST /learning/sessions) ---- */
-export interface SessionLevelUp {
-  track_id: string; // "track_conversation" | "track_topik"
-  previous_level: number;
-  current_level: number;
-  seconds_studied_at_previous_level: number;
-  items_studied_at_previous_level: number;
-  points_awarded: number;
-}
 export interface SessionFinalizeResult {
   session_id: string;
   session_type: string;
   duration_seconds: number;
-  today_total_seconds: number;
-  today_total_minutes: number;
-  leveled_up: boolean;
-  level_up: SessionLevelUp | null;
 }
 
 /* ---- Learning analytics ---- */
@@ -913,14 +896,10 @@ export interface RecQuota {
 }
 export interface StreakCalendarResp {
   current_streak: number;
-  best_streak: number;
-  freeze_tokens: number;
   month: {
     year: number;
     month: number;
-    days: { date: string; studied: boolean; goal_achieved: boolean; is_today: boolean }[];
-    studied_days: number;
-    goal_achieved_days: number;
+    days: { date: string; studied: boolean }[];
   };
 }
 /* ---- Learning Management dashboard ---- */
@@ -928,7 +907,6 @@ export type ManagementPeriod = "7d" | "1m" | "3m" | "1y";
 export interface ManagementBucket {
   key: string;
   start_date: string;
-  end_date: string;
   study_seconds: number;
   conversation_sentence_count: number;
   topik_question_count: number;
@@ -936,8 +914,6 @@ export interface ManagementBucket {
 }
 export interface ManagementStats {
   period: ManagementPeriod;
-  timezone: string;
-  range: { start_date: string; end_date: string };
   has_any_eligible_learning_record: boolean;
   /** Conversation and TOPIK are separate metrics — the API has no combined total. */
   today: {
@@ -946,10 +922,6 @@ export interface ManagementStats {
     topik_question_count: number;
   };
   buckets: ManagementBucket[];
-  period_totals: {
-    conversation_sentence_count: number;
-    topik_question_count: number;
-  };
 }
 
 /* ---- Attendance ---- */

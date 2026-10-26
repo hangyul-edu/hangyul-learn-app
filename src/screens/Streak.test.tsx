@@ -20,28 +20,14 @@ import { InLanguage } from "../test/InLanguage";
 
 const CAL = {
   current_streak: 4,
-  best_streak: 9,
-  freeze_tokens: 0,
-  month: { year: 2026, month: 7, days: [], studied_days: 0, goal_achieved_days: 0 },
+  month: { year: 2026, month: 7, days: [] },
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
-/** Build a month payload where the given day numbers are learning days
- *  (`studied`), optionally forcing `goal_achieved` off to prove the marker
- *  follows the learning-day rule, not the daily goal. */
-function mkCal(year: number, month: number, studiedDays: number[], opts?: { goalAchieved?: boolean }) {
-  const days = studiedDays.map((d) => ({
-    date: `${year}-${pad(month)}-${pad(d)}`,
-    studied: true,
-    goal_achieved: opts?.goalAchieved ?? false,
-    is_today: false,
-  }));
-  return {
-    current_streak: studiedDays.length,
-    best_streak: 9,
-    freeze_tokens: 0,
-    month: { year, month, days, studied_days: studiedDays.length, goal_achieved_days: 0 },
-  };
+/** Build a month payload where the given day numbers are learning days (`studied`). */
+function mkCal(year: number, month: number, studiedDays: number[]) {
+  const days = studiedDays.map((d) => ({ date: `${year}-${pad(month)}-${pad(d)}`, studied: true }));
+  return { current_streak: studiedDays.length, month: { year, month, days } };
 }
 
 function renderStreak() {
@@ -117,8 +103,8 @@ describe("Streak calendar — completed-day markers", () => {
   const pill = (day: number, y = Y, m = M) => screen.queryByLabelText(`${y}년 ${m}월 ${day}일, 학습 완료`);
 
   it("marks a learning day with a pill showing the date number and 완료", async () => {
-    // Day 2 studied but goal NOT achieved → still marked (learning-day rule).
-    streakCalendar.mockResolvedValue(mkCal(Y, M, [2], { goalAchieved: false }));
+    // Day 2 is a learning day → marked.
+    streakCalendar.mockResolvedValue(mkCal(Y, M, [2]));
     renderStreak();
     const marker = await screen.findByLabelText(`${Y}년 ${M}월 2일, 학습 완료`);
     expect(within(marker).getByText("2")).toBeInTheDocument();

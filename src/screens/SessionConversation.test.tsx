@@ -178,7 +178,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("SessionConversation — study activity on display", () => {
   it("records a conversation activity once when the sentence is displayed, before any answer", async () => {
-    recordActivity.mockResolvedValue({ studied_today: true, learning_day_created: true, total_learning_days: 1 });
+    recordActivity.mockResolvedValue({ studied_today: true });
     renderScreen();
     await screen.findByText(/덕분에 잘/);
     await waitFor(() => expect(recordActivity).toHaveBeenCalledTimes(1));

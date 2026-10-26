@@ -99,7 +99,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
   get.mockResolvedValue(QUIZ);
-  recordActivity.mockResolvedValue({ studied_today: true, learning_day_created: true, total_learning_days: 1 });
+  recordActivity.mockResolvedValue({ studied_today: true });
 });
 afterEach(() => vi.restoreAllMocks());
 

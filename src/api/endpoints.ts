@@ -324,7 +324,7 @@ export const learnApi = {
   /** Record a completed learning session (duration + category). Adds a
    *  personalized (custom) session's time to its track and, when it earned
    *  points, creates the "학습 완료! +Np 적립" notification. Never changes a
-   *  level (`leveled_up` is always false). */
+   *  level. */
   recordSession: (body: {
     session_type: "sentence" | "review" | "lecture";
     duration_seconds: number;
@@ -334,14 +334,12 @@ export const learnApi = {
   // Catalog reads take the app language as `lang`: course, series and lesson
   // titles/descriptions come back in it where the admin wrote it, else English.
   course: (courseId: string, lang?: string) => http.get<Course>(`/courses/${courseId}`, { lang }),
-  /** Courses for the Classes tab (COU-001), each with its series as cards.
-   *  The tab shows series, not lessons, so one preview lesson is plenty. */
+  /** Courses for the Classes tab (COU-001), each with its series as cards. */
   courses: (track?: "track_conversation" | "track_topik", lang?: string) =>
     http.get<{ items: Course[]; next_cursor: string | null; has_more: boolean }>("/courses", {
       track,
       lang,
       limit: 50,
-      lessons_per_course: 1,
     }),
   /** One series' lessons and its 바로 학습하기 target (COU-002). */
   series: (seriesId: string, lang?: string) => http.get<SeriesDetail>(`/series/${seriesId}`, { lang }),

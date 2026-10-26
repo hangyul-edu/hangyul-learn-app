@@ -61,15 +61,12 @@ function renderPage(language: "ko" | "en" = "ko") {
 function stats(period: ManagementPeriod, over: Partial<ManagementStats> = {}): ManagementStats {
   return {
     period,
-    timezone: "UTC",
-    range: { start_date: "2026-07-20", end_date: "2026-07-26" },
     has_any_eligible_learning_record: true,
     today: { study_seconds: 3600, conversation_sentence_count: 3, topik_question_count: 2 },
     buckets: [
       {
         key: "d1",
         start_date: "2026-07-20",
-        end_date: "2026-07-20",
         study_seconds: 1200,
         conversation_sentence_count: 4,
         topik_question_count: 1,
@@ -78,14 +75,12 @@ function stats(period: ManagementPeriod, over: Partial<ManagementStats> = {}): M
       {
         key: "d2",
         start_date: "2026-07-23",
-        end_date: "2026-07-23",
         study_seconds: 3600,
         conversation_sentence_count: 3,
         topik_question_count: 2,
         is_current: true,
       },
     ],
-    period_totals: { conversation_sentence_count: 7, topik_question_count: 3 },
     ...over,
   };
 }
@@ -95,7 +90,6 @@ const monthBuckets: ManagementStats["buckets"] = [
   {
     key: "2026-05-01",
     start_date: "2026-05-01",
-    end_date: "2026-05-31",
     study_seconds: 600,
     conversation_sentence_count: 1,
     topik_question_count: 0,
@@ -104,7 +98,6 @@ const monthBuckets: ManagementStats["buckets"] = [
   {
     key: "2026-06-01",
     start_date: "2026-06-01",
-    end_date: "2026-06-30",
     study_seconds: 900,
     conversation_sentence_count: 2,
     topik_question_count: 1,
@@ -113,7 +106,6 @@ const monthBuckets: ManagementStats["buckets"] = [
   {
     key: "2026-07-01",
     start_date: "2026-07-01",
-    end_date: "2026-07-31",
     study_seconds: 3600,
     conversation_sentence_count: 3,
     topik_question_count: 2,
@@ -228,7 +220,6 @@ describe("LearningManagement", () => {
             {
               key: "d1",
               start_date: "not-a-date",
-              end_date: "not-a-date",
               study_seconds: 1200,
               conversation_sentence_count: 4,
               topik_question_count: 1,
@@ -308,14 +299,12 @@ describe("LearningManagement", () => {
           {
             key: "d",
             start_date: "2026-07-23",
-            end_date: "2026-07-23",
             study_seconds: 0,
             conversation_sentence_count: 0,
             topik_question_count: 0,
             is_current: true,
           },
         ],
-        period_totals: { conversation_sentence_count: 0, topik_question_count: 0 },
       }),
     );
     renderPage();
@@ -337,7 +326,6 @@ describe("LearningManagement", () => {
           {
             key: "w1",
             start_date: "2026-07-01",
-            end_date: "2026-07-05",
             study_seconds: 600,
             conversation_sentence_count: 1,
             topik_question_count: 0,

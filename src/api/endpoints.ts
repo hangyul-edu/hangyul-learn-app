@@ -8,7 +8,6 @@ import type {
   PracticeTranscription,
   SpeechAvailability,
   SpeechSessionOpened,
-  SpeechTranscriptView,
   AttendanceCheckIn,
   CheckoutQuote,
   CheckpointInteraction,
@@ -103,14 +102,6 @@ export const authApi = {
     http.post<{ next_step: NextStep }>("/auth/signup/social/agreements", body),
   login: (email: string, password: string, auto_login: boolean) =>
     http.post<TokenResponse>("/auth/login/email", { email, password, auto_login }, { auth: false }),
-  // Native id_token login. `nonce` is the raw value handed to the provider SDK;
-  // the server requires the token's nonce claim to match it.
-  social: (provider: SocialProvider, id_token: string, nonce?: string) =>
-    http.post<SocialLoginResponse>(
-      "/auth/login/social",
-      nonce ? { provider, id_token, nonce } : { provider, id_token },
-      { auth: false },
-    ),
   // Real web login: a full-page navigation to the backend, which redirects to
   // the provider's actual authorization screen. No token is ever handled here.
   // `clientChallenge` binds the login to this browser (see hooks/socialLogin).
@@ -225,11 +216,6 @@ export const speechApi = {
     fd.append("audio", audio, take?.filename ?? recordingFilename(audio.type));
     return http.upload<PracticeTranscription>("/speech/transcriptions", fd);
   },
-  transcripts: (sessionId: string, afterSeq = 0) =>
-    http.get<{ session_id: string; transcripts: SpeechTranscriptView[]; last_seq: number }>(
-      `/speech/sessions/${sessionId}/transcripts`,
-      { after_seq: String(afterSeq) },
-    ),
 };
 
 /**

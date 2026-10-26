@@ -243,25 +243,6 @@ export interface PracticeTranscription {
   audio_duration_ms: number;
   no_speech: boolean;
 }
-export interface SpeechTranscriptView {
-  transcript_id: string;
-  session_id: string;
-  seq: number;
-  utterance_id: string;
-  /** The take (one recording) it was heard in, and what that take answers. */
-  take_id: string | null;
-  take_subject: string | null;
-  text: string;
-  status: "ok" | "no_speech" | "failed";
-  error: string | null;
-  provider: string;
-  model: string;
-  confidence: number;
-  latency_ms: number;
-  audio_duration_ms: number;
-  created_at: string;
-  consumed_at: string | null;
-}
 export interface SpeechAttempt {
   attempt_id: string;
   correct: boolean;

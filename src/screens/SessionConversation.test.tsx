@@ -98,7 +98,6 @@ vi.mock("../api/endpoints", () => ({
       .mockResolvedValue({ realtime_available: false, livekit_configured: false, agent_online: false }),
     openSession: vi.fn(),
     endSession: vi.fn().mockResolvedValue(undefined),
-    transcripts: vi.fn(),
   },
 }));
 

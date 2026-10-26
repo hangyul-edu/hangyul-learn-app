@@ -57,7 +57,6 @@ const { speechApi, room, agent, defaultPublish, defaultMic, RoomEvent } = vi.hoi
       availability: vi.fn(),
       openSession: vi.fn(),
       endSession: vi.fn(async () => undefined),
-      transcripts: vi.fn(),
     },
   };
 });

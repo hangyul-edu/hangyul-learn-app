@@ -181,7 +181,7 @@ export const userApi = {
 /* ---------------------------- Onboarding ---------------------------- */
 export const onboardingApi = {
   submit: (body: Record<string, unknown>) =>
-    http.post<{ recommended_track_id: string; recommended_level: number }>("/onboarding/responses", body),
+    http.post<{ recommended_track_id: string | null; recommended_level: number | null }>("/onboarding/responses", body),
 };
 
 /* ---------------------------- Dashboard ----------------------------- */

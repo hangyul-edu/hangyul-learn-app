@@ -255,7 +255,10 @@ export interface SpeechAttempt {
   daily_progress?: { track_id: string; target: number; current: number; achieved: boolean } | null;
   assessment?: unknown;
   /** A blank answered correctly: what the learner put in it (their words),
-   * and the key's phrase — listed apart on the solved card when it differs. */
+   * and the key's phrase — listed apart on the solved card when it differs.
+   * Never sent by POST /sentences/{id}/speech-attempts: the app fills both
+   * when it maps a blank or study attempt onto this shape (`blankToSpeech`,
+   * `studyToSpeech`). */
   said_answer?: string | null;
   expected_answer?: string | null;
 }
@@ -307,7 +310,7 @@ export interface QuizMaterial {
   image_url: string | null;
   /** Present for listening questions. The server sends only `duration_ms`;
    *  the playable URL comes from `quizApi.audio` (never `url` here). */
-  audio: { duration_ms?: number; url?: string } | null;
+  audio: { duration_ms: number } | null;
 }
 export interface QuizAnswerConfig {
   format: AnswerFormat;
@@ -1023,7 +1026,7 @@ export interface NoticeSummary {
   /** Locale actually served (may differ from the requested one via fallback). */
   locale: string;
   pinned?: boolean;
-  published_at?: string;
+  published_at?: string | null;
   /** Server-managed, per-user recency flag — never derived on the client. */
   is_new?: boolean;
 }

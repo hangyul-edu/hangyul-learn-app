@@ -27,13 +27,14 @@ export function AudioPlayer({
   /** Answered correctly — TAL-021 drops the warm ground for a neutral grey. */
   done?: boolean;
 }) {
-  // Duration isn't in the list payload; it's learned from the audio endpoint or
-  // the element's loadedmetadata event.
+  // The playable URL is fetched on the first tap (the question carries only
+  // `material.audio.duration_ms`); the shown duration comes from the audio
+  // endpoint or the element's loadedmetadata event.
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
   const [pos, setPos] = useState(0);
   const [dur, setDur] = useState(0);
   const elRef = useRef<HTMLAudioElement | null>(null);
-  const urlRef = useRef<string | null>(quiz.material.audio?.url ?? null);
+  const urlRef = useRef<string | null>(null);
   // An object URL made here (a session activity's audio), released on unmount.
   const objectUrlRef = useRef<string | null>(null);
 

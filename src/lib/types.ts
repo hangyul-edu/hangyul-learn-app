@@ -109,8 +109,6 @@ export interface NicknameCheck {
 
 /* ---- Dashboard ---- */
 export interface DashboardTrackGoal {
-  key: string;
-  label: string;
   target: number;
   current: number;
   achieved: boolean;
@@ -118,18 +116,12 @@ export interface DashboardTrackGoal {
 export interface DashboardTrack {
   track_id: string;
   category: string;
-  display_order: number;
   name: string;
   level: number;
-  level_label: string;
-  next_lesson_id: string | null;
   goal: DashboardTrackGoal;
 }
 export interface DashboardSummary {
-  user_id: string;
   streak_days: number;
-  last_study_date: string | null;
-  today_minutes: number;
   tracks: DashboardTrack[];
   paywall_required: boolean;
   /** Whether the user has done any qualifying learning today (drives the sun). */
@@ -159,19 +151,12 @@ export interface Sentence {
   display_text?: string | null;
   blanks?: SentenceBlank[];
   translation: string;
-  translation_language?: string;
   romanization?: string | null;
-  level: number;
-  topic?: string | null;
-  status?: string;
-  attempt_count?: number;
   bookmarked?: boolean;
 }
 /** Result of a fill-in-the-blank answer submission (answer revealed post-attempt). */
 export interface BlankAttempt {
   attempt_id: string;
-  sentence_id: string;
-  input_mode: "voice" | "keyboard";
   is_correct: boolean;
   normalized_answer: string;
   transcription?: string | null;
@@ -182,24 +167,13 @@ export interface BlankAttempt {
   said_answer?: string | null;
   points_earned: number;
   daily_progress?: SpeechAttempt["daily_progress"];
-  submitted_at: string;
 }
 export interface BlankHint {
-  blank_id: string;
   revealed_text: string;
-  revealed_count: number;
-  can_request_another_hint: boolean;
-  hint_used: boolean;
 }
 /** Whether the microphone can be streamed live (LiveKit + STT agent), and which recognizer transcribes. */
 export interface SpeechAvailability {
   realtime_available: boolean;
-  livekit_configured: boolean;
-  agent_online: boolean;
-  provider: SpeechProviderInfo;
-  data_topic: string;
-  /** The app ↔ agent message protocol a session needs (takes: 2). */
-  protocol: number;
 }
 export interface SpeechProviderInfo {
   provider: string;
@@ -233,13 +207,11 @@ export interface SpeechAttempt {
   attempt_id: string;
   correct: boolean;
   transcription: string;
-  target_text: string;
   pronunciation_score: number;
   feedback_code: string;
   points_earned?: number;
   tips?: string[];
   daily_progress?: { track_id: string; target: number; current: number; achieved: boolean } | null;
-  assessment?: unknown;
   /** A blank answered correctly: what the learner put in it (their words),
    * and the key's phrase — listed apart on the solved card when it differs.
    * Never sent by POST /sentences/{id}/speech-attempts: the app fills both
@@ -252,9 +224,6 @@ export interface SavedSentenceItem {
   sentence_id: string;
   korean: string;
   translation: string;
-  save_types: string[];
-  wrong_count?: number;
-  last_viewed_at?: string | null;
 }
 export interface SavedSentencesPage {
   items: SavedSentenceItem[];
@@ -269,7 +238,6 @@ export interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
   created_at: string;
-  suggestion_chips?: string[];
 }
 
 /** One TOPIK problem-type option (GET /recommendations/topik-question-types). */
@@ -328,12 +296,7 @@ export interface Quiz {
   topik_section?: string | null;
   topik_question_type?: string | null;
   bookmarked?: boolean;
-  // Saved-item state (present in /quizzes/bookmarks responses).
-  save_types?: string[];
-  incorrect_count?: number;
-  is_auto_saved?: boolean;
   is_favorited?: boolean;
-  saved_at?: string | null;
 }
 /** Criteria-based grading result for a writing answer (nested under `writing`). */
 export interface QuizWritingResult {
@@ -352,14 +315,12 @@ export interface QuizAttemptResult {
   writing?: QuizWritingResult | null;
   correct_answer?: string | null;
   explanation?: string | null;
-  /** Authoritative writing-answer character count (same rule as the client). */
-  server_character_count?: number | null;
   xp_earned?: number;
   points_earned?: number;
   /** Server-authoritative daily-goal snapshot after this attempt. `current` =
    * correctly-completed questions today, `target` = the daily goal. The
    * authoritative source for the session's x/N counter + progress bar. */
-  daily_progress?: { goal_key?: string; target: number; current: number; achieved: boolean } | null;
+  daily_progress?: { target: number; current: number; achieved: boolean } | null;
   /** True only when THIS attempt newly credited the daily goal (a correct
    * custom answer not already completed). False for wrong answers, writing,
    * reviews, and duplicate correct submissions. `daily_progress.current`
@@ -555,17 +516,12 @@ export interface LeaguePosition {
   tier_label: string;
   dormant: boolean;
   group_id?: string | null;
-  group_size?: number;
   rank: number | null;
   band?: "promote" | "maintain" | "demote" | null;
   season_points: number;
   last_activity_at?: string | null;
   promote_cutoff_rank?: number | null;
   demote_cutoff_rank?: number | null;
-  can_promote?: boolean;
-  can_demote?: boolean;
-  previous_tier?: string | null;
-  next_tier?: string | null;
 }
 export interface LeagueSeason {
   season_id: string;
@@ -592,7 +548,6 @@ export interface RankingResponse {
   season_id: string;
   group_id?: string | null;
   updated_at?: string;
-  league_kind?: string;
   entries: RankingEntry[];
   me?: RankingEntry | null;
 }
@@ -622,7 +577,6 @@ export interface LeagueHistoryItem {
   points: number;
   tier: string;
   tier_label: string;
-  league_kind?: string;
   outcome?: string | null;
 }
 export interface LeagueHistoryResponse {
@@ -668,23 +622,18 @@ export type LeagueLifecycleState =
 export type LeagueResultOutcome = "promoted" | "retained" | "demoted";
 export interface LeagueResultSummary {
   season_id: string;
-  previous_tier: string;
-  previous_tier_label: string;
   resulting_tier: string;
   resulting_tier_label: string;
   final_rank: number | null;
   total_participants: number;
   outcome: LeagueResultOutcome;
   promote_cutoff_rank: number;
-  settled_at: string;
   viewed: boolean;
 }
 export interface LeagueLifecycleResponse {
   state: LeagueLifecycleState;
   previous_result: LeagueResultSummary | null;
-  current_season_id: string | null;
   next_season_starts_at: string | null;
-  can_join_current: boolean;
 }
 /** `GET /leagues/status`: the League screen's three reads in one. Each field
  *  is exactly what `/leagues/me`, `/leagues/current` and `/leagues/lifecycle`
@@ -765,7 +714,6 @@ export interface NotificationItem {
   read: boolean;
   created_at: string;
   deep_link?: string | null;
-  relative_label?: string;
 }
 export interface NotificationSection {
   key?: string;
@@ -891,8 +839,6 @@ export interface SessionFinalizeResult {
 /* ---- Learning analytics ---- */
 export interface RecQuota {
   daily_limit: number | null;
-  used_today: number;
-  remaining_today: number | null;
 }
 export interface StreakCalendarResp {
   current_streak: number;
@@ -933,7 +879,6 @@ export interface AttendanceCheckIn {
   consecutive_days: number;
   last_checkin_date: string;
   points_awarded: number;
-  streak_bonus_awarded: boolean;
 }
 
 /** `PUT /users/me/timezone` — the member's clock after syncing the device zone. */
@@ -997,18 +942,15 @@ export interface StudyActivity {
   activity_id: string;
   position: number;
   phase: string;
-  activity_kind: "quiz" | "sentence_blank" | string;
   review_kind: string;
   status: "pending" | "presented" | "attempted" | "completed" | "skipped" | "withdrawn" | "replaced" | string;
   content_version_id: string;
   /** In the learner's bookmarks, or will be once the answer is known (a
    * bookmark taken on an open activity is held by the server until then). */
   bookmarked: boolean;
-  is_custom_practice: boolean;
   hints_used: number;
   answer_revealed: boolean;
   attempts: { attempt_no: number; correct: boolean | null; graded_at: string }[];
-  attempts_left: number;
   /** Public payload — never the answer before it is allowed. */
   content: Record<string, unknown>;
   reveal: StudyReveal | null;
@@ -1019,7 +961,6 @@ export interface StudySession {
   status: "active" | "completed" | "abandoned" | "expired" | string;
   current_revision: number;
   learner_band: number;
-  requested_activity_count: number;
   topik_section: string | null;
   topik_question_type: string | null;
   shortfall_reason: string | null;
@@ -1032,10 +973,9 @@ export interface StudyAttemptResult {
   correct: boolean | null;
   replayed: boolean;
   activity_status: string;
-  attempts_left: number;
   evidence_policy: string;
   reveal: StudyReveal | null;
-  daily_progress: { track_id: string; goal_key?: string; target: number; current: number; achieved: boolean } | null;
+  daily_progress: { track_id: string; target: number; current: number; achieved: boolean } | null;
   completed_now: boolean;
   points_earned: number;
   /** What was heard, for a spoken answer — the stored transcript, verbatim. */
@@ -1055,13 +995,9 @@ export interface StudyCustomization {
     | "processing"
     | string;
   operation: string | null;
-  interpreter_route: string | null;
   fallback_step: string | null;
   unmet_constraints: string[];
   message: { ko: string; en: string } | null;
-  new_revision: number | null;
-  added_activity_ids: string[];
-  removed_activity_ids: string[];
   session: StudySession;
 }
 export interface TutorAnswer {

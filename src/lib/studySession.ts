@@ -94,9 +94,7 @@ export function activityToSentence(a: StudyActivity, s: StudySession): StudySent
       revealed_text: "",
     })),
     translation: c.translation ?? "",
-    translation_language: c.translation_language,
     romanization: c.romanization ?? null,
-    level: s.learner_band,
   };
 }
 
@@ -202,7 +200,6 @@ export function studyToSpeech(res: StudyAttemptResult, activityId: string, typed
     attempt_id: `${activityId}:${res.attempt_no}`,
     correct: !!res.correct,
     transcription: res.transcription ?? typed,
-    target_text: revealedKorean(res.reveal) ?? "",
     pronunciation_score: res.correct ? 100 : 0,
     feedback_code: res.correct ? "correct" : "missed_words",
     points_earned: res.points_earned,

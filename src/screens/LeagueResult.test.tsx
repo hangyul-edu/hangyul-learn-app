@@ -19,16 +19,13 @@ const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const promoted: LeagueResultSummary = {
   season_id: "2026-W27",
-  previous_tier: "green",
   // The server's labels are English whatever the app language.
-  previous_tier_label: "Green League",
   resulting_tier: "lime",
   resulting_tier_label: "Lime League",
   final_rank: 5,
   total_participants: 30,
   outcome: "promoted",
   promote_cutoff_rank: 6,
-  settled_at: "2026-07-12T21:00:00Z",
   viewed: false,
 };
 
@@ -36,9 +33,7 @@ function lifecycle(result: LeagueResultSummary | null): LeagueLifecycleResponse 
   return {
     state: result ? "RESULT_UNVIEWED" : "ACTIVE_LEAGUE",
     previous_result: result,
-    current_season_id: "2026-W28",
     next_season_starts_at: null,
-    can_join_current: false,
   };
 }
 
@@ -52,7 +47,6 @@ function status(lifecycle: LeagueLifecycleResponse): LeagueStatus {
       tier_label: "Lime League",
       dormant: false,
       group_id: "g",
-      group_size: 30,
       rank: 3,
       season_points: 100,
     },

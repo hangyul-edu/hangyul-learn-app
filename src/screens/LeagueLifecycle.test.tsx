@@ -37,33 +37,25 @@ const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const active: LeagueLifecycleResponse = {
   state: "ACTIVE_LEAGUE",
   previous_result: null,
-  current_season_id: "2026-W28",
   next_season_starts_at: null,
-  can_join_current: false,
 };
 const newLeague: LeagueLifecycleResponse = {
   ...active,
   state: "NEW_LEAGUE_AVAILABLE_NOT_JOINED",
-  can_join_current: true,
 };
 const resultUnviewed: LeagueLifecycleResponse = {
   state: "RESULT_UNVIEWED",
   previous_result: {
     season_id: "2026-W27",
-    previous_tier: "green",
-    previous_tier_label: "Green 리그",
     resulting_tier: "lime",
     resulting_tier_label: "Lime 리그",
     final_rank: 5,
     total_participants: 30,
     outcome: "promoted",
     promote_cutoff_rank: 6,
-    settled_at: "2026-07-12T21:00:00Z",
     viewed: false,
   },
-  current_season_id: "2026-W28",
   next_season_starts_at: null,
-  can_join_current: false,
 };
 const waiting: LeagueLifecycleResponse = {
   ...resultUnviewed,
@@ -88,7 +80,6 @@ const position = {
   tier_label: "Lime 리그",
   dormant: false,
   group_id: "g",
-  group_size: 30,
   rank: 3,
   season_points: 100,
 };
@@ -162,7 +153,6 @@ describe.each(noRegularLeague)("with no regular league (%s)", (_label, state) =>
     // The caller and one friend — enough for the podium and list.
     api.friendRankings.mockResolvedValue({
       ...rankings,
-      league_kind: "friend",
       entries: [
         ...rankings.entries,
         { rank: 2, user_id: "u2", nickname: "나", points: 50, profile_image_type: "NONE", tier: null },

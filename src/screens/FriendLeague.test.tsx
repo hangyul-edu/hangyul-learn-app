@@ -40,7 +40,6 @@ const entry = (rank: number, id: string, name: string, tier: string, points: num
 
 const full: RankingResponse = {
   season_id: "2026-W28",
-  league_kind: "friend",
   entries: [
     entry(1, "u1", "Hai", "golden", 2000),
     entry(2, "u2", "Hoa", "orange", 1500),

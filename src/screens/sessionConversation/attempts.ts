@@ -15,7 +15,6 @@ export function blankToSpeech(blank: BlankAttempt): SpeechAttempt {
     attempt_id: blank.attempt_id,
     correct: blank.is_correct,
     transcription: blank.transcription ?? blank.normalized_answer,
-    target_text: blank.completed_sentence,
     pronunciation_score: blank.is_correct ? 100 : 0,
     feedback_code: blank.is_correct ? "correct" : "missed_words",
     points_earned: blank.points_earned,

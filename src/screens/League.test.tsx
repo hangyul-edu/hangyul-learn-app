@@ -38,7 +38,6 @@ const position: LeaguePosition = {
   tier_label: "Yellow 리그",
   dormant: false,
   group_id: "grp-1",
-  group_size: 30,
   rank: 3,
   season_points: 2000,
 };
@@ -59,16 +58,13 @@ const status: LeagueStatus = {
   lifecycle: {
     state: "ACTIVE_LEAGUE",
     previous_result: null,
-    current_season_id: "2026-W28",
     next_season_starts_at: null,
-    can_join_current: false,
   },
 };
 
 const rankings: RankingResponse = {
   season_id: "2026-W28",
   group_id: "grp-1",
-  league_kind: "regular",
   entries: [
     { rank: 1, user_id: "u1", nickname: "가나", points: 3200, profile_image_type: "NONE" },
     { rank: 2, user_id: "u2", nickname: "다라", points: 2600, profile_image_type: "AVATAR", avatar_key: "AVATAR_01" },
@@ -130,7 +126,7 @@ beforeEach(() => {
   Element.prototype.scrollTo = scrollTo as unknown as typeof Element.prototype.scrollTo;
   api.leagueStatus.mockResolvedValue(status);
   api.currentRankings.mockResolvedValue(rankings);
-  api.friendRankings.mockResolvedValue({ ...rankings, league_kind: "friend" });
+  api.friendRankings.mockResolvedValue({ ...rankings });
 });
 
 describe("League screen", () => {

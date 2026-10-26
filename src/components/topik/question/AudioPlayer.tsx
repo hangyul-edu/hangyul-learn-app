@@ -27,12 +27,13 @@ export function AudioPlayer({
   /** Answered correctly — TAL-021 drops the warm ground for a neutral grey. */
   done?: boolean;
 }) {
-  // The playable URL is fetched on the first tap (the question carries only
-  // `material.audio.duration_ms`); the shown duration comes from the audio
-  // endpoint or the element's loadedmetadata event.
+  // The playable URL is fetched on the first tap; until then the duration
+  // shown is the question's own (`material.audio.duration_ms`), replaced by
+  // the audio endpoint's and then the element's once they are known.
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
   const [pos, setPos] = useState(0);
-  const [dur, setDur] = useState(0);
+  const [loadedDur, setDur] = useState<number | null>(null);
+  const dur = loadedDur ?? (quiz.material.audio?.duration_ms ?? 0) / 1000;
   const elRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
   // An object URL made here (a session activity's audio), released on unmount.
@@ -63,7 +64,9 @@ export function AudioPlayer({
     if (!elRef.current) {
       const el = new Audio(urlRef.current);
       el.ontimeupdate = () => setPos(el.currentTime);
-      el.onloadedmetadata = () => setDur(el.duration);
+      el.onloadedmetadata = () => {
+        if (Number.isFinite(el.duration)) setDur(el.duration);
+      };
       el.onended = () => {
         setState("paused");
         setPos(0);

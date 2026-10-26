@@ -183,6 +183,12 @@ describe("TopikQuestion rendering", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(4);
   });
 
+  it("shows the clip's length before it is first played", () => {
+    render(<Harness quiz={{ ...LISTENING, material: { ...LISTENING.material, audio: { duration_ms: 83_000 } } }} />);
+    expect(screen.getByText("0:00 / 1:23")).toBeInTheDocument();
+    expect(quizAudio).not.toHaveBeenCalled();
+  });
+
   describe("listening audio", () => {
     afterEach(() => {
       vi.restoreAllMocks();

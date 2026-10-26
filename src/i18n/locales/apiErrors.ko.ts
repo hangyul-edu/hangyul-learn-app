@@ -122,7 +122,6 @@ export const apiErrorsKo = {
 
     // Learning sessions
     "session.not_found": "학습을 찾을 수 없어요.",
-    "session.none_active": "진행 중인 학습이 없어요.",
     "session.not_active": "이미 끝난 학습이에요.",
     "session.revision_not_found": "학습을 찾을 수 없어요. 다시 시작해 주세요.",
     "session.activities_open": "아직 끝나지 않은 문제가 있어요. 문제를 풀거나 건너뛴 뒤 마쳐 주세요.",
@@ -139,10 +138,6 @@ export const apiErrorsKo = {
     "session.ungradable": "이 답은 채점할 수 없어요. 다시 시도해 주세요.",
     "session.voice_empty": "목소리가 들리지 않았어요. 조금 더 크게 다시 말해 주세요.",
     "session.voice_unsupported": "이 문제는 말로 답할 수 없어요.",
-    "customization.not_found": "변경 내용을 찾을 수 없어요.",
-    "customization.already_applied": "이미 적용된 변경이에요.",
-    "customization.not_latest": "그 뒤에 바뀐 내용이 있어요. 나중에 바꾼 것부터 되돌려 주세요.",
-    "customization.not_undoable": "되돌릴 수 없는 변경이에요.",
     "tutor.bad_question": "질문은 1~{max}자로 입력해 주세요.",
     "tutor.turn_limit": "이 문제에는 튜터에게 {limit}번까지 물어볼 수 있어요.",
     "tutor.turn_not_found": "대화를 찾을 수 없어요.",

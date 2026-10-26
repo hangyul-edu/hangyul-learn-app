@@ -117,7 +117,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
 
     // Learning sessions
     "session.not_found": "We couldn't find this lesson.",
-    "session.none_active": "You have no lesson in progress.",
     "session.not_active": "This lesson has already ended.",
     "session.revision_not_found": "We couldn't find this lesson. Please start again.",
     "session.activities_open": "Some questions aren't done yet. Answer or skip them before you finish.",
@@ -134,10 +133,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "session.ungradable": "We couldn't score that answer. Please try again.",
     "session.voice_empty": "We couldn't hear you. Please try again a little louder.",
     "session.voice_unsupported": "This question can't be answered by voice.",
-    "customization.not_found": "We couldn't find that change.",
-    "customization.already_applied": "That change is already applied.",
-    "customization.not_latest": "Something changed after this. Undo the later change first.",
-    "customization.not_undoable": "This change can't be undone.",
     "tutor.bad_question": "Ask in 1–{max} characters.",
     "tutor.turn_limit": "You can ask the tutor up to {limit} questions here.",
     "tutor.turn_not_found": "We couldn't find that conversation.",

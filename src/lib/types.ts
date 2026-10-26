@@ -360,7 +360,7 @@ export interface QuizWritingResult {
 export interface QuizAttemptResult {
   attempt_id: string;
   /** True/False for a graded selection question; null/absent for writing
-   * (scored via `writing`) or a still-`submitted` attempt. */
+   * (scored via `writing`). */
   correct?: boolean | null;
   /** Present for a graded writing answer — score + structured feedback. */
   writing?: QuizWritingResult | null;
@@ -370,8 +370,6 @@ export interface QuizAttemptResult {
   server_character_count?: number | null;
   xp_earned?: number;
   points_earned?: number;
-  /** `graded` — a definitive result is available; `submitted` — recorded, grading deferred. */
-  status?: "graded" | "submitted" | string;
   /** Server-authoritative daily-goal snapshot after this attempt. `current` =
    * correctly-completed questions today, `target` = the daily goal. The
    * authoritative source for the session's x/N counter + progress bar. */

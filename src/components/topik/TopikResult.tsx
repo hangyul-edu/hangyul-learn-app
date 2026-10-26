@@ -2,23 +2,14 @@ import type { TopikSessionCopy } from "../../lib/topikSessionCopy";
 import type { QuizAttemptResult } from "../../lib/types";
 
 /**
- * Structured attempt result for the TOPIK page. One envelope renders three
- * shapes from the server response:
+ * Structured attempt result for the TOPIK page. One envelope renders two
+ * shapes from the server response (writing is graded as it is submitted):
  *  - writing → a score against max_score plus suggestions, grammar feedback, and
  *    a corrected version;
- *  - deferred writing (status "submitted", no score yet) → an awaiting-review state;
  *  - selection / fill-blank → correct/incorrect with the representative answer.
  */
 export function TopikResult({ result, copy }: { result: QuizAttemptResult; copy: TopikSessionCopy }) {
   const w = result.writing;
-
-  if (!w && result.status === "submitted") {
-    return (
-      <div className="tq-result tq-result--pending" role="status">
-        {copy.awaitingReview}
-      </div>
-    );
-  }
 
   if (w) {
     return (

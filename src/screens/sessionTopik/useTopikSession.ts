@@ -63,7 +63,6 @@ export type Phase = "answering" | "submitting" | "incorrect" | "correct" | "reve
  * terminal (→ Next) regardless. */
 function isRetryableWrong(result: QuizAttemptResult): boolean {
   if (result.writing) return false;
-  if (result.status === "submitted") return false; // deferred writing grade
   return result.correct === false;
 }
 
@@ -407,7 +406,6 @@ export function useTopikSession() {
         res: {
           attempt_id: `${q.activity_id}:practice`,
           correct: submitted.choiceKey === revealedChoiceKey(q.reveal),
-          status: "graded",
         },
         closedNow: false,
         practice: true,

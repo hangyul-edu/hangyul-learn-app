@@ -93,7 +93,6 @@ function mc(id: string) {
 const wrongRes = (id: string) => ({
   attempt_id: `att-w-${id}`,
   correct: false,
-  status: "graded",
   points_earned: 0,
   completed_now: false,
   correct_answer: "1",
@@ -102,7 +101,6 @@ const wrongRes = (id: string) => ({
 const correctRes = (id: string, current: number) => ({
   attempt_id: `att-c-${id}`,
   correct: true,
-  status: "graded",
   points_earned: 10,
   completed_now: true,
   daily_progress: { target: 3, current, achieved: current >= 3 },
@@ -112,7 +110,6 @@ const correctRes = (id: string, current: number) => ({
 const retryRes = (id: string) => ({
   attempt_id: `att-r-${id}`,
   correct: true,
-  status: "graded",
   points_earned: 0,
   completed_now: false,
   daily_progress: { target: 3, current: 3, achieved: true },

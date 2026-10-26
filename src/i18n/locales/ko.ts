@@ -915,7 +915,6 @@ export const ko = {
     suggestionsTitle: "이렇게 고쳐보세요",
     grammarTitle: "문법 피드백",
     correctedTitle: "고친 문장",
-    awaitingReview: "제출됐어요. 채점을 기다리고 있어요 ✍️",
     unsupported: "이 문제 유형은 아직 지원되지 않아요. 다른 문제로 넘어가 주세요.",
     saveQuestion: "문제 저장",
     removeSaved: "저장 해제",

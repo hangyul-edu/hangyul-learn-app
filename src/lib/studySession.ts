@@ -225,7 +225,6 @@ export function studyToQuizResult(res: StudyAttemptResult, activityId: string): 
   return {
     attempt_id: `${activityId}:${res.attempt_no}`,
     correct: res.correct,
-    status: "graded",
     points_earned: res.points_earned,
     completed_now: res.completed_now,
     daily_progress: res.daily_progress,

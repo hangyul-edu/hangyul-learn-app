@@ -17,7 +17,6 @@ describe("TopikResult", () => {
   it("renders a writing score with suggestions, grammar feedback and corrected text", () => {
     renderResult({
       attempt_id: "a1",
-      status: "graded",
       correct: null,
       writing: {
         score: 42,
@@ -38,20 +37,14 @@ describe("TopikResult", () => {
     expect(screen.queryByText(copy.incorrect)).not.toBeInTheDocument();
   });
 
-  it("renders an awaiting-review state for a deferred writing submission", () => {
-    renderResult({ attempt_id: "a2", status: "submitted", correct: null });
-    expect(screen.getByText(copy.awaitingReview)).toBeInTheDocument();
-  });
-
   it("renders a correct verdict for a selection question", () => {
-    renderResult({ attempt_id: "a3", status: "graded", correct: true });
+    renderResult({ attempt_id: "a3", correct: true });
     expect(screen.getByText(copy.correct)).toBeInTheDocument();
   });
 
   it("renders an incorrect verdict with the representative answer", () => {
     renderResult({
       attempt_id: "a4",
-      status: "graded",
       correct: false,
       correct_answer: "1",
       explanation: "'덕분에'가 정답입니다.",

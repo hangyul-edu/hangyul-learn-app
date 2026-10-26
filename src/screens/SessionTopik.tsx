@@ -37,7 +37,7 @@ export function SessionTopik() {
 
   // Writing is scored (not right/wrong): a graded-writing or still-deferred
   // result renders the score card, never the correct/retry verdict header.
-  const isWriting = !!result?.writing || result?.status === "submitted";
+  const isWriting = !!result?.writing;
   // Verdict shown in the result header. Only a graded SELECTION answer gets the
   // blue/coral header; writing stays neutral (score shown below instead).
   const headerStatus: ResultStatus =

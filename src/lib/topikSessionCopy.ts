@@ -26,7 +26,6 @@ export function buildTopikSessionCopy(t: Translate) {
     suggestionsTitle: t("topikSession.suggestionsTitle"),
     grammarTitle: t("topikSession.grammarTitle"),
     correctedTitle: t("topikSession.correctedTitle"),
-    awaitingReview: t("topikSession.awaitingReview"),
     unsupported: t("topikSession.unsupported"),
     saveQuestion: t("topikSession.saveQuestion"),
     removeSaved: t("topikSession.removeSaved"),

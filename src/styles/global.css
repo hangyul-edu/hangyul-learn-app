@@ -6581,12 +6581,6 @@ textarea.input {
   font-size: 14px;
   line-height: 1.6;
 }
-.tq-result--pending {
-  align-items: center;
-  color: #667078;
-  font-weight: 700;
-  font-size: 15px;
-}
 .tq-result__score {
   align-self: center;
   display: flex;

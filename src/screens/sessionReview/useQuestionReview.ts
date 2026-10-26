@@ -118,7 +118,7 @@ export function useQuestionReview(quizId: string) {
   const completed = rewardPoints !== null;
   // Writing is scored, never right/wrong (`correct` is null) — it keeps the
   // neutral header and shows the score card below.
-  const isWriting = !!result?.writing || result?.status === "submitted";
+  const isWriting = !!result?.writing;
   const incorrect = !!result && !isWriting && !result.correct;
 
   async function submit() {
@@ -135,7 +135,7 @@ export function useQuestionReview(quizId: string) {
       setResult(res);
       // A correct selection completes the item — and so does any writing
       // answer, which is scored rather than right/wrong (as in SessionTopik).
-      if (res.correct || res.writing || res.status === "submitted") {
+      if (res.correct || res.writing) {
         setWrongKey(null); // clear any prior wrong highlight — show only the correct option
         setRewardPoints(res.points_earned ?? 0);
         setSessionPoints((p) => p + (res.points_earned ?? 0));

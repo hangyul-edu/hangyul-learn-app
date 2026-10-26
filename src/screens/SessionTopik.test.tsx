@@ -197,7 +197,6 @@ describe("SessionTopik — cp_G_01_modals around the session", () => {
       attempt_id: "att_1",
       quiz_id: "q_essay",
       correct: null,
-      status: "graded",
       writing: { score: 70, max_score: 100, feedback: [], criteria: [] },
       completed_now: true,
       points_earned: 50,

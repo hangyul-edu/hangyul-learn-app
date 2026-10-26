@@ -888,7 +888,6 @@ export const en: Catalog = {
     suggestionsTitle: "Suggestions",
     grammarTitle: "Grammar feedback",
     correctedTitle: "Corrected version",
-    awaitingReview: "Submitted — waiting to be graded ✍️",
     unsupported: "This question type isn't supported yet. Please move on to another question.",
     saveQuestion: "Save question",
     removeSaved: "Remove saved question",

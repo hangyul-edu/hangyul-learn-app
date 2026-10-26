@@ -134,7 +134,7 @@ describe("SessionReview — saved TOPIK question", () => {
   });
 
   it("submits with source 'review' and opens the two-button completion sheet on correct", async () => {
-    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5, status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5 });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[0]);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
@@ -164,7 +164,7 @@ describe("SessionReview — saved TOPIK question", () => {
   });
 
   it("finalizes on 완료: shows the reward modal with the server points, then returns to the saved list", async () => {
-    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5, status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5 });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[0]);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
@@ -181,7 +181,7 @@ describe("SessionReview — saved TOPIK question", () => {
   });
 
   it("focuses the confirm button and dismisses the reward modal on Escape", async () => {
-    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5, status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a1", correct: true, points_earned: 5 });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[0]);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
@@ -200,7 +200,7 @@ describe("SessionReview — saved TOPIK question", () => {
       prompt: "대화를 듣고 알맞은 것을 고르십시오.",
       material: { kind: "audio", html: null, image_url: null, audio: null },
     });
-    attempt.mockResolvedValue({ attempt_id: "a3", correct: true, points_earned: 5, status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a3", correct: true, points_earned: 5 });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[0]);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
@@ -217,7 +217,7 @@ describe("SessionReview — saved TOPIK question", () => {
       prompt: "대화를 듣고 알맞은 것을 고르십시오.",
       material: { kind: "audio", html: null, image_url: null, audio: null },
     });
-    attempt.mockResolvedValue({ attempt_id: "a3", correct: true, points_earned: 5, status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a3", correct: true, points_earned: 5 });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[0]);
     await userEvent.click(screen.getByRole("button", { name: "제출" }));
@@ -242,7 +242,6 @@ describe("SessionReview — saved TOPIK question", () => {
       attempt_id: "a4",
       correct: true,
       points_earned: 5,
-      status: "graded",
       writing: { score: 9, max_score: 10, suggestions: [], grammar_issues: [], corrected_text: null },
     });
     renderReview();
@@ -269,7 +268,6 @@ describe("SessionReview — saved TOPIK question", () => {
       attempt_id: "a5",
       correct: null,
       points_earned: 5,
-      status: "graded",
       writing: { score: 30, max_score: 50, suggestions: [], grammar_issues: [], corrected_text: null },
     });
     renderReview();
@@ -286,7 +284,6 @@ describe("SessionReview — saved TOPIK question", () => {
       attempt_id: "a2",
       correct: false,
       correct_answer: "1",
-      status: "graded",
     });
     renderReview();
     await userEvent.click((await screen.findAllByRole("radio"))[1]);
@@ -301,7 +298,7 @@ describe("SessionReview — saved TOPIK question", () => {
   const option = (text: string) => screen.getByRole("radio", { name: new RegExp(text) });
 
   it("does not reveal the correct option on an incorrect answer", async () => {
-    attempt.mockResolvedValue({ attempt_id: "a", correct: false, correct_answer: "1", status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a", correct: false, correct_answer: "1" });
     renderReview();
     await screen.findAllByRole("radio");
     await userEvent.click(option("동안")); // key "2"
@@ -313,7 +310,7 @@ describe("SessionReview — saved TOPIK question", () => {
   });
 
   it("highlights only the most recently submitted wrong option", async () => {
-    attempt.mockResolvedValue({ attempt_id: "a", correct: false, correct_answer: "1", status: "graded" });
+    attempt.mockResolvedValue({ attempt_id: "a", correct: false, correct_answer: "1" });
     renderReview();
     await screen.findAllByRole("radio");
 

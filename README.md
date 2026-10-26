@@ -124,10 +124,10 @@ and lectures) is **never** seeded and starts empty; create it in the admin
 portal if you need it. In a **second terminal**, run the frontend
 (`npm run dev`). That's it — the two talk over the dev proxy.
 
-> The offline backend uses mock providers: verification codes are **printed to the
-> API log** instead of sent by SMS/email, learning uses a deterministic mock
-> speech evaluator, and AI replies come from a stub. Everything is testable
-> without any third-party keys.
+> The offline backend needs no third-party keys: verification codes are
+> **printed to the API log** instead of sent by SMS/email, speech is
+> transcribed by local Whisper (see §9) with a deterministic mock pronunciation
+> score, and AI replies come from a stub.
 
 ---
 
@@ -204,7 +204,7 @@ the page — you stay signed in).
   refresh token it signs you out and returns to the welcome screen. A refresh
   that fails for network/5xx reasons surfaces an error but keeps the session.
 - Every screen calls real endpoints — Home → `/dashboard/summary`, 리그 →
-  `/leagues/me` + `/leagues/current/rankings`, etc.
+  `/leagues/status` + `/leagues/current/rankings`, etc.
 
 ### Day boundaries follow the device timezone
 

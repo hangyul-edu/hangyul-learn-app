@@ -53,7 +53,7 @@ export function localizedMessage(message: { ko: string; en: string }, language: 
   return language === "ko" ? message.ko : message.en;
 }
 
-/** Activities shown to the learner: the current plan minus withdrawn items. */
+/** Activities shown to the learner: the current plan minus withdrawn and replaced items. */
 export function visibleActivities(s: StudySession): StudyActivity[] {
   return [...s.activities]
     .filter((a) => a.status !== "withdrawn" && a.status !== "replaced")

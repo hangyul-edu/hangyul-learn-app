@@ -50,7 +50,7 @@ export function League() {
     enabled: tab === "regular",
   });
 
-  // `dormant` from /leagues/me means "no seat", which is also true of a member
+  // `me.dormant` from /leagues/status means "no seat", which is also true of a member
   // waiting for allocation. They never see the invitation below — the
   // lifecycle modal covers the screen for them — so this stays the simple
   // read; the modal is what keeps it from telling a learner who has just

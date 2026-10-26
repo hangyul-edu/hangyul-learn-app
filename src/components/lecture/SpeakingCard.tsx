@@ -66,9 +66,10 @@ export function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * still on its way.
  *
  * Every take names this card's sentence as its subject, so the server grades
- * it only as that sentence. In the standalone practice the screen passes its
- * own `speech` session in — one LiveKit room for every sentence — and the
- * card only runs takes on it; elsewhere the card's own session is used.
+ * it only as that sentence. The screen passes its `speech` session in — the
+ * standalone practice's, or the lecture's (through CheckpointOverlay): one
+ * LiveKit room for every card — and the card only runs takes on it. Without
+ * one the card opens its own.
  */
 export function SpeakingCard({
   sentence,
@@ -85,7 +86,7 @@ export function SpeakingCard({
   /** COU-015's ‹ › arrows, standalone practice only. */
   prev?: () => void;
   next?: () => void;
-  /** A speech session shared across cards (the practice screen's); the card's own otherwise. */
+  /** A speech session shared across cards (the practice screen's or the lecture's); the card's own otherwise. */
   speech?: SpeechInput;
 }) {
   const { t } = useTranslation();

@@ -19,8 +19,9 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * when it cannot.
  *
  * **Session and takes.** One hook is one speech *session*: a LiveKit room the
- * server opened for this learner, opened on the first `start()` and ended
- * when the hook unmounts. A screen that walks through several sentences
+ * server opened for this learner, opened on the first `start()` (or on mount
+ * with `warm`, see "Warming up") and ended when the hook unmounts or sits
+ * idle. A screen that walks through several sentences
  * (speaking practice, a conversation set) keeps one hook — and so one room —
  * for all of them. Each recording within it is a *take*: `start({subject})`
  * gives it a fresh `take_id` and names what it answers (the sentence or study

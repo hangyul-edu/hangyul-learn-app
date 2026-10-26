@@ -12,7 +12,6 @@ export const RETIRED_SCREENS: readonly (readonly [path: string, to: string])[] =
   ["/learn/conversation", "/recommend?track=conversation"],
   ["/learn/topik", "/recommend?track=topik"],
   ["/quiz/:quizId", "/recommend?track=topik"],
-  ["/exams/*", "/recommend?track=topik"],
   ["/recommend/sentences", "/recommend?track=conversation"],
   // The AI tutor is the chatbot inside lectures.
   ["/ai", "/courses"],

@@ -119,7 +119,7 @@ DB_URL="sqlite+aiosqlite:////tmp/hangyul_dev.db" APP_ENV=local \
 ```
 
 On startup the API seeds the fixed catalogs — subscription plans, sentences,
-quizzes, exam sets and the curriculum (skills, prerequisites, topics). Admin-managed content (FAQs, notices, banners, courses
+quizzes and the curriculum (skills, prerequisites, topics). Admin-managed content (FAQs, notices, banners, courses
 and lectures) is **never** seeded and starts empty; create it in the admin
 portal if you need it. In a **second terminal**, run the frontend
 (`npm run dev`). That's it — the two talk over the dev proxy.
@@ -180,7 +180,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
 11. **더보기** → settings, **계정 관리** (change email / phone / password),
     logout, delete account.
 
-> Premium-gated areas (premium lectures, AI practice, premium exam sets, AI
+> Premium-gated areas (premium lectures, AI practice, AI
 > sentence recommendations past the free quota) return `402` for free members;
 > the app shows a clean upgrade prompt. A daily goal above 5 is rejected (`422`)
 > for free members. Start a

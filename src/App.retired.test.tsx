@@ -36,8 +36,6 @@ describe("retired screens", () => {
     ["/learn/topik", "/recommend?track=topik"],
     ["/learn", "/recommend"],
     ["/quiz/quz_123", "/recommend?track=topik"],
-    ["/exams", "/recommend?track=topik"],
-    ["/exams/exs_2024_1", "/recommend?track=topik"],
     ["/recommend/sentences", "/recommend?track=conversation"],
     ["/ai", "/courses"],
     ["/account/billing", "/subscription"],

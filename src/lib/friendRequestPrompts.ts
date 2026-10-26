@@ -97,19 +97,6 @@ export function rememberShownFriendRequest(userId: string, requestId: string): v
   listeners.forEach((fn) => fn());
 }
 
-/** Test seam: forget every remembered request (memory and storage). */
-export function resetShownFriendRequests(): void {
-  for (const userId of snapshots.keys()) {
-    try {
-      localStorage.removeItem(storageKey(userId));
-    } catch {
-      /* ignore */
-    }
-  }
-  snapshots.clear();
-  listeners.forEach((fn) => fn());
-}
-
 function subscribeShown(fn: () => void): () => void {
   listeners.add(fn);
   return () => {

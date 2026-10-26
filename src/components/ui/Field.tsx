@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
-export function Field({
+function Field({
   label,
   hint,
   error,

@@ -7,7 +7,7 @@
  * field to fix before anything leaves the device.
  */
 
-export type CardBrand = "visa" | "mastercard" | "amex" | "jcb" | "diners" | "discover" | "unionpay";
+type CardBrand = "visa" | "mastercard" | "amex" | "jcb" | "diners" | "discover" | "unionpay";
 
 /** Display names for the detected network (brand names are not translated). */
 export const CARD_BRAND_NAMES: Record<CardBrand, string> = {
@@ -128,7 +128,7 @@ export function birthDateValid(value: string): boolean {
 
 export type CardField = "currency" | "cardNumber" | "expiry" | "birthDate";
 export type CardFieldProblem = "required" | "invalid" | "expired";
-export type CardFieldErrors = Partial<Record<CardField, CardFieldProblem>>;
+type CardFieldErrors = Partial<Record<CardField, CardFieldProblem>>;
 
 /** Client-side pre-check of the whole form; an empty object means "send it". */
 export function validateInternationalCard(

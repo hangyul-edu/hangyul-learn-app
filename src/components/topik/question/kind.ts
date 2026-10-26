@@ -3,7 +3,7 @@ import type { Quiz, TopikQuestionFormat } from "../../../lib/types";
 import type { AnswerValue } from "../../../lib/quizAnswer";
 
 /** The five learner-facing TOPIK formats plus a safe fallback. */
-export type Kind = TopikQuestionFormat | "unsupported";
+type Kind = TopikQuestionFormat | "unsupported";
 
 const KNOWN: readonly TopikQuestionFormat[] = [
   "reading_multiple_choice",
@@ -32,7 +32,7 @@ export function questionKind(quiz: Quiz): Kind {
 }
 
 /** How many fill-in-the-blank fields the question renders. */
-export function blankCount(quiz: Quiz): number {
+function blankCount(quiz: Quiz): number {
   return quiz.answer.blanks.length || 1;
 }
 

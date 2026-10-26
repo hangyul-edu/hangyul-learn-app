@@ -35,24 +35,12 @@ export function noticeReasonKey(failureClass?: string | null): TranslationKey {
 }
 
 /**
- * Why a manual retry is refused right now (`retry_blocked_reason` on
- * GET /billing/recovery, `details.reason` on a refused POST …/retry). Each
- * charge is a real authorisation at the card company, so retries are spaced,
- * counted per day and capped per invoice.
+ * Sentence explaining why a manual retry is refused right now
+ * (`retry_blocked_reason` on GET /billing/recovery, `details.reason` on a
+ * refused POST …/retry); cooldown/daily_limit take `{time}`. Each charge is a
+ * real authorisation at the card company, so retries are spaced, counted per
+ * day and capped per invoice.
  */
-export type RetryBlockReason =
-  | "paid"
-  | "closed"
-  | "obsolete"
-  | "cancelled"
-  | "in_progress"
-  | "cooldown"
-  | "daily_limit"
-  | "attempt_cap"
-  | "no_payment_method"
-  | "method_unusable";
-
-/** Sentence explaining a refused retry; cooldown/daily_limit take `{time}`. */
 export function retryBlockedKey(reason?: string | null): TranslationKey {
   switch (reason) {
     case "cooldown":

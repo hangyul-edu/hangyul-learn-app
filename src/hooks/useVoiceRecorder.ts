@@ -46,7 +46,7 @@ export type VoiceRecorder = {
   cancel: () => void;
 };
 
-export type VoiceRecorderOptions = {
+type VoiceRecorderOptions = {
   /**
    * The finished take. `audio` is labelled with the format the browser really
    * recorded (WebM, Ogg or Safari's MP4); upload it under `take.filename`.

@@ -57,7 +57,7 @@ import { useEffectEvent } from "../../hooks/useEffectEvent";
  *                                        answer closes the item; the correct
  *                                        option is shown and Next is offered)
  */
-export type Phase = "answering" | "submitting" | "incorrect" | "correct" | "revealed";
+type Phase = "answering" | "submitting" | "incorrect" | "correct" | "revealed";
 
 /** A submitted answer is a retryable wrong answer only for graded selection
  * questions (MC / fill-blanks). Writing is scored, never right/wrong, so it is

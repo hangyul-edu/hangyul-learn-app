@@ -8,6 +8,8 @@ import type { LeagueLifecycleResponse, LeaguePosition, LeagueStatus } from "../l
 import { QUERY_KEYS } from "../api/queries";
 
 /* -------------------------------- mocks --------------------------------- */
+// Signed in, the profile not loaded yet: access is left to the server.
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: null }) }));
 vi.mock("../api/endpoints", () => ({
   gameApi: {
     leagueStatus: vi.fn(),

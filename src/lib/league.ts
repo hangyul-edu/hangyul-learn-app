@@ -48,7 +48,7 @@ export function tierIndex(tier: string | null | undefined): number {
  */
 export type RewardIconKind = "attendance" | "learning" | "course" | "review";
 
-export interface LeaguePointRule {
+interface LeaguePointRule {
   id: RewardIconKind;
   label: TranslationKey;
   /** Point values are numerals with a "P" suffix — identical in both languages. */

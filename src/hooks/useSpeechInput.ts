@@ -91,8 +91,8 @@ import { useVoiceRecorder } from "./useVoiceRecorder";
  * graded by the same rules on the server, so a screen does not care which it
  * got.
  */
-export type SpeechInputPhase = "idle" | "connecting" | "listening" | "speaking" | "processing";
-export type SpeechInputMode = "realtime" | "upload";
+type SpeechInputPhase = "idle" | "connecting" | "listening" | "speaking" | "processing";
+type SpeechInputMode = "realtime" | "upload";
 
 /** What one take reports, to whoever started it. */
 export type SpeechTakeHandlers = {
@@ -109,7 +109,7 @@ export type SpeechTakeHandlers = {
   onUnavailable: () => void;
 };
 
-export type SpeechTakeRequest = {
+type SpeechTakeRequest = {
   /** What the take answers (a sentence or study activity id); the server grades it only as that. */
   subject?: string;
   /** This take's handlers, in place of the hook's — so a result always reaches the screen that asked. */
@@ -156,7 +156,7 @@ export function voiceStatus(
   return "idle";
 }
 
-export type SpeechInputOptions = Partial<SpeechTakeHandlers> & {
+type SpeechInputOptions = Partial<SpeechTakeHandlers> & {
   /** What the learner speaks for — recorded with the session, informational. */
   purpose: "sentence" | "blank" | "study_session" | "conversation";
   /** What the session is about (ids), for diagnostics. */
@@ -193,7 +193,7 @@ const EXPIRY_MARGIN_MS = 30_000;
  * agent (which waits 20 s for the learner) may have left, so a new session is
  * opened instead.
  */
-export const REJOIN_WINDOW_MS = 15_000;
+const REJOIN_WINDOW_MS = 15_000;
 
 type LiveSession = {
   room: Room;

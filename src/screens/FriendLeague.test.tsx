@@ -21,7 +21,6 @@ vi.mock("../api/endpoints", () => ({
 let mockLang: "ko" | "en" = "ko";
 vi.mock("../hooks/auth", () => ({
   useAuth: () => ({ me: { app_language: mockLang } }),
-  useAuthOptional: () => ({ me: { app_language: mockLang } }),
 }));
 
 import { gameApi } from "../api/endpoints";

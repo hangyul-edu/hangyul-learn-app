@@ -31,7 +31,7 @@ export interface RealtimeEvent {
 
 export type RealtimeStatus = "connected" | "disconnected";
 
-export interface SseFrame {
+interface SseFrame {
   id?: string;
   event?: string;
   data: string[];

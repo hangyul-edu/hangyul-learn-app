@@ -7,8 +7,8 @@ import { Link, MemoryRouter, Outlet, Route, Routes, useLocation } from "react-ro
 import { ToastProvider } from "../../hooks/ToastProvider";
 import { ApiError } from "../../lib/http";
 import { SOCIAL_KEYS } from "../../api/queries";
-import { openFriendRequestPrompt, resetShownFriendRequests, shownFriendRequests } from "../../lib/friendRequestPrompts";
-import { emitUserEvent, resetUserEvents, setRealtimeStatus } from "../../lib/userEvents";
+import { openFriendRequestPrompt, shownFriendRequests } from "../../lib/friendRequestPrompts";
+import { emitUserEvent, setRealtimeStatus } from "../../lib/userEvents";
 
 vi.mock("../../api/endpoints", () => ({
   friendApi: {
@@ -28,8 +28,12 @@ import { InLanguage } from "../../test/InLanguage";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
+// A new account each test: what one test's sheets were remembered as shown
+// (per account, for the page's life) never decides another's.
+let me = "";
+let accounts = 0;
 const member = (over: Record<string, unknown> = {}) => ({
-  user_id: "me1",
+  user_id: me,
   nickname: "나",
   onboarding_completed: true,
   app_language: "ko",
@@ -122,7 +126,7 @@ const noSheetFor = async (ms = 150) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  resetShownFriendRequests();
+  me = `me${++accounts}`;
   mockAuth = { status: "signed-in", me: member() };
   api.received.mockResolvedValue({ requests: [], count: 0 });
   api.getRequest.mockImplementation((id: string) =>
@@ -135,7 +139,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   qc.clear();
-  resetUserEvents();
+  setRealtimeStatus("disconnected");
 });
 
 describe("FriendRequestGate", () => {
@@ -148,8 +152,8 @@ describe("FriendRequestGate", () => {
     // Re-read from the server right before it opened.
     expect(api.getRequest).toHaveBeenCalledWith("r1");
     // Remembered once on screen — for this account, in storage.
-    expect(shownFriendRequests("me1").has("r1")).toBe(true);
-    expect(localStorage.getItem("hangyul.friendRequestPrompts.v1.me1")).toContain("r1");
+    expect(shownFriendRequests(me).has("r1")).toBe(true);
+    expect(localStorage.getItem(`hangyul.friendRequestPrompts.v1.${me}`)).toContain("r1");
   });
 
   it("does nothing before onboarding is complete, and never for a signed-out session", async () => {
@@ -201,7 +205,7 @@ describe("FriendRequestGate", () => {
     await waitFor(() => expect(api.received).toHaveBeenCalled());
     await noSheetFor();
     expect(api.getRequest).not.toHaveBeenCalled();
-    expect(shownFriendRequests("me1").has("r1")).toBe(false); // queued ≠ shown
+    expect(shownFriendRequests(me).has("r1")).toBe(false); // queued ≠ shown
     await userEvent.click(screen.getByRole("link", { name: "나가기" }));
     expect(await screen.findByRole("dialog", { name: "친구 요청" })).toBeInTheDocument();
     expect(screen.getByText("COURSES")).toBeInTheDocument();
@@ -243,7 +247,7 @@ describe("FriendRequestGate", () => {
     renderAt("/home");
     const dialog = await screen.findByRole("dialog", { name: "친구 요청" });
     expect(within(dialog).getByText("Jun님이 친구를 신청했어요")).toBeInTheDocument();
-    expect(shownFriendRequests("me1").has("r1")).toBe(false);
+    expect(shownFriendRequests(me).has("r1")).toBe(false);
     // The list is re-read so the stale row disappears from the Received tab.
     await waitFor(() => expect(api.received.mock.calls.length).toBeGreaterThanOrEqual(2));
   });

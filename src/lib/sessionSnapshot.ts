@@ -9,7 +9,7 @@
  * Persistence is best-effort: a full or unavailable store must never break a
  * session, so a failed read or write is treated as "nothing to resume".
  */
-export type SessionSnapshotStore<TSnapshot> = {
+type SessionSnapshotStore<TSnapshot> = {
   /** The saved session, or null when there is nothing usable to resume. */
   read: () => TSnapshot | null;
   save: (snapshot: TSnapshot) => void;

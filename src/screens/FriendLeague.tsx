@@ -8,7 +8,7 @@ import { gameApi } from "../api/endpoints";
 import { TIER_META, type LeagueTier } from "../lib/league";
 import { useTranslation } from "../i18n";
 import type { RankingEntry } from "../lib/types";
-import { useAuthOptional } from "../hooks/auth";
+import { useAuth } from "../hooks/auth";
 import { PlusIcon } from "../components/PlusIcon";
 import drop1232 from "../assets/brand/fl-podium-drop1232.svg";
 import drop1233 from "../assets/brand/fl-podium-drop1233.svg";
@@ -129,7 +129,7 @@ function Drop({ drop }: { drop: (typeof DROPS)[number] }) {
 
 function PodiumPlace({ entry, rank }: { entry: RankingEntry | undefined; rank: 1 | 2 | 3 }) {
   // The user's own avatar comes from /users/me, not from the standings row.
-  const me = useAuthOptional()?.me ?? null;
+  const me = useAuth().me;
   const { t } = useTranslation();
   if (!entry) {
     // Only two of you so far: the 3rd block stands empty.
@@ -176,7 +176,7 @@ function FriendLeagueHero({ top3 }: { top3: RankingEntry[] }) {
 
 /* ---------------------------- ranking list ------------------------------ */
 function FriendRow({ entry, meId }: { entry: RankingEntry; meId?: string }) {
-  const me = useAuthOptional()?.me ?? null;
+  const me = useAuth().me;
   const { t } = useTranslation();
   const tierLabel = useTierLabel();
   const isMe = entry.user_id === meId;

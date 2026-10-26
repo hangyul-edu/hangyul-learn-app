@@ -12,11 +12,11 @@ import { ThinkingDots } from "../ui/Spinner";
 import type { VoiceStatus } from "../../hooks/useSpeechInput";
 
 /** Whether the current item is bookmarked, and how to flip it. */
-export type Bookmark = { saved: boolean; onToggle: () => void };
+type Bookmark = { saved: boolean; onToggle: () => void };
 
 /** The two-step reveal: hint → full answer → gone. `stage` undefined means
  * untouched, so the chip offers a hint. */
-export type HintControl = {
+type HintControl = {
   stage: "hint" | "answer" | undefined;
   busy: boolean;
   disabled: boolean;
@@ -24,7 +24,7 @@ export type HintControl = {
 };
 
 /** Typing the answer into the blank, and switching between typing and speaking. */
-export type AnswerInput = {
+type AnswerInput = {
   keyboard: boolean;
   onToggleKeyboard: () => void;
   typed: string;
@@ -39,7 +39,7 @@ export type AnswerInput = {
  * and `checking` covers everything after it — the take finishing, then its
  * grading — so the stop button becomes the busy, disabled mic at once.
  */
-export type VoiceControl = {
+type VoiceControl = {
   status: VoiceStatus;
   onStart: () => void;
   onStop: () => void;

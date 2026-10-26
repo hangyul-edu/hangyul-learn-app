@@ -478,7 +478,6 @@ export const practiceApi = {
   start: (lectureId: string, count: number) =>
     http.post<{ practice_set_id: string; items: Quiz[]; count: number }>(`/lectures/${lectureId}/practice`, { count }),
 };
-export type { CardRegion } from "../lib/types";
 /** `widget` is what the Toss JS SDK's `requestBillingAuth` needs; an empty
  *  `client_key` means card billing is not configured on the server. */
 type CardIntent = {

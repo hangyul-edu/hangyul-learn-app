@@ -31,8 +31,6 @@ import mobileMetadata from "libphonenumber-js/metadata.mobile.json";
 // libphonenumber's example mobile number for every country (~3 KB gzipped).
 import mobileExamples from "libphonenumber-js/mobile/examples";
 
-export type { CountryCode };
-
 export interface PhoneCountry {
   /** ISO 3166-1 alpha-2 (plus libphonenumber's AC / TA / XK). */
   code: CountryCode;
@@ -93,7 +91,7 @@ export function sanitizePhoneInput(raw: string): string {
 
 export type PhoneProblem = "empty" | "tooShort" | "tooLong" | "invalid";
 
-export type PhoneCheck =
+type PhoneCheck =
   | {
       ok: true;
       /** Canonical E.164, e.g. "+821012345678". */

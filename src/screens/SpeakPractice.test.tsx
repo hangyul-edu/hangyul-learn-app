@@ -48,6 +48,8 @@ const { api, room, RoomEvent } = vi.hoisted(() => {
     },
   };
 });
+// Signed in, the profile not loaded yet: access is left to the server.
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: null }) }));
 vi.mock("../api/endpoints", () => ({
   learnApi: {
     lecture: api.lecture,

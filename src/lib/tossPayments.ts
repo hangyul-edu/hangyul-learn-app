@@ -122,11 +122,6 @@ export async function requestEasyPayBillingAuth(opts: {
   });
 }
 
-/** Forget loaded SDKs (tests only). */
-export function resetTossSdkForTests(): void {
-  loading.clear();
-}
-
 /** The member closed a Toss window themselves — not an error to report. */
 export function isUserCancel(error: unknown): boolean {
   const code = (error as { code?: unknown } | null)?.code;

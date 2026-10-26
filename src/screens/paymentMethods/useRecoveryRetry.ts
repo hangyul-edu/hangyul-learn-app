@@ -11,7 +11,7 @@ import { QUERY_KEYS } from "../../api/queries";
 const RECOVERY_QK = ["payment-recovery"] as const;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type ResultModal = { kind: "success" } | { kind: "failure"; failureClass?: string | null } | null;
+type ResultModal = { kind: "success" } | { kind: "failure"; failureClass?: string | null } | null;
 
 /** A retry the server refused (retry limits, a method it cannot charge); `message` is the explanation. */
 class RetryRefusedError extends Error {}

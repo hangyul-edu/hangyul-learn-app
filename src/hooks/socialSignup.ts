@@ -11,7 +11,7 @@ export const SOCIAL_SIGNUP_PHONE_PATH = "/signup/phone";
 
 const KEY = "hg-social-signup";
 
-export interface PendingSocialSignup {
+interface PendingSocialSignup {
   signupToken: string;
   provider: SocialProvider;
   /** Epoch ms after which the server no longer accepts the ticket. */

@@ -5,7 +5,6 @@ import {
   cspMetaPlugin,
   documentPolicy,
   insertCspMeta,
-  parsePolicy,
   serializePolicy,
 } from "./csp";
 // The files as committed: Vite reads them at test time.
@@ -13,6 +12,16 @@ import vercelConfig from "../vercel.json";
 import indexHtml from "../index.html?raw";
 
 type Header = { key: string; value: string };
+
+/** A policy header, directive by directive (as a browser reads it). */
+function parsePolicy(value: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const part of value.split(";")) {
+    const [name, ...sources] = part.trim().split(/\s+/);
+    if (name) out[name.toLowerCase()] = sources;
+  }
+  return out;
+}
 function vercelHeaders(): Header[] {
   const config = vercelConfig as { headers: { source: string; headers: Header[] }[] };
   const all = config.headers.find((h) => h.source === "/(.*)");

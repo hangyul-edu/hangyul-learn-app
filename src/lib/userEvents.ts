@@ -57,10 +57,3 @@ function subscribeStatus(fn: () => void): () => void {
 export function useRealtimeConnected(): boolean {
   return useSyncExternalStore(subscribeStatus, isRealtimeConnected);
 }
-
-/** Test seam. */
-export function resetUserEvents(): void {
-  listeners.clear();
-  status = "disconnected";
-  for (const fn of [...statusListeners]) fn();
-}

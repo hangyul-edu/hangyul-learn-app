@@ -32,6 +32,8 @@ const api = vi.hoisted(() => ({
     return calls.length ? calls[calls.length - 1][0]?.handlers : undefined;
   },
 }));
+// Signed in, the profile not loaded yet: access is left to the server.
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: null }) }));
 vi.mock("../api/endpoints", () => ({
   learnApi: {
     course: api.course,

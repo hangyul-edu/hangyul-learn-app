@@ -93,7 +93,7 @@ function useTrackTitle() {
   };
 }
 
-export type TrackDashboardProps = {
+type TrackDashboardProps = {
   tracks: DashboardTrack[];
   active: DashboardTrack;
   tab: number;

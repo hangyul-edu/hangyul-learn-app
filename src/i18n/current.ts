@@ -52,7 +52,7 @@ function messageKeys(): ReadonlySet<string> {
  * status fallbacks) and third-party code to English text. This tells them
  * apart so a raw key never reaches the screen.
  */
-export function isMessageKey(value: string): boolean {
+function isMessageKey(value: string): boolean {
   return messageKeys().has(value);
 }
 

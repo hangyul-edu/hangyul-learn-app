@@ -44,7 +44,7 @@
 
 import type { Plugin } from "vite";
 
-export type Policy = Readonly<Record<string, readonly string[]>>;
+type Policy = Readonly<Record<string, readonly string[]>>;
 
 const TOSS_SCRIPTS = "https://js.tosspayments.com";
 // The SDKs' payment windows, API and logging hosts are all under this domain
@@ -82,7 +82,7 @@ export const HEADER_POLICY: Policy = {
   "frame-ancestors": ["'none'"],
 };
 
-export type BuildEnv = {
+type BuildEnv = {
   /** VITE_API_BASE_URL — empty means the same origin ("/api"). */
   apiBaseUrl?: string;
   /** CSP_LIVEKIT_URL — the LiveKit URL the API hands out (its LIVEKIT_URL). */
@@ -117,15 +117,6 @@ export function serializePolicy(policy: Policy): string {
   return Object.entries(policy)
     .map(([name, sources]) => [name, ...sources].join(" "))
     .join("; ");
-}
-
-export function parsePolicy(value: string): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const part of value.split(";")) {
-    const [name, ...sources] = part.trim().split(/\s+/);
-    if (name) out[name.toLowerCase()] = sources;
-  }
-  return out;
 }
 
 function apiOrigins(url: string | undefined): string[] {
@@ -163,7 +154,7 @@ function unique(values: string[]): string[] {
 }
 
 /** Matches a <script> element that has no src: an inline script. */
-export const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
+const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc\s*=)[^>]*>/i;
 
 /**
  * Writes documentPolicy() into the built index.html, right after <meta

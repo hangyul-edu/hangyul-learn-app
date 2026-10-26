@@ -21,7 +21,6 @@ const { recSentences, get, blankAttempt, blankHint, speechAttempt, summary, toas
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: toastShow }) }));
 vi.mock("../hooks/auth", () => ({
   useAuth: () => ({ me: { app_language: "ko" } }),
-  useAuthOptional: () => ({ me: { app_language: "ko" } }),
 }));
 vi.mock("../api/endpoints", () => ({
   recApi: { sentences: recSentences },

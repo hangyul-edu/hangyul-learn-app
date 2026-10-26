@@ -1,6 +1,6 @@
 /** Sizes an inline spinner comes in (px), and its ring widths. */
-export type SpinnerSize = 14 | 15 | 16 | 18 | 20 | 22 | 24 | 26;
-export type SpinnerStroke = 2 | 2.5;
+type SpinnerSize = 14 | 15 | 16 | 18 | 20 | 22 | 24 | 26;
+type SpinnerStroke = 2 | 2.5;
 
 /**
  * The loading ring. `large` is the full-screen state's; `size` (with an

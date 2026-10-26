@@ -10,10 +10,10 @@ import { paymentErrorMessage } from "../../lib/paymentErrors";
 import type { Plan } from "../../lib/types";
 import { QUERY_KEYS } from "../../api/queries";
 
-export type ScreenStatus = "loading" | "ready" | "submitting" | "missing_plans" | "failed";
+type ScreenStatus = "loading" | "ready" | "submitting" | "missing_plans" | "failed";
 
 /** The default method charges another currency than the plan's. */
-export type CurrencyBlock = { plan: Plan; card: string; hasMatching: boolean };
+type CurrencyBlock = { plan: Plan; card: string; hasMatching: boolean };
 
 /** No method on file pays the plan's currency, and it is not KRW: the fix is
  * adding an overseas card (otherwise, picking the matching method). */

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "../../i18n";
 import { MedalIcon, RankAvatar } from "../../components/brand/RankBits";
 import { withSelfProfile } from "../../lib/selfProfile";
-import { useAuthOptional } from "../../hooks/auth";
+import { useAuth } from "../../hooks/auth";
 import type { RankingEntry } from "../../lib/types";
 
 /** The regular league's standings, scrolled to the member's own row. */
@@ -10,7 +10,7 @@ export function RankingList({ entries, meId }: { entries: RankingEntry[]; meId?:
   const { t } = useTranslation();
   // The standings endpoint can lag a profile change, so the signed-in user's own
   // avatar comes from /users/me instead of from their ranking row.
-  const me = useAuthOptional()?.me ?? null;
+  const me = useAuth().me;
   const meRef = useRef<HTMLLIElement>(null);
   const anchored = useRef(false);
   // Initial scroll anchors around the current user's row (once per fresh load).

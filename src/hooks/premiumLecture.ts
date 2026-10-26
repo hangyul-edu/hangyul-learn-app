@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
-import { useAuthOptional } from "./auth";
+import { useAuth } from "./auth";
 import { useToast } from "./toast";
 import { useEffectEvent } from "./useEffectEvent";
 import { ApiError } from "../lib/http";
@@ -10,7 +10,7 @@ import { ApiError } from "../lib/http";
  *  checkpoint questions), or the TOPIK lesson's extra AI question practice,
  *  which is premium on every lecture, free ones included. Each has its own
  *  wording, so a free lecture is never said to need a subscription. */
-export type PremiumGate = "lecture" | "practice";
+type PremiumGate = "lecture" | "practice";
 
 const NOTICE = { lecture: "courses.premiumRequired", practice: "courses.practicePremiumRequired" } as const;
 
@@ -20,8 +20,7 @@ const NOTICE = { lecture: "courses.premiumRequired", practice: "courses.practice
  * refuses the same requests (402).
  */
 export function usePremiumLectureGate() {
-  // Non-throwing: the lecture screens also render in isolation (tests).
-  const me = useAuthOptional()?.me;
+  const me = useAuth().me;
   const toast = useToast();
   const { t } = useTranslation();
   // Blocked only when the member is known to lack premium access; with no

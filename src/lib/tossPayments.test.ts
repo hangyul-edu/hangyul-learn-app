@@ -1,5 +1,12 @@
-import { afterEach, expect, it, vi } from "vitest";
-import { requestEasyPayBillingAuth, requestTossBillingAuth, resetTossSdkForTests } from "./tossPayments";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+// A fresh module each test: it keeps the SDKs it loaded for the page's life.
+let requestEasyPayBillingAuth: typeof import("./tossPayments").requestEasyPayBillingAuth;
+let requestTossBillingAuth: typeof import("./tossPayments").requestTossBillingAuth;
+beforeEach(async () => {
+  vi.resetModules();
+  ({ requestEasyPayBillingAuth, requestTossBillingAuth } = await import("./tossPayments"));
+});
 
 const opts = { clientKey: "ck", customerKey: "cu", successUrl: "/ok", failUrl: "/fail" };
 
@@ -16,7 +23,6 @@ function captureScripts(): HTMLScriptElement[] {
 afterEach(() => {
   vi.restoreAllMocks();
   delete window.TossPayments;
-  resetTossSdkForTests();
 });
 
 it("tries the SDK again after a load that did not define TossPayments", async () => {

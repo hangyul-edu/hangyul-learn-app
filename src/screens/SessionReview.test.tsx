@@ -29,7 +29,6 @@ const { toastShow } = vi.hoisted(() => ({ toastShow: vi.fn() }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: toastShow }) }));
 vi.mock("../hooks/auth", () => ({
   useAuth: () => ({ me: { app_language: "ko" } }),
-  useAuthOptional: () => ({ me: { app_language: "ko" } }),
 }));
 
 const { get, attempt, bookmark, unbookmark, audio, recordActivity } = vi.hoisted(() => ({

@@ -13,7 +13,7 @@ import type { MethodProvider } from "./types";
 
 const KEY = "hangyul.pm-registration.v2";
 
-export type PendingRegistration = { provider: MethodProvider; intentId: string; customerKey: string };
+type PendingRegistration = { provider: MethodProvider; intentId: string; customerKey: string };
 
 export function savePendingRegistration(pending: PendingRegistration): void {
   try {
@@ -38,7 +38,7 @@ export function takePendingRegistration(): PendingRegistration | null {
   }
 }
 
-export type RegistrationReturn =
+type RegistrationReturn =
   | { kind: "authorized"; authKey: string; customerKey: string }
   | { kind: "failed"; code: string | null; message: string | null };
 

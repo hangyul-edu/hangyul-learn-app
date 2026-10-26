@@ -23,7 +23,7 @@ const RETURN_URL = () => window.location.origin + "/account/payment";
 /* The manual registration entry, used only when the provider's window is not
    configured (local dev with the fake provider): the member pastes the value
    the window would have returned. */
-export type Flow = {
+type Flow = {
   title: string;
   placeholder: string;
   /** A card or a wallet: only a card ends in SET-010 / SET-011. */

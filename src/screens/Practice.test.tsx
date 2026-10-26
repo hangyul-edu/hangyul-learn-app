@@ -10,6 +10,8 @@ const { start, lecture, audio, recordActivity } = vi.hoisted(() => ({
   audio: vi.fn(),
   recordActivity: vi.fn(),
 }));
+// Signed in, the profile not loaded yet: access is left to the server.
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: null }) }));
 vi.mock("../api/endpoints", () => ({
   practiceApi: { start },
   learnApi: { lecture, recordActivity },

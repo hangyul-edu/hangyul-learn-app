@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
  * the router's own `idx` it survives a document reload — a WebView being
  * restored, a PWA relaunch, or a plain refresh.
  */
-export type SettingsOrigin = { from: string };
+type SettingsOrigin = { from: string };
 
 export const settingsOrigin = (from: string): SettingsOrigin => ({ from });
 

@@ -104,7 +104,7 @@ export function paymentErrorMessage(e: unknown, t: Translate = tNow): string {
 
 /* ------------------- overseas-card registration errors ------------------- */
 
-export type IntlCardErrorKind =
+type IntlCardErrorKind =
   /** Show the form-level message; the card was not registered. */
   | "message"
   /** International cards are off: swap the form for the "not available" state. */
@@ -112,7 +112,7 @@ export type IntlCardErrorKind =
   /** The offered currencies changed: re-fetch the options. */
   | "currencies_changed";
 
-export interface IntlCardError {
+interface IntlCardError {
   kind: IntlCardErrorKind;
   message: string;
   /** Field to highlight, when the error is about one. */

@@ -63,7 +63,7 @@ export function RankAvatar({
  * a Gray 2 disc with the exported gray character glyph inset at 25% / 18.75%.
  * Used wherever a user has no photo or chosen character.
  */
-export function DefaultProfile({ size = 50 }: { size?: number }) {
+function DefaultProfile({ size = 50 }: { size?: number }) {
   return (
     <span
       className="rank-avatar-char rank-avatar-char--none"

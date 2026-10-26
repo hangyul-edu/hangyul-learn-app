@@ -7,7 +7,7 @@ import playerFwd5 from "../../assets/brand/player-fwd5.svg";
 import playerKnob from "../../assets/brand/player-knob.svg";
 
 /** Pointer handlers by which a resting mouse holds the overlaid controls up. */
-export type HoverHold = {
+type HoverHold = {
   onPointerEnter: (e: ReactPointerEvent) => void;
   onPointerLeave: (e: ReactPointerEvent) => void;
 };

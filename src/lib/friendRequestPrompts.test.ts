@@ -6,12 +6,11 @@ import {
   promptEligiblePath,
   promptOrder,
   rememberShownFriendRequest,
-  resetShownFriendRequests,
   shownFriendRequests,
   subscribeFriendRequestPrompts,
 } from "./friendRequestPrompts";
 
-afterEach(() => resetShownFriendRequests());
+afterEach(() => localStorage.clear());
 
 describe("promptEligiblePath", () => {
   it("allows the main screens and every other ordinary screen", () => {
@@ -59,17 +58,20 @@ describe("promptOrder", () => {
 });
 
 describe("shown-once memory", () => {
-  it("remembers per account, survives a reload (storage) and never a different account", () => {
+  it("remembers per account, survives a reload (storage) and never a different account", async () => {
     expect(shownFriendRequests("u1").has("r1")).toBe(false);
     rememberShownFriendRequest("u1", "r1");
     expect(shownFriendRequests("u1").has("r1")).toBe(true);
     expect(shownFriendRequests("u2").has("r1")).toBe(false);
-    // A fresh process reads it back from storage.
-    expect(JSON.parse(localStorage.getItem("hangyul.friendRequestPrompts.v1.u1") as string)).toEqual(["r1"]);
+    // A fresh page reads it back from storage.
+    vi.resetModules();
+    const reloaded = await import("./friendRequestPrompts");
+    expect(reloaded.shownFriendRequests("u1").has("r1")).toBe(true);
+    expect(reloaded.shownFriendRequests("u2").has("r1")).toBe(false);
   });
   it("keeps only the newest ids past the cap", () => {
-    for (let i = 0; i < MAX_REMEMBERED_REQUESTS + 5; i++) rememberShownFriendRequest("u1", `r${i}`);
-    const set = shownFriendRequests("u1");
+    for (let i = 0; i < MAX_REMEMBERED_REQUESTS + 5; i++) rememberShownFriendRequest("u3", `r${i}`);
+    const set = shownFriendRequests("u3");
     expect(set.size).toBe(MAX_REMEMBERED_REQUESTS);
     expect(set.has("r0")).toBe(false);
     expect(set.has(`r${MAX_REMEMBERED_REQUESTS + 4}`)).toBe(true);

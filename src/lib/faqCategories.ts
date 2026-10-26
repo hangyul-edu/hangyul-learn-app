@@ -12,7 +12,7 @@ import type { TranslationKey } from "../i18n";
  * landing card by product decision, but its entries still surface through
  * full-dataset search.
  */
-export interface FaqCategory {
+interface FaqCategory {
   /** Backend category identifier — the API key. */
   slug: string;
   /** Emoji shown on the left of the card / heading. */

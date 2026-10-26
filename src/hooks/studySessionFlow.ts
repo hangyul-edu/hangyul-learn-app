@@ -21,7 +21,7 @@ const MAX_SESSION_ACTIVITIES = 20;
  * customization is made against. */
 export type StudyRef = { sessionId: string; revision: number };
 
-export type DailyTrack = "conversation" | "topik";
+type DailyTrack = "conversation" | "topik";
 
 /** Today's goal on one track, from the dashboard (server-derived). */
 export function useTrackGoal(category: DailyTrack) {

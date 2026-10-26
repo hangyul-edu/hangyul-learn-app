@@ -13,7 +13,7 @@ import { getCurrentLanguage } from "./current";
 import { interpolate } from "./translate";
 import { languagePack } from "./catalogs";
 
-export interface ServerProblem {
+interface ServerProblem {
   code: string;
   details?: Record<string, unknown>;
 }

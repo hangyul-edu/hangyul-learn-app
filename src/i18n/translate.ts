@@ -78,7 +78,7 @@ export function translate(language: AppLanguage, key: string, vars?: MessageVars
 }
 
 /** A message split into plain runs and the `<s>`-marked emphasised runs. */
-export interface MessagePart {
+interface MessagePart {
   text: string;
   strong: boolean;
 }

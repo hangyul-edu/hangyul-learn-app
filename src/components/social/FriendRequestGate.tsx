@@ -24,14 +24,14 @@ import { IncomingFriendRequestSheet } from "./IncomingFriendRequestSheet";
  * back to asking this often; the poll stops while the tab is hidden, and a
  * focus / visibility change asks at once.
  */
-export const FRIEND_REQUEST_POLL_MS = 20_000;
+const FRIEND_REQUEST_POLL_MS = 20_000;
 /**
  * Pause between one sheet closing and the next opening. The sheet pushes a
  * history entry while open (Modal's back-gesture close) and pops it
  * asynchronously on close; a sheet opened inside that window would be closed
  * by the pop.
  */
-export const NEXT_PROMPT_DELAY_MS = 400;
+const NEXT_PROMPT_DELAY_MS = 400;
 
 type Active = { id: string; explicit: boolean };
 

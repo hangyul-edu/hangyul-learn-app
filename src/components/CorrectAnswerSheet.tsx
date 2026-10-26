@@ -13,7 +13,7 @@ import { Spinner } from "./ui/Spinner";
  *                can still read the item they just completed. The session
  *                finishes only when the user presses 완료.
  */
-export type CorrectAnswerSheetMode = "next" | "complete";
+type CorrectAnswerSheetMode = "next" | "complete";
 
 export function CorrectAnswerSheet({
   mode,

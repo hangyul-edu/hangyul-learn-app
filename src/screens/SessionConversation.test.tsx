@@ -77,7 +77,7 @@ let mockMe: { app_language: string; membership?: typeof PREMIUM | typeof FREE } 
   app_language: "ko",
   membership: PREMIUM,
 };
-vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: mockMe }), useAuthOptional: () => ({ me: mockMe }) }));
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: mockMe }) }));
 
 vi.mock("../api/endpoints", () => ({
   recApi: { sentences: recSentences },

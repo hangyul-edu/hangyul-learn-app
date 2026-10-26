@@ -29,7 +29,7 @@ function buildSuccess(grant: CouponRedemption, t: Translate): VoucherSuccess {
 }
 
 /** The "already subscribed" notice: when the subscription ends, if it will. */
-export interface SubscribedNotice {
+interface SubscribedNotice {
   endsAt: string | null;
 }
 

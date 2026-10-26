@@ -200,11 +200,6 @@ export interface BlankHint {
   can_request_another_hint: boolean;
   hint_used: boolean;
 }
-export interface Page<T> {
-  items: T[];
-  next_cursor: string | null;
-  has_more: boolean;
-}
 /** Whether the microphone can be streamed live (LiveKit + STT agent), and which recognizer transcribes. */
 export interface SpeechAvailability {
   realtime_available: boolean;
@@ -542,7 +537,7 @@ export interface PaymentRecovery {
   recovery_required: boolean;
   /** True when POST /billing/invoices/{id}/retry would be accepted now. */
   can_retry_immediately: boolean;
-  /** Why not, when false during recovery (see lib/paymentRecovery RetryBlockReason). */
+  /** Why not, when false during recovery (see lib/paymentRecovery retryBlockedKey). */
   retry_blocked_reason?: string | null;
   /** When a retry is allowed again (cooldown / daily_limit). */
   retry_available_at?: string | null;

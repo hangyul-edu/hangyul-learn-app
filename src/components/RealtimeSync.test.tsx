@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { RealtimeEvent, RealtimeStatus, UserEventStreamOptions } from "../lib/realtime";
-import { isRealtimeConnected, resetUserEvents, subscribeUserEvents } from "../lib/userEvents";
+import { isRealtimeConnected, setRealtimeStatus, subscribeUserEvents } from "../lib/userEvents";
 
 let mockStatus = "signed-in";
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ status: mockStatus, me: null }) }));
@@ -69,9 +69,9 @@ const LIVE = keys(
 beforeEach(() => {
   instances.length = 0;
   mockStatus = "signed-in";
-  resetUserEvents();
+  setRealtimeStatus("disconnected");
 });
-afterEach(() => resetUserEvents());
+afterEach(() => setRealtimeStatus("disconnected"));
 
 describe("RealtimeSync", () => {
   it("opens the stream at the API's events route while signed in, and closes it on sign-out", () => {

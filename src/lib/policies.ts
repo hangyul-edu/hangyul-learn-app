@@ -23,9 +23,9 @@ export { TERMS_OF_SERVICE };
 export type { PolicyId };
 
 /** A content block within a section: a plain paragraph or a bullet list. */
-export type PolicyBlock = string | { bullets: string[] };
+type PolicyBlock = string | { bullets: string[] };
 
-export interface PolicyDoc {
+interface PolicyDoc {
   title: string;
   updated?: string;
   intro?: string;

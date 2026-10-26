@@ -21,7 +21,7 @@ vi.mock("../api/endpoints", () => ({
 // FriendLeague (rendered on the 친구 리그 tab) reads the app language via useAuth.
 vi.mock("../hooks/auth", () => {
   const ctx = { me: { app_language: "ko" } };
-  return { useAuth: () => ctx, useAuthOptional: () => ctx };
+  return { useAuth: () => ctx };
 });
 
 import { gameApi } from "../api/endpoints";

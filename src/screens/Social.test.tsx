@@ -24,16 +24,13 @@ vi.mock("../api/endpoints", () => ({
   },
 }));
 let mockLang: "ko" | "en" = "ko";
-vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { user_id: "me1", app_language: mockLang } }) }));
+let mockUserId = "me1";
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { user_id: mockUserId, app_language: mockLang } }) }));
 
 import { friendApi } from "../api/endpoints";
 import { Social } from "./Social";
 import { InLanguage } from "../test/InLanguage";
-import {
-  resetShownFriendRequests,
-  shownFriendRequests,
-  subscribeFriendRequestPrompts,
-} from "../lib/friendRequestPrompts";
+import { shownFriendRequests, subscribeFriendRequestPrompts } from "../lib/friendRequestPrompts";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -179,14 +176,14 @@ describe("Friend Management (Social)", () => {
   });
 
   it("a row-opened request counts as shown, so the gate will not raise it on its own", async () => {
-    resetShownFriendRequests();
+    mockUserId = "me-row-opened"; // an account nothing was shown to yet
     renderSocial();
     await userEvent.click(await screen.findByRole("tab", { name: "받은 요청 1" }));
     const row = (await screen.findByText("Hana")).closest("li")!;
     await userEvent.click(within(row).getByRole("button", { name: /요청 열기/ }));
     await screen.findByRole("dialog", { name: "친구 요청" });
-    expect(shownFriendRequests("me1").has("r1")).toBe(true);
-    resetShownFriendRequests();
+    expect(shownFriendRequests("me-row-opened").has("r1")).toBe(true);
+    mockUserId = "me1";
   });
 
   it("hands a ?request=<id> deep link to the FriendRequestGate and clears it from the address", async () => {

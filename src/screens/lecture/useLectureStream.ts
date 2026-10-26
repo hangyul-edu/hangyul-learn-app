@@ -8,7 +8,7 @@ const STREAM_REFRESH_LIMIT = 3;
 const STREAM_REFRESH_WINDOW_MS = 5 * 60 * 1000;
 
 /** Where to pick up after the signed URL was swapped for a fresh one. */
-export type StreamReload = { at: number; play: boolean };
+type StreamReload = { at: number; play: boolean };
 
 /**
  * The lecture's playback URL: requested once per visit after the fresh read

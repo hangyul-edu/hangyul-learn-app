@@ -100,7 +100,7 @@ function parseInline(text: string, keyPrefix: string): ReactNode[] {
 }
 
 /** Classes for the block elements, for a screen that styles its own. */
-export interface MarkdownBlockClasses {
+interface MarkdownBlockClasses {
   p: string;
   list: string;
 }

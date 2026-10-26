@@ -5,8 +5,9 @@
  *
  * * **Realtime** — the microphone was streamed into a LiveKit room, the STT
  *   agent segmented the speech (Silero VAD) and transcribed it, and the API
- *   stored the transcript. The app holds only its `transcriptId`: the answer
- *   endpoints grade the stored transcript by id, never text the app sends.
+ *   stored each utterance's transcript. The app holds only the take's id and
+ *   its `transcriptIds`: the answer endpoints grade the stored transcripts by
+ *   id, never text the app sends.
  * * **Upload** — the take was recorded with MediaRecorder and is uploaded as
  *   audio for the server to transcribe (the fallback when the realtime path
  *   is off or unreachable).

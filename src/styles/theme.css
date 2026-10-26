@@ -31,7 +31,6 @@
 
   --brand-gradient: linear-gradient(135deg, #ff9900 0%, #ff8700 55%, #ff6700 100%);
   --brand-gradient-soft: linear-gradient(135deg, #fff7e0 0%, #ffeab1 100%);
-  --auth-orange: #ff6700; /* was a separate eyeballed orange; Figma uses Primary */
 
   /* ---- Sub color ---- */
   --sub-2: #66cccc; /* Figma style guide "sub color 2" */

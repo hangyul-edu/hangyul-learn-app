@@ -89,23 +89,16 @@ export interface Me {
   profile_image_type: ProfileImageType;
   avatar_key: string | null;
   profile_image_url: string | null;
-  phone_verified: boolean;
   /** True until a social-signup account accepts the signup agreements. */
   terms_agreement_pending?: boolean;
   /** True while a social-signup account has no phone number: it verifies one
    *  by SMS (after the terms) before using the app. */
   phone_verification_pending?: boolean;
   app_language: string;
-  role: "member" | "premium" | "tester" | "admin";
-  service_notification_consent: boolean;
-  marketing_push_consent: boolean;
-  email_sms_marketing_consent: boolean;
-  today_streak_achieved: boolean;
   /** True once onboarding has been submitted. Gates the daily attendance
    *  check-in so attendance is never recorded mid-onboarding. */
   onboarding_completed: boolean;
   membership: Membership;
-  created_at: string;
 }
 export interface NicknameCheck {
   nickname: string;

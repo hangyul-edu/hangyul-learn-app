@@ -19,16 +19,9 @@ const mockMe: Me = {
   profile_image_type: "NONE",
   avatar_key: null,
   profile_image_url: null,
-  phone_verified: false,
   app_language: "ko",
-  role: "member",
-  service_notification_consent: true,
-  marketing_push_consent: false,
-  email_sms_marketing_consent: false,
-  today_streak_achieved: false,
   onboarding_completed: true,
   membership: { tier: "free", is_premium: false, expires_at: null },
-  created_at: "2026-01-01T00:00:00Z",
 };
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: mockMe, setMe }) }));
 vi.mock("../api/endpoints", () => ({

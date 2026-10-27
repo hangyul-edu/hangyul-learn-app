@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { payApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
 import { useTranslation } from "../../i18n";
-import { errorMessage } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import {
   hasReturnParams,
@@ -44,6 +44,9 @@ type Failed = { detail: string | null };
  * and the manual entry when no window is configured. Arriving from the
  * purchase screen, a registration leads back to it.
  */
+/** No Toss window to open: shown as "this payment method can't be used now". */
+const windowUnavailable = () => new ApiError(503, "payment_method.provider_not_configured", "");
+
 export function useRegistration() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -171,7 +174,9 @@ export function useRegistration() {
         return null;
       }
       // No client key (card billing not configured, e.g. local dev with the
-      // fake provider): only the manual entry remains.
+      // fake provider): only the manual entry remains — in a dev build. A
+      // member never gets a box asking for Toss's authKey.
+      if (!import.meta.env.DEV) throw windowUnavailable();
       return {
         title: t("paymentMethods.domesticCardTitle"),
         placeholder: t("paymentMethods.authKeyPlaceholder"),
@@ -206,7 +211,8 @@ export function useRegistration() {
         return null;
       }
       // Not configured on this server (local dev with the fake provider):
-      // only the manual entry remains.
+      // only the manual entry remains, in a dev build.
+      if (!import.meta.env.DEV) throw windowUnavailable();
       return {
         title: t(provider === "toss_pay" ? "paymentMethods.tossPay" : "paymentMethods.naverPay"),
         placeholder: t("paymentMethods.authKeyPlaceholder"),

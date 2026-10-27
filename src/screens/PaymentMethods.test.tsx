@@ -354,6 +354,25 @@ describe("PaymentMethods screen", () => {
     expect(requestEasyPayBillingAuth).not.toHaveBeenCalled();
   });
 
+  it("10d. a production build never asks a member for Toss's authKey", async () => {
+    vi.stubEnv("DEV", false);
+    try {
+      setMethods();
+      api.naverpayIntent.mockResolvedValue({
+        intent_id: "pmi_1",
+        customer_key: "cus_1",
+        window: walletWindow("NAVERPAY", ""),
+      });
+      renderScreen();
+      await userEvent.click(await screen.findByLabelText("네이버페이 연결하기"));
+      expect(await screen.findByText("지금은 이 결제수단을 사용할 수 없어요.")).toBeInTheDocument();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+      expect(requestEasyPayBillingAuth).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("11. renders a connected easy-pay provider with radio + delete, other still connectable", async () => {
     setMethods(tossPay({ is_default: false }));
     renderScreen();

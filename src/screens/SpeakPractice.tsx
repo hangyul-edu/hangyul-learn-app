@@ -11,7 +11,7 @@ import { AskMascot } from "../components/lecture/AskMascot";
 import { AskAiSheet } from "../components/AskAiSheet";
 import { SpeakingCard } from "../components/lecture/SpeakingCard";
 import type { SpeakingOutcome } from "../components/lecture/SpeakingCard";
-import { learnApi, sentenceApi } from "../api/endpoints";
+import { learnApi } from "../api/endpoints";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
 import { useSpeechInput } from "../hooks/useSpeechInput";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
@@ -64,11 +64,18 @@ export function SpeakPractice() {
   // with the subscription notice, as the series page's tap would have.
   const refused = isSubscriptionRequired(lecture.error) || isSubscriptionRequired(items.error);
   useLeaveLockedLecture(refused);
-  const sentenceId = items.data?.items[idx]?.sentence_id;
+  const checkpointId = items.data?.items[idx]?.checkpoint_id;
+  // The checkpoint's own payload, not GET /sentences/{id}: reading the whole
+  // sentence aloud is this exercise, and the sentence endpoint withholds the
+  // full text of a sentence that is also a fill-in-the-blank item.
   const sentence = useQuery({
-    queryKey: ["sentence", sentenceId],
-    queryFn: () => sentenceApi.get(sentenceId!),
-    enabled: !!sentenceId,
+    queryKey: ["checkpoint-sentence", lectureId, checkpointId],
+    queryFn: async () => {
+      const interaction = await learnApi.checkpointInteraction(lectureId, checkpointId!);
+      if (!interaction.sentence) throw new Error("httpError.unknown");
+      return interaction.sentence;
+    },
+    enabled: !!checkpointId,
   });
   // The sentence on screen counts as study, once per local day.
   useRecordDisplayedItem("conversation", sentence.data?.sentence_id);

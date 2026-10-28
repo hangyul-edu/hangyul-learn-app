@@ -134,23 +134,28 @@ export interface DailyLearningActivity {
 }
 
 /* ---- Sentences ---- */
-/** Answer-free descriptor of a fill-in-the-blank slot (never carries the answer). */
+/** Answer-free descriptor of a fill-in-the-blank slot: no answer, and no
+ * offset or exact length (the sentence it would index is not sent). */
 export interface SentenceBlank {
   index: number;
   blank_id: string;
-  start?: number | null;
-  length?: number | null;
+  /** Coarse, clamped width of the blank — never the answer's exact length. */
   display_width_em?: number | null;
   /** Leading answer characters revealed via hints so far (empty until requested). */
   revealed_text: string;
 }
 export interface Sentence {
   sentence_id: string;
-  korean: string;
+  /** The whole sentence. Null on a fill-in-the-blank item until it is graded:
+   * the server withholds it (it answers the blank) and the app fills it in
+   * from the attempt's `completed_sentence`. A lecture's speaking card always
+   * gets it. */
+  korean: string | null;
   /** Sentence-with-blank to render (contains `___`); when null, show `korean`. */
   display_text?: string | null;
   blanks?: SentenceBlank[];
   translation: string;
+  /** Null on a fill-in-the-blank item (it spells out the blank). */
   romanization?: string | null;
   bookmarked?: boolean;
 }

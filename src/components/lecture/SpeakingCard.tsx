@@ -171,7 +171,7 @@ export function SpeakingCard({
         onUnavailable: () => takeHandlers.current.onUnavailable(),
       },
     });
-    timerRef.current = setTimeout(() => recorderRef.current.stop(), listenWindowMs(sentenceRef.current.korean));
+    timerRef.current = setTimeout(() => recorderRef.current.stop(), listenWindowMs(sentenceRef.current.korean ?? ""));
   }, []);
 
   // Each new sentence starts fresh and listens straight away.
@@ -299,7 +299,7 @@ export function SpeakingCard({
           ) : (
             <span className="lspk__arrow" aria-hidden="true" />
           )}
-          <p className={`lspk__korean lspk__korean--${koreanSize(sentence.korean)}`} lang="ko">
+          <p className={`lspk__korean lspk__korean--${koreanSize(sentence.korean ?? "")}`} lang="ko">
             {sentence.korean}
           </p>
           {next ? (

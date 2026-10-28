@@ -45,7 +45,7 @@ import {
   visibleActivities,
   type StudySentence,
 } from "../../lib/studySession";
-import type { Sentence, SpeechAttempt, StudyAttemptResult, StudySession } from "../../lib/types";
+import type { BlankAttempt, Sentence, SpeechAttempt, StudyAttemptResult, StudySession } from "../../lib/types";
 import { randomUuid } from "../../lib/uuid";
 import { withKey, withoutEntry, withoutKey } from "../../lib/collections";
 import { isSubscriptionRequired } from "../../hooks/premiumLecture";
@@ -342,6 +342,20 @@ export function useConversationSession() {
     }
   }
 
+  // A graded blank attempt carries the full sentence, which the item itself
+  // never does (the server withholds it until the answer is in).
+  function revealSentence(sentenceId: string, korean: string) {
+    if (!korean) return;
+    setItems((list) =>
+      list ? list.map((it) => (!isStudyItem(it) && it.sentence_id === sentenceId ? { ...it, korean } : it)) : list,
+    );
+  }
+
+  function onBlankResult(res: BlankAttempt, s: Sentence, mode: AttemptMode) {
+    revealSentence(s.sentence_id, res.completed_sentence);
+    record(blankToSpeech(res), s, mode);
+  }
+
   function updateStudyItem(activityId: string, patch: Partial<StudySentence>) {
     setItems((list) =>
       list ? list.map((it) => (isStudyItem(it) && it.activity_id === activityId ? { ...it, ...patch } : it)) : list,
@@ -496,7 +510,7 @@ export function useConversationSession() {
         reviewSessionId: isReview ? reviewSessionIdRef.current : undefined,
       });
       // Ignore a late reply that a mode switch / newer attempt has superseded.
-      if (seq === attemptSeq.current) record(blankToSpeech(res), s, "keyboard");
+      if (seq === attemptSeq.current) onBlankResult(res, s, "keyboard");
     } catch {
       // A technical failure is not a wrong answer: keep the item, show a
       // localized retryable message, never the raw provider error.
@@ -607,25 +621,27 @@ export function useConversationSession() {
     setScoring(true);
     const seq = ++attemptSeq.current;
     try {
-      const attempt = hasBlank(sentence)
-        ? blankToSpeech(
-            await sentenceApi.blankAttempt(sentence.sentence_id, {
-              inputMode: "voice",
-              audio: spoken.audio,
-              take: spoken.take,
-              transcript: spoken.transcript,
-              clientRequestId: (reqIdRef.current ??= randomUuid()),
-              source: attemptSource,
-              reviewSessionId: isReview ? reviewSessionIdRef.current : undefined,
-            }),
-          )
-        : await sentenceApi.speechAttempt(
-            sentence.sentence_id,
-            heard,
-            spoken.take,
-            attemptSource,
-            isReview ? reviewSessionIdRef.current : undefined,
-          );
+      if (hasBlank(sentence)) {
+        const graded = await sentenceApi.blankAttempt(sentence.sentence_id, {
+          inputMode: "voice",
+          audio: spoken.audio,
+          take: spoken.take,
+          transcript: spoken.transcript,
+          clientRequestId: (reqIdRef.current ??= randomUuid()),
+          source: attemptSource,
+          reviewSessionId: isReview ? reviewSessionIdRef.current : undefined,
+        });
+        // Ignore a late reply superseded by a mode switch / newer attempt.
+        if (seq === attemptSeq.current) onBlankResult(graded, sentence, "voice");
+        return;
+      }
+      const attempt = await sentenceApi.speechAttempt(
+        sentence.sentence_id,
+        heard,
+        spoken.take,
+        attemptSource,
+        isReview ? reviewSessionIdRef.current : undefined,
+      );
       // Ignore a late reply superseded by a mode switch / newer attempt.
       if (seq === attemptSeq.current) record(attempt, sentence, "voice");
     } catch (e) {

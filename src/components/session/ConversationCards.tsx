@@ -47,9 +47,9 @@ type VoiceControl = {
 
 /** The answer as the learner gave it, in the sentence: their words in the
  * blank — never the key's phrase in their place. Without the server's
- * `said` (or a blank), the full sentence. */
+ * `said` (or a blank), the full sentence — known once the item is graded. */
 function solvedSentenceText(sentence: Sentence, said: string | null | undefined): string {
-  if (!said || !hasBlank(sentence)) return sentence.korean;
+  if (!said || !hasBlank(sentence)) return sentence.korean ?? sentence.display_text ?? "";
   return (sentence.display_text ?? "").split("___").join(said);
 }
 
@@ -111,7 +111,7 @@ export function SolvedSentenceCard({
                   {index < parts.length - 1 && <span className="sess__said">{said}</span>}
                 </span>
               ))
-            : sentence.korean}
+            : (sentence.korean ?? sentence.display_text)}
         </div>
         <div className="sess__trans">{sentence.translation}</div>
         {other && <p className="sess__other-expr">{t("session.otherExpression", { answer: other })}</p>}

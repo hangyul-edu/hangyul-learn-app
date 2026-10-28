@@ -75,7 +75,7 @@ export function activityToSentence(a: StudyActivity, s: StudySession): StudySent
     translation?: string;
     translation_language?: string;
     romanization?: string | null;
-    blanks?: { index: number; start?: number; length?: number }[];
+    blanks?: { index: number }[];
   };
   return {
     activity_id: a.activity_id,
@@ -89,8 +89,6 @@ export function activityToSentence(a: StudyActivity, s: StudySession): StudySent
     blanks: (c.blanks ?? []).map((b) => ({
       index: b.index,
       blank_id: `${a.activity_id}:${b.index}`,
-      start: b.start ?? null,
-      length: b.length ?? null,
       revealed_text: "",
     })),
     translation: c.translation ?? "",

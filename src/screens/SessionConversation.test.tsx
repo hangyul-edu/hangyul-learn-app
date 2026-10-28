@@ -127,9 +127,11 @@ import { speechApi } from "../api/endpoints";
 import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
+// A fill-in-the-blank item as the API sends it: no full sentence (it answers
+// the blank) until a graded attempt returns `completed_sentence`.
 const SENTENCE = {
   sentence_id: "sen_thanks_01",
-  korean: "덕분에 잘 지내고 있어요.",
+  korean: null,
   display_text: "덕분에 잘 ___ 있어요.",
   blanks: [{ index: 0, blank_id: "blank-1", display_width_em: 8, revealed_text: "" }],
   translation: "Good things are on the way.",
@@ -346,7 +348,7 @@ const CORRECT = {
 const SENTENCE_2 = {
   ...SENTENCE,
   sentence_id: "sen_next_02",
-  korean: "내일 봐요.",
+  korean: null,
   display_text: "내일 ___.",
   translation: "See you tomorrow.",
 };

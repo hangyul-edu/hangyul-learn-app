@@ -40,7 +40,7 @@ const { api, room, RoomEvent } = vi.hoisted(() => {
       lecture: vi.fn(),
       speakPractice: vi.fn(),
       recordActivity: vi.fn(),
-      getSentence: vi.fn(),
+      checkpointInteraction: vi.fn(),
       speechAttempt: vi.fn(),
       availability: vi.fn(),
       openSession: vi.fn(),
@@ -55,9 +55,9 @@ vi.mock("../api/endpoints", () => ({
     lecture: api.lecture,
     speakPractice: api.speakPractice,
     recordActivity: api.recordActivity,
+    checkpointInteraction: api.checkpointInteraction,
   },
   sentenceApi: {
-    get: api.getSentence,
     speechAttempt: api.speechAttempt,
     audio: vi.fn(),
     bookmark: vi.fn(),
@@ -120,8 +120,14 @@ beforeEach(() => {
       { checkpoint_id: "c2", at_second: 20, sentence_id: "s2" },
     ],
   });
-  api.getSentence.mockImplementation((id: string) =>
-    Promise.resolve(id === "s1" ? sentence("s1", "반갑습니다") : sentence("s2", "감사합니다")),
+  // The full sentence comes from the checkpoint, never GET /sentences/{id}.
+  api.checkpointInteraction.mockImplementation((_lecture: string, checkpoint: string) =>
+    Promise.resolve({
+      checkpoint_id: checkpoint,
+      interaction_type: "speaking_exercise",
+      sentence: checkpoint === "c1" ? sentence("s1", "반갑습니다") : sentence("s2", "감사합니다"),
+      question: null,
+    }),
   );
   api.availability.mockResolvedValue({ realtime_available: true, livekit_configured: true, agent_online: true });
   api.openSession.mockResolvedValue({

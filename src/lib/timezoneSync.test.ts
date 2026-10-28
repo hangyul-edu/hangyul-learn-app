@@ -1,12 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { syncTimezone } = vi.hoisted(() => ({
-  syncTimezone: vi.fn(async (timezone: string) => ({
-    timezone,
-    changed: true,
-    today: "2026-09-30",
-    resets_at: "2026-09-30T15:00:00Z",
-  })),
+  syncTimezone: vi.fn<(timezone: string) => Promise<{ changed: boolean }>>(async () => ({ changed: true })),
 }));
 vi.mock("../api/endpoints", () => ({ userApi: { syncTimezone } }));
 
@@ -66,9 +61,9 @@ describe("syncDeviceTimezone", () => {
     // marked the zone synced, so the next account's sync was skipped.
     let finish!: () => void;
     syncTimezone.mockImplementationOnce(
-      (timezone: string) =>
+      () =>
         new Promise((resolve) => {
-          finish = () => resolve({ timezone, changed: true, today: "2026-09-30", resets_at: "2026-09-30T15:00:00Z" });
+          finish = () => resolve({ changed: true });
         }),
     );
     const first = syncDeviceTimezone();

@@ -14,7 +14,7 @@ const { checkIn, syncTimezone, calls } = vi.hoisted(() => {
     }),
     syncTimezone: vi.fn(async () => {
       calls.push("syncTimezone");
-      return { timezone: "Asia/Seoul", changed: true, today: "2026-07-22", resets_at: "" };
+      return { changed: true };
     }),
   };
 });

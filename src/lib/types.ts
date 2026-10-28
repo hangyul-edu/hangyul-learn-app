@@ -758,7 +758,6 @@ export interface CouponRedemption {
   coupon_id: string;
   code: string;
   plan_name: string;
-  subscription_type: "course_pass_coupon";
   duration_days: number;
   /** The pass starts at redemption: a coupon is only accepted from a member
    *  who is not subscribed (409 `coupon_subscription_active` otherwise). */
@@ -881,15 +880,9 @@ export interface AttendanceCheckIn {
   points_awarded: number;
 }
 
-/** `PUT /users/me/timezone` — the member's clock after syncing the device zone. */
+/** `PUT /users/me/timezone` — whether the call changed the stored zone. */
 export interface TimezoneSync {
-  timezone: string;
   changed: boolean;
-  /** The member's current day (YYYY-MM-DD); stays on a day already under way
-   * after a westward trip until the local date catches up. */
-  today: string;
-  /** When the next day begins (UTC ISO instant — their next local midnight). */
-  resets_at: string;
 }
 
 /* ---- Support ---- */

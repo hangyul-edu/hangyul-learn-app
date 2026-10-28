@@ -191,8 +191,6 @@ export const dashboardApi = {
     http.get<{
       current: number;
       best: number;
-      freeze_tokens: number;
-      last_study_date: string | null;
       total_days: number;
     }>("/dashboard/streak"),
 };

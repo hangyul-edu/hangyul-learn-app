@@ -60,7 +60,7 @@ beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
   mine.mockResolvedValue({ subscription_id: null, plan_id: null, status: "expired" });
-  streak.mockResolvedValue({ current: 1, best: 2, freeze_tokens: 0, last_study_date: null, total_days: 3 });
+  streak.mockResolvedValue({ current: 1, best: 2, total_days: 3 });
   unread.mockResolvedValue({ has_unread: false });
   plans.mockResolvedValue({ plans: [] });
 });

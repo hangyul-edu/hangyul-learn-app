@@ -360,9 +360,10 @@ never hit a backend).
 **“401 / logged out unexpectedly” or token expiration**
 
 - Access tokens are short-lived (~30 min). The app refreshes them automatically.
-- Refresh tokens are **single-use**. Tabs share the stored session: a tab that
-  loses a refresh race adopts the pair the winning tab stored (same session
-  only) and retries, instead of signing out.
+- Refresh tokens are **single-use**. Tabs share the stored session, so they
+  refresh one at a time (a Web Lock, `lib/http.ts`): a tab that waited adopts
+  the pair the other tab stored (same session only) and retries, instead of
+  spending the rotated token and signing out.
 - Changing your password intentionally signs you out of all sessions.
 
 **API requests fail / spinner never ends**

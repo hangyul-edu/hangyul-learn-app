@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only (this file overrides src/main's in the debug variant):
+  plain http to a backend on the development machine, reached from an
+  emulator or a USB device through `adb reverse tcp:8000 tcp:8000`
+  (localhost) or the emulator's host alias 10.0.2.2. Everything else is
+  https, exactly as in release.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

@@ -32,6 +32,8 @@ import { Login } from "./screens/Login";
 import { Home } from "./screens/Home";
 import { LanguagePicker } from "./screens/LanguagePicker";
 import { RETIRED_SCREENS } from "./retiredScreens";
+import { NativePromptHost } from "./native/NativePromptHost";
+import { NativePushBridge } from "./native/NativePushBridge";
 
 /*
  * Every other screen is fetched when first opened (React.lazy), so a launch
@@ -161,6 +163,9 @@ function AppFrame() {
           showing (deferred inside lectures and learning sessions); inside the
           router so it knows the screen. */}
       <FriendRequestGate />
+      {/* The native apps' permission dialog and push wiring (inert on the web). */}
+      <NativePromptHost />
+      <NativePushBridge />
     </div>
   );
 }

@@ -6,7 +6,7 @@
  * friend APIs; nothing is hardcoded. API + cache coordination lives here — the
  * avatar/button primitives stay presentational.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sheet } from "../ui/Modal";
@@ -20,8 +20,21 @@ import { useBusyKeys } from "../../hooks/useBusyKeys";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
 import { memberName } from "../../lib/format";
-import { DEFAULT_PHONE_COUNTRY, applyPhoneInput, hashPhone, isLikelyPhone, phoneExample } from "../../lib/phone";
-import { getContactPhoneHashes } from "../../lib/contacts";
+import {
+  DEFAULT_PHONE_COUNTRY,
+  applyPhoneInput,
+  hashPhone,
+  isLikelyPhone,
+  phoneExample,
+  registeredPhoneCountry,
+} from "../../lib/phone";
+import { getContactPhoneHashes, inBatches } from "../../lib/contacts";
+import { publicWebOrigin } from "../../lib/config";
+import { useAuth } from "../../hooks/auth";
+import { ensureNativePermission, nativePermissionState } from "../../native/permissions";
+import { isNativeApp } from "../../native/shell";
+import type { NativePermissionState } from "../../native/shell";
+import { Share } from "@capacitor/share";
 import type { RecommendedUser } from "../../lib/types";
 import { InfoBox, SearchIcon, SheetHeader } from "./sheetParts";
 import { CancelRequestDialog } from "./CancelRequestDialog";
@@ -43,6 +56,7 @@ function useAddCopy() {
     suggested: t("addFriend.suggested"),
     suggestedSub: t("addFriend.suggestedSub"),
     noRecommendations: t("addFriend.noRecommendations"),
+    findFromContacts: t("addFriend.findFromContacts"),
     invite: t("addFriend.invite"),
     inviteAria: t("addFriend.inviteAria"),
     sendRequest: t("addFriend.sendRequest"),
@@ -96,12 +110,37 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
     setCancelTarget(null);
   }
 
+  // Contacts saved without a country code are dialled in the country of the
+  // member's own number, so that is what they are normalised against.
+  const { me } = useAuth();
+  const contactsCountry = registeredPhoneCountry(null, me?.phone) ?? DEFAULT_PHONE_COUNTRY;
   const recs = useQuery({
     queryKey: ["friend-recommendations"],
-    queryFn: async () => friendApi.recommendations(await getContactPhoneHashes()),
+    queryFn: async () => recommendFromContacts(await getContactPhoneHashes(contactsCountry)),
     enabled: open,
     staleTime: Infinity,
   });
+
+  // Native apps: the address book is read only once the member allows it,
+  // from the button below the empty suggestions — never on opening the sheet.
+  // null on the web (no address book) and while the state is being read.
+  const [contactsAccess, setContactsAccess] = useState<NativePermissionState | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void nativePermissionState("contacts").then((state) => {
+      if (live) setContactsAccess(state);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open]);
+  const offerContacts = contactsAccess !== null && contactsAccess !== "granted" && contactsAccess !== "limited";
+  async function connectContacts() {
+    const allowed = await ensureNativePermission("contacts");
+    setContactsAccess(await nativePermissionState("contacts"));
+    if (allowed) qc.invalidateQueries({ queryKey: ["friend-recommendations"] });
+  }
 
   // Prefetch the (idempotent) invitation token as soon as the sheet opens and
   // keep it cached, so tapping "친구 신청 링크 보내기" copies instantly instead of
@@ -154,7 +193,18 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
     try {
       // Prefer the prefetched token; only fall back to a fetch if it isn't ready.
       const token = invite.data?.token ?? (await friendApi.createInvitation()).token;
-      const url = `${window.location.origin}/friend/invite/${token}`;
+      // The website's address, also in the native apps, whose own origin is
+      // the WebView's and opens nothing for the friend.
+      const url = `${publicWebOrigin()}/friend/invite/${token}`;
+      // The apps hand the link to the system share sheet — the button says
+      // "send" — where the member picks a messenger; on the web it is copied.
+      if (isNativeApp()) {
+        await Share.share({ url }).catch((e: unknown) => {
+          // Closing the sheet is not a failure.
+          if (!/cancel/i.test(String((e as Error)?.message ?? e))) throw e;
+        });
+        return;
+      }
       await navigator.clipboard.writeText(url);
       // Icon-less dark confirmation snackbar (repeat taps restart, never stack).
       toast.show(copy.linkCopied, "default", { icon: false });
@@ -289,9 +339,16 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
                 <SkeletonList rows={2} height={60} />
               </div>
             ) : recommendations.length === 0 ? (
-              <div className="afs__panel afs__panel--empty">
-                <p className="afs__panel-title">{copy.noRecommendations}</p>
-              </div>
+              <>
+                <div className="afs__panel afs__panel--empty">
+                  <p className="afs__panel-title">{copy.noRecommendations}</p>
+                </div>
+                {offerContacts && (
+                  <Button block variant="secondary" onClick={connectContacts}>
+                    {copy.findFromContacts}
+                  </Button>
+                )}
+              </>
             ) : (
               <ul className="afs__recs" role="list">
                 {recommendations.map((u) => {
@@ -335,4 +392,23 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
       />
     </Sheet>
   );
+}
+
+/**
+ * Suggestions for the address book's hashes. The API takes at most 1000 per
+ * call and answers at most two people per call, so a larger book is sent in
+ * batches until two distinct people are found. No hashes (the web, or no
+ * access) is still one call, which answers with nobody.
+ */
+async function recommendFromContacts(hashes: string[]): Promise<{ recommendations: RecommendedUser[] }> {
+  const batches = inBatches(hashes);
+  if (batches.length <= 1) return friendApi.recommendations(batches[0] ?? []);
+  const found = new Map<string, RecommendedUser>();
+  for (const batch of batches) {
+    for (const user of (await friendApi.recommendations(batch)).recommendations) {
+      if (!found.has(user.user_id)) found.set(user.user_id, user);
+    }
+    if (found.size >= 2) break;
+  }
+  return { recommendations: [...found.values()].slice(0, 2) };
 }

@@ -6,6 +6,8 @@ import {
   STOP_TAIL_MS,
   type RecordingInfo,
 } from "../lib/recording";
+import { ensureNativePermission } from "../native/permissions";
+import { isNativeApp } from "../native/shell";
 
 /**
  * Microphone capture for the speaking screens.
@@ -212,6 +214,10 @@ export function useVoiceRecorder({
 }
 
 async function openMicrophone(): Promise<MediaStream | null> {
+  // Native apps: the app's own explanation (or the way to Settings) first.
+  // useSpeechInput has usually asked already; then this answers at once.
+  // Not awaited on the web, so the browser prompt opens in the same turn.
+  if (isNativeApp() && !(await ensureNativePermission("microphone"))) return null;
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {

@@ -1,0 +1,10 @@
+/* 홈 화면 아이콘 아래 이름. */
+"CFBundleDisplayName" = "한귤";
+/* 시스템 시트에 쓰이는 이름 ("한귤"이(가) 로그인하려고 … 사용하려고 합니다). */
+"CFBundleName" = "한귤";
+/* 첫 말하기 연습에서, 앱의 안내 다음에 묻습니다 (src/native/NativePromptHost.tsx). */
+"NSMicrophoneUsageDescription" = "말하기 연습에서 발음을 채점하기 위해 마이크를 사용해요. 목소리는 채점을 위해서만 한귤 서버로 전송돼요.";
+/* 친구 추가 화면에서 '연락처에서 친구 찾기'를 누를 때만 묻습니다. */
+"NSContactsUsageDescription" = "친구 찾기를 요청할 때만 연락처의 전화번호를 읽어요. 번호는 이 iPhone에서 암호화(해시)된 뒤 한 번 대조되며 저장되지 않아요.";
+/* 프로필 사진을 고를 때 시스템 메뉴의 '사진 찍기'. */
+"NSCameraUsageDescription" = "새 프로필 사진을 직접 찍을 때만 카메라를 사용해요.";

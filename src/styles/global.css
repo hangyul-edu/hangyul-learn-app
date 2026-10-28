@@ -1210,6 +1210,12 @@ textarea.input {
   line-height: 1;
   margin-bottom: 16px;
 }
+/* The permission frames (cp_G_01_modals 1681:27829, 1681:27862, 1565:25050)
+   draw the box itself with drop-shadow 0 4 / sigma 2 / black .25 — the other
+   modals carry none. Sigma 2 is a CSS blur of 4 (as on .dialog__actions). */
+.dialog--elevated {
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+}
 .dialog__title {
   /* Figma Heading 8 — Pretendard SemiBold 18 / 25.2, Gray 7 */
   font: var(--t-h8);
@@ -18674,4 +18680,65 @@ input[type="tel"] {
 .home-ic.home-ic--lecture {
   width: 64.46px;
   height: 50.26px;
+}
+
+/* ============================ Native apps ============================ */
+/* StreamVideo's notice while an iPhone's screen is recorded or mirrored: the
+   video is hidden (native/contentProtection.ts) and this sits where it was,
+   over the player's own black stage. */
+.stream-video__shield {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 32px;
+  color: #ffffff;
+  font: var(--t-caption-3);
+  text-align: center;
+  background: #000000;
+  pointer-events: none;
+}
+/* The native apps never draw the desktop browser's framed 375x812 phone
+   (theme.css, the min-width 620 rules above) — that is a way to show a phone
+   app on a monitor. On a wide screen (a tablet, Android 16 ignoring the
+   portrait lock) the app keeps the web's 480 column, full height, unframed. */
+@media (min-width: 620px) {
+  html.native {
+    --app-max: 480px;
+    --app-h: 100dvh;
+  }
+  html.native body {
+    background: var(--bg);
+  }
+  html.native .app-frame {
+    margin: 0 auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+/* Notification settings, native apps: the phone has the app's notifications
+   off, so neither switch can deliver. No Figma frame: Caption 3 in Gray 5
+   under the rows, the action in Brand 1. */
+.nset__device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-2, #f5f6f8);
+}
+.nset__device-text {
+  margin: 0;
+  font: var(--t-caption-3);
+  color: var(--ink-3);
+}
+.nset__device-action {
+  flex: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: var(--t-caption-2);
+  color: var(--brand-500);
 }

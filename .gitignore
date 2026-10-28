@@ -6,3 +6,8 @@ dist/
 .vite/
 .DS_Store
 npm-debug.log*
+
+# Native builds
+dist-native/
+native/env/*.local
+native/env/.env.native-staging

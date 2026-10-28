@@ -10,6 +10,7 @@ import type { StoredSession } from "../lib/storage";
 import type { Me } from "../lib/types";
 import { useEffectEvent } from "./useEffectEvent";
 import { AuthContext, STARTUP_TIMEOUT_MS, sameSignIn, sessionIdOf, type AuthCtx, type Status } from "./auth";
+import { forgetPushToken, unregisterPushDevice } from "../native/push";
 
 const TIMED_OUT = Symbol("timed out");
 
@@ -61,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     resetChannelTalkUser();
     // Likewise the study sets and drafts this tab kept for resuming.
     clearLearningDrafts();
+    // Native apps: this device must stop receiving the member's pushes, also
+    // when the server could not be told (an expired session).
+    void forgetPushToken();
   }, [qc]);
 
   // Wire the http layer to this provider's session (token read + refresh + expiry).
@@ -120,6 +124,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const revokeSession = useCallback(async () => {
     const refresh = sessionRef.current?.refreshToken;
     if (!refresh) return; // nothing to revoke → treat as done
+    // While the session still works: take this device off the member's push
+    // addresses (bounded; never holds the sign-out up).
+    await unregisterPushDevice();
     try {
       await authApi.logout(refresh);
     } catch (e) {

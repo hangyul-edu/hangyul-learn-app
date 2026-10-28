@@ -105,9 +105,12 @@ export const authApi = {
   // Real web login: a full-page navigation to the backend, which redirects to
   // the provider's actual authorization screen. No token is ever handled here.
   // `clientChallenge` binds the login to this browser (see hooks/socialLogin).
-  socialStartUrl: (provider: SocialProvider, clientChallenge: string, returnTo = "/") =>
+  // `client=native` (the Android and iOS apps) makes the API end the flow at
+  // the app's URL scheme instead of the website (SOCIAL_NATIVE_COMPLETE_URL).
+  socialStartUrl: (provider: SocialProvider, clientChallenge: string, returnTo = "/", native = false) =>
     `${API_BASE_URL}/auth/social/${provider}/start?return_to=${encodeURIComponent(returnTo)}` +
-    `&client_challenge=${encodeURIComponent(clientChallenge)}`,
+    `&client_challenge=${encodeURIComponent(clientChallenge)}` +
+    (native ? "&client=native" : ""),
   // After the provider callback, the SPA swaps the one-time login_code for
   // tokens (or a first sign-in's sign-up ticket), proving it is the browser
   // that started the login.
@@ -156,8 +159,13 @@ export const authApi = {
   /** Re-authenticate the signed-in member with a linked provider, to confirm
    *  a deletion: the server binds the round trip to this account and session
    *  and answers with the provider's sign-in page to navigate to. */
-  startAccountReauth: (provider: SocialProvider, client_challenge: string, return_to: string) =>
-    http.post<AccountReauthStart>("/auth/account/reauthentication", { provider, client_challenge, return_to }),
+  startAccountReauth: (provider: SocialProvider, client_challenge: string, return_to: string, native = false) =>
+    http.post<AccountReauthStart>("/auth/account/reauthentication", {
+      provider,
+      client_challenge,
+      return_to,
+      ...(native ? { client: "native" } : {}),
+    }),
   deleteAccount: (body: AccountDeletionBody) => http.del<void>("/auth/account", { body }),
 };
 
@@ -667,6 +675,12 @@ export const notifApi = {
   readAll: () => http.post<void>("/notifications/read-all"),
   settings: () => http.get<Record<string, unknown>>("/notifications/settings"),
   updateSettings: (body: Record<string, unknown>) => http.put<Record<string, unknown>>("/notifications/settings", body),
+  /** The native apps' push address (FCM token on Android, APNs token on iOS);
+   *  registering again re-points it to whoever is signed in now. */
+  registerDevice: (body: { token: string; platform: "ios" | "android"; app_version?: string; locale?: string }) =>
+    http.post<{ device_token_id: string; platform: string; is_active: boolean }>("/notifications/devices", body),
+  /** Stop push to this device (sign-out). FCM tokens contain ":", hence the encoding. */
+  unregisterDevice: (token: string) => http.del<void>(`/notifications/devices/${encodeURIComponent(token)}`),
 };
 
 /* --------------------------- Subscription --------------------------- */

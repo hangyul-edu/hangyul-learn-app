@@ -11,7 +11,6 @@
  * - the no-picture glyph is inset 18.75% from the top, i.e. 1.93% of its own
  *   height above centre (it had been pushed 4% below).
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

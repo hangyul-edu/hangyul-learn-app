@@ -1,0 +1,105 @@
+apply plugin: 'com.android.application'
+
+import groovy.json.JsonSlurper
+
+// One identity for both platforms: native/app.identity.json.
+def identity = new JsonSlurper().parse(file('../../app.identity.json'))
+
+// Release signing (the Play upload key) comes from outside the repository:
+// native/android/keystore.properties (git-ignored) or the environment, so CI
+// and a developer machine sign the same way and no key is ever committed.
+// Without one, `bundleRelease` still builds, unsigned — fine for checking the
+// build, not uploadable.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+def signingValue = { String key, String env -> keystoreProps.getProperty(key) ?: System.getenv(env) }
+def uploadStoreFile = signingValue('storeFile', 'HANGYUL_UPLOAD_STORE_FILE')
+
+android {
+    namespace = "com.talkhangyul.hangyul"
+    compileSdk = identity.android.compileSdk
+    defaultConfig {
+        applicationId identity.appId
+        minSdkVersion identity.android.minSdk
+        targetSdkVersion identity.android.targetSdk
+        versionCode identity.buildNumber
+        versionName identity.version
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (uploadStoreFile) {
+            upload {
+                storeFile file(uploadStoreFile)
+                storePassword signingValue('storePassword', 'HANGYUL_UPLOAD_STORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'HANGYUL_UPLOAD_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'HANGYUL_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (uploadStoreFile) {
+                signingConfig signingConfigs.upload
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Custom Tabs for the system sign-in session (HangyulShellPlugin.authenticate).
+    implementation "androidx.browser:browser:$androidxBrowserVersion"
+    // WebViewCompat.getWebChromeClient, to wrap Capacitor's client (MainActivity).
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// A release never ships a development bundle (the local API over http, the
+// WebView inspectable): `npm run native:build -- --env production` (or
+// staging) records the environment it built in native-build.json, which
+// `cap sync` copies here, and a release of anything else stops.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        def info = file('src/main/assets/public/native-build.json')
+        def env = info.exists() ? new JsonSlurper().parse(info).environment : null
+        if (!(env in ['production', 'staging'])) {
+            throw new GradleException(
+                "Release build of a '${env ?: 'missing'}' web bundle: run `npm run native:build -- --env production` first."
+            )
+        }
+    }
+}
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

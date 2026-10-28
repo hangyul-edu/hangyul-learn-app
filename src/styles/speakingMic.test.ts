@@ -9,7 +9,6 @@
  *   contents are stacked and cross-fade, and the status line under it is laid
  *   over the space below, so nothing moves when the state changes.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

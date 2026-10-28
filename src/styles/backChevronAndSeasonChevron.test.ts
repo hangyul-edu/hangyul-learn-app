@@ -9,7 +9,6 @@
  *   used to hang off the title box's right edge, which a wrapped name left far
  *   from the last line.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

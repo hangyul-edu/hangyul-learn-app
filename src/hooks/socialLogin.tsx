@@ -1,4 +1,6 @@
 import { authApi } from "../api/endpoints";
+import { runNativeSignIn } from "../native/authSession";
+import { isNativeApp } from "../native/shell";
 import type { SocialProvider } from "../lib/types";
 
 /**
@@ -16,6 +18,10 @@ import type { SocialProvider } from "../lib/types";
  * (`client_challenge`). `/auth/complete` must present the verifier to redeem
  * the login code, so a login link someone else started (login CSRF) cannot
  * sign this browser in to their account.
+ *
+ * The native apps run the same flow in the system's sign-in session instead
+ * of leaving the page (native/authSession.ts); it returns to the same
+ * `/auth/complete`, so the rest is shared.
  */
 
 const VERIFIER_KEY = "hg-social-verifier";
@@ -93,14 +99,16 @@ export type PendingReauth =
 export async function startSocialReauth(provider: SocialProvider): Promise<void> {
   const verifier = newClientVerifier();
   const challenge = await clientChallenge(verifier);
-  const { authorization_url } = await authApi.startAccountReauth(provider, challenge, REAUTH_RETURN_TO);
+  const native = isNativeApp();
+  const { authorization_url } = await authApi.startAccountReauth(provider, challenge, REAUTH_RETURN_TO, native);
   storeVerifier(verifier);
   try {
     window.localStorage.setItem(PURPOSE_KEY, "reauth");
   } catch {
     /* storage unavailable */
   }
-  window.location.assign(authorization_url);
+  if (native) await runNativeSignIn(authorization_url);
+  else window.location.assign(authorization_url);
 }
 
 /** Read and forget why this browser last left for the provider. */
@@ -143,6 +151,10 @@ export function useSocialLogin(): { start: (provider: SocialProvider) => Promise
     const challenge = await clientChallenge(verifier);
     // Leave the SPA and enter the provider's authorization flow. `return_to`
     // is a same-site path the backend validates against open redirects.
+    if (isNativeApp()) {
+      await runNativeSignIn(authApi.socialStartUrl(provider, challenge, "/", true));
+      return;
+    }
     window.location.assign(authApi.socialStartUrl(provider, challenge, "/"));
   }
 

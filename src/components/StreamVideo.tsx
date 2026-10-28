@@ -1,5 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 import type { VideoHTMLAttributes } from "react";
+import { useTranslation } from "../i18n";
+import { useProtectedContent } from "../native/contentProtection";
+import { isNativeApp } from "../native/shell";
 
 /** True for an HLS playlist URL (the hosting provider's signed stream). */
 function isHlsUrl(url: string): boolean {
@@ -29,6 +32,13 @@ type StreamVideoProps = VideoHTMLAttributes<HTMLVideoElement> & {
  * hls.js reports stream failures through its own events, not the `<video>`
  * `error` event, so they are handled here: a recoverable network or media
  * error is retried once, anything else is handed to `onStreamError`.
+ *
+ * In the native apps the video is protected content (native/
+ * contentProtection.ts): the window is kept out of screenshots, recordings
+ * and the app switcher where the system allows it, and while an iPhone's
+ * screen is being recorded or mirrored the picture is hidden and paused.
+ * Picture-in-picture and AirPlay are switched off there too, since either
+ * would show the video outside the protected window.
  */
 export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(function StreamVideo(
   { src, onStreamError, ...props },
@@ -36,6 +46,18 @@ export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(functi
 ) {
   const videoRef = useRef<HTMLVideoElement>(null);
   useImperativeHandle(ref, () => videoRef.current as HTMLVideoElement);
+  const captured = useProtectedContent(true);
+  useEffect(() => {
+    if (captured) videoRef.current?.pause();
+  }, [captured]);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isNativeApp()) return;
+    // Attributes, not props: React does not know all three.
+    video.setAttribute("disablepictureinpicture", "");
+    video.setAttribute("disableremoteplayback", "");
+    video.setAttribute("x-webkit-airplay", "deny");
+  }, []);
   const onStreamErrorRef = useRef(onStreamError);
   useLayoutEffect(() => {
     onStreamErrorRef.current = onStreamError;
@@ -118,5 +140,20 @@ export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(functi
     };
   }, [src]);
 
-  return <video ref={videoRef} {...props} />;
+  return (
+    <>
+      <video ref={videoRef} {...props} style={captured ? { ...props.style, visibility: "hidden" } : props.style} />
+      {captured && <CaptureShield />}
+    </>
+  );
 });
+
+/** Where the video was while the screen is being recorded or mirrored (iOS). */
+function CaptureShield() {
+  const { t } = useTranslation();
+  return (
+    <p className="stream-video__shield" role="status">
+      {t("courses.captureHidden")}
+    </p>
+  );
+}

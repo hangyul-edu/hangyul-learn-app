@@ -8,7 +8,6 @@
  * or by a component's inline style — so the token file says what the app
  * actually draws with.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

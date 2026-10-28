@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      allowBackup is off and the extraction rules exclude everything: the
+      WebView's storage holds the member's session (refresh token), and a
+      Google backup restored onto another phone, or a device-to-device
+      transfer, must not carry a signed-in session with it. Learning progress
+      lives on the server, so nothing is lost by not backing it up.
+
+      networkSecurityConfig: no cleartext anywhere in a release build; the
+      debug source set (src/debug) overrides it to allow a backend on this
+      machine during development.
+    -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              The return of a social sign-in (<scheme>://auth/complete?…, the
+              API's SOCIAL_NATIVE_COMPLETE_URL). The login code it carries is
+              useless without the verifier kept in this app's own storage, so
+              another app claiming the scheme gains nothing.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/custom_url_scheme" />
+            </intent-filter>
+
+            <!--
+              Friend invitation links (https://talkhangyul.com/friend/invite/…,
+              native/app.identity.json webDomain) open the app when it is
+              installed. autoVerify: Android checks the website's
+              /.well-known/assetlinks.json, which must list this app's signing
+              certificate (the Play app-signing key); until it does, the link
+              keeps opening in the browser, as today.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="talkhangyul.com" />
+                <data android:host="www.talkhangyul.com" />
+                <data android:pathPrefix="/friend/invite/" />
+            </intent-filter>
+
+        </activity>
+
+        <!--
+          Push (FCM, @capacitor/push-notifications): the status-bar icon must be
+          a monochrome silhouette (a full-colour icon shows as a white square),
+          and a message whose channel the app has not created yet falls back to
+          the service-alerts channel (src/native/push.ts creates them all).
+        -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_hangyul" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="system" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"></meta-data>
+        </provider>
+    </application>
+
+    <!--
+      Permissions. Each one is asked for only when the member reaches the
+      feature that needs it, after the app has said why (src/native/
+      NativePromptHost.tsx); refusing one leaves the rest of the app working.
+
+      INTERNET: the API, lecture video and the speaking session (normal
+      permission, never prompted).
+
+      RECORD_AUDIO + MODIFY_AUDIO_SETTINGS: speaking practice records the
+      member's voice for pronunciation grading — streamed to the API's LiveKit
+      server, or uploaded as a recording. MODIFY_AUDIO_SETTINGS (normal) is what
+      WebRTC needs to route the call audio. Asked on the first speaking card.
+
+      READ_CONTACTS: "Suggested — based on your contacts" on the Add friend
+      sheet. Asked only when the member taps "Find friends from contacts".
+      Only phone numbers are read, hashed on the device (SHA-256 of E.164) and
+      matched once; the API stores nothing (hangyul-api social router,
+      POST /friends/recommendations/contacts).
+
+      POST_NOTIFICATIONS (Android 13+): push notifications — service alerts,
+      friend and league news, and promotions only with marketing consent.
+      Asked once on Home after sign-in, after the app's own explanation, and
+      when a notification switch is turned on in Settings.
+
+      Firebase Messaging (FCM, the push transport) merges in three more normal
+      permissions nobody is asked for: ACCESS_NETWORK_STATE, WAKE_LOCK and
+      com.google.android.c2dm.permission.RECEIVE.
+
+      Deliberately NOT requested: CAMERA (the profile photo comes from the
+      system photo picker, which needs no permission), READ_MEDIA_* / storage
+      (same reason; Play restricts READ_MEDIA_IMAGES to apps whose core use is
+      media), location.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Speaking practice needs a microphone, but the app is useful without one. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- The portrait lock above would otherwise hide the app from devices
+         that report only landscape (Chromebooks, some tablets). -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <!--
+      Package visibility (Android 11+): the browsers that can show the sign-in
+      Custom Tab. Card-company apps need no entry here: they are started
+      directly and a missing one is handled by catching the failure.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+</manifest>

@@ -1,0 +1,10 @@
+/* Shown under the home-screen icon. */
+"CFBundleDisplayName" = "Hangyul";
+/* The name system sheets use ("Hangyul" wants to use … to sign in). */
+"CFBundleName" = "Hangyul";
+/* Asked on the first speaking exercise, after the app's own explanation (src/native/NativePromptHost.tsx). */
+"NSMicrophoneUsageDescription" = "Hangyul uses the microphone when you practise speaking, to grade your pronunciation. Your voice is sent to Hangyul's servers only for grading.";
+/* Asked only when the member taps "Find friends from contacts" on the Add friend sheet. */
+"NSContactsUsageDescription" = "Hangyul reads the phone numbers in your contacts, only when you ask it to find friends. The numbers are hashed on this iPhone and matched once; they are not stored.";
+/* The system photo menu offers "Take Photo" when choosing a profile picture. */
+"NSCameraUsageDescription" = "Hangyul uses the camera only if you choose to take a new profile photo.";

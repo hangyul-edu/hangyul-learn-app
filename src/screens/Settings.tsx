@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBack } from "../lib/goBack";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifApi } from "../api/endpoints";
@@ -6,6 +6,10 @@ import { useToast } from "../hooks/toast";
 import { useTranslation } from "../i18n";
 import { Async } from "../components/ui/states";
 import { BackChevronIcon } from "../components/brand/Glyphs";
+import { ensureNativePermission } from "../native/permissions";
+import { deviceNotificationState, registerAfterGrant } from "../native/push";
+import { HangyulShell } from "../native/shell";
+import type { NativePermissionState } from "../native/shell";
 
 /**
  * Notification Settings (알림 설정) — two push-preference toggles.
@@ -16,6 +20,11 @@ import { BackChevronIcon } from "../components/brand/Glyphs";
  * consent: without it a promotional notice creates neither an inbox row nor a
  * push (NotificationService.deliver_marketing). This screen never touches the
  * in-app notification list, history, or unread state.
+ *
+ * In the native apps a switch can only deliver while the phone lets the app
+ * notify: turning either on asks for that permission (the app's explanation,
+ * then the system's prompt), and while the phone has notifications off for
+ * the app the screen says so and opens the app's system settings.
  */
 type PushKey = "service_notifications" | "marketing";
 
@@ -57,11 +66,14 @@ export function Settings() {
   // so two in flight could land out of order (reverting the other switch), and
   // one's rollback would undo the other's flip.
   const [saving, setSaving] = useState(false);
+  const device = useDeviceNotifications();
 
   async function toggle(key: PushKey) {
     if (!settings || saving) return;
     const previous = settings;
     const next = { ...settings, [key]: !settings[key] };
+    // Turning a switch on in the app: the phone must let it notify too.
+    if (next[key]) void device.ensure();
     // Optimistic: flip immediately, keeping the other toggle untouched.
     qc.setQueryData(["notif-settings"], next);
     setSaving(true);
@@ -109,10 +121,52 @@ export function Settings() {
                   onToggle={() => toggle("marketing")}
                 />
               </div>
+              {device.state === "denied" && (current.service_notifications || current.marketing) && (
+                <div className="nset__device" role="status">
+                  <p className="nset__device-text">{t("notificationSettings.deviceOff")}</p>
+                  <button
+                    className="nset__device-action"
+                    onClick={() => void HangyulShell.openAppSettings().catch(() => undefined)}
+                  >
+                    {t("notificationSettings.openSettings")}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </Async>
       </div>
     </div>
   );
+}
+
+/**
+ * The phone's own notification permission for this app (native apps only;
+ * null on the web or without push support). Read again whenever the app
+ * comes back to the foreground, since that is where it is changed.
+ */
+function useDeviceNotifications() {
+  const [state, setState] = useState<NativePermissionState | null>(null);
+  useEffect(() => {
+    let live = true;
+    const read = async () => {
+      const next = await deviceNotificationState();
+      if (live) setState(next);
+    };
+    void read();
+    const onVisible = () => document.visibilityState === "visible" && void read();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+  return {
+    state,
+    async ensure() {
+      if (state === null || state === "granted") return;
+      if (await ensureNativePermission("notifications")) await registerAfterGrant();
+      setState(await deviceNotificationState());
+    },
+  };
 }

@@ -25,6 +25,7 @@ import { useDashboard, QUERY_KEYS } from "../api/queries";
 import { PlayerControls } from "./lecture/PlayerControls";
 import { useLectureStream } from "./lecture/useLectureStream";
 import { mmss } from "../lib/format";
+import { useLightStatusBar } from "../native/systemBars";
 import {
   HEARTBEAT_RETRY_MS,
   HEARTBEAT_SECONDS,
@@ -57,6 +58,8 @@ export const SPEAKING_WARM_AHEAD_SECONDS = 15;
  * 계속하기 returns to the course, which shows the +100P reward (COU-021).
  */
 export function Lecture() {
+  // The player is drawn on black: light status-bar glyphs in the apps.
+  useLightStatusBar();
   const { t, language } = useTranslation();
   const { lectureId = "" } = useParams();
   const nav = useNavigate();

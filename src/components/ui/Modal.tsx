@@ -155,11 +155,14 @@ export function Dialog({
   warn,
   text,
   children,
+  className,
 }: {
   open: boolean;
   onClose?: () => void;
   emoji?: string;
   title: ReactNode;
+  /** A variant of the box, e.g. `dialog--elevated` (the permission frames' shadow). */
+  className?: string;
   /** Brand-orange emphasis line between the title and the body (624:10159). */
   warn?: ReactNode;
   text?: ReactNode;
@@ -174,7 +177,7 @@ export function Dialog({
     <div className="overlay overlay--center" onClick={onClose}>
       <div
         ref={dialogRef}
-        className="dialog"
+        className={className ? `dialog ${className}` : "dialog"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -210,8 +213,10 @@ export function ConfirmDialog({
   loading,
   onConfirm,
   onCancel,
+  className,
 }: {
   open: boolean;
+  className?: string;
   /** No Figma confirmation carries a badge; opt in only where one is designed. */
   emoji?: string;
   title: ReactNode;
@@ -225,7 +230,15 @@ export function ConfirmDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onClose={loading ? undefined : onCancel} emoji={emoji} title={title} warn={warn} text={text}>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onCancel}
+      emoji={emoji}
+      title={title}
+      warn={warn}
+      text={text}
+      className={className}
+    >
       {/* Both buttons are cp_C_01_primaryBtn: the dismissing one on bgray.400,
           the committing one on Brand 1 — never an outline or a red. */}
       <div className="dialog__actions">

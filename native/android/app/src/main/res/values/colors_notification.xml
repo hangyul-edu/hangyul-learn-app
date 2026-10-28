@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand 1 (#FF6700): tints the push icon in the notification shade. -->
+    <color name="notification_accent">#FF6700</color>
+</resources>

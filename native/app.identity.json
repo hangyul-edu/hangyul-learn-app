@@ -1,0 +1,24 @@
+{
+  "_comment": "The native apps' identity. capacitor.config.ts, native/android/app/build.gradle and the Xcode project's build settings (scripts/native-ios-project.mjs) read it directly; the files that cannot (Android resources and manifest, Info.plist, InfoPlist.strings, App.entitlements, variables.gradle) repeat its values, and `npm run native:check` (scripts/native-identity-check.mjs) fails when any of them disagrees. The API's SOCIAL_NATIVE_COMPLETE_URL default must match urlScheme too. Neither identifier has been registered in Google Play Console or App Store Connect yet: once a build is uploaded under an appId it can never change, so confirm it before the first upload.",
+  "appId": "com.talkhangyul.hangyul",
+  "_appName_comment": "The label under the home-screen icon. English by default (the app's default language is English), Korean on a device set to Korean: Android values-ko/strings.xml and iOS ko.lproj/InfoPlist.strings carry appNameKo.",
+  "appName": "Hangyul",
+  "appNameKo": "한귤",
+  "_urlScheme_comment": "The custom URL scheme the system sign-in session (ASWebAuthenticationSession / Custom Tab) returns through. The API redirects a native sign-in to <urlScheme>://auth/complete (SOCIAL_NATIVE_COMPLETE_URL). Using the reverse-DNS app id keeps it unique to this app.",
+  "urlScheme": "com.talkhangyul.hangyul",
+  "_webDomain_comment": "The website the apps share links with (friend invitations). Android App Links and iOS Universal Links claim https://<webDomain>/friend/invite/… so such a link opens the app when it is installed; the website must serve the matching /.well-known files (vite.config.ts writes them when APPLE_TEAM_ID / ANDROID_CERT_SHA256 are set at build time).",
+  "webDomain": "talkhangyul.com",
+  "version": "1.0.0",
+  "_buildNumber_comment": "Android versionCode and iOS CURRENT_PROJECT_VERSION. Must increase with every store upload and is never reused.",
+  "buildNumber": 1,
+  "android": {
+    "_comment": "Google Play requires targetSdk 36 (Android 16) for new apps and updates from 31 August 2026. minSdk 24 is Capacitor 8's floor.",
+    "minSdk": 24,
+    "compileSdk": 36,
+    "targetSdk": 36
+  },
+  "ios": {
+    "_comment": "Capacitor 8 supports iOS 15+. App Store uploads must be built with the iOS 26 SDK (Xcode 26) from 28 April 2026.",
+    "deploymentTarget": "15.0"
+  }
+}

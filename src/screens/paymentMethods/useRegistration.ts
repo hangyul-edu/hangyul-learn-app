@@ -17,9 +17,13 @@ import {
 import { isUserCancel, requestEasyPayBillingAuth, requestTossBillingAuth } from "../../lib/tossPayments";
 import { PURCHASE_PATH, rememberReturnTo, takeReturnTo, type ReturnTo } from "./returnTo";
 import { QUERY_KEYS } from "../../api/queries";
+import { publicWebOrigin } from "../../lib/config";
 import { useEffectEvent } from "../../hooks/useEffectEvent";
 
-const RETURN_URL = () => window.location.origin + "/account/payment";
+// The website's payment page, also in the native apps: Toss needs an https
+// page of an origin the API allows, and the apps' shell brings that return
+// back into the bundled app (lib/tossPayments.ts, native/shell.ts).
+const RETURN_URL = () => publicWebOrigin() + "/account/payment";
 
 /* The manual registration entry, used only when the provider's window is not
    configured (local dev with the fake provider): the member pastes the value

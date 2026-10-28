@@ -11,7 +11,6 @@
  * opaque white. Checking every matching rule (not only the winning one) also
  * catches a screen-scoped override that makes one screen translucent again.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

@@ -12,6 +12,8 @@ import {
   type SpokenTranscript,
 } from "../lib/speech";
 import type { SpeechSessionOpened } from "../lib/types";
+import { ensureNativePermission, hasNativePermission } from "../native/permissions";
+import { isNativeApp } from "../native/shell";
 import { useVoiceRecorder } from "./useVoiceRecorder";
 
 /**
@@ -270,6 +272,8 @@ const noop = () => undefined;
  * in older Safari and Firefox) counts as no: only a tap may prompt.
  */
 async function microphoneGranted(): Promise<boolean> {
+  // The native apps know for certain; a WebView's Permissions API does not.
+  if (isNativeApp()) return hasNativePermission("microphone");
   try {
     const status = await navigator.permissions?.query({ name: "microphone" as PermissionName });
     return status?.state === "granted";
@@ -635,6 +639,18 @@ export function useSpeechInput({
       if (idleRef.current) clearTimeout(idleRef.current);
       idleRef.current = null;
       try {
+        // Native apps: say why the microphone is needed before the system
+        // asks, or point to Settings once it was refused — before any
+        // connection is made for a take that cannot happen. Skipped on the
+        // web, where getUserMedia brings the browser's own prompt (and
+        // nothing is awaited, so the take starts in the same turn as before).
+        if (isNativeApp() && !(await ensureNativePermission("microphone"))) {
+          if (mountedRef.current) {
+            setPhase("idle");
+            handlers.onUnavailable();
+          }
+          return;
+        }
         let live: LiveSession | null = null;
         if (!liveDisabledRef.current) {
           if (mountedRef.current) setPhase("connecting");

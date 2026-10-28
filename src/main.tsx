@@ -4,6 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "./lib/http";
 import { installChunkReload } from "./lib/chunkReload";
 import { bootChannelTalk } from "./lib/channelTalk";
+import { startNativeShell } from "./native/lifecycle";
+import { startPush } from "./native/push";
+import { QUERY_KEYS } from "./api/queries";
 import { ToastProvider } from "./hooks/ToastProvider";
 import { AuthProvider } from "./hooks/AuthProvider";
 import { I18nProvider, loadLanguagePack } from "./i18n";
@@ -28,6 +31,12 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// The Android and iOS apps' back button, app links and lifecycle; nothing on the web.
+startNativeShell();
+// Their push listeners, before the first render so a tap that launched the
+// app is not missed; a push arriving in the foreground refreshes the bell.
+startPush(() => void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notifUnread }));
 
 // Boot the ChannelTalk web SDK when configured (VITE_CHANNEL_TALK_PLUGIN_KEY);
 // no-op otherwise. The FAQ support button opens the messenger via this SDK.

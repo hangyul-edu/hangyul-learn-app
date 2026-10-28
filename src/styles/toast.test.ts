@@ -5,7 +5,6 @@
  *   two-line one (300 wide, at least 57 tall) is unchanged;
  * - on a screen with the bottom tab bar it sits 12px above the bar, not over it.
  */
-// @ts-expect-error - @types/node is not a dependency; the runner is Node.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 

@@ -961,6 +961,8 @@ export const en: Catalog = {
     suggested: "Suggested",
     suggestedSub: "*Based on your contacts",
     noRecommendations: "No suggestions available",
+    /** Native apps: the opt-in that reads the address book (app-authored). */
+    findFromContacts: "Find friends from contacts",
     invite: "Send friend request link",
     inviteAria: "Share friend invitation link",
     sendRequest: "Friend Request",
@@ -1499,6 +1501,8 @@ export const en: Catalog = {
     micText: "Microphone access is required to use this feature",
     micClose: "Close",
     micAllow: "Allow access",
+    /** iOS: the video is hidden while the screen is recorded or mirrored (app-authored). */
+    captureHidden: "The lecture video is hidden while your screen is being recorded or mirrored.",
     endTitle: "Amazing!", // EN 784:63425
     endWarn: "You made it to the end! 👏",
     endText: "You learned one more expression 😊",
@@ -1700,6 +1704,9 @@ export const en: Catalog = {
     service: "Service Alerts", // 784:49769
     marketing: "Promotional Alerts", // 784:49772
     error: "Couldn't update the setting.", // app-authored
+    /** Native apps: the phone has the app's notifications off (app-authored). */
+    deviceOff: "Notifications for Hangyul are off in your phone's settings, so none can arrive.",
+    openSettings: "Open Settings",
   },
 
   /** Language Settings / SET-002, Figma 1332:23178. */
@@ -1726,5 +1733,40 @@ export const en: Catalog = {
     requestSent: "Friend request sent",
     goToFriends: "Go to Friends",
     goHome: "Go home",
+  },
+  /** The native apps' own permission dialog (src/native/NativePromptHost.tsx),
+      shown before the system's prompt or after it was refused. cp_G_01_modals
+      permission frames: contacts 1681:28051, notifications 1681:28001,
+      microphone 1681:28062. The "blocked" (Settings) texts have no frame. */
+  nativePermission: {
+    microphoneTitle: "Allow Microphone Access", // 1681:28062
+    // app-authored: the frame's generic line, replaced by the reason the
+    // system prompt that follows also gives.
+    microphoneExplain: "Microphone access is needed to grade your pronunciation in speaking practice",
+    microphoneAllow: "Allow access", // 1681:28062
+    microphoneBlocked: "Microphone access is turned off. Turn it on in Settings › Hangyul to practise speaking.", // app-authored
+    contactsTitle: "Allow contacts access.", // 1681:28051
+    contactsExplain: "Invite friends and compare rankings with contacts access.", // 1681:28051
+    contactsAllow: "Allow access", // 1681:28051
+    contactsBlocked:
+      "Contacts access is turned off. Allow it in Settings › Hangyul to get suggestions. You can still search by phone number.", // app-authored
+    notificationsTitle: "Allow notifications", // 1681:28001
+    notificationsExplain: "Enable notifications to receive updates and news", // 1681:28001
+    notificationsAllow: "Allow access", // 1681:28001
+    notificationsBlocked:
+      "Notifications for Hangyul are turned off in your phone's settings. Turn them on in Settings › Hangyul › Notifications to get updates.", // app-authored
+    close: "Close", // 1681:28051
+    openSettings: "Open Settings", // app-authored
+  },
+
+  /** Android notification channels (src/native/push.ts), one per push
+      category; shown in the system's notification settings. app-authored. */
+  pushChannels: {
+    learning_reminder: "Study reminders",
+    friend: "Friends",
+    league: "League",
+    announcement: "Announcements",
+    system: "Service alerts",
+    marketing: "Offers and events",
   },
 };

@@ -980,6 +980,8 @@ export const ko = {
     suggested: "추천 친구",
     suggestedSub: "*연락처 기반으로 친구를 추천했어요",
     noRecommendations: "추천할 친구가 없어요",
+    /** Native apps: the opt-in that reads the address book (app-authored). */
+    findFromContacts: "연락처에서 친구 찾기",
     invite: "친구 신청 링크 보내기",
     inviteAria: "친구 신청 링크 공유하기",
     sendRequest: "친구 신청",
@@ -1520,6 +1522,8 @@ export const ko = {
     micText: "해당 기능은 마이크 권한이 필요합니다",
     micClose: "닫기",
     micAllow: "마이크 접근 허용",
+    /** iOS: the video is hidden while the screen is recorded or mirrored (app-authored). */
+    captureHidden: "화면 녹화나 미러링 중에는 강의 영상이 보이지 않아요.",
     /** COU-009 (750:48385) — the end-of-video modal. */
     endTitle: "대단해요!",
     endWarn: "끝까지 다 봤어요 👏",
@@ -1745,6 +1749,9 @@ export const ko = {
     service: "서비스 알림", // 1:1594
     marketing: "광고성 알림", // 1:1597
     error: "설정을 변경하지 못했어요.", // app-authored
+    /** Native apps: the phone has the app's notifications off (app-authored). */
+    deviceOff: "기기 설정에서 한귤 알림이 꺼져 있어 알림을 받을 수 없어요.",
+    openSettings: "설정 열기",
   },
 
   /** Language Settings / SET-002, Figma 1332:21988. */
@@ -1771,6 +1778,40 @@ export const ko = {
     requestSent: "친구 신청을 보냈어요",
     goToFriends: "친구 관리로 이동",
     goHome: "홈으로",
+  },
+  /** The native apps' own permission dialog (src/native/NativePromptHost.tsx),
+      shown before the system's prompt or after it was refused. cp_G_01_modals
+      permission frames: contacts 1681:27829, notifications 1681:27862,
+      microphone 1565:25050. The "blocked" (Settings) texts have no frame. */
+  nativePermission: {
+    microphoneTitle: "마이크 접근을 허용해주세요", // 1565:25050
+    // app-authored: the frame's generic line, replaced by the reason the
+    // system prompt that follows also gives.
+    microphoneExplain: "말하기 연습에서 발음을 채점하려면\n마이크 권한이 필요합니다",
+    microphoneAllow: "마이크 접근 허용", // 1565:25050
+    microphoneBlocked: "마이크 사용이 꺼져 있어요. 설정 > 한귤에서 마이크를 켜면 말하기 연습을 할 수 있어요.", // app-authored
+    contactsTitle: "연락처 접근을 허용해주세요.", // 1681:27829
+    contactsExplain: "친구를 초대하고, 랭킹을 비교하려면\n연락처 권한이 필요합니다.", // 1681:27829
+    contactsAllow: "연락처 접근 허용", // 1681:27829
+    contactsBlocked:
+      "연락처 접근이 꺼져 있어요. 설정 > 한귤에서 허용하면 친구를 추천받을 수 있어요. 전화번호 검색은 그대로 쓸 수 있어요.", // app-authored
+    notificationsTitle: "알림을 허용해주세요", // 1681:27862
+    notificationsExplain: "다양한 소식과 알림을 받으려면\n알림 권한이 필요합니다", // 1681:27862
+    notificationsAllow: "알림 허용", // 1681:27862
+    notificationsBlocked: "기기 설정에서 한귤 알림이 꺼져 있어요. 설정 > 한귤 > 알림에서 켜면 소식을 받을 수 있어요.", // app-authored
+    close: "닫기", // 1681:27829
+    openSettings: "설정 열기", // app-authored
+  },
+
+  /** Android notification channels (src/native/push.ts), one per push
+      category; shown in the system's notification settings. app-authored. */
+  pushChannels: {
+    learning_reminder: "학습 알림",
+    friend: "친구",
+    league: "리그",
+    announcement: "공지",
+    system: "서비스 알림",
+    marketing: "혜택·이벤트",
   },
 };
 

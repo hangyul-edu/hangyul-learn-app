@@ -19,7 +19,15 @@
  *
  * Both SDKs define the same global `TossPayments`, so each version's factory
  * is captured right after its own script loads and kept apart from the other.
+ *
+ * In the native apps the window is a chain of Toss and card-company pages
+ * that the shell would otherwise hand to the system browser, ending at the
+ * website's return page. So before it opens, the shell is told to keep those
+ * pages in the app and to load the return (`successUrl` / `failUrl`, on the
+ * website) from the bundled app instead (`beginExternalFlow`); card-company
+ * app links (ispmobile://, intent://…) are opened by the shell either way.
  */
+import { HangyulShell, isNativeApp } from "../native/shell";
 
 const SDK_V2 = "https://js.tosspayments.com/v2/standard";
 const SDK_V1 = "https://js.tosspayments.com/v1/payment";
@@ -82,6 +90,22 @@ function loadSdk<T>(src: string): Promise<T> {
   return promise;
 }
 
+/**
+ * Native apps: keep the window's pages in the app until it returns to one of
+ * its URLs, for as long as `open` runs; an `open` that fails or is cancelled
+ * without leaving the page releases the hold. Just `open` on the web.
+ */
+async function inAppWindow(returnUrls: string[], open: () => Promise<void>): Promise<void> {
+  if (!isNativeApp()) return open();
+  await HangyulShell.beginExternalFlow({ returnUrls });
+  try {
+    await open();
+  } catch (error) {
+    await HangyulShell.endExternalFlow().catch(() => undefined);
+    throw error;
+  }
+}
+
 /** Open Toss's card-registration window; the page navigates away on success. */
 export async function requestTossBillingAuth(opts: {
   clientKey: string;
@@ -90,14 +114,16 @@ export async function requestTossBillingAuth(opts: {
   failUrl: string;
 }): Promise<void> {
   const TossPayments = await loadSdk<TossPaymentsV2>(SDK_V2);
-  await TossPayments(opts.clientKey).payment({ customerKey: opts.customerKey }).requestBillingAuth({
-    method: "CARD",
-    successUrl: opts.successUrl,
-    failUrl: opts.failUrl,
-    // The return is handled by this page (see paymentReturn.ts), so the
-    // window replaces it rather than opening in an iframe.
-    windowTarget: "self",
-  });
+  await inAppWindow([opts.successUrl, opts.failUrl], () =>
+    TossPayments(opts.clientKey).payment({ customerKey: opts.customerKey }).requestBillingAuth({
+      method: "CARD",
+      successUrl: opts.successUrl,
+      failUrl: opts.failUrl,
+      // The return is handled by this page (see paymentReturn.ts), so the
+      // window replaces it rather than opening in an iframe.
+      windowTarget: "self",
+    }),
+  );
 }
 
 /**
@@ -113,13 +139,15 @@ export async function requestEasyPayBillingAuth(opts: {
   easyPay: "TOSSPAY" | "NAVERPAY";
 }): Promise<void> {
   const TossPayments = await loadSdk<TossPaymentsV1>(SDK_V1);
-  await TossPayments(opts.clientKey).requestBillingAuth("카드", {
-    customerKey: opts.customerKey,
-    successUrl: opts.successUrl,
-    failUrl: opts.failUrl,
-    flowMode: "DIRECT",
-    easyPay: opts.easyPay,
-  });
+  await inAppWindow([opts.successUrl, opts.failUrl], () =>
+    TossPayments(opts.clientKey).requestBillingAuth("카드", {
+      customerKey: opts.customerKey,
+      successUrl: opts.successUrl,
+      failUrl: opts.failUrl,
+      flowMode: "DIRECT",
+      easyPay: opts.easyPay,
+    }),
+  );
 }
 
 /** The member closed a Toss window themselves — not an error to report. */

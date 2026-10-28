@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { createHash } from "node:crypto";
 import { cspMetaPlugin } from "./src/csp";
+import identity from "./native/app.identity.json";
 
 // The dev server proxies /api → the backend so the browser never makes a
 // cross-origin request in development (no CORS setup on the backend).
@@ -11,14 +12,19 @@ import { cspMetaPlugin } from "./src/csp";
 // The admin portal is not served here: it runs on its own server
 // (hangyul-admin).
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "");
+  // Native builds (scripts/native-build.mjs) read their environment from
+  // native/env only, so a developer's web .env.local never reaches an app.
+  const envDir = process.env.HANGYUL_NATIVE_ENV ? "native/env" : process.cwd();
+  const env = loadEnv(mode, envDir, "");
   const backend = env.VITE_DEV_BACKEND || "http://127.0.0.1:8000";
   requireApiUrlOnVercel(env);
   warnWithoutLivekitOnVercel(env);
   return {
+    envDir,
     plugins: [
       react(),
       preloadLanguagePack(),
+      appLinkFiles(env),
       // Last, so its check sees the page every other plugin has finished.
       cspMetaPlugin({
         apiBaseUrl: env.VITE_API_BASE_URL,
@@ -38,7 +44,10 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: "dist",
-      sourcemap: mode !== "production",
+      // No source maps in a release: "production" for the web, and
+      // "native-production" for the store apps (scripts/native-build.mjs),
+      // whose bundle anyone can unzip from the binary.
+      sourcemap: !/(^|-)production$/.test(mode),
       // The app's own chunks are all under 150 kB (screens load on demand,
       // App.tsx). Only two third-party libraries exceed Vite's 500 kB
       // default, each already fetched only when first needed and not
@@ -117,6 +126,62 @@ function preloadLanguagePack(): Plugin {
       this.emitFile({ type: "asset", fileName, source: script });
       // async: it only adds a hint, so it must never hold up parsing.
       html.source = html.source.replace("</head>", `  <script async src="${base}${fileName}"></script>\n  </head>`);
+    },
+  };
+}
+
+/**
+ * The website's half of the apps' link claims (Android App Links, iOS
+ * Universal Links; native/app.identity.json `webDomain`): friend invitations
+ * shared as https://<site>/friend/invite/… open in the app when it is
+ * installed, but only if the site vouches for the app. Both files name the
+ * app's signing identity, which only the store consoles know, so they are
+ * written only when the build is given it — APPLE_TEAM_ID (Apple Developer
+ * → Membership) and ANDROID_CERT_SHA256 (Play Console → App integrity → App
+ * signing key certificate, SHA-256; comma-separated for several). Without
+ * them nothing is emitted and invitation links open the website, as before.
+ * Build only.
+ */
+function appLinkFiles(env: Record<string, string>): Plugin {
+  const team = (env.APPLE_TEAM_ID ?? "").trim();
+  const fingerprints = (env.ANDROID_CERT_SHA256 ?? "")
+    .split(",")
+    .map((f) => f.trim().toUpperCase())
+    .filter(Boolean);
+  return {
+    name: "hangyul:app-link-files",
+    apply: "build",
+    generateBundle() {
+      if (team) {
+        const association = {
+          applinks: {
+            details: [
+              {
+                appIDs: [`${team}.${identity.appId}`],
+                components: [{ "/": "/friend/invite/*", comment: "Friend invitations open in the app." }],
+              },
+            ],
+          },
+        };
+        this.emitFile({
+          type: "asset",
+          fileName: ".well-known/apple-app-site-association",
+          source: JSON.stringify(association, null, 2) + "\n",
+        });
+      }
+      if (fingerprints.length) {
+        const statements = [
+          {
+            relation: ["delegate_permission/common.handle_all_urls"],
+            target: { namespace: "android_app", package_name: identity.appId, sha256_cert_fingerprints: fingerprints },
+          },
+        ];
+        this.emitFile({
+          type: "asset",
+          fileName: ".well-known/assetlinks.json",
+          source: JSON.stringify(statements, null, 2) + "\n",
+        });
+      }
     },
   };
 }

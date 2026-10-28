@@ -302,7 +302,10 @@ hangyul-learn-app/
 │                          #   writes the CSP <meta>, emits the language-pack preload as a file
 ├─ vitest.config.ts        # test runner (jsdom + Testing Library; setup in src/test/setup.ts)
 ├─ vercel.json             # build command, output dir, SPA rewrite, security + asset cache headers
-├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check)
+├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check);
+│                          #   native-build.mjs, native-ios-project.mjs — the Android / iOS builds (§10)
+├─ capacitor.config.ts     # the native apps' shell (§10)
+├─ native/                 # app.identity.json, env/ (native build environments), android/, ios/
 ├─ .env.example
 └─ src/
    ├─ csp.ts               # the Content-Security-Policy (header + the build's <meta>)
@@ -320,6 +323,8 @@ hangyul-learn-app/
    ├─ components/ui/       # kit.tsx (Button, Avatar, OptionCard), Field, Modal (Sheet / Dialog /
    │                       #   ConfirmDialog), Spinner, CountrySelect, TwoButtonAlert, states (Async…)
    ├─ components/layout/   # Screen, AcctHeader, AppShell (bottom nav)
+   ├─ native/              # the Android / iOS apps' side: the HangyulShell plugin, permissions,
+   │                       #   content protection, system sign-in, back button (inert on the web)
    ├─ components/          # app-wide modals and gates, plus per-domain folders:
    │                       #   brand, faq, lecture, profile, session, social, topik
    ├─ screens/             # one file per journey screen; a screen with several parts keeps
@@ -408,3 +413,153 @@ never hit a backend).
 **Blank page after deploying**
 
 - Configure your static host's SPA fallback to serve `index.html` for all routes.
+
+---
+
+## 10. Android and iOS apps
+
+The same app ships to Google Play and the App Store as native apps built with
+**Capacitor 8**. The web build is **bundled into each binary**: the apps do not
+load a website, and the bundled app calls the API directly, as the web app
+does. `src/native/` is the only app code that knows about the apps, and every
+path through it first checks `isNativeApp()`, so on the web none of it runs.
+
+| Piece                                                                                     | What it is                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `capacitor.config.ts`                                                                     | The shell: bundled `dist-native/`, the platform folders under `native/`, WebView debugging only in development builds                                                       |
+| `native/app.identity.json`                                                                | App id `com.talkhangyul.hangyul`, name (Hangyul / 한귤), URL scheme, version, build number, SDK levels. Android reads it directly; iOS through `npm run native:ios:project` |
+| `native/env/.env.native-<env>`                                                            | The build environments (`development`, `staging`, `production`). Public values only — see below                                                                             |
+| `native/android/…/HangyulShellPlugin.java`, `native/ios/App/App/HangyulShellPlugin.swift` | The app's one native plugin (web side: `src/native/shell.ts`)                                                                                                               |
+
+### Build
+
+```bash
+npm run native:build -- --env production   # or development / staging
+npm run native:android:release             # native/android/app/build/outputs/{bundle,apk}/release
+npm run native:ios                         # simulator build; archive for the store in Xcode
+```
+
+`native:build` reads **only** `native/env/.env.native-<env>` (+ `.local`), never
+the web's `.env` files, and refuses to continue when:
+
+- `VITE_API_BASE_URL` or `VITE_WEB_APP_URL` is missing, or not `https` (plain
+  `http` is allowed only to this machine, in `development`);
+- any `VITE_` variable other than the four known public ones exists — Vite
+  compiles every `VITE_` value into the app;
+- the built bundle contains anything secret: private keys, Toss secret keys,
+  AWS / OpenAI / Anthropic / Slack credentials, or — when `../hangyul-api/.env`
+  is present — any of the API's own secret values (compared, never printed).
+
+A production build also fails on any source map, since the bundle can be
+unzipped from the binary. It then copies the bundle into both projects
+(`cap sync`) and brings the Xcode project in line with `app.identity.json`.
+Both projects refuse a **release** build of a development bundle (Gradle's
+`preReleaseBuild`, an Xcode build phase), and `npm run native:check` fails when
+a native file disagrees with `app.identity.json`. `dist-native/native-build.json`
+records which environment, API and commit a build came from.
+
+Release signing for Android reads `native/android/keystore.properties` (or
+`HANGYUL_UPLOAD_*` environment variables); neither is committed, and without
+one `bundleRelease` produces an unsigned bundle. iOS signing (team, profiles)
+is set in Xcode when archiving.
+
+### What the API needs
+
+| API setting                  | Value                                             | Why                                                                             |
+| ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `NATIVE_APP_ORIGINS`         | default `capacitor://localhost,https://localhost` | The WebView origins (iOS, Android) — trusted for CORS like the web app's origin |
+| `SOCIAL_NATIVE_COMPLETE_URL` | default `com.talkhangyul.hangyul://auth/complete` | Where a native sign-in ends (`client=native`); must match the app's URL scheme  |
+
+### How the apps differ from the web
+
+- **Sign-in with Google / Apple / Kakao / LINE** runs in the system's sign-in
+  session (ASWebAuthenticationSession, a Chrome Custom Tab) — Google refuses
+  OAuth inside an embedded WebView — and returns through the app's URL
+  scheme to the same `/auth/complete` screen as the web. The one-time code is
+  bound to the verifier in the app's own storage, so another app claiming
+  the scheme gains nothing (`src/native/authSession.ts`).
+- **Permissions** are asked when a feature needs them, after the app's own
+  dialog — the cp_G_01_modals permission frames (contacts 1681:27829,
+  notifications 1681:27862, microphone 1565:25050) — says what it is for
+  (`src/native/permissions.ts`, `NativePromptHost`): the **microphone** on
+  the first speaking exercise, **contacts** only when the member taps "Find
+  friends from contacts", **notifications** once on Home after sign-in (when
+  no other dialog is showing) and whenever a notification switch is turned on
+  in Settings. A refusal leaves the rest of the app working; once refused for
+  good, the dialog offers the app's Settings page instead. Nothing else is
+  requested — the profile photo comes from the system picker, which needs no
+  permission.
+- **Push notifications** (`src/native/push.ts`, `NativePushBridge`): FCM on
+  Android, APNs on iOS. While a member is signed in and notifications are
+  allowed, the device's token is registered with `POST /notifications/devices`
+  on every launch and whenever the platform rotates it; a sign-out removes it
+  (`DELETE`, while the session still works) and drops it on the device, so a
+  signed-out phone stops receiving the previous member's notifications. The
+  API decides per notification whether a push goes out — **Service alerts**
+  and **Promotional alerts** in Settings, the per-kind switches and quiet
+  hours — so turning Service alerts off stops service pushes while the inbox
+  keeps recording. A push arriving in the foreground shows as a banner and
+  refreshes the bell; tapping one opens its page (`deep_link`, always an
+  in-app path), also when it started the app. Android channels are created
+  per category in the app's language. When the phone has the app's
+  notifications off, the Settings screen says so and opens its settings.
+- **Invitation links** (`https://talkhangyul.com/friend/invite/…`) open in the
+  app when it is installed (Android App Links, iOS Universal Links), once the
+  website serves the matching `/.well-known` files — see below. The invite
+  button hands the link to the system share sheet in the apps.
+- **Lecture video is protected** (`src/native/contentProtection.ts`):
+
+  | Platform | Screenshots                      | Screen recording / casting                                  | Recent apps / app switcher  |
+  | -------- | -------------------------------- | ----------------------------------------------------------- | --------------------------- |
+  | Android  | Blocked by the OS (FLAG_SECURE)  | Black in recordings and on insecure displays                | Blank thumbnail             |
+  | iOS      | **Cannot be prevented** (no API) | Video hidden and paused while recording/mirroring is active | Covered before the snapshot |
+  | Web      | Not possible                     | Not possible                                                | Not possible                |
+
+  Only on lecture video screens: elsewhere screenshots work as before. iOS
+  also cannot stop a second device filming the screen; the only
+  system-enforced protection there is FairPlay DRM on the video stream
+  itself, which the video host would have to provide. Picture-in-picture and
+  AirPlay are switched off in the apps, since either would show the video
+  outside the protected window.
+
+- **Payment windows** (Toss) stay inside the app: the shell keeps the Toss and
+  card-company pages in the WebView, opens card apps (`intent://`,
+  `ispmobile://`, …), and loads the window's return — the website's
+  `/account/payment` — from the bundled app.
+- **Links** to other sites open in the system browser; the Android back button
+  closes the top dialog first, then goes back, and on the first page moves the app to the background. Both apps are portrait-only phone apps (Android 16 ignores the lock on large
+  screens, where the app keeps its 480 column); the lecture player switches the status bar to
+  light glyphs on its black stage.
+- Session tokens live in the WebView's storage, which Android backups and
+  device transfers exclude (`allowBackup=false`, `data_extraction_rules.xml`).
+
+### Testing on a device or emulator
+
+1. `npm run native:build -- --env development` (API on `http://localhost:8000`).
+2. Android: `adb reverse tcp:8000 tcp:8000` (and `7880` for LiveKit), then
+   `npm run native:android` and `adb install -r native/android/app/build/outputs/apk/debug/app-debug.apk`.
+   Debug builds allow cleartext to `localhost` only and are inspectable in `chrome://inspect`.
+3. iOS: `npm run native:ios`, then install the `.app` on a simulator
+   (`xcrun simctl install booted …`); it shares the Mac's network. Inspect with
+   Safari › Develop.
+
+### Push and link credentials (not in the repository)
+
+| What                                                 | Where it goes                                                                                                                          | Without it                                                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Firebase `google-services.json` (Android)            | `native/android/app/` at build time (git-ignored; one per Firebase project)                                                            | The Android app runs without push (it detects this and skips it) |
+| FCM service account                                  | API: `FCM_PROJECT_ID`, `FCM_SERVICE_ACCOUNT_*` (hangyul-api `docs/deployment.md`)                                                      | Android pushes are recorded as not delivered                     |
+| APNs key (.p8), Key ID, Team ID                      | API: `APNS_*` (hangyul-api `docs/deployment.md`)                                                                                       | iOS pushes are recorded as not delivered                         |
+| Push Notifications + Associated Domains capabilities | The App ID in Apple Developer (Xcode's automatic signing adds them)                                                                    | Archiving fails to sign                                          |
+| `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256`               | The **web** build's environment (Vercel): `vite.config.ts` then serves `/.well-known/apple-app-site-association` and `assetlinks.json` | Invitation links keep opening the website                        |
+
+`APNS_ENVIRONMENT` must match the build: Xcode debug builds get **sandbox**
+tokens, TestFlight and App Store builds **production** ones.
+
+### Before the first store upload
+
+- Confirm the app id `com.talkhangyul.hangyul` — it can never change once uploaded.
+- Fill in `CSP_LIVEKIT_URL` in `native/env/.env.native-production` (empty: speaking uploads recordings instead).
+- Google Play: Data safety form (account details, voice recordings, contact phone numbers matched as hashes and not stored, payment info, purchase history, support chats, the push token), target audience, content rating, and the upload key. Contacts are personal and sensitive data under Play's User Data policy, which asks for a prominent in-app disclosure of what is read and how it is used before the system prompt. The Figma contacts frame (1681:27829) says why, but not that only phone numbers are read, hashed and matched once without being stored — review whether it satisfies the policy, or extend its text.
+- App Store Connect: App Privacy details (the draft is `native/ios/App/App/PrivacyInfo.xcprivacy`), the review account, export compliance (declared: standard encryption only), screenshots for 6.9" iPhones.
+- **Payments:** the apps keep the web's Toss Payments checkout for subscriptions. Apple (Guideline 3.1.1) and Google Play (Payments policy) require their own billing for digital subscriptions sold in an app; vouchers that unlock features are also refused on iOS. Expect review to reject this unless the apps qualify for an alternative-billing programme (e.g. Apple's StoreKit External Purchase entitlement or Google's User Choice Billing in Korea) or move to in-app purchase.

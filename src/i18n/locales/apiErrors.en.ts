@@ -23,7 +23,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     account_inactive: "This account can't be used.",
     account_temporarily_locked: "Too many sign-in attempts. Please try again later.",
     account_recovery_on_hold:
-      "For {hold_days} days after a phone number change, that number can't be used to reset the password. Sign in with your current password or contact support.",
+      "For {hold_hours} hours after a phone number change, that number can't be used to reset the password. Sign in with your current password or contact support.",
     agreement_required: "Please accept all the required terms.",
     terms_agreement_required: "Please accept the required terms first.",
     user_not_found: "We couldn't find the account.",
@@ -231,7 +231,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     provider_already_linked:
       "Your existing account already has another sign-in from this service. Sign in the way you usually do.",
     contact_recently_changed:
-      "This was added to an account too recently to link a sign-in for the next 7 days. Sign in the way you usually do.",
+      "This was added to an account too recently to link a sign-in for the next 72 hours. Sign in the way you usually do.",
     image_required: "Please choose a photo.",
     image_too_large: "Photos can be up to {max_mb} MB.",
     image_type: "Only JPG, PNG, WebP and HEIC photos can be uploaded.",

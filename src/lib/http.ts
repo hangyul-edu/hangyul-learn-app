@@ -89,33 +89,64 @@ type RefreshOutcome = { kind: "refreshed" } | { kind: "rejected" } | { kind: "un
 // must share a single rotation rather than race each other with the same token.
 let refreshInFlight: Promise<RefreshOutcome> | null = null;
 
+/** The Web Lock every tab of the app takes around a refresh (see refreshTokens). */
+export const REFRESH_LOCK = "hangyul.token-refresh";
+
+/**
+ * Run `fn` holding REFRESH_LOCK, so no two tabs refresh at once. Without the
+ * Web Locks API (older browsers) it just runs.
+ */
+async function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  if (!locks?.request) return fn();
+  let ran = false;
+  try {
+    return await locks.request(REFRESH_LOCK, () => {
+      ran = true;
+      return fn();
+    });
+  } catch (e) {
+    // The lock itself was refused (a sandboxed or opaque origin): refresh
+    // unlocked, as without the API. An error from `fn` is its own.
+    if (ran) throw e;
+    return fn();
+  }
+}
+
 function refreshTokens(refreshToken: string): Promise<RefreshOutcome> {
   if (!refreshInFlight) {
-    refreshInFlight = (async (): Promise<RefreshOutcome> => {
+    // The tabs share one stored session. Without the lock, two tabs whose
+    // access token expired together both send the same refresh token; the
+    // loser is refused and, if its refusal lands before the winner has stored
+    // the new pair, signs the member out.
+    refreshInFlight = withRefreshLock(async (): Promise<RefreshOutcome> => {
+      // Another tab rotated this pair while this one waited for the lock:
+      // the provider has adopted the new pair, so there is nothing to spend.
+      const current = handlers?.getRefreshToken();
+      if (current && current !== refreshToken) return { kind: "refreshed" };
+      let res: Response;
       try {
-        let res: Response;
-        try {
-          res = await fetch(`${API_BASE_URL}/auth/token/refresh`, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ refresh_token: refreshToken }),
-          });
-        } catch {
-          return { kind: "unavailable", error: new NetworkError() };
-        }
-        if (res.status >= 500 || res.status === 429) {
-          return { kind: "unavailable", error: new ApiError(res.status, `http_${res.status}`, "httpError.server") };
-        }
-        if (!res.ok) return { kind: "rejected" };
-        const data = await res.json();
-        handlers?.onRefreshed(refreshToken, data.access_token, data.refresh_token, data.expires_in ?? 1800);
-        return { kind: "refreshed" };
-      } finally {
-        // Callers already hold this promise; later 401s start a new rotation
-        // with whatever refresh token is current by then.
-        refreshInFlight = null;
+        res = await fetch(`${API_BASE_URL}/auth/token/refresh`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+        });
+      } catch {
+        return { kind: "unavailable", error: new NetworkError() };
       }
-    })();
+      if (res.status >= 500 || res.status === 429) {
+        return { kind: "unavailable", error: new ApiError(res.status, `http_${res.status}`, "httpError.server") };
+      }
+      if (!res.ok) return { kind: "rejected" };
+      const data = await res.json();
+      // Stored before the lock is released, so the next tab finds it.
+      handlers?.onRefreshed(refreshToken, data.access_token, data.refresh_token, data.expires_in ?? 1800);
+      return { kind: "refreshed" };
+    }).finally(() => {
+      // Callers already hold this promise; later 401s start a new rotation
+      // with whatever refresh token is current by then.
+      refreshInFlight = null;
+    });
   }
   return refreshInFlight;
 }

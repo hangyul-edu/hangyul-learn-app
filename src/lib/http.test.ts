@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, NetworkError, http, setAuthHandlers } from "./http";
+import { ApiError, NetworkError, REFRESH_LOCK, http, setAuthHandlers } from "./http";
 
 /** Minimal Response-shaped stub (the request layer only reads these fields). */
 function res(status: number, body?: unknown) {
@@ -136,5 +136,85 @@ describe("apiFetch token refresh", () => {
 
     await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
     expect(s.onExpired).not.toHaveBeenCalled();
+  });
+
+  describe("across tabs", () => {
+    /** The Web Locks API as one browser runs it for every tab: one holder at a time, in order. */
+    function installLocks() {
+      let tail: Promise<unknown> = Promise.resolve();
+      const names: string[] = [];
+      const locks = {
+        request: (name: string, cb: () => Promise<unknown>) => {
+          names.push(name);
+          const run = tail.then(cb);
+          tail = run.catch(() => undefined);
+          return run;
+        },
+      };
+      Object.defineProperty(navigator, "locks", { value: locks, configurable: true });
+      return { locks, names };
+    }
+    afterEach(() => {
+      Reflect.deleteProperty(navigator, "locks");
+    });
+
+    it("waits for another tab's refresh and uses its pair instead of spending the same token", async () => {
+      // Both tabs hold a1/r1 and their access tokens expired together. The
+      // other tab is refreshing: the server has already rotated r1, but its
+      // new pair is not stored yet. Sending r1 now is refused, and nothing
+      // stored says why — the member was signed out.
+      const s = session("a1", "r1");
+      const { locks, names } = installLocks();
+      let finishOtherTab!: () => void;
+      void locks.request(REFRESH_LOCK, async () => {
+        await new Promise<void>((resolve) => (finishOtherTab = resolve));
+        s.access = "a2";
+        s.refresh = "r2";
+      });
+      fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+        if (isRefresh(url)) {
+          // The other tab's answer arrives (and is stored) only after this refusal.
+          setTimeout(() => finishOtherTab(), 0);
+          return res(401, { code: "invalid_refresh_token" });
+        }
+        if (bearer(init) === "Bearer a1") {
+          setTimeout(() => finishOtherTab(), 0);
+          return unauthorized();
+        }
+        return res(200, { ok: true });
+      });
+
+      await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
+      expect(fetchMock.mock.calls.some(([url]) => isRefresh(url))).toBe(false);
+      expect(s.onExpired).not.toHaveBeenCalled();
+      expect(names).toEqual([REFRESH_LOCK, REFRESH_LOCK]);
+    });
+
+    it("refreshes under the lock when no other tab has", async () => {
+      const s = session("a1", "r1");
+      installLocks();
+      fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+        if (isRefresh(url)) return res(200, { access_token: "a2", refresh_token: "r2", expires_in: 1800 });
+        return bearer(init) === "Bearer a2" ? res(200, { ok: true }) : unauthorized();
+      });
+
+      await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
+      expect(s.onRefreshed).toHaveBeenCalledWith("r1", "a2", "r2", 1800);
+    });
+
+    it("refreshes without the lock when the browser refuses it", async () => {
+      const s = session("a1", "r1");
+      Object.defineProperty(navigator, "locks", {
+        value: { request: () => Promise.reject(new DOMException("denied", "SecurityError")) },
+        configurable: true,
+      });
+      fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+        if (isRefresh(url)) return res(200, { access_token: "a2", refresh_token: "r2", expires_in: 1800 });
+        return bearer(init) === "Bearer a2" ? res(200, { ok: true }) : unauthorized();
+      });
+
+      await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
+      expect(s.onRefreshed).toHaveBeenCalledTimes(1);
+    });
   });
 });

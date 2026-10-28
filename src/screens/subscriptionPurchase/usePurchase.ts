@@ -125,6 +125,9 @@ export function usePurchase() {
       qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.offers });
       qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+      // A paid start is a new row in the payment history the management
+      // screen lists, which it may have read seconds ago.
+      qc.invalidateQueries({ queryKey: QUERY_KEYS.invoices });
       // Premium gates read the profile's membership, so re-read it now rather
       // than leave a new trial or subscriber treated as free until a reload.
       await bootstrapMe().catch(() => undefined);

@@ -43,6 +43,7 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ bootstrapMe }) }));
 
 import { SubscriptionPurchase } from "./SubscriptionPurchase";
 import { InLanguage } from "../test/InLanguage";
+import { QUERY_KEYS } from "../api/queries";
 
 function Loc() {
   const l = useLocation();
@@ -103,8 +104,10 @@ function Back() {
   return <button onClick={() => nav(-1)}>BACK</button>;
 }
 
-function renderPage(entry: string | { pathname: string; state?: unknown } = "/subscription/start") {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderPage(
+  entry: string | { pathname: string; state?: unknown } = "/subscription/start",
+  qc = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return render(
     <InLanguage language="ko">
       <QueryClientProvider client={qc}>
@@ -373,6 +376,18 @@ describe("SubscriptionPurchase", () => {
     await waitFor(() => expect(screen.getByText("MANAGE")).toBeInTheDocument());
     // The profile's membership drives the premium gates: it is re-read.
     expect(bootstrapMe).toHaveBeenCalled();
+  });
+
+  it("a paid start marks the payment history stale, so the management screen shows the new charge", async () => {
+    // The management screen lists invoices; it was read moments ago (inside
+    // the 15 s staleTime), so only an invalidation makes it fetch the charge.
+    mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(QUERY_KEYS.invoices, { pages: [], pageParams: [] });
+    renderPage("/subscription/start", qc);
+    await userEvent.click(await screen.findByRole("button", { name: "지금 바로 시작하기" }));
+    await waitFor(() => expect(screen.getByText("MANAGE")).toBeInTheDocument());
+    expect(qc.getQueryState(QUERY_KEYS.invoices)?.isInvalidated).toBe(true);
   });
 
   it("quotes the trial length the offers carry, not a number in the copy", async () => {

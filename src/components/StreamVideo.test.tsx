@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { StreamVideo } from "./StreamVideo";
+import { I18nProvider } from "../i18n";
+
+// iOS screen capture, as native/contentProtection reports it (always false
+// on the web; a test sets it).
+const capture = vi.hoisted(() => ({ captured: false }));
+vi.mock("../native/contentProtection", () => ({ useProtectedContent: () => capture.captured }));
 
 // A stand-in hls.js: records what the component asks of it and lets a test
 // raise the library's events (ERROR, FRAG_LOADED) by name.
@@ -65,6 +71,36 @@ describe("StreamVideo", () => {
   beforeEach(() => {
     hls.instances.length = 0;
     hls.supported = true;
+    capture.captured = false;
+  });
+
+  it("stays paused while the screen is captured, whatever asks it to play", () => {
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+    try {
+      capture.captured = true;
+      const view = (
+        <I18nProvider>
+          <StreamVideo src={MP4} />
+        </I18nProvider>
+      );
+      const { container, rerender } = render(view);
+      const video = container.querySelector("video")!;
+      expect(pause).toHaveBeenCalledTimes(1);
+      // The play button or autoplay: the sound would be recorded.
+      fireEvent.play(video);
+      expect(pause).toHaveBeenCalledTimes(2);
+      // Capture over: playing is the member's again.
+      capture.captured = false;
+      rerender(
+        <I18nProvider>
+          <StreamVideo src={MP4} />
+        </I18nProvider>,
+      );
+      fireEvent.play(video);
+      expect(pause).toHaveBeenCalledTimes(2);
+    } finally {
+      pause.mockRestore();
+    }
   });
 
   it("streams a signed HLS playlist (query string after .m3u8) through hls.js", async () => {

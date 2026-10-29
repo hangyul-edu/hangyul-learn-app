@@ -62,7 +62,12 @@ let supported: Promise<boolean> | null = null;
 let signedIn: boolean | null = null;
 let language: AppLanguage = "en";
 let pendingPath: string | null = null;
+/** A token registration still in flight; a sign-out waits for it. */
+let registering: Promise<void> | null = null;
 const openers = new Set<Listener>();
+
+/** How long a sign-out waits on the push server calls. */
+const SIGN_OUT_WAIT_MS = 3000;
 
 /** Whether this build can receive push (native, and on Android with Firebase configured). */
 export function pushSupported(): Promise<boolean> {
@@ -77,6 +82,9 @@ export function pushSupported(): Promise<boolean> {
  * Whether the phone lets the app notify, as the Settings screen shows it:
  * the permission, except that Android's own per-app switch (which the
  * permission does not reflect before Android 13) reads as denied when off.
+ * Only a granted permission is overridden: from Android 13 the switch also
+ * reads off while the permission has not been asked yet, and then the app
+ * can still ask instead of sending the member to the system settings.
  * Null without push support.
  */
 export async function deviceNotificationState(): Promise<NativePermissionState | null> {
@@ -85,7 +93,7 @@ export async function deviceNotificationState(): Promise<NativePermissionState |
     nativePermissionState("notifications"),
     HangyulShell.getPushSupport().catch(() => null),
   ]);
-  return support?.enabled === false ? "denied" : state;
+  return state === "granted" && support?.enabled === false ? "denied" : state;
 }
 
 /**
@@ -162,12 +170,12 @@ export function markAskedOnHome(): void {
  * never wait on it.
  */
 export async function unregisterPushDevice(): Promise<void> {
-  const token = storedToken();
-  if (!token) return;
-  await Promise.race([
-    notifApi.unregisterDevice(token).catch(() => undefined),
-    new Promise((resolve) => setTimeout(resolve, 3000)),
-  ]);
+  await withinSignOutWait(async () => {
+    // A registration finishing now would otherwise leave the address behind.
+    await registering;
+    const token = storedToken();
+    if (token) await notifApi.unregisterDevice(token).catch(() => undefined);
+  });
 }
 
 /** Any sign-out: drop the token on the device too (the provider then reports it dead). */
@@ -177,6 +185,9 @@ export async function forgetPushToken(): Promise<void> {
   if (!(await pushSupported())) return;
   // The member's notifications must not stay in the tray for the next person.
   await PushNotifications.removeAllDeliveredNotifications().catch(() => undefined);
+  await withinSignOutWait(async () => {
+    await registering;
+  });
   if (!storedToken()) return;
   try {
     localStorage.removeItem(TOKEN_KEY);
@@ -211,8 +222,16 @@ function openPath(path: string): void {
   openers.forEach((open) => open(path));
 }
 
-async function sendToken(token: string): Promise<void> {
-  if (!signedIn) return;
+function sendToken(token: string): Promise<void> {
+  if (!signedIn) return Promise.resolve();
+  const sending = registerToken(token).finally(() => {
+    if (registering === sending) registering = null;
+  });
+  registering = sending;
+  return sending;
+}
+
+async function registerToken(token: string): Promise<void> {
   try {
     const info = await App.getInfo().catch(() => null);
     await notifApi.registerDevice({
@@ -226,6 +245,18 @@ async function sendToken(token: string): Promise<void> {
     // The next launch registers again.
     console.warn("Push token could not be registered", error);
   }
+}
+
+/** Run `task`, giving up on it (not failing) after SIGN_OUT_WAIT_MS. */
+async function withinSignOutWait(task: () => Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    task().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, SIGN_OUT_WAIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
 }
 
 function storedToken(): string | null {

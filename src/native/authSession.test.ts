@@ -20,7 +20,7 @@ it("opens the completion page with the session's result", async () => {
     url: "https://api.example.com/auth/social/google/start?client=native",
     callbackScheme: "com.talkhangyul.hangyul",
   });
-  expect(openAppLink).toHaveBeenCalledWith("com.talkhangyul.hangyul://auth/complete?login_code=c");
+  expect(openAppLink).toHaveBeenCalledWith("com.talkhangyul.hangyul://auth/complete?login_code=c", "live");
 });
 
 it("does nothing when the member closes the sheet", async () => {

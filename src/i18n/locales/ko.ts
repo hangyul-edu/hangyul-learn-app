@@ -345,6 +345,8 @@ export const ko = {
     domesticCardTitle: "국내 카드 등록",
     internationalCardTitle: "해외 카드 등록",
     authKeyPlaceholder: "결제창에서 발급된 인증키(authKey)",
+    webViewOutdated:
+      "이 휴대폰의 Android System WebView에서는 결제창을 안전하게 열 수 없어요. Play 스토어에서 Android System WebView를 업데이트한 뒤 다시 시도해 주세요.",
     registerFailed: "결제수단을 등록하지 못했어요. 다시 시도해 주세요.",
     authValueLabel: "인증 값",
     registerDone: "등록 완료",
@@ -1789,16 +1791,16 @@ export const ko = {
     // system prompt that follows also gives.
     microphoneExplain: "말하기 연습에서 발음을 채점하려면\n마이크 권한이 필요합니다",
     microphoneAllow: "마이크 접근 허용", // 1565:25050
-    microphoneBlocked: "마이크 사용이 꺼져 있어요. 설정 > 한귤에서 마이크를 켜면 말하기 연습을 할 수 있어요.", // app-authored
+    microphoneBlocked: "마이크 사용이 꺼져 있어요. 앱 설정에서 마이크를 켜면 말하기 연습을 할 수 있어요.", // app-authored
     contactsTitle: "연락처 접근을 허용해주세요.", // 1681:27829
     contactsExplain: "친구를 초대하고, 랭킹을 비교하려면\n연락처 권한이 필요합니다.", // 1681:27829
     contactsAllow: "연락처 접근 허용", // 1681:27829
     contactsBlocked:
-      "연락처 접근이 꺼져 있어요. 설정 > 한귤에서 허용하면 친구를 추천받을 수 있어요. 전화번호 검색은 그대로 쓸 수 있어요.", // app-authored
+      "연락처 접근이 꺼져 있어요. 앱 설정에서 허용하면 친구를 추천받을 수 있어요. 전화번호 검색은 그대로 쓸 수 있어요.", // app-authored
     notificationsTitle: "알림을 허용해주세요", // 1681:27862
     notificationsExplain: "다양한 소식과 알림을 받으려면\n알림 권한이 필요합니다", // 1681:27862
     notificationsAllow: "알림 허용", // 1681:27862
-    notificationsBlocked: "기기 설정에서 한귤 알림이 꺼져 있어요. 설정 > 한귤 > 알림에서 켜면 소식을 받을 수 있어요.", // app-authored
+    notificationsBlocked: "기기 설정에서 한귤 알림이 꺼져 있어요. 앱 설정에서 켜면 소식을 받을 수 있어요.", // app-authored
     close: "닫기", // 1681:27829
     openSettings: "설정 열기", // app-authored
   },

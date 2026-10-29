@@ -92,12 +92,22 @@ export function paymentDeclinedMessage(e: unknown, t: Translate = tNow): string 
   return `${t(title)} ${t(sub)}`;
 }
 
+/**
+ * The Android shell refused to open a payment window (`WEBVIEW_OUTDATED`):
+ * the system WebView is too old to keep the window's pages away from the
+ * app's plugins. Returns null for any other error.
+ */
+function outdatedWebViewMessage(e: unknown, t: Translate = tNow): string | null {
+  return (e as { code?: unknown } | null)?.code === "WEBVIEW_OUTDATED" ? t("paymentMethods.webViewOutdated") : null;
+}
+
 /** `errorMessage()` plus the payment codes that need their own wording. */
 export function paymentErrorMessage(e: unknown, t: Translate = tNow): string {
   return (
     currencyMismatchMessage(e, t) ??
     registrationNotOfferedMessage(e, t) ??
     paymentDeclinedMessage(e, t) ??
+    outdatedWebViewMessage(e, t) ??
     errorMessage(e)
   );
 }

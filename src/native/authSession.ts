@@ -31,5 +31,5 @@ export async function runNativeSignIn(url: string): Promise<void> {
     if (pluginErrorCode(error) === "CANCELLED") return;
     throw error;
   }
-  openAppLink(returned);
+  openAppLink(returned, "live");
 }

@@ -125,7 +125,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refresh = sessionRef.current?.refreshToken;
     if (!refresh) return; // nothing to revoke → treat as done
     // While the session still works: take this device off the member's push
-    // addresses (bounded; never holds the sign-out up).
+    // addresses. It must finish before the logout ends the session, so it is
+    // awaited, for at most 3 s (native/push.ts); a failure never stops the
+    // sign-out.
     await unregisterPushDevice();
     try {
       await authApi.logout(refresh);

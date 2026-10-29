@@ -18,9 +18,8 @@
  *   spent on a member who did not mean to start.
  * - **refused for good** (Android after a second refusal, iOS after one):
  *   the system will not ask again, so the dialog offers the app's page in
- *   Settings instead. A permission revoked there while the app is in the
- *   background is seen here on the next use (both systems restart the app
- *   when a permission is revoked, and nothing is cached across calls).
+ *   Settings instead. A permission revoked there is seen here on the next
+ *   use: nothing is cached across calls, so every use asks the system.
  *
  * On the web this is always true and does nothing: the browser's own prompt
  * comes with getUserMedia, exactly as before.

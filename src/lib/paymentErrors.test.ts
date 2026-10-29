@@ -96,3 +96,11 @@ describe("billing recovery", () => {
     ]);
   });
 });
+
+describe("a payment window the Android shell refused to open", () => {
+  it("asks for a WebView update instead of a generic failure", () => {
+    // What Capacitor rejects with when HangyulShell.beginExternalFlow refuses.
+    const refused = Object.assign(new Error("This WebView cannot keep…"), { code: "WEBVIEW_OUTDATED" });
+    expect(paymentErrorMessage(refused)).toContain("Android System WebView를 업데이트");
+  });
+});

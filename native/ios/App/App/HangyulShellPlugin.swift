@@ -307,6 +307,9 @@ public class HangyulShellPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticatio
         }
     }
 
+    /// Whether a payment window is open (AppOriginGuard's popups). Main thread.
+    var inExternalFlow: Bool { !externalFlowReturns.isEmpty }
+
     // swiftlint:disable:next discouraged_optional_boolean
     override public func shouldOverrideLoad(_ navigationAction: WKNavigationAction) -> NSNumber? {
         guard let url = navigationAction.request.url else { return nil }

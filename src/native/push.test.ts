@@ -158,6 +158,23 @@ describe("sign-out", () => {
     await push.unregisterPushDevice();
     expect(api.unregisterDevice).not.toHaveBeenCalled();
   });
+
+  it("waits for a registration still in flight, so its address is removed too", async () => {
+    await started();
+    await push.syncPush(true, "en");
+    let finish!: () => void;
+    api.registerDevice.mockImplementationOnce(() => new Promise((resolve) => (finish = () => resolve({}))));
+    plugin.handlers.get("registration")!({ value: "fcm:token-1" });
+    await flush();
+    const signingOut = push.unregisterPushDevice();
+    await flush();
+    expect(api.unregisterDevice).not.toHaveBeenCalled();
+    finish();
+    await signingOut;
+    expect(api.unregisterDevice).toHaveBeenCalledWith("fcm:token-1");
+    await push.forgetPushToken();
+    expect(plugin.unregister).toHaveBeenCalled();
+  });
 });
 
 describe("the Home ask", () => {
@@ -194,6 +211,12 @@ describe("deviceNotificationState", () => {
     await expect(push.deviceNotificationState()).resolves.toBe("denied");
     shell.enabled = true;
     await expect(push.deviceNotificationState()).resolves.toBe("granted");
+  });
+
+  it("leaves a not-yet-asked permission askable (Android 13+ reads the switch off until then)", async () => {
+    plugin.receive = "prompt";
+    shell.enabled = false;
+    await expect(push.deviceNotificationState()).resolves.toBe("prompt");
   });
 
   it("is null without push support", async () => {

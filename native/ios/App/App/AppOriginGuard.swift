@@ -13,19 +13,24 @@ import WebKit
 ///
 /// Installed by MainViewController over Capacitor's own handler: plugin
 /// messages are passed on only from the bundled app (`capacitor://localhost`,
-/// main frame), and media capture is granted only to it. Every other
-/// WKUIDelegate call goes to Capacitor's handler unchanged. Android needs no
-/// equivalent for plugins (Capacitor restricts its bridge to the app origin
-/// there); its media grant is guarded in MainActivity.
+/// main frame), and media capture is granted only to it. During a payment
+/// window a popup (`window.open`, `target=_blank`) opens in this WebView, as
+/// on Android, instead of in Safari, where the window's return would land on
+/// the website. Every other WKUIDelegate call goes to Capacitor's handler
+/// unchanged. On Android, Capacitor itself restricts the plugin bridge to the
+/// app origin on WebViews that support it (MainActivity says which do); the
+/// media grant is guarded in MainActivity.
 final class AppOriginGuard: NSObject, WKScriptMessageHandler, WKUIDelegate {
     private let handler: WebViewDelegationHandler
     private let appScheme: String
     private let appHost: String
+    private let inExternalFlow: () -> Bool
 
-    init(handler: WebViewDelegationHandler, appURL: URL) {
+    init(handler: WebViewDelegationHandler, appURL: URL, inExternalFlow: @escaping () -> Bool) {
         self.handler = handler
         self.appScheme = (appURL.scheme ?? "capacitor").lowercased()
         self.appHost = (appURL.host ?? "localhost").lowercased()
+        self.inExternalFlow = inExternalFlow
     }
 
     private func isApp(_ origin: WKSecurityOrigin) -> Bool {
@@ -52,6 +57,24 @@ final class AppOriginGuard: NSObject, WKScriptMessageHandler, WKUIDelegate {
         decisionHandler: @escaping (WKPermissionDecision) -> Void
     ) {
         decisionHandler(isApp(origin) ? .grant : .deny)
+    }
+
+    // MARK: - Popups
+
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        guard inExternalFlow() else {
+            // Capacitor's default: the link opens in Safari.
+            return handler.webView(webView, createWebViewWith: configuration, for: navigationAction, windowFeatures: windowFeatures)
+        }
+        // Through shouldOverrideLoad like any navigation: card apps still
+        // open, and the window's return is still caught.
+        webView.load(navigationAction.request)
+        return nil
     }
 
     // MARK: - Everything else goes to Capacitor

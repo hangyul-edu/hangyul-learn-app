@@ -9,7 +9,7 @@
  *   app from under an open dialog.
  * - **Links that open the app** — sign-in returns and friend invitations
  *   shared as website links — arrive as `appUrlOpen` while it runs and as the
- *   launch URL when they started it; native/appLinks.ts opens each once.
+ *   launch URL when they started it; native/appLinks.ts decides when each opens.
  * - **A payment window left without returning** (Android back on a Toss
  *   page): the page that starts again releases the shell's hold on outside
  *   pages, so ordinary links open in the browser again.
@@ -32,13 +32,13 @@ export function startNativeShell(): void {
   });
 
   void App.addListener("appUrlOpen", ({ url }) => {
-    openAppLink(url);
+    openAppLink(url, "live");
   });
   // Answered again on every page load for the life of the process; openAppLink
-  // opens it only the first time.
+  // opens a launch URL only the first time.
   void App.getLaunchUrl()
     .then((launch) => {
-      if (launch?.url) openAppLink(launch.url);
+      if (launch?.url) openAppLink(launch.url, "launch");
     })
     .catch(() => undefined);
 }

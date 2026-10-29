@@ -328,6 +328,8 @@ export const en: Catalog = {
     domesticCardTitle: "Register a domestic card",
     internationalCardTitle: "Register an international card",
     authKeyPlaceholder: "The authKey issued in the payment window",
+    webViewOutdated:
+      "The payment window can't open safely on this phone's Android System WebView. Update Android System WebView in the Play Store, then try again.",
     registerFailed: "We couldn't register the payment method. Please try again.",
     authValueLabel: "Verification value",
     registerDone: "Finish registration",
@@ -1744,17 +1746,17 @@ export const en: Catalog = {
     // system prompt that follows also gives.
     microphoneExplain: "Microphone access is needed to grade your pronunciation in speaking practice",
     microphoneAllow: "Allow access", // 1681:28062
-    microphoneBlocked: "Microphone access is turned off. Turn it on in Settings › Hangyul to practise speaking.", // app-authored
+    microphoneBlocked: "Microphone access is turned off. Turn it on in the app's settings to practise speaking.", // app-authored
     contactsTitle: "Allow contacts access.", // 1681:28051
     contactsExplain: "Invite friends and compare rankings with contacts access.", // 1681:28051
     contactsAllow: "Allow access", // 1681:28051
     contactsBlocked:
-      "Contacts access is turned off. Allow it in Settings › Hangyul to get suggestions. You can still search by phone number.", // app-authored
+      "Contacts access is turned off. Allow it in the app's settings to get suggestions. You can still search by phone number.", // app-authored
     notificationsTitle: "Allow notifications", // 1681:28001
     notificationsExplain: "Enable notifications to receive updates and news", // 1681:28001
     notificationsAllow: "Allow access", // 1681:28001
     notificationsBlocked:
-      "Notifications for Hangyul are turned off in your phone's settings. Turn them on in Settings › Hangyul › Notifications to get updates.", // app-authored
+      "Notifications for Hangyul are turned off in your phone's settings. Turn them on in the app's settings to get updates.", // app-authored
     close: "Close", // 1681:28051
     openSettings: "Open Settings", // app-authored
   },

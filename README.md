@@ -477,7 +477,14 @@ is set in Xcode when archiving.
   OAuth inside an embedded WebView — and returns through the app's URL
   scheme to the same `/auth/complete` screen as the web. The one-time code is
   bound to the verifier in the app's own storage, so another app claiming
-  the scheme gains nothing (`src/native/authSession.ts`).
+  the scheme cannot redeem a sign-in the app started
+  (`src/native/authSession.ts`). A custom scheme is not exclusive, though:
+  an attacker who starts a sign-in themselves, gets a member to finish it in
+  a browser, and has their own app claim the scheme on that member's phone
+  receives a code they can redeem. Closing that needs a claimed HTTPS return
+  (Universal Links / App Links) for `SOCIAL_NATIVE_COMPLETE_URL` — the Apple
+  Team ID and signing certificate, and iOS 17.4+ for an HTTPS callback in
+  ASWebAuthenticationSession (the app supports iOS 15).
 - **Permissions** are asked when a feature needs them, after the app's own
   dialog — the cp_G_01_modals permission frames (contacts 1681:27829,
   notifications 1681:27862, microphone 1565:25050) — says what it is for
@@ -505,7 +512,8 @@ is set in Xcode when archiving.
   notifications off, the Settings screen says so and opens its settings.
 - **Invitation links** (`https://talkhangyul.com/friend/invite/…`) open in the
   app when it is installed (Android App Links, iOS Universal Links), once the
-  website serves the matching `/.well-known` files — see below. The invite
+  website serves the matching `/.well-known` files — see below — every time
+  one is tapped. The invite
   button hands the link to the system share sheet in the apps.
 - **Lecture video is protected** (`src/native/contentProtection.ts`):
 
@@ -523,9 +531,14 @@ is set in Xcode when archiving.
   outside the protected window.
 
 - **Payment windows** (Toss) stay inside the app: the shell keeps the Toss and
-  card-company pages in the WebView, opens card apps (`intent://`,
-  `ispmobile://`, …), and loads the window's return — the website's
-  `/account/payment` — from the bundled app.
+  card-company pages in the WebView (popups too), opens card apps
+  (`intent://`, `ispmobile://`, …), and loads the window's return — the
+  website's `/account/payment` — from the bundled app. Those outside pages
+  cannot use the app's plugins or microphone (`AppOriginGuard.swift`,
+  `MainActivity`). An Android System WebView too old to restrict Capacitor's
+  bridge to the app (no `WEB_MESSAGE_LISTENER`, before 2020) gets no payment
+  window, but a message asking to update it. Outside a payment window, an
+  embedded frame (a widget, an ad) cannot open another app on its own.
 - **Links** to other sites open in the system browser; the Android back button
   closes the top dialog first, then goes back, and on the first page moves the app to the background. Both apps are portrait-only phone apps (Android 16 ignores the lock on large
   screens, where the app keeps its 480 column); the lecture player switches the status bar to

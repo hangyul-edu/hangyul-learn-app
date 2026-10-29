@@ -62,26 +62,49 @@ describe("openAppLink", () => {
   const signIn = "com.talkhangyul.hangyul://auth/complete?login_code=c";
   const invite = "https://talkhangyul.com/friend/invite/tok";
 
-  it("opens a link's page once, however many ways it arrives", () => {
-    expect(openAppLink(signIn)).toBe(true);
-    expect(openAppLink(signIn)).toBe(true);
+  it("opens the launch URL once, however many page loads replay it", () => {
+    expect(openAppLink(signIn, "launch")).toBe(true);
+    expect(openAppLink(signIn, "launch")).toBe(true);
     expect(assign).toHaveBeenCalledTimes(1);
     expect(assign).toHaveBeenCalledWith("/auth/complete?login_code=c");
   });
 
   it("does not open the launch link again on the loads that follow it", () => {
     // Cold start from an invitation, then a sign-in and its return.
-    openAppLink(invite);
+    openAppLink(invite, "launch");
     expect(assign).toHaveBeenLastCalledWith("/friend/invite/tok");
     here = "/auth/complete?login_code=next";
     // The next page load is handed the same launch URL again.
-    expect(openAppLink(invite)).toBe(true);
+    expect(openAppLink(invite, "launch")).toBe(true);
     expect(assign).toHaveBeenCalledTimes(1);
     expect(here).toBe("/auth/complete?login_code=next");
   });
 
+  it("opens the same link tapped again later, but not twice for one arrival", () => {
+    vi.useFakeTimers();
+    try {
+      // iOS cold start: the launching link arrives both as appUrlOpen and as
+      // the launch URL.
+      openAppLink(invite, "live");
+      openAppLink(invite, "launch");
+      openAppLink(invite, "live");
+      expect(assign).toHaveBeenCalledTimes(1);
+      // Later: the member is elsewhere and taps the same invitation again.
+      here = "/home";
+      vi.advanceTimersByTime(60_000);
+      expect(openAppLink(invite, "live")).toBe(true);
+      expect(assign).toHaveBeenCalledTimes(2);
+      // ...and the launch URL replayed on that load still stays put.
+      here = "/courses";
+      openAppLink(invite, "launch");
+      expect(assign).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("leaves other URLs alone", () => {
-    expect(openAppLink("https://example.com/x")).toBe(false);
+    expect(openAppLink("https://example.com/x", "live")).toBe(false);
     expect(assign).not.toHaveBeenCalled();
   });
 });

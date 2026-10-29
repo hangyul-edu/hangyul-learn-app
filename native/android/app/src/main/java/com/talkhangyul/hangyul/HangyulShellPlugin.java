@@ -14,6 +14,7 @@ import android.provider.Settings;
 import android.view.WindowManager;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -322,6 +323,13 @@ public class HangyulShellPlugin extends Plugin {
             call.reject("beginExternalFlow needs at least one http(s) return URL.", "INVALID");
             return;
         }
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            // Capacitor then reaches the app through a JavaScript interface
+            // that every page and frame can call: the window's outside pages
+            // could use the app's plugins. Better no payment window than that.
+            call.reject("This WebView cannot keep a payment window's pages from the app's plugins.", "WEBVIEW_OUTDATED");
+            return;
+        }
         synchronized (externalFlowReturns) {
             externalFlowReturns.clear();
             externalFlowReturns.addAll(prefixes);
@@ -335,6 +343,19 @@ public class HangyulShellPlugin extends Plugin {
             externalFlowReturns.clear();
         }
         call.resolve();
+    }
+
+    /** Whether a payment window is open (MainActivity's frame check). */
+    boolean inExternalFlow() {
+        synchronized (externalFlowReturns) {
+            return !externalFlowReturns.isEmpty();
+        }
+    }
+
+    /** A link another app opens: neither a web page nor the WebView's own. */
+    static boolean opensAnotherApp(Uri url) {
+        String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
+        return !scheme.equals("http") && !scheme.equals("https") && !isWebInternal(scheme);
     }
 
     @Override
@@ -365,9 +386,11 @@ public class HangyulShellPlugin extends Plugin {
             launchIntentUri(full, inFlow);
             return true;
         }
-        if (!scheme.equals("http") && !scheme.equals("https") && !isWebInternal(scheme)) {
+        if (opensAnotherApp(url)) {
             // Card-company and wallet apps (ispmobile://, kb-acp://, …) and
             // tel:/mailto: links: hand them to whichever app claims them.
+            // From an embedded frame only during a payment window
+            // (MainActivity.AppFrameWebViewClient).
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW, url);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

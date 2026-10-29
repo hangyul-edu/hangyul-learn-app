@@ -47,8 +47,15 @@ export const StreamVideo = forwardRef<HTMLVideoElement, StreamVideoProps>(functi
   const videoRef = useRef<HTMLVideoElement>(null);
   useImperativeHandle(ref, () => videoRef.current as HTMLVideoElement);
   const captured = useProtectedContent(true);
+  // Paused when capture starts, and kept paused while it lasts: the picture
+  // is hidden, but a play button or autoplay would still record the sound.
   useEffect(() => {
-    if (captured) videoRef.current?.pause();
+    const video = videoRef.current;
+    if (!captured || !video) return;
+    video.pause();
+    const stay = () => video.pause();
+    video.addEventListener("play", stay);
+    return () => video.removeEventListener("play", stay);
   }, [captured]);
   useEffect(() => {
     const video = videoRef.current;

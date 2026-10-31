@@ -51,8 +51,7 @@ export function ResultHeader({
   );
 }
 
-/** Blue disc + white check — the correct-answer badge. Sized to match the
- * Conversation session's verdict badge (26px, viewBox 24). */
+/** Blue disc + white check — the correct-answer badge (28px, viewBox 24). */
 function CheckBadge() {
   return (
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">

@@ -102,6 +102,7 @@ export function SessionReview() {
               value={value}
               onChange={handleChange}
               disabled={completed || submitting}
+              pending={submitting}
               copy={topikCopy}
               optionResult={optionResult}
               tone={audioTone}

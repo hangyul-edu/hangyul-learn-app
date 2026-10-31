@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "../i18n";
+import { useModalFocus } from "../hooks/useModalFocus";
 import { HangyulAiMessage } from "./HangyulAiMessage";
 import type { ChatMessage } from "../lib/types";
 import { Spinner } from "./ui/Spinner";
@@ -11,7 +12,8 @@ import icChatSend from "../assets/brand/ic-chat-send.svg";
  * UI used by the in-session AskAiSheet (study-item context) and the page-level
  * ChatbotBottomSheet (Personalized Learning / Lecture). All conversation state
  * and API calls live in the parent; this renders the sheet + composer, keeps
- * the newest message in view, and locks background scroll while open.
+ * the newest message in view, and holds focus and background scroll while open.
+ * It mounts only when open.
  */
 export function ChatSheetView({
   messages,
@@ -44,6 +46,7 @@ export function ChatSheetView({
   limitNotice?: number | null;
 }) {
   const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   // Keep the latest message in view. (`scrollTo` is guarded — jsdom lacks it.)
@@ -52,20 +55,25 @@ export function ChatSheetView({
     el?.scrollTo?.({ top: el.scrollHeight });
   }, [messages, loading]);
 
-  // Lock background scroll while the sheet is open (it mounts only when open).
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  useModalFocus({
+    open: true,
+    containerRef: dialogRef,
+    onEscape: onClose,
+    focusables: "input, button:not([disabled])",
+  });
 
   // Rendered inside the current screen (a viewport-height, position: relative
   // box) so the absolute overlay attaches to it — like the League Guide sheet —
   // and the sheet stays fully visible regardless of the page's scroll position.
   return (
-    <div className="askai" role="dialog" aria-modal="true" aria-label={t("chat.ask")} data-source={dataSource}>
+    <div
+      ref={dialogRef}
+      className="askai"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("chat.ask")}
+      data-source={dataSource}
+    >
       <div className="askai__backdrop" onClick={onClose} />
       <div className="askai__sheet">
         <header className="askai__header">

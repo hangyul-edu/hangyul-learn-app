@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { quizApi, recApi, studyApi } from "../../api/endpoints";
+import { useDashboard } from "../../api/queries";
 import { quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
 import { canSubmitTopik } from "../../components/topik/question/kind";
 import { useAuth } from "../../hooks/auth";
@@ -92,6 +93,7 @@ export function useTopikSession() {
   const section: TopikSection = navState?.section ?? "listening";
 
   const { track: topik, level: grade, remaining, ready } = useTrackGoal("topik");
+  const dashboardRefreshing = useDashboard().isFetching;
   const types = useQuery({
     queryKey: ["topik-question-types", section],
     queryFn: () => recApi.topikQuestionTypes(section),
@@ -256,17 +258,24 @@ export function useTopikSession() {
     requestIdRef.current = null;
   }
 
+  // The dashboard is today's count (the snapshot may be from yesterday, or
+  // behind another device); the snapshot only stands in when it failed to load.
+  function restoreGoal(snap: TopikSessionSnapshot) {
+    setGoalCurrent(topik?.goal.current ?? snap.goalCurrent ?? 0);
+    setGoalTarget(topik?.goal.target ?? snap.goalTarget ?? 0);
+  }
+
   // On boot, resume a saved session (same section) if one exists — e.g. after a
   // refresh — so we never regenerate content or drop drafts; otherwise fetch a
-  // fresh set once the dashboard (remaining goal) has settled.
+  // fresh set once the dashboard (remaining goal) has settled. A cached
+  // dashboard is refreshed first: it can be behind this session's own answers.
   const booted = useRef(false);
   const boot = useEffectEvent(() => {
     const snap = readTopikSession();
     if (snap && snap.section === section && snap.studySessionId) {
       // Adaptive: items and progress come back from the server session.
       setTypeCode(snap.typeCode ?? null);
-      setGoalCurrent(snap.goalCurrent ?? topik?.goal.current ?? 0);
-      setGoalTarget(snap.goalTarget ?? topik?.goal.target ?? 0);
+      restoreGoal(snap);
       setAdditionalCount(snap.additionalCount ?? null);
       void loadSet(premium ? (snap.typeCode ?? null) : null, snap);
     } else if (snap && snap.section === section) {
@@ -278,9 +287,7 @@ export function useTopikSession() {
       setPoints(snap.points ?? 0);
       setTypeCode(snap.typeCode ?? null);
       startedAt.current = snap.startedAt ?? Date.now();
-      // Restore server-authoritative progress; fall back to the dashboard goal.
-      setGoalCurrent(snap.goalCurrent ?? topik?.goal.current ?? 0);
-      setGoalTarget(snap.goalTarget ?? topik?.goal.target ?? 0);
+      restoreGoal(snap);
       setAdditionalCount(snap.additionalCount ?? null);
       // Keep the same session id across a refresh so a retry still dedups credit.
       if (snap.learningSessionId) learningSessionIdRef.current = snap.learningSessionId;
@@ -296,10 +303,10 @@ export function useTopikSession() {
     }
   });
   useEffect(() => {
-    if (booted.current || !ready) return;
+    if (booted.current || !ready || dashboardRefreshing) return;
     booted.current = true;
     boot();
-  }, [ready]);
+  }, [ready, dashboardRefreshing]);
 
   const total = items?.length ?? 0;
   const cur = items?.[idx];
@@ -506,8 +513,9 @@ export function useTopikSession() {
   }
 
   function next() {
-    // Only reachable in the "correct" phase (Next button). Advance to the next
-    // question, or finish when the set is exhausted / the goal is reached.
+    // Only reachable once the question is resolved ("correct" or "revealed").
+    // Advance to the next one, or finish when the set is exhausted / the goal
+    // is reached.
     if (cur) setDrafts((d) => withoutEntry(d, cur.quiz_id));
     if (isLastStep) {
       finishOrExit();

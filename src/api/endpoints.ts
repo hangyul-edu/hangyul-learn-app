@@ -671,6 +671,8 @@ export const notifApi = {
       "/notifications",
       { limit: 30, ...params },
     ),
+  /** Whether any notification is unread (the bell's dot). */
+  unread: () => http.get<{ has_unread: boolean }>("/notifications/unread"),
   /** Open the inbox → mark every notification read (clears the bell badge). */
   readAll: () => http.post<void>("/notifications/read-all"),
   settings: () => http.get<Record<string, unknown>>("/notifications/settings"),

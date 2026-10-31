@@ -119,8 +119,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Server-side revocation only (no local sign-out). Resolves on success and on
   // a definitive 4xx (an already-invalid/expired session is effectively logged
-  // out). THROWS only for temporary/retryable failures (5xx or network), so the
-  // caller can keep the user signed in and surface a failure modal.
+  // out). THROWS only for temporary/retryable failures (5xx, 429 or network), so
+  // the caller can keep the user signed in and surface a failure modal.
   const revokeSession = useCallback(async () => {
     const refresh = sessionRef.current?.refreshToken;
     if (!refresh) return; // nothing to revoke → treat as done
@@ -207,7 +207,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** A failure that says nothing about the session itself: no answer, or a 5xx. */
+/** A failure that says nothing about the session itself: no answer, a 5xx or
+ *  a rate limit (the same set lib/http treats as an unanswered refresh). */
 function isTransient(e: unknown): boolean {
-  return e instanceof NetworkError || (e instanceof ApiError && e.status >= 500);
+  return e instanceof NetworkError || (e instanceof ApiError && (e.status >= 500 || e.status === 429));
 }

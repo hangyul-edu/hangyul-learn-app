@@ -49,15 +49,19 @@ const FRESH = {
 };
 const ALREADY = { ...FRESH, checked_in_today: true, points_awarded: 0 };
 
-function renderGate() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+function gateTree(qc: QueryClient) {
+  return (
     <InLanguage language="ko">
       <QueryClientProvider client={qc}>
         <AttendanceGate />
       </QueryClientProvider>
-    </InLanguage>,
+    </InLanguage>
   );
+}
+
+function renderGate() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return { ...render(gateTree(qc)), qc };
 }
 
 const dialog = () => screen.queryByRole("dialog");
@@ -98,6 +102,21 @@ describe("AttendanceGate", () => {
     expect(d).toHaveTextContent("오늘 출석 완료!");
     expect(d).toHaveTextContent("+5P");
     expect(d).toHaveTextContent("연속 3일 달성");
+  });
+
+  it("shows the next account's check-in on the same day and device, without a reload", async () => {
+    const view = renderGate();
+    expect(await screen.findByRole("dialog")).toHaveTextContent("+5P");
+    await userEvent.click(screen.getByRole("button", { name: "출석 완료 확인" }));
+    await waitFor(() => expect(dialog()).toBeNull());
+
+    authState = { status: "signed-out", me: null };
+    view.rerender(gateTree(view.qc));
+    authState = { status: "signed-in", me: { app_language: "ko", onboarding_completed: true } };
+    view.rerender(gateTree(view.qc));
+
+    await waitFor(() => expect(checkIn).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("dialog")).toHaveTextContent("+5P");
   });
 
   it("does NOT show the modal for a duplicate same-day check (already checked)", async () => {

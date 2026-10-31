@@ -1,7 +1,5 @@
 import { lazy, Suspense } from "react";
-import type { ComponentType } from "react";
-import { clearChunkReloadMark } from "./lib/chunkReload";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -11,6 +9,8 @@ import {
   RouterProvider,
   useLocation,
 } from "react-router-dom";
+import { clearChunkReloadMark } from "./lib/chunkReload";
+import { rememberReturnPath } from "./lib/returnPath";
 import { useAuth } from "./hooks/auth";
 import { useAccountLanguage } from "./hooks/useAccountLanguage";
 import { AppShell } from "./components/layout/AppShell";
@@ -25,7 +25,6 @@ import { LINE_EMAIL_CONSENT_PATH, SOCIAL_PHONE_PATH, SOCIAL_TERMS_PATH, nextSetu
 import { SOCIAL_SIGNUP_PHONE_PATH } from "./hooks/socialSignup";
 
 // Loaded with the app: the shell and the screens a launch paints first.
-import { rememberReturnPath } from "./lib/returnPath";
 import { Splash } from "./screens/Splash";
 import { Welcome } from "./screens/Welcome";
 import { Login } from "./screens/Login";

@@ -114,7 +114,7 @@ export function InviteLanding() {
                   {t("invite.accept")}
                 </Button>
               ) : inviter.relationship === "request_sent" ? (
-                <Button block disabled onClick={() => nav("/social")}>
+                <Button block disabled>
                   {t("invite.requested")}
                 </Button>
               ) : (

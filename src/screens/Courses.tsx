@@ -18,7 +18,6 @@ import { mmss } from "../lib/format";
 import { usePremiumLectureGate } from "../hooks/premiumLecture";
 import { QUERY_KEYS } from "../api/queries";
 
-/** mm:ss — COU-002 prints every lesson's length as a zero-padded clock. */
 // The lecture tab (LectureHome) is the catalog browser; this file holds the
 // series screen (/series/:seriesId) and the old course link's redirect.
 

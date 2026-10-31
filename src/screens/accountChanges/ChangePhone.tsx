@@ -33,9 +33,10 @@ import { QUERY_KEYS } from "../../api/queries";
  * Phone-number change — single screen matching the reference. Reuses the
  * authenticated OTP APIs (startPhone("change_phone"), or "add_phone" for an
  * account's first number → confirmPhone → changePhone). Sending and checking
- * the code report inline (the code field, the line under it), never by toast. The number never becomes authoritative until confirmPhone
- * yields a verification_token AND changePhone succeeds. Any edit to the number
- * or country invalidates a prior verification proof. The countdown is derived
+ * the code report inline (the code field, the line under it), never by toast.
+ * The number never becomes authoritative until confirmPhone yields a
+ * verification_token AND changePhone succeeds. Any edit to the number or
+ * country invalidates a prior verification proof. The countdown is derived
  * from the server `expires_at` timestamp (survives re-renders/backgrounding).
  *
  * The country is fixed at sign-up, with or without a subscription (Terms of

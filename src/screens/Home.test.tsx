@@ -7,9 +7,11 @@ import { InLanguage } from "../test/InLanguage";
 
 /* -------------------------------- mocks --------------------------------- */
 const { summary } = vi.hoisted(() => ({ summary: vi.fn() }));
-vi.mock("../api/endpoints", () => ({ dashboardApi: { summary } }));
+vi.mock("../api/endpoints", () => ({
+  dashboardApi: { summary },
+  notifApi: { unread: vi.fn().mockResolvedValue({ has_unread: false }) },
+}));
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: "ko" } }) }));
-vi.mock("../lib/http", () => ({ http: { get: vi.fn().mockResolvedValue({ has_unread: false }) } }));
 
 import { Home } from "./Home";
 

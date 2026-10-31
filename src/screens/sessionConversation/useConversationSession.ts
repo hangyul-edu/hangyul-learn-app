@@ -53,6 +53,23 @@ import { blankToSpeech, type AttemptMode, type HintStage } from "./attempts";
 import { QUERY_KEYS } from "../../api/queries";
 import { useEffectEvent } from "../../hooks/useEffectEvent";
 
+/** A practice re-answer of a closed activity, checked against the revealed key
+ * in the shape of a graded attempt. Never recorded or credited. */
+function practiceAttempt(s: StudySentence, text: string): SpeechAttempt {
+  const said = practiceSaid(s.reveal, text);
+  const ok = said != null;
+  return {
+    attempt_id: `${s.activity_id}:practice`,
+    correct: ok,
+    transcription: text,
+    pronunciation_score: ok ? 100 : 0,
+    feedback_code: ok ? "correct" : "missed_words",
+    points_earned: 0,
+    said_answer: said,
+    expected_answer: revealedBlankAnswer(s.reveal) || null,
+  };
+}
+
 /**
  * The conversation session's state machine: the set (adaptive session, or the
  * legacy recommender as the fallback), answering by voice or keyboard, the
@@ -266,6 +283,8 @@ export function useConversationSession() {
     } catch (e) {
       if (isApiCode(e, "session.no_eligible_content")) {
         // Nothing reviewed fits this level yet: fall back to the recommender.
+        // A session that ended (see recoverStudy) no longer backs the set.
+        setStudy(null);
         setBusy(false);
         await loadSet();
         return;
@@ -466,22 +485,7 @@ export function useConversationSession() {
     if (!answerText) return;
     if (isStudyItem(s) && closed.has(s.sentence_id)) {
       // Practice re-answer of a closed activity: checked locally, not recorded.
-      const said = practiceSaid(s.reveal, answerText);
-      const ok = said != null;
-      record(
-        {
-          attempt_id: `${s.activity_id}:practice`,
-          correct: ok,
-          transcription: answerText,
-          pronunciation_score: ok ? 100 : 0,
-          feedback_code: ok ? "correct" : "missed_words",
-          points_earned: 0,
-          said_answer: said,
-          expected_answer: revealedBlankAnswer(s.reveal) || null,
-        },
-        s,
-        "keyboard",
-      );
+      record(practiceAttempt(s, answerText), s, "keyboard");
       return;
     }
     setSubmitting(true);
@@ -667,22 +671,7 @@ export function useConversationSession() {
         toast.error(resolveMessage("speechError.noSpeech"));
         return;
       }
-      const said = practiceSaid(sentence.reveal, heardText);
-      const ok = said != null;
-      record(
-        {
-          attempt_id: `${sentence.activity_id}:practice`,
-          correct: ok,
-          transcription: heardText,
-          pronunciation_score: ok ? 100 : 0,
-          feedback_code: ok ? "correct" : "missed_words",
-          points_earned: 0,
-          said_answer: said,
-          expected_answer: revealedBlankAnswer(sentence.reveal) || null,
-        },
-        sentence,
-        "voice",
-      );
+      record(practiceAttempt(sentence, heardText), sentence, "voice");
     } catch (e) {
       if (seq === attemptSeq.current) toast.error(needsRetake(e) ? speechErrorMessage(e) : copy.retryMessage);
     } finally {

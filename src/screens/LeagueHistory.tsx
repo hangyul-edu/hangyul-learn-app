@@ -224,8 +224,7 @@ export function LeagueHistory() {
         {seasons.error ? (
           <ErrorState message={copy.seasonError} onRetry={() => seasons.refetch()} />
         ) : seasons.isLoading || !selectedSeason ? (
-          // Still resolving seasons, or the default season hasn't been adopted
-          // yet (one render tick) — show loading, never a spurious error flash.
+          // Still resolving seasons: show loading, never a spurious error flash.
           <LoadingState />
         ) : (
           <>

@@ -11,11 +11,8 @@ const { mine, streak, unread } = vi.hoisted(() => ({
 vi.mock("../api/endpoints", () => ({
   subApi: { mine },
   dashboardApi: { streak },
+  notifApi: { unread },
   authApi: { deleteAccount: vi.fn() },
-}));
-vi.mock("../lib/http", async (orig) => ({
-  ...(await orig<typeof import("../lib/http")>()),
-  http: { get: unread },
 }));
 vi.mock("../hooks/auth", () => ({
   useAuth: () => ({

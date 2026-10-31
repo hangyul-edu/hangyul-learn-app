@@ -22,7 +22,6 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.clearAllMocks();
-  delete window.hangyulContacts;
 });
 
 describe("getContactPhoneHashes in the native apps", () => {
@@ -40,17 +39,10 @@ describe("getContactPhoneHashes in the native apps", () => {
   });
 });
 
-describe("getContactPhoneHashes on the web", () => {
-  it("uses another wrapper's bridge when there is one", async () => {
-    shell.native = false;
-    window.hangyulContacts = { getPhoneHashes: () => ["a", 1 as unknown as string] };
-    await expect(getContactPhoneHashes()).resolves.toEqual(["a"]);
-  });
-
-  it("is empty without one", async () => {
-    shell.native = false;
-    await expect(getContactPhoneHashes()).resolves.toEqual([]);
-  });
+it("is empty on the web, which has no address book", async () => {
+  shell.native = false;
+  await expect(getContactPhoneHashes()).resolves.toEqual([]);
+  expect(HangyulShell.readContactPhoneNumbers).not.toHaveBeenCalled();
 });
 
 it("splits into the API's 1000-hash requests", () => {

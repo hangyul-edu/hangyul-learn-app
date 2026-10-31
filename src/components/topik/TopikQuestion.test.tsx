@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const { quizAudio, studyAudio } = vi.hoisted(() => ({
@@ -169,6 +169,30 @@ describe("TopikQuestion rendering", () => {
     expect(inputs[1]).toHaveValue("알려");
   });
 
+  it("shows no result look while the answer is being judged", () => {
+    const question = (quiz: Quiz, value: AnswerValue, pending: boolean) => (
+      <InLanguage language="ko">
+        <TopikQuestion quiz={quiz} value={value} onChange={() => {}} copy={copy} disabled pending={pending} />
+      </InLanguage>
+    );
+    const blanks: AnswerValue = { blanks: ["바꿔", "알려"] };
+
+    const { container, rerender } = render(question(FILL, blanks, true));
+    expect(container.querySelector(".is-correct")).toBeNull();
+    rerender(question(FILL, blanks, false));
+    expect(container.querySelector(".is-correct")).not.toBeNull();
+
+    rerender(question(ESSAY, {}, true));
+    expect(container.querySelector(".is-done")).toBeNull();
+    rerender(question(ESSAY, {}, false));
+    expect(container.querySelector(".is-done")).not.toBeNull();
+  });
+
+  it("points the field at the counter only when the question has one", () => {
+    render(<Harness quiz={{ ...ESSAY, answer: { ...ESSAY.answer, max_length: null } }} />);
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-describedby");
+  });
+
   it("renders a writing textarea with a live character counter", async () => {
     render(<Harness quiz={ESSAY} />);
     expect(screen.getByText("0/700")).toBeInTheDocument();
@@ -226,6 +250,51 @@ describe("TopikQuestion rendering", () => {
       expect(createObjectURL).toHaveBeenCalledWith(blob);
       unmount();
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:passage");
+    });
+
+    it("the next question plays its own clip, and the last one stops", async () => {
+      stubPlayback();
+      quizAudio.mockResolvedValue({ url: "http://x/a.mp3" });
+      const first = { ...LISTENING, quiz_id: "quz_1" };
+      const { rerender } = render(<Harness quiz={first} />);
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await screen.findByRole("button", { name: copy.audioPause });
+
+      rerender(<Harness quiz={{ ...LISTENING, quiz_id: "quz_2" }} />);
+      expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await waitFor(() => expect(quizAudio).toHaveBeenCalledWith("quz_2"));
+    });
+
+    it("leaving while the clip loads plays nothing", async () => {
+      stubPlayback();
+      let loaded: (value: { url: string }) => void = () => {};
+      quizAudio.mockReturnValue(new Promise((resolve) => (loaded = resolve)));
+      const { unmount } = render(<Harness quiz={{ ...LISTENING, quiz_id: "quz_1" }} />);
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      unmount();
+      await act(async () => loaded({ url: "http://x/a.mp3" }));
+      expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    });
+
+    it("retrying after a failed clip fetches it again", async () => {
+      const elements: HTMLMediaElement[] = [];
+      vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async function (this: HTMLMediaElement) {
+        elements.push(this);
+      });
+      vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+      quizAudio.mockResolvedValue({ url: "http://x/a.mp3" });
+      render(<Harness quiz={{ ...LISTENING, quiz_id: "quz_1" }} />);
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await screen.findByRole("button", { name: copy.audioPause });
+
+      act(() => elements[0].dispatchEvent(new Event("error")));
+      expect(screen.getByText(copy.audioError)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: copy.audioPlay }));
+      await screen.findByRole("button", { name: copy.audioPause });
+      expect(quizAudio).toHaveBeenCalledTimes(2);
+      expect(elements[1]).not.toBe(elements[0]);
     });
   });
 

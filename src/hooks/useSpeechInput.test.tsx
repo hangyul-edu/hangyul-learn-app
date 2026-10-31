@@ -616,6 +616,29 @@ describe("useSpeechInput — starting a take", () => {
   });
 });
 
+describe("useSpeechInput — a take dropped as the microphone opens", () => {
+  it("does not leave the microphone on", async () => {
+    let opened = () => {};
+    room.localParticipant.setMicrophoneEnabled.mockImplementation(async (on: boolean) => {
+      // The take's unmute is still with the browser when the learner cancels.
+      if (on) await new Promise<void>((resolve) => (opened = resolve));
+    });
+    const { result } = setup();
+    await act(async () => {
+      void result.current.start();
+      await waitFor(() => expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true));
+    });
+    act(() => result.current.cancel());
+    await act(async () => {
+      opened();
+      await Promise.resolve();
+    });
+    const calls = room.localParticipant.setMicrophoneEnabled.mock.calls.map(([on]) => on);
+    expect(calls[calls.length - 1]).toBe(false);
+    expect(calls.filter((on) => !on)).toHaveLength(2); // the cancel's mute lost the race; this one ends off
+  });
+});
+
 describe("useSpeechInput — warming up", () => {
   /** The microphone's capture, stopped after warming publishes it. */
   const capture = { stop: vi.fn() };
@@ -713,6 +736,21 @@ describe("useSpeechInput — warming up", () => {
     });
     expect(speechApi.availability).not.toHaveBeenCalled();
     expect(speechApi.openSession).not.toHaveBeenCalled();
+  });
+
+  it("a take cancelled while connecting leaves the session on the idle clock", async () => {
+    vi.useFakeTimers();
+    const { result } = await warmed();
+    await act(async () => {
+      void result.current.start();
+      result.current.cancel();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(speechApi.endSession).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IDLE_CLOSE_MS);
+    });
+    expect(speechApi.endSession).toHaveBeenCalledWith("spch_1");
   });
 
   it("lets an unused warmed session go after a while; the next tap opens a new one", async () => {

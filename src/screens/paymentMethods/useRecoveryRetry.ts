@@ -45,7 +45,9 @@ export function useRecoveryRetry() {
 
   // Determine the authoritative terminal result: the invoice being paid is the
   // ONLY success signal; a still-outstanding recovery is a failure; anything
-  // else (e.g. provider timeout → payment_pending) is treated as pending.
+  // else is pending. A charge the provider has not decided leaves the
+  // subscription in payment_pending, which GET /billing/recovery also answers
+  // with `recovery_required=false`, so that flag alone never means paid.
   async function verifyRetry(invoiceId: string): Promise<ResultModal | "pending"> {
     for (let i = 0; i < 3; i++) {
       const { invoice } = await billingApi.invoice(invoiceId);
@@ -53,7 +55,6 @@ export function useRecoveryRetry() {
       if (i < 2) await sleep(300);
     }
     const rec = await billingApi.recovery();
-    if (!rec.recovery_required) return { kind: "success" };
     if (rec.outstanding_invoice_id) return { kind: "failure", failureClass: rec.failure_class };
     return "pending";
   }

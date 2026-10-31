@@ -2,7 +2,7 @@ import { countTopikChars } from "../../../lib/topikChars";
 import { Passage, type FormatProps } from "./parts";
 
 /** Writing — data response and opinion essay, with the character band. */
-export function Writing({ quiz, value, onChange, disabled, copy, tone }: FormatProps) {
+export function Writing({ quiz, value, onChange, disabled, pending, copy, tone }: FormatProps) {
   const text = value.text ?? "";
   const count = countTopikChars(text);
   const min = quiz.answer.min_length ?? 0;
@@ -17,14 +17,14 @@ export function Writing({ quiz, value, onChange, disabled, copy, tone }: FormatP
             field's own box, not on a separate row beneath it. */}
         <div
           className={`tq-writing__box ${over ? "is-over" : ""} ${
-            tone === "incorrect" ? "is-wrong" : disabled ? "is-done" : ""
+            tone === "incorrect" ? "is-wrong" : disabled && !pending ? "is-done" : ""
           }`}
         >
           <textarea
             className="tq-writing__area"
             placeholder={copy.answerPlaceholder}
             aria-label={copy.answerPlaceholder}
-            aria-describedby="tq-writing-count"
+            aria-describedby={max > 0 ? "tq-writing-count" : undefined}
             disabled={disabled}
             value={text}
             onChange={(e) => onChange({ text: e.target.value })}

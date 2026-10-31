@@ -2,9 +2,9 @@
  * ChannelTalk web SDK loader and identity owner.
  *
  * Boots the ChannelTalk JS SDK once at app startup **only** when a plugin key
- * is configured via `VITE_CHANNEL_TALK_PLUGIN_KEY`. When it's absent (local
- * dev, native shell builds) this is a no-op, so the native bridge / graceful
- * fallback in `openCustomerSupportChat` still handle support.
+ * is configured via `VITE_CHANNEL_TALK_PLUGIN_KEY` (web and native builds
+ * alike). When it's absent (local dev) this is a no-op, and
+ * `openCustomerSupportChat` reports that no messenger is available.
  *
  * We install `window.ChannelIO` synchronously as a command queue (the SDK's
  * standard bootstrap), so calls made before the remote script finishes loading

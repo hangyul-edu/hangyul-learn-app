@@ -1,4 +1,3 @@
-import type { TranslationKey, Translate } from "../i18n";
 /**
  * Presentation helpers for the Notifications screen.
  *
@@ -6,6 +5,7 @@ import type { TranslationKey, Translate } from "../i18n";
  * user's local timezone (the browser's) so "오늘 / 어제 / M월 D일" match the
  * user's calendar, not the server's.
  */
+import type { TranslationKey, Translate } from "../i18n";
 import type { NotificationGroup } from "./types";
 
 /** Number of whole local-calendar days between two instants (b - a). */
@@ -24,8 +24,6 @@ export function bucketKey(createdAt: string, now: Date = new Date()): string {
   if (delta === 1) return "yesterday";
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
-
-/** Formats a message from the active catalog; supplied by the caller's `t`. */
 
 /** Date heading for a group (today / yesterday / M-D, with the year when needed). */
 export function bucketLabel(createdAt: string, t: Translate, now: Date = new Date()): string {

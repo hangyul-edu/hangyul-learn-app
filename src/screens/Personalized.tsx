@@ -15,9 +15,8 @@ import { ReviewShortcutArt } from "../components/brand/HomeIcons";
 import { TrackDashboard } from "../components/TrackDashboard";
 import { ChatbotLauncher } from "../components/ChatbotLauncher";
 import { StreakChip } from "../components/StreakChip";
-import { TopikPartSelectionModal } from "../components/TopikPartSelectionModal";
-import { AdditionalLearningCountModal, type AdditionalCount } from "../components/AdditionalLearningCountModal";
-import type { DashboardSummary, DashboardTrack, TopikSection } from "../lib/types";
+import { useLearningStart } from "./learningStart/useLearningStart";
+import type { DashboardSummary, DashboardTrack } from "../lib/types";
 import { settingsOrigin } from "../lib/settingsNav";
 import { useDashboard } from "../api/queries";
 
@@ -25,37 +24,12 @@ export function Personalized() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const q = useDashboard();
-  // Entitlement for additional learning: the server-authoritative premium flag.
-  // `paywall_required` is `!has_premium_access`, true for a paid / trial / coupon
-  // subscription AND for an admin or tester role (the same gate the additional-
-  // learning API enforces).
-  const entitled = q.data?.paywall_required === false;
-  const [topikPartOpen, setTopikPartOpen] = useState(false);
-  // Additional-learning flow (only after the daily goal is 100%).
-  const [countKind, setCountKind] = useState<"conversation" | "topik" | null>(null);
-  const [pendingSection, setPendingSection] = useState<TopikSection | null>(null);
-  const [topikAdditional, setTopikAdditional] = useState(false);
+  const learning = useLearningStart("/recommend", q.data);
   // `?track=topik` opens on that track's tab (links from notifications and
   // from the retired Learn screens); a tab the member picks wins after that.
   const [params] = useSearchParams();
   const requestedTrack = params.get("track");
   const [tab, setTab] = useState<number | null>(null);
-
-  function startAdditional(count: AdditionalCount) {
-    const kind = countKind;
-    setCountKind(null);
-    if (!entitled) {
-      nav("/subscription/start");
-      return;
-    }
-    if (kind === "topik") {
-      nav("/session/topik", {
-        state: { from: "/recommend", section: pendingSection, additionalCount: count },
-      });
-    } else {
-      nav("/session/conversation", { state: { from: "/recommend", additionalCount: count } });
-    }
-  }
 
   return (
     <div className="screen plearn">
@@ -123,16 +97,7 @@ export function Personalized() {
                       current={shown}
                       target={target}
                       done={done}
-                      onStart={() => {
-                        if (active.category === "topik") {
-                          setTopikAdditional(done);
-                          setTopikPartOpen(true);
-                        } else if (done) {
-                          setCountKind("conversation");
-                        } else {
-                          nav("/session/conversation", { state: { from: "/recommend" } });
-                        }
-                      }}
+                      onStart={() => learning.start(active, done)}
                     />
                   )}
 
@@ -195,27 +160,7 @@ export function Personalized() {
           (ring + character), not redrawn. */}
       <ChatbotLauncher source="personalized_learning" label={t("personalized.chatbotA11y")} />
 
-      <TopikPartSelectionModal
-        open={topikPartOpen}
-        level={q.data?.tracks.find((tr) => tr.category === "topik")?.level}
-        onClose={() => setTopikPartOpen(false)}
-        onStart={(part) => {
-          setTopikPartOpen(false);
-          if (topikAdditional) {
-            setPendingSection(part);
-            setCountKind("topik");
-          } else {
-            nav("/session/topik", { state: { from: "/recommend", section: part } });
-          }
-        }}
-      />
-
-      <AdditionalLearningCountModal
-        open={countKind !== null}
-        kind={countKind ?? "conversation"}
-        onClose={() => setCountKind(null)}
-        onStart={startAdditional}
-      />
+      {learning.modals}
     </div>
   );
 }

@@ -8,12 +8,12 @@ export function MultipleChoice({
   value,
   onChange,
   disabled,
+  pending,
   copy,
   listening,
   tone = "neutral",
   optionResult,
-}: Omit<FormatProps, "copy"> & {
-  copy?: FormatProps["copy"];
+}: FormatProps & {
   listening?: boolean;
   optionResult?: OptionResultState;
 }) {
@@ -21,8 +21,16 @@ export function MultipleChoice({
   const wrongKeys = optionResult?.wrongKeys ?? [];
   return (
     <>
-      {listening && copy ? (
-        <AudioPlayer quiz={quiz} copy={copy} tone={tone} done={disabled && tone !== "incorrect"} />
+      {listening ? (
+        // Keyed: each question has its own clip, and the player holds its URL
+        // and element, so it must not carry over to the next question.
+        <AudioPlayer
+          key={quiz.quiz_id}
+          quiz={quiz}
+          copy={copy}
+          tone={tone}
+          done={disabled && !pending && tone !== "incorrect"}
+        />
       ) : (
         quiz.material.html && <Passage html={quiz.material.html} />
       )}
@@ -43,7 +51,7 @@ export function MultipleChoice({
           // correct / coral wrong / orange in-progress); a screen-reader label
           // states it too, so colour is never the only signal.
           const marked = isCorrect || isWrong || isSelected;
-          const stateLabel = isCorrect ? (copy?.correct ?? "") : isWrong ? (copy?.incorrect ?? "") : "";
+          const stateLabel = isCorrect ? copy.correct : isWrong ? copy.incorrect : "";
           return (
             <button
               key={c.key}

@@ -4,7 +4,7 @@ import type { Quiz, TopikSection } from "./types";
 
 /**
  * The in-progress TOPIK session, persisted so a refresh restores the same set,
- * position, drafts and authoritative progress rather than generating anew.
+ * position and drafts rather than generating anew.
  */
 export type TopikSessionSnapshot = {
   section: TopikSection;
@@ -18,7 +18,8 @@ export type TopikSessionSnapshot = {
   points: number;
   typeCode: string | null;
   startedAt: number;
-  // Server-authoritative daily-goal snapshot (correctly-completed / goal).
+  // Daily goal as last confirmed by the server (correctly-completed / goal);
+  // the dashboard replaces it on restore unless the dashboard failed to load.
   goalCurrent: number;
   goalTarget: number;
   // Additional-learning batch size (5/10/15/20), or null for a normal session.

@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { http } from "../lib/http";
-import { dashboardApi, settingsApi, subApi } from "./endpoints";
+import { dashboardApi, notifApi, settingsApi, subApi } from "./endpoints";
 
 /**
  * Queries several screens read, declared once so their cache keys and options
@@ -54,12 +53,12 @@ export function useDashboard({ enabled = true }: { enabled?: boolean } = {}) {
 export function useUnreadNotifications() {
   return useQuery({
     queryKey: QUERY_KEYS.notifUnread,
-    queryFn: () => http.get<{ has_unread: boolean }>("/notifications/unread"),
+    queryFn: () => notifApi.unread(),
     staleTime: 30_000,
   });
 }
 
-/** The member's subscription (null when there is none). */
+/** The member's subscription (`status: "expired"` when there has never been one). */
 export function useMySubscription() {
   return useQuery({ queryKey: QUERY_KEYS.subscription, queryFn: subApi.mine });
 }

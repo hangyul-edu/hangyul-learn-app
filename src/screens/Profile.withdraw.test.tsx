@@ -16,11 +16,8 @@ const { mine, plans, streak, unread, deletionMethods, deleteAccount, startAccoun
 vi.mock("../api/endpoints", () => ({
   subApi: { mine, plans },
   dashboardApi: { streak },
+  notifApi: { unread },
   authApi: { deletionMethods, deleteAccount, startAccountReauth },
-}));
-vi.mock("../lib/http", async (orig) => ({
-  ...(await orig<typeof import("../lib/http")>()),
-  http: { get: unread },
 }));
 vi.mock("../hooks/auth", () => ({
   useAuth: () => ({

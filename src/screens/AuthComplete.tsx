@@ -9,6 +9,16 @@ import { LoadingState, ErrorState } from "../components/ui/states";
 import type { SocialProvider } from "../lib/types";
 import { useEffectEvent } from "../hooks/useEffectEvent";
 
+const ERROR_TEXT: Record<string, TranslationKey> = {
+  cancelled: "authComplete.cancelled",
+  invalid_state: "authComplete.invalidState",
+  not_configured: "authComplete.notConfigured",
+  provider_unavailable: "authComplete.providerUnavailable",
+  email_registered: "authComplete.emailRegistered",
+  account_inactive: "authComplete.accountInactive",
+  login_failed: "authComplete.loginFailed",
+};
+
 /**
  * Landing page for the social-login callback. The backend has already verified
  * the provider identity; it redirected here with a single-use `login_code` (or
@@ -24,16 +34,6 @@ import { useEffectEvent } from "../hooks/useEffectEvent";
  * is passed — with the verifier — to the More screen, which completes (or
  * explains) the deletion.
  */
-const ERROR_TEXT: Record<string, TranslationKey> = {
-  cancelled: "authComplete.cancelled",
-  invalid_state: "authComplete.invalidState",
-  not_configured: "authComplete.notConfigured",
-  provider_unavailable: "authComplete.providerUnavailable",
-  email_registered: "authComplete.emailRegistered",
-  account_inactive: "authComplete.accountInactive",
-  login_failed: "authComplete.loginFailed",
-};
-
 export function AuthComplete() {
   const { t } = useTranslation();
   const [params] = useSearchParams();

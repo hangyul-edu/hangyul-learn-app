@@ -43,7 +43,9 @@ export function useSavedFeed({
   const [items, setItems] = useState<SavedItem[]>(snap ? snap.items : []);
   const [cursor, setCursor] = useState<string | null>(snap ? snap.cursor : null);
   const [status, setStatus] = useState<FeedStatus>(snap ? snap.status : "loading");
-  const [more, setMore] = useState<MoreState>(snap ? snap.more : "idle");
+  // A page still loading when the snapshot was taken went with that screen:
+  // back to idle, or the list would wait for it forever.
+  const [more, setMore] = useState<MoreState>(snap && snap.more !== "loading" ? snap.more : "idle");
   const [reloadTick, setReloadTick] = useState(0);
   const seqRef = useRef(0);
   const moreLoadingRef = useRef(false);

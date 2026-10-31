@@ -1,12 +1,13 @@
 /**
- * Add Friend + Incoming Friend Request bottom sheets.
+ * Add Friend bottom sheet (Incoming Friend Request is its neighbour file,
+ * re-exported here).
  *
- * Both render inside the shared `Sheet` (dimmed backdrop, slide-up, rounded
+ * It renders inside the shared `Sheet` (dimmed backdrop, slide-up, rounded
  * top, safe-area aware, hardware-back to close). All data comes from the real
  * friend APIs; nothing is hardcoded. API + cache coordination lives here — the
  * avatar/button primitives stay presentational.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sheet } from "../ui/Modal";
@@ -83,6 +84,16 @@ function useAddCopy() {
   };
 }
 
+/**
+ * Numbers the phone searches; editing the number starts a new run too. An
+ * answer that comes back under an older run is about a number no longer in
+ * the field.
+ */
+function useSearchRuns() {
+  const latest = useRef(0);
+  return { next: () => ++latest.current, latest: () => latest.current };
+}
+
 /* ----------------------------- Add Friend ------------------------------- */
 export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const copy = useAddCopy();
@@ -96,6 +107,7 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
   const [phone, setPhone] = useState("");
   const [searchState, setSearchState] = useState<"idle" | "searching" | "error">("idle");
   const [result, setResult] = useState<RecommendedUser | "none" | null>(null);
+  const searches = useSearchRuns();
   const { busy, run } = useBusyKeys();
   const [sharing, setSharing] = useState(false);
   const { t } = useTranslation();
@@ -152,12 +164,8 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
     staleTime: Infinity,
   });
 
-  function refreshDiscovery() {
-    qc.invalidateQueries({ queryKey: ["friend-recommendations"] });
-    if (result && result !== "none") void runSearch();
-  }
-
   async function act(userId: string, fn: () => Promise<unknown>, done: string) {
+    const runAtStart = searches.latest();
     const ran = await run(userId, async () => {
       try {
         await fn();
@@ -170,21 +178,34 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
     });
     if (!ran) return;
     refreshSocial();
-    refreshDiscovery();
+    qc.invalidateQueries({ queryKey: ["friend-recommendations"] });
+    // The shown result's relationship changed, unless the number did meanwhile.
+    if (result && result !== "none" && searches.latest() === runAtStart) void runSearch();
   }
 
   async function runSearch() {
     if (!isLikelyPhone(phone) || searchState === "searching") return;
+    const thisRun = searches.next();
     setSearchState("searching");
     setResult(null);
     try {
       const res = await friendApi.searchPhone(await hashPhone(country, phone));
+      if (thisRun !== searches.latest()) return;
       setResult(res.user ?? "none");
       setSearchState("idle");
     } catch (e) {
+      if (thisRun !== searches.latest()) return;
       setSearchState("error");
       toast.error(errorMessage(e));
     }
+  }
+
+  /** The result belonged to the number as searched; editing it (or its country)
+   * drops that search and brings the suggestions back until the next one. */
+  function resetSearch() {
+    searches.next();
+    setSearchState("idle");
+    setResult(null);
   }
 
   async function shareInvite() {
@@ -258,7 +279,14 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
             4px above the row, then the country selector and the input. */}
         <p className="afs__field-label">{copy.searchLabel}</p>
         <div className="afs__search">
-          <CountrySelect value={country} onChange={setCountry} className="afs__dial" />
+          <CountrySelect
+            value={country}
+            onChange={(next) => {
+              setCountry(next);
+              resetSearch();
+            }}
+            className="afs__dial"
+          />
           <div className={`afs__phone-field ${phone ? "is-filled" : ""}`}>
             <input
               className="afs__phone"
@@ -272,9 +300,7 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
                 const next = applyPhoneInput(country, e.target.value);
                 setCountry(next.country);
                 setPhone(next.input);
-                // The result belonged to the number as searched; editing it
-                // brings the suggestions back until the next search.
-                setResult(null);
+                resetSearch();
               }}
               onKeyDown={(e) => e.key === "Enter" && runSearch()}
             />

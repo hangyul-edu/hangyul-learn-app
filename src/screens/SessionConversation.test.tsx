@@ -901,6 +901,22 @@ describe("SessionConversation — adaptive session", () => {
     expect(toastError).not.toHaveBeenCalled();
   });
 
+  it("an ended session falling back to the recommender no longer backs the set", async () => {
+    study.hint.mockRejectedValueOnce(new ApiError(409, "session.not_active", ""));
+    renderScreen();
+    await screen.findByText(/덕분에 잘/);
+    // The restart finds nothing reviewed: the legacy recommender takes over.
+    study.start.mockRejectedValue(new ApiError(409, "session.no_eligible_content", ""));
+    recSentences.mockResolvedValue({ items: [{ ...SENTENCE, sentence_id: "fallback" }] });
+    await userEvent.click(screen.getByRole("button", { name: /힌트보기/ }));
+    await waitFor(() => expect(recSentences).toHaveBeenCalled());
+    await waitFor(() => {
+      const snap = JSON.parse(sessionStorage.getItem("hangyul.session.conversation.v1") ?? "{}");
+      expect(snap.items?.[0]?.sentence_id).toBe("fallback");
+      expect(snap.studySessionId).toBeNull();
+    });
+  });
+
   it("the prompt panel customizes the rest of the session instead of regenerating it", async () => {
     const replaced = activity("act_3", {
       content: { ...activity("act_3").content, display_text: "커피 ___ 주세요.", translation: "Coffee, please." },

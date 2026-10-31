@@ -13,6 +13,7 @@ export function TopikQuestion({
   value,
   onChange,
   disabled,
+  pending,
   copy,
   optionResult,
   tone = "neutral",
@@ -21,6 +22,8 @@ export function TopikQuestion({
   value: AnswerValue;
   onChange: (v: AnswerValue) => void;
   disabled?: boolean;
+  /** Locked for an answer the server has not judged yet: no result look. */
+  pending?: boolean;
   copy: TopikSessionCopy;
   /** Result markers for MC options (blue correct / red wrong). Absent = none. */
   optionResult?: OptionResultState;
@@ -35,33 +38,40 @@ export function TopikQuestion({
       <p className="tq__instruction">{quiz.prompt}</p>
       {quiz.prompt_translation && <p className="tq__instruction-sub">{quiz.prompt_translation}</p>}
 
-      {kind === "reading_multiple_choice" && (
+      {(kind === "reading_multiple_choice" || kind === "listening_multiple_choice") && (
         <MultipleChoice
           quiz={quiz}
           value={value}
           onChange={onChange}
           disabled={disabled}
+          pending={pending}
           copy={copy}
-          optionResult={optionResult}
-        />
-      )}
-      {kind === "listening_multiple_choice" && (
-        <MultipleChoice
-          quiz={quiz}
-          value={value}
-          onChange={onChange}
-          disabled={disabled}
-          copy={copy}
-          listening
+          listening={kind === "listening_multiple_choice"}
           tone={tone}
           optionResult={optionResult}
         />
       )}
       {kind === "writing_fill_blanks" && (
-        <FillBlanks quiz={quiz} value={value} onChange={onChange} disabled={disabled} copy={copy} tone={tone} />
+        <FillBlanks
+          quiz={quiz}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          pending={pending}
+          copy={copy}
+          tone={tone}
+        />
       )}
       {(kind === "writing_data_response" || kind === "writing_opinion_essay") && (
-        <Writing quiz={quiz} value={value} onChange={onChange} disabled={disabled} copy={copy} tone={tone} />
+        <Writing
+          quiz={quiz}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          pending={pending}
+          copy={copy}
+          tone={tone}
+        />
       )}
       {kind === "unsupported" && <UnsupportedQuestion copy={copy} />}
     </div>

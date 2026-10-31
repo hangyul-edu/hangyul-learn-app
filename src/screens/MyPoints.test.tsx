@@ -22,18 +22,17 @@ const tx = (
   amount: number,
   occurred_at: string,
   detail: Record<string, unknown> | null = null,
-  league_period_id = "2026-W29",
-): PointTransaction => ({ event_id: id, reason, amount, occurred_at, detail, league_period_id });
+): PointTransaction => ({ event_id: id, reason, amount, occurred_at, detail });
 
-// Newest-first, spanning July and June (different weekly leagues).
+// Newest-first, spanning July and June.
 const history: PointsHistoryResponse = {
   next_cursor: null,
   items: [
-    tx("e1", "attendance_streak_bonus", 10, "2026-07-17T12:00:00Z", { streak_days: 7 }, "2026-W29"),
-    tx("e2", "attendance", 5, "2026-07-17T11:00:00Z", { kind: "daily" }, "2026-W29"),
-    tx("e3", "lecture_complete", 100, "2026-07-16T12:00:00Z", { track: "track_topik" }, "2026-W29"),
-    tx("e4", "sentence_complete", 10, "2026-06-15T12:00:00Z", { item_type: "question" }, "2026-W24"),
-    tx("e5", "saved_sentence_review", 5, "2026-06-14T12:00:00Z", { item_type: "sentence" }, "2026-W24"),
+    tx("e1", "attendance_streak_bonus", 10, "2026-07-17T12:00:00Z", { streak_days: 7 }),
+    tx("e2", "attendance", 5, "2026-07-17T11:00:00Z", { kind: "daily" }),
+    tx("e3", "lecture_complete", 100, "2026-07-16T12:00:00Z", { track: "track_topik" }),
+    tx("e4", "sentence_complete", 10, "2026-06-15T12:00:00Z", { item_type: "question" }),
+    tx("e5", "saved_sentence_review", 5, "2026-06-14T12:00:00Z", { item_type: "sentence" }),
   ],
 };
 

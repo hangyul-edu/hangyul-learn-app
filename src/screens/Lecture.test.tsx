@@ -640,6 +640,25 @@ describe("Lecture player", () => {
     expect(video.currentTime).toBe(42);
   });
 
+  it("keeps the chosen speed across a fresh URL, which resets the element's rate", async () => {
+    lecture.mockResolvedValue(detail(null));
+    lectureVideo.mockResolvedValue({
+      lecture_id: "L1",
+      video_url: "http://x/fresh.mp4",
+      expires_at: "2026-10-06T12:00:00Z",
+    });
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    fireEvent.click(screen.getByRole("button", { name: "재생 속도 1배" }));
+    expect(video.playbackRate).toBe(1.25);
+    playTo(video, 42);
+    fireEvent.error(video);
+    await waitFor(() => expect(video.getAttribute("src")).toBe("http://x/fresh.mp4"));
+    video.playbackRate = 1; // the media element load algorithm does this
+    fireEvent.loadedMetadata(video);
+    expect(video.playbackRate).toBe(1.25);
+  });
+
   it("stops asking for fresh URLs when the stream keeps failing", async () => {
     lecture.mockResolvedValue(detail(null));
     lectureVideo.mockResolvedValue({

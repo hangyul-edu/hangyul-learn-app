@@ -9,13 +9,18 @@ vi.mock("../components/SessionChrome", () => ({
     children,
     panel,
     onBack,
+    correct,
+    total,
   }: {
     children: React.ReactNode;
     panel?: React.ReactNode;
     onBack?: () => void;
+    correct?: number;
+    total?: number;
   }) => (
     <div>
       <button aria-label="뒤로" onClick={onBack} />
+      <span data-testid="goal">{`${correct}/${total}`}</span>
       {panel}
       {children}
     </div>
@@ -59,8 +64,7 @@ const WRITING = {
   answer: { format: "free_response", choices: [], blanks: [], min_length: 600, max_length: 700 },
 };
 
-function renderScreen() {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function renderScreen(qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   const router = createMemoryRouter([{ path: "/", element: <SessionTopik /> }], {
     initialEntries: [{ pathname: "/", state: { section: "writing" } }],
   });
@@ -116,6 +120,58 @@ describe("SessionTopik — draft persistence + refresh restore", () => {
   });
 });
 
+describe("SessionTopik — the daily goal after a refresh", () => {
+  const saveYesterdaysSession = () =>
+    sessionStorage.setItem(
+      KEY,
+      JSON.stringify({
+        section: "writing",
+        items: [WRITING],
+        idx: 0,
+        drafts: {},
+        correct: [],
+        attempted: [],
+        typeCode: null,
+        goalCurrent: 2,
+        goalTarget: 3,
+      }),
+    );
+
+  it("takes today's progress from the fresh dashboard, not the saved session", async () => {
+    saveYesterdaysSession();
+    summary.mockResolvedValue({
+      tracks: [{ category: "topik", level: 5, goal: { target: 5, current: 0, achieved: false } }],
+    });
+    renderScreen();
+    await screen.findByRole("textbox");
+    await waitFor(() => expect(screen.getByTestId("goal")).toHaveTextContent("0/5"));
+  });
+
+  it("keeps the saved progress when the dashboard cannot be loaded", async () => {
+    saveYesterdaysSession();
+    summary.mockRejectedValue(new Error("offline"));
+    renderScreen();
+    await screen.findByRole("textbox");
+    expect(screen.getByTestId("goal")).toHaveTextContent("2/3");
+  });
+
+  it("waits for a stale cached dashboard to refresh before restoring progress", async () => {
+    saveYesterdaysSession();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(
+      ["dashboard"],
+      { tracks: [{ category: "topik", level: 5, goal: { target: 3, current: 1, achieved: false } }] },
+      { updatedAt: 0 },
+    );
+    summary.mockResolvedValue({
+      tracks: [{ category: "topik", level: 5, goal: { target: 3, current: 2, achieved: false } }],
+    });
+    renderScreen(qc);
+    await screen.findByRole("textbox");
+    await waitFor(() => expect(screen.getByTestId("goal")).toHaveTextContent("2/3"));
+  });
+});
+
 describe("SessionTopik — the question-type picker is premium-only (TAL-016)", () => {
   it("shows a premium member the picker", async () => {
     renderScreen();
@@ -167,6 +223,14 @@ describe("SessionTopik — the question-type picker is premium-only (TAL-016)", 
 });
 
 describe("SessionTopik — cp_G_01_modals around the session", () => {
+  it("leaves at once when no question ever loaded: nothing is open to confirm quitting", async () => {
+    questions.mockRejectedValue(new Error("offline"));
+    renderScreen();
+    await screen.findByRole("button", { name: /다시 시도/ });
+    await userEvent.click(screen.getByRole("button", { name: "뒤로" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("asks before leaving with questions still open (1:5529), and 조금 더 해볼래요 stays", async () => {
     renderScreen();
     await screen.findByRole("textbox");
@@ -197,7 +261,7 @@ describe("SessionTopik — cp_G_01_modals around the session", () => {
       attempt_id: "att_1",
       quiz_id: "q_essay",
       correct: null,
-      writing: { score: 70, max_score: 100, feedback: [], criteria: [] },
+      writing: { score: 70, max_score: 100, grammar_issues: [], suggestions: [] },
       completed_now: true,
       points_earned: 50,
     });

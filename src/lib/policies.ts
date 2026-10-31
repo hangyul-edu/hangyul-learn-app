@@ -11,9 +11,10 @@
  *   purchase-privacy  TRM-003  ko 1:1621      en 784:49783
  *   refund            TRM-004  ko 924:19180   en 925:19205
  *
- * The three sign-up consent summaries (`terms`, `privacy`, `third-party`) have
- * no Figma frame of their own; they are app-authored plain-language summaries
- * and the English side is a translation of the Korean.
+ * The two sign-up consent summaries (`privacy`, `third-party`) have no Figma
+ * frame of their own; they are app-authored plain-language summaries and the
+ * English side is a translation of the Korean. The sign-up sheet's third
+ * document is the Terms of Service itself.
  */
 import type { AppLanguage } from "./language";
 
@@ -829,7 +830,8 @@ export const POLICIES: Record<AppLanguage, Record<PolicyId, PolicyDoc>> = { ko: 
 
 /** Narrows a raw route param to a known document id. */
 export function isPolicyId(value: string | undefined): value is PolicyId {
-  return value !== undefined && value in KO;
+  // Own keys only: `in` would also accept "constructor" from a typed URL.
+  return value !== undefined && Object.prototype.hasOwnProperty.call(KO, value);
 }
 
 /** The document to render for the app's current language. */

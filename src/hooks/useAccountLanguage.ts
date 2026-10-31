@@ -8,13 +8,11 @@ import { useAuth } from "./auth";
  * Keeps the app's display language equal to the signed-in account's.
  *
  * Language Settings shows the account's `app_language` as selected, so the
- * app must be displayed in that same language. It used to be only a seed: the
- * first-run picker always stores a device language, which then won forever —
- * so after signing out and in (another account on the device, a change made
- * on another device, a new account still on the server default) the app was
- * in English while the settings page had 한국어 selected.
+ * app must be displayed in that same language — also after signing out and in
+ * (another account on the device, a change made on another device), although
+ * the first-run picker has stored a device language by then.
  *
- * Now, once the profile is loaded:
+ * Once the profile is loaded:
  *   - an account still in setup (no nickname yet — it was just created) takes
  *     the language picked on this device, saved to the account, so a new
  *     member keeps the language they chose before signing up;

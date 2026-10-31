@@ -46,8 +46,8 @@ function render() {
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
-        {/* i18n wraps auth: the profile only seeds the language, so the provider
-            must already exist when <AuthProvider> resolves /users/me. */}
+        {/* Outermost: everything below renders in the active language, which
+            the signed-in account then sets (hooks/useAccountLanguage). */}
         <I18nProvider>
           <ToastProvider>
             <AuthProvider>

@@ -5,7 +5,7 @@
  * speaking practice) — fill opaque white. They used to fill at white@80%, so
  * the question card and its text read through them, tangled with the tiles.
  *
- * jsdom applies a <style> sheet but does not resolve `var()`, so the cascade
+ * jsdom parses a <style> sheet but does not resolve `var()`, so the cascade
  * check is done here: every global.css rule that matches the rendered sheet and
  * sets a background must resolve, through theme.css's :root tokens, to an
  * opaque white. Checking every matching rule (not only the winning one) also
@@ -48,6 +48,10 @@ beforeAll(() => {
   style.textContent = GLOBAL;
   document.head.appendChild(style);
   sheet = style.sheet as CSSStyleSheet;
+  // Parsed is all the check needs. Left in the document, jsdom re-runs all of
+  // global.css for each getComputedStyle, which userEvent and role queries call
+  // per element: the practice test then took over 5s on a busy machine.
+  style.remove();
 });
 
 /** theme.css's :root custom properties (jsdom's computed style drops them). */

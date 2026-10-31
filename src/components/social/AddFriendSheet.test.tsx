@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "../../hooks/ToastProvider";
@@ -237,6 +237,54 @@ describe("AddFriendSheet", () => {
     await userEvent.type(input, "{backspace}");
     expect(screen.queryByText("Beam")).not.toBeInTheDocument();
     expect(screen.getByText("Ann")).toBeInTheDocument();
+  });
+
+  it("ignores the answer to a search whose number was edited meanwhile", async () => {
+    let answer: (value: unknown) => void = () => {};
+    api.searchPhone.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    api.searchPhone.mockResolvedValue({ user: rec("y", "Current", "none") });
+    wrap(<AddFriendSheet open onClose={() => {}} />);
+    const input = screen.getByLabelText("전화번호로 친구 찾기");
+    await userEvent.type(input, "01012345678");
+    await userEvent.click(await screen.findByRole("button", { name: "검색" }));
+    await waitFor(() => expect(api.searchPhone).toHaveBeenCalledTimes(1));
+
+    await userEvent.type(input, "{backspace}9");
+    // The field is searchable again without waiting for the old answer.
+    await userEvent.click(screen.getByRole("button", { name: "검색" }));
+    expect(await screen.findByText("Current")).toBeInTheDocument();
+
+    await act(async () => answer({ user: rec("x", "Stale", "none") }));
+    expect(screen.queryByText("Stale")).not.toBeInTheDocument();
+    expect(screen.getByText("Current")).toBeInTheDocument();
+  });
+
+  it("drops the result when the country changes: it was for the old number", async () => {
+    api.searchPhone.mockResolvedValue({ user: rec("x", "Beam", "none") });
+    wrap(<AddFriendSheet open onClose={() => {}} />);
+    await userEvent.type(screen.getByLabelText("전화번호로 친구 찾기"), "01012345678");
+    await userEvent.click(await screen.findByRole("button", { name: "검색" }));
+    expect(await screen.findByText("Beam")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /국가|country/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^미국\s*\+1$/ }));
+    expect(screen.queryByText("Beam")).not.toBeInTheDocument();
+  });
+
+  it("does not bring back the old number's result after a request sent mid-edit", async () => {
+    let requested: (value: unknown) => void = () => {};
+    api.searchPhone.mockResolvedValue({ user: rec("x", "Beam", "none") });
+    api.request.mockReturnValue(new Promise((resolve) => (requested = resolve)));
+    wrap(<AddFriendSheet open onClose={() => {}} />);
+    const input = screen.getByLabelText("전화번호로 친구 찾기");
+    await userEvent.type(input, "01012345678");
+    await userEvent.click(await screen.findByRole("button", { name: "검색" }));
+    await userEvent.click(await screen.findByRole("button", { name: "친구 신청" }));
+
+    await userEvent.type(input, "{backspace}");
+    await act(async () => requested({ request_id: "new-req" }));
+    expect(api.searchPhone).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Beam")).not.toBeInTheDocument();
   });
 
   it("confirms a sent request with the same bottom notice as the other friend actions", async () => {

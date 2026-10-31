@@ -62,15 +62,14 @@ export function IncomingFriendRequestSheet({
   const request = q.data;
   const requesterName = useMemo(() => (request ? memberName(request, t) : ""), [request, t]);
 
-  async function respond(fn: () => Promise<unknown>, done: string, notice = false) {
+  async function respond(fn: () => Promise<unknown>, done: string) {
     if (busy || !requestId) return;
     setBusy(true);
     try {
       await fn();
-      // `notice`: the bottom notice (cp_G_03_toast) — "{name}님과 친구가
-      // 되었어요!" after an accept, as Figma 1825:33388 / 1825:33392 show it.
-      if (notice) toast.show(done, "notice");
-      else toast.success(done);
+      // The bottom notice (cp_G_03_toast) — "{name}님과 친구가 되었어요!" after
+      // an accept, as Figma 1825:33388 / 1825:33392 show it.
+      toast.show(done, "notice");
       onClose();
     } catch (e) {
       toast.error(errorMessage(e));
@@ -116,14 +115,14 @@ export function IncomingFriendRequestSheet({
                 className="afs__reject"
                 block
                 disabled={busy}
-                onClick={() => respond(() => friendApi.reject(requestId as string), copy.rejected, true)}
+                onClick={() => respond(() => friendApi.reject(requestId as string), copy.rejected)}
               >
                 {copy.reject}
               </Button>
               <Button
                 block
                 loading={busy}
-                onClick={() => respond(() => friendApi.accept(requestId as string), copy.accepted(requesterName), true)}
+                onClick={() => respond(() => friendApi.accept(requestId as string), copy.accepted(requesterName))}
               >
                 {copy.accept}
               </Button>

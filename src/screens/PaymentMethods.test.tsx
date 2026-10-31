@@ -954,6 +954,19 @@ describe("PaymentMethods recovery flow", () => {
     expect(screen.getByRole("alert", { name: "자동 결제 실패 안내" })).toBeInTheDocument();
   });
 
+  it("an undecided charge (payment_pending: no recovery, invoice unpaid) is pending, never paid", async () => {
+    setMethods(card());
+    // The provider timed out: the subscription is payment_pending, which the
+    // recovery read answers with `recovery_required: false`.
+    billing.recovery.mockResolvedValueOnce(RECOVERY).mockResolvedValue(NO_RECOVERY);
+    billing.retryInvoice.mockResolvedValue({ attempt_id: "pa", queued_at: "x" });
+    billing.invoice.mockResolvedValue({ invoice: { status: "open" } });
+    renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "지금 바로 구독료 결제하기" }));
+    expect(await screen.findByText(/결제 결과를 확인하고 있어요/)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "결제 완료" })).not.toBeInTheDocument();
+  });
+
   it("R18. retry without a usable primary method does not call the payment API", async () => {
     // No default among the methods → no usable primary.
     setMethods(card({ is_default: false }));

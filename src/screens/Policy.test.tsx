@@ -213,6 +213,13 @@ describe("switching language", () => {
   });
 });
 
+describe("an unknown document in the URL", () => {
+  it.each(["nonsense", "constructor", "toString"])("/policy/%s falls back to the Terms of Service", (doc) => {
+    renderFlow(`/policy/${doc}`);
+    expect(screen.getByRole("heading", { name: "제1조 (목적)" })).toBeInTheDocument();
+  });
+});
+
 describe("catalog shape", () => {
   const ids = Object.keys(POLICIES.ko) as PolicyId[];
 

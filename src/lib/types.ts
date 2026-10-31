@@ -344,7 +344,7 @@ export interface Lecture {
   course_id: string | null;
   /** The series it belongs to — where the player returns after the lesson. */
   series_id?: string | null;
-  /** In the requested app language where the admin wrote one, else Korean. */
+  /** In the requested app language where the admin wrote one, else English. */
   description?: string;
   title: string;
   /** Always `video`: practice is attached to a lecture as checkpoints. */
@@ -357,7 +357,6 @@ export interface Lecture {
   started: boolean;
   access: "free" | "premium";
 }
-/** Full detail from GET /lectures/{id}: adds checkpoints + caller playback. */
 /** speaking_exercise → the conversation modal; multiple_choice / short_answer → the TOPIK modal. */
 export type CheckpointInteractionType = "speaking_exercise" | "multiple_choice" | "short_answer";
 export interface LectureCheckpoint {
@@ -371,6 +370,7 @@ export interface CheckpointInteraction extends LectureCheckpoint {
   sentence: Sentence | null;
   question: Quiz | null;
 }
+/** Full detail from GET /lectures/{id}: adds checkpoints + caller playback. */
 export interface LectureDetail extends Lecture {
   checkpoints: LectureCheckpoint[];
   /** `watched_seconds`: how much of the video the server counts as watched
@@ -603,8 +603,6 @@ export interface PointTransaction {
   reason: PointsReason | string;
   amount: number;
   occurred_at: string;
-  /** The weekly-league period this transaction belongs to (never mixed). */
-  league_period_id: string | null;
   /** Safe display context: {kind, streak_days} | {item_type} | {track} | {level}. */
   detail: Record<string, unknown> | null;
 }

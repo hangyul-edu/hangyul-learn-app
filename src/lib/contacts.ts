@@ -13,8 +13,6 @@
  *   a phone search uses (lib/phone.ts), against the country of the member's
  *   own number — which is how numbers saved without a country code are
  *   dialled — and hashed here; only the hashes leave the device.
- * - **Another native wrapper** may expose
- *   `window.hangyulContacts.getPhoneHashes()` returning already-hashed digests.
  * - **The plain web** has no reliable Contacts API, so this returns an empty
  *   list and the sheet shows the "no recommendations" state with the
  *   invitation-link CTA. Phone search works without any contact access.
@@ -23,33 +21,11 @@ import { hasNativePermission } from "../native/permissions";
 import { HangyulShell, isNativeApp } from "../native/shell";
 import { DEFAULT_PHONE_COUNTRY, checkPhone, hashPhone } from "./phone";
 
-interface ContactBridge {
-  getPhoneHashes?: () => Promise<string[]> | string[];
-}
-
-declare global {
-  interface Window {
-    hangyulContacts?: ContactBridge;
-  }
-}
-
 /** The API's per-request limit on hashes. */
 export const CONTACT_HASH_BATCH = 1000;
 
 export async function getContactPhoneHashes(country: string = DEFAULT_PHONE_COUNTRY): Promise<string[]> {
-  if (isNativeApp()) return nativeContactHashes(country);
-  const bridge = typeof window !== "undefined" ? window.hangyulContacts : undefined;
-  if (!bridge?.getPhoneHashes) return [];
-  try {
-    const hashes = await bridge.getPhoneHashes();
-    return Array.isArray(hashes) ? hashes.filter((h) => typeof h === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-async function nativeContactHashes(country: string): Promise<string[]> {
-  if (!(await hasNativePermission("contacts"))) return [];
+  if (!isNativeApp() || !(await hasNativePermission("contacts"))) return [];
   let numbers: string[];
   try {
     ({ numbers } = await HangyulShell.readContactPhoneNumbers());

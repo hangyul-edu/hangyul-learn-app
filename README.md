@@ -54,7 +54,7 @@ cp .env.example .env
 
 | Variable                       | Purpose                                                                                                                                                                                                                              | Default                     |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| `VITE_API_BASE_URL`            | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.hangyul.app`. | _(empty → `/api`)_          |
+| `VITE_API_BASE_URL`            | Backend base URL used by the app. **Leave empty for local dev** → the app calls `/api`, which the Vite dev server proxies to the backend (no CORS). Set it to the real origin for production builds, e.g. `https://api.example.com`. | _(empty → `/api`)_          |
 | `VITE_DEV_BACKEND`             | Where the dev proxy forwards `/api` (dev only).                                                                                                                                                                                      | `http://127.0.0.1:8000`     |
 | `VITE_CHANNEL_TALK_PLUGIN_KEY` | ChannelTalk web SDK plugin key. When set, the messenger boots at startup and the FAQ support button opens it.                                                                                                                        | _(empty → SDK not loaded)_  |
 | `CSP_LIVEKIT_URL`              | Build only: the LiveKit server the page's Content-Security-Policy lets the app reach — the API's `LIVEKIT_URL`, e.g. `wss://livekit.example.com` (§7).                                                                               | _(empty → LiveKit blocked)_ |
@@ -137,7 +137,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
 
 ### Test the main member flows
 
-1. **Sign up** → _이메일로 시작하기_: enter name, phone, email, password →
+1. **Sign up** → _회원가입_: enter name, phone, email, password →
    verify phone → verify email → accept agreements → done. The account is created
    and you're logged in.
    - **Getting the verification codes (offline dev):** they're in the API log
@@ -160,7 +160,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
    questions, see grading). The gear opens each track's level and daily-goal
    settings.
 7. **강의** tab → browse courses → open a lesson → watch (progress saved) →
-   for TOPIK lessons, tap _복습 문제 풀기_ to run an AI practice set. Courses and
+   on a TOPIK lesson's row, the notebook button runs an AI practice set. Courses and
    lectures are admin-managed and start empty, so create one in the admin portal
    first or this list is legitimately empty.
 8. **리그** tab → your rank, weekly leaderboard, points history.
@@ -191,7 +191,7 @@ Go to **http://localhost:5173**. You land on the welcome screen.
 There are no pre-seeded end-user accounts (users are created via sign-up). The
 fastest path is to **sign up a fresh account** as above — with `APP_ENV=local`
 the codes are in the log, so it takes seconds. Re-use that account to log in
-later; toggle **자동 로그인 유지** on the login screen to test auto-login (reload
+later; toggle **자동로그인** on the login screen to test auto-login (reload
 the page — you stay signed in).
 
 ### Verify authentication and API integration
@@ -245,6 +245,8 @@ admin portal is a separate Vercel project (hangyul-admin).
 | `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain                     |
 | `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                                             |
 | `CSP_LIVEKIT_URL`              | The API's `LIVEKIT_URL` (`wss://…`). Empty → the page's policy blocks LiveKit and speaking practice uploads recordings instead; the build log warns                                                                      |
+| `APPLE_TEAM_ID`                | Optional — the apps' signing identity (§10). Empty → no iOS `/.well-known` link file, so invitation links open the website                                                                                               |
+| `ANDROID_CERT_SHA256`          | Optional — the same for Android (`assetlinks.json`)                                                                                                                                                                      |
 | Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                                          |
 
 `VITE_*` values are **inlined at build time**: changing one requires a fresh
@@ -303,7 +305,8 @@ hangyul-learn-app/
 ├─ vitest.config.ts        # test runner (jsdom + Testing Library; setup in src/test/setup.ts)
 ├─ vercel.json             # build command, output dir, SPA rewrite, security + asset cache headers
 ├─ scripts/                # clean-figma-svg.mjs — normalises exported brand SVGs (npm run assets:check);
-│                          #   native-build.mjs, native-ios-project.mjs — the Android / iOS builds (§10)
+│                          #   native-build.mjs, native-ios-project.mjs, native-identity-check.mjs —
+│                          #   the Android / iOS builds (§10)
 ├─ capacitor.config.ts     # the native apps' shell (§10)
 ├─ native/                 # app.identity.json, env/ (native build environments), android/, ios/
 ├─ .env.example
@@ -502,9 +505,9 @@ is set in Xcode when archiving.
   on every launch and whenever the platform rotates it; a sign-out removes it
   (`DELETE`, while the session still works) and drops it on the device, so a
   signed-out phone stops receiving the previous member's notifications. The
-  API decides per notification whether a push goes out — **Service alerts**
-  and **Promotional alerts** in Settings, the per-kind switches and quiet
-  hours — so turning Service alerts off stops service pushes while the inbox
+  API decides per notification whether a push goes out — **Service Alerts**
+  and **Promotional Alerts** in Settings, the per-kind switches and quiet
+  hours — so turning Service Alerts off stops service pushes while the inbox
   keeps recording. A push arriving in the foreground shows as a banner and
   refreshes the bell; tapping one opens its page (`deep_link`, always an
   in-app path), also when it started the app. Android channels are created

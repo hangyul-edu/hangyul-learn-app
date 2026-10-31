@@ -32,7 +32,8 @@ export function SessionTopik() {
   const s = useTopikSession();
   const { cur, phase, result } = s;
   // Back with questions still open asks first (cp_G_01_modals 1:5529); once
-  // the goal is met the back chevron runs the completion flow directly.
+  // the goal is met, or with no question on screen (still loading, or the load
+  // failed), the back chevron runs the completion flow directly.
   const [quitOpen, setQuitOpen] = useState(false);
 
   // Writing is scored (not right/wrong): a graded-writing or still-deferred
@@ -87,7 +88,7 @@ export function SessionTopik() {
             <PremiumLockedField placeholder={t("session.topikTypePrompt")} />
           )
         }
-        onBack={() => (s.targetReached || s.completed ? s.finishOrExit() : setQuitOpen(true))}
+        onBack={() => (s.targetReached || s.completed || !cur ? s.finishOrExit() : setQuitOpen(true))}
         askContext={
           !cur
             ? null
@@ -130,13 +131,15 @@ export function SessionTopik() {
               value={s.value}
               onChange={s.setValue}
               disabled={optionsLocked}
+              pending={phase === "submitting"}
               copy={copy}
               optionResult={optionResult}
               tone={audioTone}
             />
 
             {/* Writing answers show a score card; selection verdicts live in the
-                header (the correct answer is never revealed after a wrong try). */}
+                header. A wrong try never shows the correct option, until an
+                adaptive item runs out of tries (`revealed`). */}
             {phase === "correct" && result && isWriting && <TopikResult result={result} copy={copy} />}
 
             <div className="sess__cta">

@@ -77,9 +77,11 @@ export function AttendanceGate() {
 
   useEffect(() => {
     if (status !== "signed-in") {
-      // Reset so the next sign-in checks in again (e.g. after re-login).
+      // Reset so the next sign-in checks in again (e.g. after re-login); it may
+      // be another account, whose check-in today is its own to show.
       firedDayRef.current = null;
       inFlightRef.current = false;
+      processedDateRef.current = null;
       return;
     }
     if (!onboardingComplete) return; // wait until onboarding is fully complete

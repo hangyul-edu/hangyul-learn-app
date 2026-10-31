@@ -36,27 +36,40 @@ export function AudioPlayer({
   const dur = loadedDur ?? (quiz.material.audio?.duration_ms ?? 0) / 1000;
   const elRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
-  // An object URL made here (a session activity's audio), released on unmount.
+  // An object URL made here (a session activity's audio), released with the rest.
   const objectUrlRef = useRef<string | null>(null);
+  // Unmounted: a fetch still in flight must not start playing over what's next.
+  const goneRef = useRef(false);
+
+  function release() {
+    elRef.current?.pause();
+    elRef.current = null;
+    urlRef.current = null;
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    objectUrlRef.current = null;
+  }
 
   // Pause + release on unmount / question switch so audio never bleeds across items.
   useEffect(() => {
+    goneRef.current = false;
     return () => {
-      elRef.current?.pause();
-      elRef.current = null;
-      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      goneRef.current = true;
+      release();
     };
   }, []);
 
-  async function ensureEl(): Promise<HTMLAudioElement> {
+  /** The element to play, or null when the player left while its clip loaded. */
+  async function ensureEl(): Promise<HTMLAudioElement | null> {
     if (!urlRef.current) {
       if (isStudyItem(quiz)) {
         // A session activity's passage comes through the session as bytes: a
         // signed storage URL would name the question (and so its answer).
         const blob = await studyApi.audio(quiz.session_id, quiz.activity_id);
+        if (goneRef.current) return null;
         urlRef.current = objectUrlRef.current = URL.createObjectURL(blob);
       } else {
         const res = await quizApi.audio(quiz.quiz_id);
+        if (goneRef.current) return null;
         urlRef.current = res.url;
         if (res.duration_ms) setDur(res.duration_ms / 1000);
       }
@@ -71,7 +84,13 @@ export function AudioPlayer({
         setState("paused");
         setPos(0);
       };
-      el.onerror = () => setState("error");
+      // The element is spent, and a signed URL may have expired: the next tap
+      // starts over from the fetch, which is what makes the error retryable.
+      el.onerror = () => {
+        release();
+        setPos(0);
+        setState("error");
+      };
       elRef.current = el;
     }
     return elRef.current;
@@ -86,6 +105,7 @@ export function AudioPlayer({
       }
       setState("loading");
       const el = await ensureEl();
+      if (!el) return;
       await el.play();
       setState("playing");
     } catch {

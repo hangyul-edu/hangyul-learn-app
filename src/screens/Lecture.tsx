@@ -397,9 +397,11 @@ export function Lecture() {
                   const total = v.duration || lecture.duration_seconds;
                   setDuration(total);
                   // A fresh URL replaced one that ran out: same second, same
-                  // playing-or-paused state as before the swap.
+                  // speed (a new source resets the element's rate to 1x) and
+                  // same playing-or-paused state as before the swap.
                   const reload = takeReload();
                   if (reload) {
+                    v.playbackRate = speed;
                     v.currentTime = Math.min(reload.at, total);
                     lastTimeRef.current = v.currentTime;
                     if (reload.play) void v.play().catch(() => setPlaying(false));

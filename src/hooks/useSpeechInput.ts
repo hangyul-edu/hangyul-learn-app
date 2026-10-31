@@ -744,6 +744,12 @@ export function useSpeechInput({
           }
           return;
         }
+        // Dropped while the microphone was opening (it may have got there after
+        // the take's own mute): it must not stay on with no take to hear it.
+        if (takeRef.current !== take) {
+          if (!takeRef.current && !startingRef.current) void muteMicrophone();
+          return;
+        }
         if (!live.micSubscribed) {
           // The microphone was just published: its audio reaches the agent
           // once it has subscribed — wait for that (bounded) before saying so.
@@ -763,9 +769,12 @@ export function useSpeechInput({
         take.timers.push(setTimeout(() => endLiveRef.current(take, 0), maxDurationMs));
       } finally {
         if (startingRef.current === starting) startingRef.current = null;
+        // Started nothing (refused, cancelled while connecting): the session
+        // it woke from idle goes back on the idle clock.
+        if (mountedRef.current && !takeRef.current && liveRef.current) armIdleRef.current();
       }
     },
-    [clearTake, endLiveSession, ensureLive, handlersFor, maxDurationMs, send, upload],
+    [clearTake, endLiveSession, ensureLive, handlersFor, maxDurationMs, muteMicrophone, send, upload],
   );
 
   /** After the tail: the microphone has nothing more to add, and only what was heard is waited for. */

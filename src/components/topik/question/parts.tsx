@@ -9,6 +9,8 @@ export type FormatProps = {
   value: AnswerValue;
   onChange: (v: AnswerValue) => void;
   disabled?: boolean;
+  /** Locked for an answer the server has not judged yet: no result look. */
+  pending?: boolean;
   copy: TopikSessionCopy;
   /** `incorrect` after a wrong attempt (the warm retry tint). */
   tone?: "neutral" | "incorrect";

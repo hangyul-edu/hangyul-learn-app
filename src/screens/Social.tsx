@@ -71,8 +71,6 @@ function useFmCopy() {
   };
 }
 
-/** Display name with the shared fallback; `t` is passed since this is not a hook. */
-
 /* -------------------------------- rows ---------------------------------- */
 function FriendRow({ friend, copy, onRemove }: { friend: Friend; copy: FmCopy; onRemove: () => void }) {
   const { t } = useTranslation();

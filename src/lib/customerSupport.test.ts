@@ -3,7 +3,6 @@ import type { openCustomerSupportChat as OpenFn } from "./customerSupport";
 
 afterEach(() => {
   delete (window as unknown as { ChannelIO?: unknown }).ChannelIO;
-  delete (window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView;
   vi.restoreAllMocks();
 });
 
@@ -24,21 +23,7 @@ describe("openCustomerSupportChat", () => {
     expect(openCustomerSupportChat()).toBe(false);
   });
 
-  it("posts to the native bridge when present and returns true", () => {
-    const postMessage = vi.fn();
-    (window as unknown as { ReactNativeWebView: unknown }).ReactNativeWebView = { postMessage };
-
-    const ok = openCustomerSupportChat({ id: "u1", nickname: "홍길동", name: "Gildong" });
-
-    expect(ok).toBe(true);
-    expect(postMessage).toHaveBeenCalledTimes(1);
-    const payload = JSON.parse(postMessage.mock.calls[0][0]);
-    expect(payload.type).toBe("OPEN_CUSTOMER_SUPPORT_CHAT");
-    // Prefers nickname, carries the member id, never leaks tokens.
-    expect(payload.profile).toEqual({ memberId: "u1", name: "홍길동" });
-  });
-
-  it("opens the ChannelTalk web SDK when the bridge is absent", () => {
+  it("opens the ChannelTalk SDK when it is installed", () => {
     const ChannelIO = vi.fn();
     (window as unknown as { ChannelIO: unknown }).ChannelIO = ChannelIO;
 
@@ -186,16 +171,5 @@ describe("openCustomerSupportChat — verified identification", () => {
 
     expect(ChannelIO).toHaveBeenCalledWith("shutdown");
     expect(talk.channelTalkBootedAs()).toBeNull();
-  });
-
-  it("passes memberHash to the native bridge profile", () => {
-    const postMessage = vi.fn();
-    (window as unknown as { ReactNativeWebView: unknown }).ReactNativeWebView = { postMessage };
-
-    openCustomerSupportChat({ id: "u4", nickname: "이", memberHash: "cafef00d" });
-
-    const payload = JSON.parse(postMessage.mock.calls[0][0]);
-    expect(payload.profile).toMatchObject({ memberId: "u4", memberHash: "cafef00d" });
-    delete (window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView;
   });
 });

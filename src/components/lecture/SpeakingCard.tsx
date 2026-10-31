@@ -96,6 +96,9 @@ export function SpeakingCard({
   const [micBlocked, setMicBlocked] = useState(false);
   const [saved, setSaved] = useState(!!sentence.bookmarked);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Bumped by whatever ends a listening window: a `start` still in flight then
+  // arms no timer, which would stop the take that came after it.
+  const listenRunRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   // The latest props, for takes, timers and audio that outlive a render.
   const sentenceRef = useRef(sentence);
@@ -155,12 +158,14 @@ export function SpeakingCard({
   const grading = scoring || speech.processing;
 
   const clearTimer = () => {
+    listenRunRef.current += 1;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
   };
 
   const listen = useCallback(async () => {
     clearTimer();
+    const run = listenRunRef.current;
     await recorderRef.current.start({
       subject: sentenceRef.current.sentence_id,
       // Read when the take reports, so they see the card's current state.
@@ -171,6 +176,7 @@ export function SpeakingCard({
         onUnavailable: () => takeHandlers.current.onUnavailable(),
       },
     });
+    if (run !== listenRunRef.current) return;
     timerRef.current = setTimeout(() => recorderRef.current.stop(), listenWindowMs(sentenceRef.current.korean ?? ""));
   }, []);
 

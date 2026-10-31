@@ -117,10 +117,10 @@ let queuedBeforeMount: string[] = [];
 
 /**
  * Ask for `requestId`'s sheet explicitly — the `?request=` deep link a
- * friend-request notification opens the Received tab with. Unlike an arriving request this may raise a request
- * that was already shown once; the gate still defers it on a lecture or behind
- * another popup, and never opens it twice. Before the gate mounts the ask is
- * kept and delivered when it does.
+ * friend-request notification opens the Received tab with. Unlike an arriving
+ * request this may raise one that was already shown once; the gate still
+ * defers it on a lecture or behind another popup, and never opens it twice.
+ * Before the gate mounts the ask is kept and delivered when it does.
  */
 export function openFriendRequestPrompt(requestId: string): void {
   if (promptListener) promptListener(requestId);

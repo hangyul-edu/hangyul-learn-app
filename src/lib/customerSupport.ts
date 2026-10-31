@@ -6,15 +6,13 @@
  * messenger through this single wrapper instead of poking at a browser global
  * or native SDK from multiple components.
  *
- * Two delivery paths, tried in order:
- *   1. Native app shell — a React-Native WebView bridge. The shell owns the
- *      real ChannelTalk mobile SDK; we just post it a message.
- *   2. Web — the ChannelTalk JS SDK (`window.ChannelIO`), when it has been
- *      booted on the page.
+ * The messenger is the ChannelTalk JS SDK (`window.ChannelIO`), on the web and
+ * in the Android and iOS apps' WebView alike (their build takes the same plugin
+ * key).
  *
- * `window.ChannelIO` is NOT assumed to exist: if neither path is available the
- * wrapper returns `false` so the caller can surface a temporary-error toast
- * and let the user retry. Booting belongs to `channelTalk.ts`: this wrapper
+ * `window.ChannelIO` is NOT assumed to exist: without it the wrapper returns
+ * `false` so the caller can surface a temporary-error toast and let the user
+ * retry. Booting belongs to `channelTalk.ts`: this wrapper
  * only asks it to (re)identify the member on an explicit tap, and never loads
  * the SDK, so a missing SDK can't spin into an init loop.
  */
@@ -26,7 +24,6 @@ type ChannelIO = (command: string, ...args: unknown[]) => void;
 declare global {
   interface Window {
     ChannelIO?: ChannelIO;
-    ReactNativeWebView?: { postMessage: (message: string) => void };
   }
 }
 
@@ -41,15 +38,11 @@ export interface SupportChatUser {
   memberHash?: string | null;
 }
 
-/** Message type the native shell listens for to open ChannelTalk. */
-const NATIVE_MESSAGE_TYPE = "OPEN_CUSTOMER_SUPPORT_CHAT";
-
 /**
  * Open the ChannelTalk customer-support chat.
  *
- * @returns `true` if a support channel was reached (native bridge or web SDK),
- *          `false` if no integration is available — the caller should then show
- *          a retryable error.
+ * @returns `true` if the SDK was reached, `false` if it is not installed — the
+ *          caller should then show a retryable error.
  */
 export function openCustomerSupportChat(user?: SupportChatUser | null): boolean {
   const profile = user
@@ -60,18 +53,7 @@ export function openCustomerSupportChat(user?: SupportChatUser | null): boolean 
       }
     : null;
 
-  // 1) Native app shell bridge (mobile wrapper owns the real SDK).
-  const bridge = typeof window !== "undefined" ? window.ReactNativeWebView : undefined;
-  if (bridge && typeof bridge.postMessage === "function") {
-    try {
-      bridge.postMessage(JSON.stringify({ type: NATIVE_MESSAGE_TYPE, profile }));
-      return true;
-    } catch {
-      // Fall through to the web SDK if the bridge threw for any reason.
-    }
-  }
-
-  // 2) ChannelTalk web SDK — only if it has actually been installed.
+  // Only if it has actually been installed.
   const channel = typeof window !== "undefined" ? window.ChannelIO : undefined;
   if (typeof channel === "function") {
     try {

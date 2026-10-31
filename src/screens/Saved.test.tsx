@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { StrictMode } from "react";
-import { render, screen } from "@testing-library/react";
+import { Fragment, StrictMode } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -70,6 +70,7 @@ function ReviewStub() {
 function renderRoundTrip(
   savedEntry: string | { pathname: string; state?: unknown },
   first: "conversation" | "topik" = "conversation",
+  Wrapper: typeof StrictMode | typeof Fragment = StrictMode,
 ) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const order = first === "topik" ? ["topik", "conversation"] : ["conversation", "topik"];
@@ -95,9 +96,9 @@ function renderRoundTrip(
   return render(
     <InLanguage language="ko">
       <QueryClientProvider client={qc}>
-        <StrictMode>
+        <Wrapper>
           <RouterProvider router={router} />
-        </StrictMode>
+        </Wrapper>
       </QueryClientProvider>
     </InLanguage>,
   );
@@ -157,6 +158,40 @@ describe("Saved — Questions tab restored when returning from a review", () => 
     const state = JSON.parse(screen.getByTestId("review-state").textContent || "null");
     expect(state).toMatchObject({ tab: "problem", source: "wrong" });
     expect(typeof state.savedKey).toBe("string");
+  });
+});
+
+describe("Saved — paging after a return from a review", () => {
+  it("asks again for a page that was still loading when the review opened", async () => {
+    // A sentinel that is always in view: each observer built fires at once.
+    const real = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor(private cb: IntersectionObserverCallback) {}
+      observe() {
+        this.cb([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      }
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    try {
+      const page2 = { ...QUIZ, quiz_id: "q2", prompt: "두 번째 문제" };
+      bookmarks.mockImplementation(({ cursor }: { cursor?: string }) =>
+        cursor
+          ? new Promise(() => undefined) // in flight until the review opens
+          : Promise.resolve({ items: [QUIZ], next_cursor: "c2" }),
+      );
+      // Not StrictMode: its second effect run would reload the restored feed,
+      // which a production build does not do.
+      renderRoundTrip("/saved", "topik", Fragment);
+      await waitFor(() => expect(bookmarks).toHaveBeenCalledWith(expect.objectContaining({ cursor: "c2" })));
+      await userEvent.click(await screen.findByRole("button", { name: /문제 복습하기/ }));
+      await screen.findByText("back-to-saved");
+
+      bookmarks.mockImplementation(() => Promise.resolve({ items: [page2], next_cursor: null }));
+      await userEvent.click(screen.getByRole("button", { name: "back-to-saved" }));
+      expect(await screen.findByText("두 번째 문제")).toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = real;
+    }
   });
 });
 

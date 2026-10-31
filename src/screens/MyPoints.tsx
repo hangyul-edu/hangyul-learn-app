@@ -108,7 +108,7 @@ function groupByMonth(items: PointTransaction[], lang: AppLanguage): MonthGroup[
 function PointRow({ tx, lang }: { tx: PointTransaction; lang: AppLanguage }) {
   const { t } = useTranslation();
   const copy = usePointsCopy();
-  const title = copy.title(tx.reason) ?? tx.reason;
+  const title = copy.title(tx.reason);
   const desc = describe(tx, t);
   const negative = tx.amount < 0;
   const amount = `${negative ? "−" : "+"}${Math.abs(tx.amount).toLocaleString()} P`;

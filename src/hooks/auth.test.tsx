@@ -75,6 +75,20 @@ describe("AuthProvider with a session shared across tabs", () => {
     expect(lastBearer()).toBe(`Bearer ${first.access}`);
   });
 
+  it("keeps the session and offers a retry when a rate limit answers the launch check", async () => {
+    fetchMock.mockImplementation(async () => res(429, { code: "rate_limited" }));
+    await mount("unreachable");
+    expect(loadSession()?.refreshToken).toBe(first.refresh);
+  });
+
+  it("keeps the session and offers a retry when the token refresh is rate limited", async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith("/auth/token/refresh") ? res(429, { code: "rate_limited" }) : res(401, { code: "unauthorized" }),
+    );
+    await mount("unreachable");
+    expect(loadSession()?.refreshToken).toBe(first.refresh);
+  });
+
   it("keeps the session and offers a retry when the server fails", async () => {
     fetchMock.mockImplementation(async () => res(503, { code: "unavailable" }));
     await mount("unreachable");

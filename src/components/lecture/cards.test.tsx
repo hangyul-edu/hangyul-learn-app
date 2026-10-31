@@ -127,6 +127,38 @@ const TAKE = { filename: "attempt.m4a", durationMs: 1800 };
 const session = recorder as unknown as SpeechInput;
 
 describe("SpeakingCard", () => {
+  it("a take still starting when the card moves on leaves no timer to stop a later card's take", async () => {
+    vi.useFakeTimers();
+    try {
+      let startedFirst = () => {};
+      recorder.start.mockImplementationOnce(() => new Promise<void>((resolve) => (startedFirst = resolve)));
+      const session = recorder as unknown as SpeechInput;
+      const card = (id: string) => (
+        <InLanguage language="ko">
+          <SpeakingCard
+            speech={session}
+            sentence={{ ...SENTENCE, sentence_id: id, korean: "오늘 날씨가 정말 좋아서 공원에 산책하러 가고 싶어요" }}
+            onMicDeclined={vi.fn()}
+          />
+        </InLanguage>
+      );
+      const view = render(card("s1"));
+      view.rerender(card("s2"));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+        startedFirst(); // the first card's start answers after the second card's
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      view.rerender(card("s3"));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(7500); // inside the third card's 8 s window
+      });
+      expect(recorder.stop).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("listens as soon as it shows and turns blue on a good take", async () => {
     const onOutcome = vi.fn();
     speechAttempt.mockResolvedValue({ correct: true });

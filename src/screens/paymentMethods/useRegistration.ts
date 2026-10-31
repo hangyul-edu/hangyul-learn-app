@@ -42,15 +42,15 @@ type Registered = { method: PaymentMethod; returnTo: ReturnTo | null; viaWindow:
 /** A failed card registration (SET-011); `detail` is the provider's reason, if any. */
 type Failed = { detail: string | null };
 
+/** No Toss window to open: shown as "this payment method can't be used now". */
+const windowUnavailable = () => new ApiError(503, "payment_method.provider_not_configured", "");
+
 /**
  * Registering a method: a domestic card or a Korean wallet in the provider's
  * window (and the return from it), an overseas card in the app's own form,
  * and the manual entry when no window is configured. Arriving from the
  * purchase screen, a registration leads back to it.
  */
-/** No Toss window to open: shown as "this payment method can't be used now". */
-const windowUnavailable = () => new ApiError(503, "payment_method.provider_not_configured", "");
-
 export function useRegistration() {
   const { t } = useTranslation();
   const toast = useToast();

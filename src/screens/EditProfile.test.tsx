@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -141,6 +141,101 @@ describe("EditProfile unsaved-changes guard", () => {
     await userEvent.click(screen.getByRole("button", { name: "확인" }));
     expect(await screen.findByText("PROFILE_SCREEN")).toBeInTheDocument();
     expect(modal()).not.toBeInTheDocument();
+  });
+});
+
+describe("EditProfile nickname limit", () => {
+  const EMOJI = "\u{1F600}"; // one code point, two UTF-16 units
+  const LEGACY = "오래된닉네임".repeat(5) + "abcdefghij"; // 40: the portal's old limit
+  const saved = mockMe.nickname;
+  const input = () => screen.getByLabelText("닉네임") as HTMLInputElement;
+  const save = () => document.querySelector<HTMLButtonElement>(".setupp__submit")!;
+  const checkBtn = () => screen.getByRole("button", { name: "닉네임 변경 확인" });
+
+  afterEach(() => {
+    mockMe.nickname = saved;
+  });
+
+  async function replaceWith(value: string) {
+    await userEvent.clear(input());
+    await userEvent.click(input());
+    await userEvent.paste(value);
+  }
+
+  it("carries no maxLength, which would count an emoji twice", () => {
+    renderEdit();
+    expect(input()).not.toHaveAttribute("maxLength");
+  });
+
+  it.each([
+    ["ascii", "n"],
+    ["korean", "가"],
+    ["astral", EMOJI],
+  ])("saves 20 characters and refuses 21, paste kept whole: %s", async (_, unit) => {
+    api.checkNickname.mockResolvedValue({ available: true, check_token: "tok" });
+    api.updateProfile.mockResolvedValue(mockMe);
+    renderEdit();
+
+    await replaceWith(unit.repeat(21));
+    expect(input()).toHaveValue(unit.repeat(21));
+    expect(screen.getByText("20자 이하로 입력해 주세요.")).toBeInTheDocument();
+    expect(checkBtn()).toBeDisabled();
+    expect(save()).toBeDisabled();
+    expect(api.checkNickname).not.toHaveBeenCalled();
+
+    await replaceWith(unit.repeat(20));
+    expect(screen.queryByText("20자 이하로 입력해 주세요.")).not.toBeInTheDocument();
+    await userEvent.click(checkBtn());
+    await screen.findByText("사용가능한 닉네임입니다.");
+    expect(api.checkNickname).toHaveBeenCalledWith(unit.repeat(20));
+    await userEvent.click(save());
+    await waitFor(() =>
+      expect(api.updateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({ nickname: unit.repeat(20), nickname_check_token: "tok" }),
+      ),
+    );
+  });
+
+  it("loads a nickname over the limit whole and saves another change without it", async () => {
+    mockMe.nickname = LEGACY;
+    api.updateProfile.mockResolvedValue(mockMe);
+    renderEdit();
+    expect(input()).toHaveValue(LEGACY);
+    expect(screen.queryByText("20자 이하로 입력해 주세요.")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "초록 학사모 귤 캐릭터" }));
+    expect(save()).toBeEnabled();
+    await userEvent.click(save());
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledTimes(1));
+    expect(api.updateProfile.mock.calls[0][0]).not.toHaveProperty("nickname");
+  });
+
+  it("says a nickname over the limit is the current one, without asking the server", async () => {
+    mockMe.nickname = LEGACY;
+    renderEdit();
+    await userEvent.click(checkBtn());
+    expect(screen.getByText("현재 사용 중인 닉네임이에요.")).toBeInTheDocument();
+    expect(api.checkNickname).not.toHaveBeenCalled();
+  });
+
+  it("holds an edit of a nickname over the limit to the limit, and undoing it clears that", async () => {
+    mockMe.nickname = LEGACY;
+    renderEdit();
+    await userEvent.type(input(), "{Backspace}");
+    expect(screen.getByText("20자 이하로 입력해 주세요.")).toBeInTheDocument();
+    expect(save()).toBeDisabled();
+    await userEvent.type(input(), "j");
+    expect(screen.queryByText("20자 이하로 입력해 주세요.")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "초록 학사모 귤 캐릭터" }));
+    expect(save()).toBeEnabled();
+  });
+
+  it("does not take a decomposed copy of the saved nickname for a change", async () => {
+    mockMe.nickname = "곰돌이";
+    renderEdit();
+    await replaceWith("곰돌이".normalize("NFD"));
+    await userEvent.click(checkBtn());
+    expect(screen.getByText("현재 사용 중인 닉네임이에요.")).toBeInTheDocument();
   });
 });
 

@@ -212,3 +212,14 @@ describe("Saved — first tab follows the Practice Settings priority", () => {
     expect(await screen.findByRole("button", { name: /저장한 문장/ })).toBeInTheDocument();
   });
 });
+
+describe("Saved — a section chip with nothing in it", () => {
+  it("says the section is empty, not that nothing is saved", async () => {
+    renderRoundTrip("/saved", "topik");
+    expect(await screen.findByText(/알맞은 것을 고르십시오/)).toBeInTheDocument();
+    bookmarks.mockResolvedValue({ items: [], next_cursor: null });
+    await userEvent.click(screen.getByRole("radio", { name: "쓰기" }));
+    expect(await screen.findByText("이 영역에 저장된 문제가 없어요")).toBeInTheDocument();
+    expect(screen.queryByText("저장된 문제가 없어요")).not.toBeInTheDocument();
+  });
+});

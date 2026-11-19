@@ -19,7 +19,7 @@ import {
   type StudyRef,
 } from "../../hooks/studySessionFlow";
 import { withKey, withoutEntry } from "../../lib/collections";
-import { errorMessage } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import {
   activityToQuiz,
   answeredCorrectly,
@@ -133,6 +133,10 @@ export function useTopikSession() {
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  // The server cannot serve this part at all (listening needs recorded audio,
+  // `listening_audio_unavailable`): its message, shown with a way out instead
+  // of a retry that would only be refused again.
+  const [unavailable, setUnavailable] = useState<string | null>(null);
   // Server-authoritative daily goal: `goalCurrent` = correctly-completed today,
   // `goalTarget` = the daily goal. These drive the x/N counter AND the bar; they
   // move ONLY when the server confirms a correct answer (completed_now).
@@ -190,6 +194,7 @@ export function useTopikSession() {
     if (adaptive) {
       setBusy(true);
       setError(false);
+      setUnavailable(null);
       try {
         const s = await startStudySession(
           {
@@ -215,6 +220,7 @@ export function useTopikSession() {
         if (s.shortfall_message) toast.show(localizedMessage(s.shortfall_message, language));
         return;
       } catch (e) {
+        if (partUnavailable(e)) return;
         if (!isApiCode(e, "session.no_eligible_content")) {
           if (items === null) setError(true);
           else toast.error(errorMessage(e));
@@ -228,6 +234,7 @@ export function useTopikSession() {
     }
     setBusy(true);
     setError(false);
+    setUnavailable(null);
     try {
       // Additional learning requests the exact chosen count; a normal session
       // requests the remaining daily goal (min 1).
@@ -241,11 +248,21 @@ export function useTopikSession() {
       setAttempted(new Set());
       setRetrying(false);
     } catch (e) {
+      if (partUnavailable(e)) return;
       if (items === null) setError(true);
       else toast.error(errorMessage(e));
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Handles the refusal of a part the server cannot serve; false for anything else. */
+  function partUnavailable(e: unknown): boolean {
+    if (!(e instanceof ApiError && e.details?.reason === "listening_audio_unavailable")) return false;
+    // A set already on screen stays (a question-type switch was refused).
+    if (items === null) setUnavailable(errorMessage(e));
+    else toast.error(errorMessage(e));
+    return true;
   }
 
   // Clear all per-question result state so a (new or re-entered) question starts
@@ -575,6 +592,7 @@ export function useTopikSession() {
     points,
     completed,
     error,
+    unavailable,
     saved,
     toggleSave: (q: Quiz) => toggleSaved(q.quiz_id, isStudyItem(q) ? activityBookmarks(q.session_id) : undefined),
     typeOptions: types.data?.items ?? [],

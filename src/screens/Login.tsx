@@ -44,7 +44,11 @@ export function Login() {
       const token = await authApi.login(email.trim(), password, autoLogin);
       await completeLogin(token, autoLogin);
     } catch (e2) {
-      setErr(e2 instanceof ApiError && e2.status === 401 ? t("login.invalidCredentials") : errorMessage(e2));
+      // A 401 is a wrong email or password, except `account_inactive`: the
+      // password was right but the account is deleted or suspended, and
+      // "incorrect" would send the member to a password reset that cannot help.
+      const wrongCredentials = e2 instanceof ApiError && e2.status === 401 && e2.code !== "account_inactive";
+      setErr(wrongCredentials ? t("login.invalidCredentials") : errorMessage(e2));
     } finally {
       setBusy(false);
     }

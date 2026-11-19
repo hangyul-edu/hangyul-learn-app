@@ -41,13 +41,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     else void loadLanguagePack(next).then(apply, () => undefined);
   }, []);
 
+  // The module-level register serves the few callers that format messages
+  // outside the tree (errorMessage, see i18n/current.ts). Set while rendering,
+  // before the children render: set in an effect, it changed only after they
+  // had, so a screen showing an error at the moment the account's language
+  // replaced the device's kept the old language's sentence (a Korean network
+  // error beside an English "Try again") until something else re-rendered it.
+  setCurrentLanguage(language);
+
   // Keep the document in sync: `lang` drives font fallback, hyphenation and
   // screen-reader pronunciation, and the language-specific type sizes in CSS.
-  // The module-level register serves the few callers that format messages
-  // outside the tree (see i18n/current.ts).
   useEffect(() => {
     document.documentElement.lang = language;
-    setCurrentLanguage(language);
   }, [language]);
 
   const t = useCallback((key: TranslationKey, vars?: MessageVars) => plain(translate(language, key, vars)), [language]);

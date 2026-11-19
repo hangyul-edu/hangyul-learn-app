@@ -4,7 +4,7 @@ import { authApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
 import { startSocialReauth, takePendingReauth, type PendingReauth } from "../../hooks/socialLogin";
 import { useTranslation } from "../../i18n";
-import { ApiError, NetworkError, errorMessage } from "../../lib/http";
+import { ApiError, NetworkError, errorMessage, isWrongPassword } from "../../lib/http";
 import type { SocialProvider } from "../../lib/types";
 import { useEffectEvent } from "../../hooks/useEffectEvent";
 
@@ -181,7 +181,9 @@ export function useWithdrawFlow() {
         setFailReturn("password");
         setFailOpen(true);
       } else {
-        setPwError(errorMessage(e)); // inline wrong-password / validation feedback
+        // Inline wrong-password / validation feedback; a wrong password is said
+        // as one (the API's sentence speaks of "email or password").
+        setPwError(isWrongPassword(e) ? t("accountChanges.currentPasswordWrong") : errorMessage(e));
       }
     }
   }

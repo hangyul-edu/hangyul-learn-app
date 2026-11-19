@@ -50,14 +50,14 @@ const request = (request_id: string, nickname: string, created_at: string) => ({
 const R1 = request("r1", "Hana", "2026-10-21T08:00:00Z");
 const R2 = request("r2", "Jun", "2026-10-21T09:00:00Z");
 
-/** A screen that can show a competing popup (any `.overlay`). */
-function PopupScreen() {
+/** A screen that can show a competing popup (any `.overlay`, or the league's own `.llc`). */
+function PopupScreen({ scrim = "overlay" }: { scrim?: string }) {
   const [open, setOpen] = useState(true);
   return (
     <div>
       POPUP_SCREEN
       {open && (
-        <div className="overlay">
+        <div className={scrim}>
           <div role="dialog" aria-label="다른 팝업">
             <button onClick={() => setOpen(false)}>팝업 닫기</button>
           </div>
@@ -107,6 +107,7 @@ function renderAt(path: string) {
                   }
                 />
                 <Route path="/popup" element={<PopupScreen />} />
+                <Route path="/league-popup" element={<PopupScreen scrim="llc" />} />
                 <Route path="*" element={<Probe />} />
               </Route>
             </Routes>
@@ -219,6 +220,15 @@ describe("FriendRequestGate", () => {
     await userEvent.click(screen.getByRole("button", { name: "팝업 닫기" }));
     expect(await screen.findByRole("dialog", { name: "친구 요청" })).toBeInTheDocument();
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+
+  it("waits for the league lifecycle modal too, whose scrim would cover the sheet", async () => {
+    api.received.mockResolvedValue({ requests: [R1], count: 1 });
+    renderAt("/league-popup");
+    await waitFor(() => expect(api.received).toHaveBeenCalled());
+    await noSheetFor();
+    await userEvent.click(screen.getByRole("button", { name: "팝업 닫기" }));
+    expect(await screen.findByRole("dialog", { name: "친구 요청" })).toBeInTheDocument();
   });
 
   it("raises several requests one at a time, oldest first, the next only after the current one closed", async () => {

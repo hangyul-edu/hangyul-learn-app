@@ -25,6 +25,7 @@ export function Personalized() {
   const nav = useNavigate();
   const q = useDashboard();
   const learning = useLearningStart("/recommend", q.data);
+  const [fabRail, setFabRail] = useState<HTMLDivElement | null>(null);
   // `?track=topik` opens on that track's tab (links from notifications and
   // from the retired Learn screens); a tab the member picks wins after that.
   const [params] = useSearchParams();
@@ -145,12 +146,21 @@ export function Personalized() {
             there is room and otherwise just follows the review card. Pinning it
             absolutely put it on the nav at every size, but on a short-and-wide
             frame that drove it up over the review card. */}
-        <div className="plearn__scene">
-          <img className="plearn__scene-art" src={practiceBand} alt="" aria-hidden="true" />
-          {/* Rectangle 25923 (1825:29301) — a warm-white wash over the band's
+        {/* The band and, over it, the rail the chatbot button rides on. The rail
+            starts 12px under the review card and the button sticks to its usual
+            spot above the nav (TAL-001: 12 over the nav, 15 in from the right)
+            only while that spot is below the card; on a short screen
+            (320x568) it stays under the card and scrolls up with the band
+            instead of covering the second review button. */}
+        <div className="plearn__tail">
+          <div className="plearn__scene">
+            <img className="plearn__scene-art" src={practiceBand} alt="" aria-hidden="true" />
+            {/* Rectangle 25923 (1825:29301) — a warm-white wash over the band's
               lower half so the art dissolves into the nav, not a cut. */}
-          <div className="plearn__scene-fade" aria-hidden="true" />
-          <div className="plearn__bubble">{t("personalized.keepGoing")}</div>
+            <div className="plearn__scene-fade" aria-hidden="true" />
+            <div className="plearn__bubble">{t("personalized.keepGoing")}</div>
+          </div>
+          <div className="plearn__fab-rail" ref={setFabRail} />
         </div>
       </div>
 
@@ -158,7 +168,7 @@ export function Personalized() {
           shared chatbot bottom sheet in place, not a separate route. */}
       {/* Figma TAL-001 Group 1410118481 (1825:29302) — 62px, exported whole
           (ring + character), not redrawn. */}
-      <ChatbotLauncher source="personalized_learning" label={t("personalized.chatbotA11y")} />
+      <ChatbotLauncher source="personalized_learning" label={t("personalized.chatbotA11y")} fabContainer={fabRail} />
 
       {learning.modals}
     </div>

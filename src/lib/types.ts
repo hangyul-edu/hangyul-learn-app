@@ -794,6 +794,9 @@ export interface MySubscription {
   /** Display name of the plan in force; null without a plan. */
   plan_name?: string | null;
   current_period_end?: string | null;
+  /** When access ends if nothing renews it. Later than current_period_end
+   *  while a failed renewal is retried or in grace. */
+  expires_at?: string | null;
   cancel_at_period_end?: boolean;
   /** True once this account has ever started the free trial. */
   trial_started?: boolean;

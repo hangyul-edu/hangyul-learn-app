@@ -159,11 +159,21 @@ a {
   color: var(--brand-500);
   text-decoration: none;
 }
-/* No focus ring on anything tapped or clicked: buttons, links, tabs, cards
-   and switches show their own pressed / selected states (as the designs draw
-   them), and the browser's ring, or a ring of our own, drew an extra frame
-   round them after a tap, e.g. a modal's autofocused button. Text fields keep
-   their designed focus borders, which are not outlines. */
+/* Focus ring: shown only to keyboard (and switch / remote) users. A tap or a
+   click never matches :focus-visible, so the pressed / selected states the
+   designs draw stay the only feedback there, and a modal's autofocused button
+   opened by a tap shows no extra frame either (the browser's heuristic: focus
+   moved by script after a pointer press is not "visible"). The ring is the
+   brand orange one step deep (--brand-600, #E65C00): Brand color 1 itself is
+   2.9:1 on white, under the 3:1 a focus indicator needs, while this is 3.6:1
+   on white and 3.4:1 on the cream grounds. It is drawn outside the control
+   with a 2px gap, so on an orange button it sits on the page, not the fill.
+   Text fields keep their designed focus borders, which are not outlines.
+   Only after a key press (data-keyboard-focus, lib/focusModality): before any
+   interaction both engines count script focus as "visible", so a modal that
+   opens by itself at launch ringed its button, or the whole sheet, on a phone.
+   Nothing with tabindex="-1" (a dialog box, a focused title) is a control a
+   key reaches, so none of those is ringed. */
 button:focus,
 a:focus,
 [role="button"]:focus,
@@ -176,6 +186,24 @@ summary:focus,
 input[type="checkbox"]:focus,
 input[type="radio"]:focus {
   outline: none;
+}
+:root[data-keyboard-focus] button:focus-visible,
+:root[data-keyboard-focus] a:focus-visible,
+:root[data-keyboard-focus] [role="button"]:focus-visible,
+:root[data-keyboard-focus] [role="tab"]:focus-visible,
+:root[data-keyboard-focus] [role="switch"]:focus-visible,
+:root[data-keyboard-focus] [role="option"]:focus-visible,
+:root[data-keyboard-focus] [role="menuitem"]:focus-visible,
+:root[data-keyboard-focus] [role="radio"]:focus-visible,
+:root[data-keyboard-focus] [role="checkbox"]:focus-visible,
+:root[data-keyboard-focus] [tabindex]:not([tabindex="-1"]):not(input):not(textarea):focus-visible,
+:root[data-keyboard-focus] summary:focus-visible,
+:root[data-keyboard-focus] select:focus-visible,
+:root[data-keyboard-focus] input[type="checkbox"]:focus-visible,
+:root[data-keyboard-focus] input[type="radio"]:focus-visible,
+:root[data-keyboard-focus] input[type="range"]:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
 }
 ::selection {
   background: var(--brand-100);

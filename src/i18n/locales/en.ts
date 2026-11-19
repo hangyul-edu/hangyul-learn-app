@@ -126,6 +126,7 @@ export const en: Catalog = {
     passwordMismatch: "The new passwords don't match.",
     passwordWeak: "Use at least 8 characters with letters, numbers and symbols.",
     passwordSameAsCurrent: "Choose a password different from your current one.",
+    currentPasswordWrong: "Your current password is incorrect.",
     passwordChanged: "Password changed. Please log in again.",
     passwordBlockedA11y: "Meet every requirement to change your password",
     phoneTitle: "Change Phone Number",
@@ -166,7 +167,7 @@ export const en: Catalog = {
     characterLabel: "Choose your character", // 784:55891
     choosePhoto: "Choose Photo", // 784:55981
     nicknameLabel: "Nickname", // 1612:22749
-    nicknamePlaceholderSetup: "Up to 10 characters", // 1612:22753
+    nicknamePlaceholderSetup: "Up to {max} characters", // 1612:22753 says 10; the rule is 20 (lib/nickname)
     nicknamePlaceholderEdit: "Enter a nickname",
     checkDuplicate: "Check", // I1612:22754;3021:65406
     changeNickname: "Change", // I893:32903 renders it lowercase; capitalised on request
@@ -176,6 +177,8 @@ export const en: Catalog = {
     nicknameAvailable: "Nickname available.",
     nicknameTaken: "That nickname is already taken.",
     nicknameTooShort: "Enter at least 2 characters.",
+    nicknameTooLong: "Enter {max} characters or fewer.",
+    nicknameCharacters: "Line breaks and invisible characters can't be used.",
     nicknameCurrent: "That's your current nickname.",
     checkFirst: "Check nickname availability first.",
     /* app-authored accessibility labels (no Figma node). */
@@ -226,6 +229,13 @@ export const en: Catalog = {
     subscribe: "Subscribe",
     noPlanTitle: "No active plan", // MOR-016 1217:21852
     noPlanSub: "Subscribe to unlock all content", // MOR-016 1217:21852
+    suspendedTitle: "Your premium access is paused",
+    suspendedSub: "Complete the payment to pick up where you left off",
+    completePayment: "Complete payment",
+    /** app-authored: an unpaid renewal (GET /billing/recovery `recovery_required`) — no frame draws it. */
+    statusPaymentDue: "Payment due",
+    paymentDueNotice1: "Your automatic payment failed",
+    paymentDueNotice2: "Pay now to keep your plan",
     voucherLabel: "Enter Subscription Code", // 2181:24986
     billingHeading: "Billing History", // 784:62127
     colDate: "Date", // 784:62131
@@ -272,6 +282,7 @@ export const en: Catalog = {
     reasonMethodRevoked: "Your saved payment method can no longer be used.",
     reasonProviderOutage: "A temporary payment error stopped the automatic charge.",
     reasonGeneric: "The automatic charge to your saved payment method didn't go through.",
+    reasonNoMethod: "There's no payment method on file, so the automatic payment couldn't be made.",
     reasonCurrencyMismatch:
       "Your saved card is charged in a different currency than your plan. Add a card charged in the plan's currency.",
     failCurrencyTitle: "Your card's currency doesn't match the plan",
@@ -283,6 +294,8 @@ export const en: Catalog = {
     failUnusableSub: "Choose another payment method and try again",
     failTemporaryTitle: "A temporary error stopped the payment",
     failTemporarySub: "Please try again shortly",
+    failNoMethodTitle: "There's no payment method on file",
+    failNoMethodSub: "Add a card, then try the payment again",
     failGenericTitle: "We couldn't process your subscription payment", // 1542:23322
     failGenericSub: "Choose another card or try again later", // 1542:23322
     today: "Today at {time}",
@@ -294,6 +307,7 @@ export const en: Catalog = {
     blockedAttemptCap: "This payment has been tried the maximum number of times. Please contact support.",
     blockedInProgress: "Your last payment is still being processed. Check back in a few minutes.",
     blockedNeedsMethod: "This payment method can't be charged. Add or select another payment method below.",
+    blockedNoMethod: "There's no payment method on file. Add a card below to pay right away.",
     blockedCancelled: "Your subscription is cancelled. Resume it to pay now.",
     blockedClosed: "This payment can no longer be retried.",
     successPlanLine: "Your {plan} subscription was renewed", // 1542:23312
@@ -555,6 +569,7 @@ export const en: Catalog = {
     errConfirm: "The passwords don't match.",
     errAgree: "Agree to all required terms.",
     errForm: "Please check your details again.",
+    createdSignIn: "Your account is ready. Please sign in.",
     viewDetailA11y: "View {name} in detail",
   },
 
@@ -726,6 +741,7 @@ export const en: Catalog = {
     /* 3161:34414 / 3253:36942 — one string per mode, both tabs. */
     emptySentences: "No saved sentences yet",
     emptyQuestions: "No saved questions yet",
+    emptySection: "No saved questions in this section", // app-authored
     sourceLabel: "Source",
     wrongSentences: "Mistakes", // 798:76840
     likedSentences: "Favorites", // 798:76840
@@ -1449,6 +1465,7 @@ export const en: Catalog = {
     unsaveQuestion: "Remove from saved",
     reviewPrompt: "Check what you learned today",
     howManyQuestions: "How many questions?",
+    practiceNoWriting: "Writing practice starts at TOPIK level 3. TOPIK I (levels 1–2) has no writing section.",
     startNow: "Let's start!",
     questionCount: "{n} {n|question|questions}",
     preparing: "Preparing your questions…",
@@ -1463,6 +1480,7 @@ export const en: Catalog = {
     trackTopik: "Topik", // 2397:25965
     trackFilter: "Track filter",
     freeSuffix: ", free class",
+    freeChip: "Free", // 2414:27699 / 2658:26102
     loadError: "Couldn't load the classes.",
     empty: "No classes added yet", // 2397:25965
     noBanners: "No banner to display", // 2397:25965

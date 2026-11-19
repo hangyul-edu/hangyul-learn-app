@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useBack } from "../lib/goBack";
 import { T, useTranslation } from "../i18n";
 import payLetterG from "../assets/brand/pay-letter-g.svg";
@@ -34,6 +34,8 @@ export function SubscriptionPurchase() {
   const ctaLabel = t(ctaKey, vars).replace(/<\/?s>/g, "");
   const ctaDisabled = p.status !== "ready" || !p.selectedId;
 
+  if (p.suspended) return <Navigate to="/account/payment" replace />;
+
   return (
     <div className="subp">
       {/* Figma SET-030/032 — the soft top-left glow plus the four decorative
@@ -64,10 +66,10 @@ export function SubscriptionPurchase() {
         ) : (
           <>
             {p.eligible && <p className="subp__eyebrow">{t("purchase.eyebrow")}</p>}
+            {/* One block per line, so each is balanced on its own when it wraps. */}
             <h1 className="subp__headline">
-              {t("purchase.heroLine1")}
-              <br />
-              {t("purchase.heroLine2")}
+              <span className="subp__headline-line">{t("purchase.heroLine1")}</span>
+              <span className="subp__headline-line">{t("purchase.heroLine2")}</span>
             </h1>
             <p className="subp__desc">{t("purchase.heroDesc")}</p>
 

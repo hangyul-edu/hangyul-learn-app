@@ -8,7 +8,8 @@ import { useTranslation } from "../../i18n";
 import { ApiError } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import type { Plan } from "../../lib/types";
-import { QUERY_KEYS } from "../../api/queries";
+import { QUERY_KEYS, useMySubscription } from "../../api/queries";
+import { isSuspended } from "../../lib/subscription";
 
 type ScreenStatus = "loading" | "ready" | "submitting" | "missing_plans" | "failed";
 
@@ -47,6 +48,11 @@ export function usePurchase() {
   const offersQ = useQuery({ queryKey: QUERY_KEYS.offers, queryFn: subApi.offers });
   const methodsQ = useQuery({ queryKey: QUERY_KEYS.paymentMethods, queryFn: payApi.methods });
 
+  // Every way here ends at the same refusal for a suspended member (see
+  // isSuspended): the screen sends them to the payment instead.
+  const subQ = useMySubscription();
+  const suspended = isSuspended(subQ.data);
+
   const plans: Plan[] = offersQ.data?.plans ?? [];
   const methods = methodsQ.data?.methods ?? [];
   // Proceed as long as ANY usable method (card or quick-pay) is registered — the
@@ -75,7 +81,7 @@ export function usePurchase() {
   // The methods decide what the CTA does (register one first, or explain a
   // currency mismatch), so the screen waits for them as for the offers.
   const status: ScreenStatus =
-    offersQ.isLoading || methodsQ.isLoading
+    offersQ.isLoading || methodsQ.isLoading || subQ.isLoading
       ? "loading"
       : offersQ.isError || methodsQ.isError
         ? "failed"
@@ -169,6 +175,7 @@ export function usePurchase() {
 
   return {
     status,
+    suspended,
     plans,
     eligible,
     trialDays,

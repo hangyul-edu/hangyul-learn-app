@@ -6,9 +6,10 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { InLanguage } from "../test/InLanguage";
 
 /* -------------------------------- mocks --------------------------------- */
-const { summary } = vi.hoisted(() => ({ summary: vi.fn() }));
+const { summary, mine } = vi.hoisted(() => ({ summary: vi.fn(), mine: vi.fn() }));
 vi.mock("../api/endpoints", () => ({
   dashboardApi: { summary },
+  subApi: { mine },
   notifApi: { unread: vi.fn().mockResolvedValue({ has_unread: false }) },
 }));
 vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: "ko" } }) }));
@@ -72,6 +73,7 @@ function renderHome() {
               }
             />
             <Route path="/subscription/start" element={<div>SUBSCRIPTION</div>} />
+            <Route path="/account/payment" element={<div>PAYMENT</div>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
@@ -81,6 +83,7 @@ function renderHome() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mine.mockResolvedValue({ status: "expired" });
   summary.mockResolvedValue({
     user_id: "u1",
     streak_days: 2,
@@ -171,6 +174,14 @@ describe("Home — additional learning after the daily goal is 100%", () => {
     await waitFor(() => expect(screen.getByText("TOPIK SESSION")).toBeInTheDocument());
     expect(screen.getByTestId("loc")).toHaveTextContent('"section":"reading"');
     expect(screen.getByTestId("loc")).toHaveTextContent('"additionalCount":15');
+  });
+
+  it("a suspended member's band leads to the open payment, not to subscribing", async () => {
+    mine.mockResolvedValue({ status: "suspended" });
+    summary.mockResolvedValue({ ...doneTracks(), paywall_required: true });
+    renderHome();
+    await userEvent.click(await screen.findByRole("button", { name: /결제 완료하기/ }));
+    expect(await screen.findByText("PAYMENT")).toBeInTheDocument();
   });
 
   it("unsubscribed: Start goes to the subscription screen and creates no session", async () => {

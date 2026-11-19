@@ -119,6 +119,28 @@ describe("the page's own policy (documentPolicy)", () => {
     expect(documentPolicy(PRODUCTION)["style-src"]).toContain("'unsafe-inline'");
   });
 
+  it("lets a development build play media from its local http API under both loopback names", () => {
+    // The native development bundle talks to http://localhost:8000; the dev
+    // API's mock video and /media links say http://127.0.0.1:8000.
+    const policy = documentPolicy({ apiBaseUrl: "http://localhost:8000", livekitUrl: "ws://localhost:7880" });
+    for (const name of ["media-src", "img-src"]) {
+      expect(policy[name]).toEqual(expect.arrayContaining(["http://localhost:8000", "http://127.0.0.1:8000"]));
+    }
+  });
+
+  it("keeps media https-only for an https API, and for an http API that is not local", () => {
+    for (const env of [
+      PRODUCTION,
+      { apiBaseUrl: "https://staging-api.example.com" },
+      { apiBaseUrl: "http://api.example.com" },
+    ]) {
+      const policy = documentPolicy(env);
+      for (const name of ["media-src", "img-src"]) {
+        expect(policy[name].filter((s) => s.startsWith("http:"))).toEqual([]);
+      }
+    }
+  });
+
   it("never allows more than the header does", () => {
     for (const env of [PRODUCTION, { ...PRODUCTION, channelTalk: false }, {}]) {
       const policy = documentPolicy(env);

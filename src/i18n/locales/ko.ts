@@ -135,6 +135,8 @@ export const ko = {
     passwordMismatch: "새 비밀번호가 일치하지 않아요.",
     passwordWeak: "영어, 숫자, 특수문자를 포함해 8자리 이상 입력해 주세요.",
     passwordSameAsCurrent: "현재 비밀번호와 다른 비밀번호를 입력해 주세요.",
+    /** A wrong current password (401 invalid_credentials) where no email is involved. */
+    currentPasswordWrong: "현재 비밀번호가 올바르지 않아요.",
     passwordChanged: "비밀번호를 변경했어요. 다시 로그인해 주세요.",
     passwordBlockedA11y: "모든 조건을 만족하면 비밀번호를 변경할 수 있어요",
     phoneTitle: "휴대폰번호 변경",
@@ -176,7 +178,7 @@ export const ko = {
     characterLabel: "기본 캐릭터 선택",
     choosePhoto: "사진 선택",
     nicknameLabel: "닉네임",
-    nicknamePlaceholderSetup: "10자이하로 입력하세요",
+    nicknamePlaceholderSetup: "{max}자이하로 입력하세요",
     nicknamePlaceholderEdit: "닉네임을 입력하세요",
     checkDuplicate: "중복확인",
     changeNickname: "변경하기",
@@ -186,6 +188,8 @@ export const ko = {
     nicknameAvailable: "사용가능한 닉네임입니다.",
     nicknameTaken: "이미 사용 중인 닉네임이에요.",
     nicknameTooShort: "2자 이상 입력해 주세요.",
+    nicknameTooLong: "{max}자 이하로 입력해 주세요.",
+    nicknameCharacters: "줄바꿈이나 보이지 않는 문자는 쓸 수 없어요.",
     nicknameCurrent: "현재 사용 중인 닉네임이에요.",
     checkFirst: "닉네임 중복확인을 먼저 해주세요.",
     /* app-authored accessibility labels (no Figma node). */
@@ -237,6 +241,13 @@ export const ko = {
     subscribe: "구독하기",
     noPlanTitle: "현재 구독 중인 플랜이 없습니다",
     noPlanSub: "지금 구독하고 모든 학습을 자유롭게 이용하세요",
+    suspendedTitle: "프리미엄 이용이 일시 중단됐어요",
+    suspendedSub: "결제를 완료하면 바로 이어서 이용할 수 있어요",
+    completePayment: "결제 완료하기",
+    /** app-authored: an unpaid renewal (GET /billing/recovery `recovery_required`) — no frame draws it. */
+    statusPaymentDue: "결제 미완료",
+    paymentDueNotice1: "자동 결제가 되지 않았어요",
+    paymentDueNotice2: "결제하면 구독이 그대로 이어져요",
     voucherLabel: "구독권 코드 등록", // 2181:25133 (the app said 수강권)
     billingHeading: "결제 정보", // 784:62127 "Billing History"
     colDate: "날짜", // 784:62131 "Date"
@@ -286,6 +297,7 @@ export const ko = {
     reasonMethodRevoked: "등록된 결제수단을 사용할 수 없어 결제가 되지 않았어요.",
     reasonProviderOutage: "일시적인 결제 오류로 자동결제가 완료되지 않았어요.",
     reasonGeneric: "등록된 결제수단으로 자동결제가 완료되지 않았어요.",
+    reasonNoMethod: "등록된 결제수단이 없어 자동결제가 되지 않았어요.",
     reasonCurrencyMismatch:
       "등록된 카드의 결제 통화가 요금제 통화와 달라 결제가 되지 않았어요. 요금제 통화로 결제되는 카드를 추가해 주세요.",
     failCurrencyTitle: "카드의 결제 통화가 요금제와 달라요",
@@ -297,6 +309,8 @@ export const ko = {
     failUnusableSub: "다른 결제수단을 선택해 다시 시도해 주세요",
     failTemporaryTitle: "일시적인 오류로 결제가 완료되지 않았어요",
     failTemporarySub: "잠시 후 다시 시도해 주세요",
+    failNoMethodTitle: "등록된 결제수단이 없어요",
+    failNoMethodSub: "카드를 추가한 뒤 다시 결제해 주세요",
     failGenericTitle: "구독료 결제가 진행되지 않았어요",
     failGenericSub: "다른 카드를 선택하거나 잠시 후 다시 시도해 주세요", // 1542:23037
     today: "오늘 {time}",
@@ -308,6 +322,7 @@ export const ko = {
     blockedAttemptCap: "이 결제는 시도할 수 있는 횟수를 모두 사용했어요. 한귤 고객센터에 문의해 주세요.",
     blockedInProgress: "이전 결제를 처리하고 있어요. 몇 분 뒤에 다시 확인해 주세요.",
     blockedNeedsMethod: "이 결제수단으로는 결제할 수 없어요. 아래에서 다른 결제수단을 추가하거나 선택해 주세요.",
+    blockedNoMethod: "등록된 결제수단이 없어요. 아래에서 카드를 추가하면 바로 결제할 수 있어요.",
     blockedCancelled: "구독이 해지되어 있어요. 구독을 다시 시작한 뒤 결제할 수 있어요.",
     blockedClosed: "이 결제는 더 이상 다시 시도할 수 없어요.",
     successPlanLine: "{plan} 구독이 정상적으로 결제됐어요",
@@ -572,6 +587,8 @@ export const ko = {
     errConfirm: "비밀번호가 일치하지 않아요.",
     errAgree: "필수 약관에 모두 동의해 주세요.",
     errForm: "입력 정보를 다시 확인해 주세요.",
+    /** The account was created but the sign-in after it failed: sign in on the login screen. */
+    createdSignIn: "가입이 완료됐어요. 로그인해 주세요.",
     viewDetailA11y: "{name} 자세히 보기",
   },
 
@@ -755,6 +772,8 @@ export const ko = {
        string per mode — the 오답 and 찜한 tabs are not distinguished here. */
     emptySentences: "저장된 문장이 없어요",
     emptyQuestions: "저장된 문제가 없어요",
+    /** A TOPIK-section chip that matches none of the saved questions (app-authored: no frame). */
+    emptySection: "이 영역에 저장된 문제가 없어요",
     sourceLabel: "저장 소스",
     wrongSentences: "오답 문장",
     likedSentences: "찜한 문장",
@@ -1459,6 +1478,7 @@ export const ko = {
     /** COU-003 (1464:21369) — the review-count modal. */
     reviewPrompt: "오늘 배운 내용, 문제로 확인해보세요", // 1464:21691
     howManyQuestions: "몇 문제 풀어볼까요?", // 1464:21692
+    practiceNoWriting: "쓰기 연습은 TOPIK 3급부터 할 수 있어요. TOPIK I(1~2급)에는 쓰기 영역이 없어요.",
     startNow: "시작할게요!", // I1464:21699;3021:65365
     questionCount: "{n}문제",
     preparing: "문제를 준비하고 있어요…",
@@ -1474,6 +1494,9 @@ export const ko = {
     trackTopik: "토픽", // 2407:27021
     trackFilter: "트랙 필터",
     freeSuffix: ", 무료 강의",
+    /** The thumbnails' Free chip. The KO frames draw it in English too
+     *  (COU-002 2414:27699, the lecture tab's 2658:26102). */
+    freeChip: "Free",
     loadError: "강의를 불러오지 못했어요.",
     empty: "아직 등록된 강의가 없어요",
     noBanners: "표시할 배너가 없어요",

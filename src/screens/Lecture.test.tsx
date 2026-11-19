@@ -14,7 +14,9 @@ const {
   summary,
   series,
   speechAvailability,
+  quizAttempt,
 } = vi.hoisted(() => ({
+  quizAttempt: vi.fn(),
   speechAvailability: vi.fn(),
   series: vi.fn(),
   lecture: vi.fn(),
@@ -41,7 +43,7 @@ vi.mock("../api/endpoints", () => ({
   },
   dashboardApi: { summary },
   aiApi: {},
-  quizApi: { attempt: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
+  quizApi: { attempt: quizAttempt, bookmark: vi.fn(), unbookmark: vi.fn() },
   sentenceApi: { speechAttempt: vi.fn(), audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
   // The live path is off: readying a speech session stops at the lookup.
   speechApi: { availability: speechAvailability, openSession: vi.fn(), endSession: vi.fn() },
@@ -264,6 +266,67 @@ describe("Lecture player", () => {
     expect(video.pause).toHaveBeenCalled();
     expect(await screen.findByText("알맞은 것을 고르십시오.")).toBeInTheDocument();
     expect(checkpointInteraction).toHaveBeenCalledWith("L1", "cp1");
+  });
+
+  it("a checkpoint at the very end opens over the last frame, and the lecture completes once it is answered", async () => {
+    // Regression: the card paused the video in its final time update, so the
+    // video never reported its end — and 다음 played it again from the start,
+    // the lecture never completing. Or it did end, and COU-009 covered the card.
+    lecture.mockResolvedValue(
+      detail(null, { checkpoints: [{ checkpoint_id: "cp1", interaction_type: "multiple_choice", at_second: 299.9 }] }),
+    );
+    checkpointInteraction.mockResolvedValue({
+      checkpoint_id: "cp1",
+      lecture_id: "L1",
+      interaction_type: "multiple_choice",
+      at_second: 299.9,
+      sentence: null,
+      question: QUESTION,
+    });
+    quizAttempt.mockResolvedValue({ attempt_id: "a1", quiz_id: "Q1", correct: true, xp_earned: 10, points_earned: 0 });
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    playTo(video, 299.8);
+    playTo(video, 300);
+    Object.defineProperty(video, "ended", { configurable: true, value: true });
+    fireEvent.ended(video);
+
+    expect(await screen.findByText("알맞은 것을 고르십시오.")).toBeInTheDocument();
+    // The end is held back while the card is up.
+    expect(screen.queryByText("끝까지 다 봤어요 👏")).not.toBeInTheDocument();
+    expect(completeLecture).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText(QUESTION.answer.choices[0].text));
+    fireEvent.click(screen.getByRole("button", { name: "제출" }));
+    fireEvent.click(await screen.findByRole("button", { name: "다음" }));
+
+    await waitFor(() => expect(completeLecture).toHaveBeenCalledWith("L1"));
+    expect(await screen.findByText("끝까지 다 봤어요 👏")).toBeInTheDocument();
+    expect(video.play).not.toHaveBeenCalledTimes(2); // not replayed from the start
+  });
+
+  it("finishes after a card at the end even when the video never reported its end", async () => {
+    lecture.mockResolvedValue(
+      detail(null, { checkpoints: [{ checkpoint_id: "cp1", interaction_type: "multiple_choice", at_second: 300 }] }),
+    );
+    checkpointInteraction.mockResolvedValue({
+      checkpoint_id: "cp1",
+      lecture_id: "L1",
+      interaction_type: "multiple_choice",
+      at_second: 300,
+      sentence: null,
+      question: QUESTION,
+    });
+    quizAttempt.mockResolvedValue({ attempt_id: "a1", quiz_id: "Q1", correct: true, xp_earned: 10, points_earned: 0 });
+    const { container } = renderLecture();
+    const video = await loadedVideo(container);
+    playTo(video, 299.8);
+    playTo(video, 300);
+    await screen.findByText("알맞은 것을 고르십시오.");
+    fireEvent.click(screen.getByText(QUESTION.answer.choices[0].text));
+    fireEvent.click(screen.getByRole("button", { name: "제출" }));
+    fireEvent.click(await screen.findByRole("button", { name: "다음" }));
+    await waitFor(() => expect(completeLecture).toHaveBeenCalledWith("L1"));
   });
 
   it("reopens on the checkpoint card the learner left on, without playing up to it first", async () => {

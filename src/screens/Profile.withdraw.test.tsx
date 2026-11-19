@@ -71,6 +71,18 @@ describe("account deletion confirmation", () => {
     expect(screen.queryByText("본인 확인")).not.toBeInTheDocument();
   });
 
+  it("says a wrong password is the password, not 'email or password'", async () => {
+    deletionMethods.mockResolvedValue({ has_password: true, providers: [], web_providers: [] });
+    deleteAccount.mockRejectedValue(new ApiError(401, "invalid_credentials", "Wrong password."));
+    renderPage();
+    const user = await openWithdrawAndConfirm();
+    await user.type(await screen.findByPlaceholderText("비밀번호를 입력해주세요"), "Wrong-pass1!");
+    // The password step's 탈퇴 (same accessible name as the warning's).
+    await user.click(screen.getAllByRole("button", { name: "회원 탈퇴 진행" }).at(-1)!);
+    expect(await screen.findByText("현재 비밀번호가 올바르지 않아요.")).toBeInTheDocument();
+    expect(screen.queryByText(/이메일 또는 비밀번호/)).not.toBeInTheDocument();
+  });
+
   it("sends a social-only account to re-authenticate with its provider", async () => {
     deletionMethods.mockResolvedValue({ has_password: false, providers: ["kakao"], web_providers: ["kakao"] });
     startAccountReauth.mockResolvedValue({ authorization_url: "https://kauth.kakao.com/oauth/authorize?prompt=login" });

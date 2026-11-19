@@ -115,6 +115,17 @@ describe("LectureHome — courses and their series (COU-001)", () => {
     expect(container.querySelector(".lechome__thumb-ph-title")).toHaveTextContent("Series bare");
   });
 
+  it("names a series on its placeholder when its key art fails to load", async () => {
+    // A missing file / CDN failure left the browser's broken-image box on a
+    // card with no name (the name is drawn into the art).
+    courses.mockResolvedValue(page([course("C1", "Speak Korean Instantly", "track_conversation", [series("gone")])]));
+    const { container } = renderPage();
+    await screen.findByRole("region", { name: "Speak Korean Instantly" });
+    fireEvent.error(container.querySelector(".lechome__thumb-img")!);
+    expect(container.querySelector(".lechome__thumb-img")).toBeNull();
+    expect(container.querySelector(".lechome__thumb-ph-title")).toHaveTextContent("Series gone");
+  });
+
   it("leaves out courses that have no series to show", async () => {
     courses.mockResolvedValue(page([...CATALOG.items, course("C3", "Empty course", "track_topik", [])]));
     renderPage();

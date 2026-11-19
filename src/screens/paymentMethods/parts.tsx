@@ -1,7 +1,13 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "../../i18n";
 import { Spinner } from "../../components/ui/Spinner";
-import { NOTICE_GUIDANCE_KEY, failureModalKeys, formatRetryAt, noticeReasonKey } from "../../lib/paymentRecovery";
+import {
+  failureModalKeys,
+  formatRetryAt,
+  noticeGuidanceKey,
+  noticeReasonKey,
+  recoveryFailureClass,
+} from "../../lib/paymentRecovery";
 import { useModalFocus } from "../../hooks/useModalFocus";
 import type { PaymentMethod, PaymentRecovery } from "../../lib/types";
 import cardArt from "../../assets/brand/pm-card-art.svg";
@@ -146,6 +152,8 @@ export function RecoveryNotice({
 }) {
   const { t, language } = useTranslation();
   const nextRetry = formatRetryAt(recovery.next_automatic_retry_at, language, t);
+  const failureClass = recoveryFailureClass(recovery);
+  const guidance = noticeGuidanceKey(failureClass);
   return (
     <section className="pm__notice-fail" role="alert" aria-label={t("paymentMethods.failNoticeA11y")}>
       <div className="pm__notice-fail-head">
@@ -153,7 +161,8 @@ export function RecoveryNotice({
         <span className="pm__notice-fail-title">{t("paymentMethods.failNoticeTitle")}</span>
       </div>
       <p className="pm__notice-fail-desc">
-        {t(noticeReasonKey(recovery.failure_class))} {t(NOTICE_GUIDANCE_KEY)}
+        {t(noticeReasonKey(failureClass))}
+        {guidance && ` ${t(guidance)}`}
       </p>
       {nextRetry && <p className="pm__notice-fail-retry">{t("paymentMethods.nextRetry", { date: nextRetry })}</p>}
       {blockedText && (

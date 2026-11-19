@@ -14,37 +14,45 @@ export function QuestionView({
   value,
   onChange,
   disabled,
+  answerOnly = false,
 }: {
   quiz: Quiz;
   value: AnswerValue;
   onChange: (v: AnswerValue) => void;
   disabled?: boolean;
+  /** Only the answer fields (and hint): for a host that already shows the
+   *  material and the prompt itself, such as the lecture QuestionCard. */
+  answerOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const { material, answer } = quiz;
   return (
     <div className="stack" style={{ gap: 14 }}>
-      {material?.html && (
+      {!answerOnly && material?.html && (
         <div
           className="card card--flat"
           style={{ background: "var(--surface-2)", fontSize: 14, lineHeight: 1.6 }}
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(material.html) }}
         />
       )}
-      {material?.image_url && <img src={material.image_url} alt="" style={{ width: "100%", borderRadius: 14 }} />}
-      {material?.audio && <QuizAudio key={quiz.quiz_id} quizId={quiz.quiz_id} />}
+      {!answerOnly && material?.image_url && (
+        <img src={material.image_url} alt="" style={{ width: "100%", borderRadius: 14 }} />
+      )}
+      {!answerOnly && material?.audio && <QuizAudio key={quiz.quiz_id} quizId={quiz.quiz_id} />}
 
-      <div className="card card--pad-lg">
-        <div className="eyebrow" style={{ marginBottom: 8 }}>
-          {t("session.questionLabel")}
-        </div>
-        <div style={{ fontSize: 16.5, fontWeight: 600, lineHeight: 1.55 }}>{quiz.prompt}</div>
-        {quiz.prompt_translation && (
-          <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-            {quiz.prompt_translation}
+      {!answerOnly && (
+        <div className="card card--pad-lg">
+          <div className="eyebrow" style={{ marginBottom: 8 }}>
+            {t("session.questionLabel")}
           </div>
-        )}
-      </div>
+          <div style={{ fontSize: 16.5, fontWeight: 600, lineHeight: 1.55 }}>{quiz.prompt}</div>
+          {quiz.prompt_translation && (
+            <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>
+              {quiz.prompt_translation}
+            </div>
+          )}
+        </div>
+      )}
 
       {answer.format === "single_choice" &&
         answer.choices.map((c, i) => (

@@ -19,7 +19,7 @@ describe("retryBlockedKey", () => {
     expect(retryBlockedKey("daily_limit")).toBe("paymentRecovery.blockedDailyLimit");
     expect(retryBlockedKey("attempt_cap")).toBe("paymentRecovery.blockedAttemptCap");
     expect(retryBlockedKey("in_progress")).toBe("paymentRecovery.blockedInProgress");
-    expect(retryBlockedKey("no_payment_method")).toBe("paymentRecovery.blockedNeedsMethod");
+    expect(retryBlockedKey("no_payment_method")).toBe("paymentRecovery.blockedNoMethod");
     expect(retryBlockedKey("method_unusable")).toBe("paymentRecovery.blockedNeedsMethod");
     expect(retryBlockedKey("cancelled")).toBe("paymentRecovery.blockedCancelled");
     expect(retryBlockedKey("obsolete")).toBe("paymentRecovery.blockedClosed");

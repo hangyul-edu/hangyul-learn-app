@@ -207,6 +207,28 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
   return url.toString();
 }
 
+/**
+ * 401s that refuse a credential the request itself carried, not the session:
+ * a wrong current password on POST /auth/password/change or DELETE
+ * /auth/account (`invalid_credentials`), an account no longer active, a social
+ * token that did not verify (`auth.social_*`). A missing, expired or ended
+ * access token is `unauthorized` (src/common/security/auth.py). Refreshing for
+ * a credential refusal spent a refresh rotation for nothing and sent the
+ * request a second time, which also counted twice against the per-member
+ * password-change limit. Any other 401 is still taken as the token's.
+ */
+const CREDENTIAL_REFUSALS = new Set(["invalid_credentials", "account_inactive"]);
+
+async function refusesCredential(res: Response): Promise<boolean> {
+  try {
+    const body: unknown = await res.clone().json();
+    const code = body && typeof body === "object" ? (body as ProblemBody).code : undefined;
+    return typeof code === "string" && (CREDENTIAL_REFUSALS.has(code) || code.startsWith("auth.social_"));
+  } catch {
+    return false; // no problem body (a proxy, an empty answer): treat as the token's
+  }
+}
+
 export async function apiFetch<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
   const {
     method = "GET",
@@ -238,8 +260,10 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
     throw new NetworkError();
   }
 
-  // Auto-refresh on 401 for authenticated calls (once).
-  const refreshToken = res.status === 401 && auth && !_retry ? handlers?.getRefreshToken() : null;
+  // Auto-refresh on 401 for authenticated calls (once) — when the 401 is about
+  // the access token, not a credential the request itself carried.
+  const refreshToken =
+    res.status === 401 && auth && !_retry && !(await refusesCredential(res)) ? handlers?.getRefreshToken() : null;
   if (handlers && refreshToken) {
     const retry = () => apiFetch<T>(path, { ...opts, _retry: true });
     // Another call already refreshed while this one was in flight: the 401 was
@@ -319,6 +343,11 @@ export function errorMessage(e: unknown): string {
   if (e instanceof NetworkError) return resolveMessage(e.message);
   if (e instanceof Error && e.message) return resolveMessage(e.message);
   return resolveMessage("httpError.unknown");
+}
+
+/** A password the request carried was wrong (`401 invalid_credentials`). */
+export function isWrongPassword(e: unknown): boolean {
+  return e instanceof ApiError && e.status === 401 && e.code === "invalid_credentials";
 }
 
 /** The API answered 404: the thing asked for does not exist (or not for you). */

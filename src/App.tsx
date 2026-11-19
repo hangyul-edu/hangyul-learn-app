@@ -131,6 +131,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   // Signed in but profile never set up → force profile setup.
   if (me && !me.nickname && !onTerms && !loc.pathname.startsWith("/setup"))
     return <Navigate to="/setup/profile" replace />;
+  // …and only then: registration is the first-time step (POST /users/me/profile
+  // would overwrite the saved profile and restart onboarding). A member with a
+  // profile changes it on /profile/edit; an old address or Back lands them on
+  // whatever step is next instead.
+  if (me?.nickname && loc.pathname === "/setup/profile") return <Navigate to={nextSetupPath(me)} replace />;
   // …then onboarding. Sign-in routes there (nextSetupPath), but a cold start
   // on a stored session would otherwise skip it and never record attendance.
   if (me && !me.onboarding_completed && !onTerms && !loc.pathname.startsWith("/setup"))

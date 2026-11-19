@@ -33,6 +33,7 @@ vi.mock("../api/endpoints", () => ({
         ...b,
       };
     },
+    mine,
     startTrial,
     subscribe,
   },
@@ -160,6 +161,14 @@ beforeEach(() => {
 });
 
 describe("SubscriptionPurchase", () => {
+  it("sends a suspended member to the open payment: the server refuses them a new subscription", async () => {
+    mine.mockResolvedValue({ status: "suspended", trial_available: true });
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId("loc")).toHaveTextContent("/account/payment"));
+    expect(startTrial).not.toHaveBeenCalled();
+    expect(subscribe).not.toHaveBeenCalled();
+  });
+
   it("eligible account shows the trial variant with the trial CTA + eyebrow", async () => {
     renderPage();
     expect(await screen.findByRole("button", { name: "7일 무료 체험 시작하기" })).toBeInTheDocument();

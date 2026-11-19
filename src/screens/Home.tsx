@@ -9,7 +9,8 @@ import { T, useTranslation } from "../i18n";
 import { useLearningStart } from "./learningStart/useLearningStart";
 import type { DashboardSummary, DashboardTrack } from "../lib/types";
 import { settingsOrigin } from "../lib/settingsNav";
-import { useDashboard, useUnreadNotifications } from "../api/queries";
+import { useDashboard, useMySubscription, useUnreadNotifications } from "../api/queries";
+import { isSuspended } from "../lib/subscription";
 
 /**
  * Greeting — Figma KO 1825:26666 / EN 1825:28613.
@@ -23,6 +24,22 @@ function Greeting({ name }: { name: string }) {
     <h1 className="home__greet">
       <T k="home.greeting" vars={{ name }} />
     </h1>
+  );
+}
+
+/** The non-subscriber band; a suspended member is sent to finish the payment instead. */
+function HomeUpsell() {
+  const nav = useNavigate();
+  const { t } = useTranslation();
+  const suspended = isSuspended(useMySubscription().data);
+  return (
+    <button className="home__upsell" onClick={() => nav(suspended ? "/account/payment" : "/subscription/start")}>
+      <span className="home__upsell-text">
+        {t(suspended ? "subscription.suspendedTitle" : "home.promoQuestion")}{" "}
+        <b className="home__upsell-hl">{t(suspended ? "subscription.completePayment" : "home.promoCta")}</b>
+      </span>
+      <TopNavChevron tone="gold" />
+    </button>
   );
 }
 
@@ -108,14 +125,7 @@ export function Home() {
                 </div>
 
                 {/* Non-subscriber promotion */}
-                {d.paywall_required && (
-                  <button className="home__upsell" onClick={() => nav("/subscription/start")}>
-                    <span className="home__upsell-text">
-                      {t("home.promoQuestion")} <b className="home__upsell-hl">{t("home.promoCta")}</b>
-                    </span>
-                    <TopNavChevron tone="gold" />
-                  </button>
-                )}
+                {d.paywall_required && <HomeUpsell />}
               </>
             );
           }}

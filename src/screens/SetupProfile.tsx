@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import { CameraIcon } from "../components/brand/ProfileAssets";
@@ -6,9 +6,11 @@ import { userApi } from "../api/endpoints";
 import { useAuth } from "../hooks/auth";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
+import { NICKNAME_MAX_LENGTH, NICKNAME_MIN_LENGTH, nicknameLength } from "../lib/nickname";
 import { Spinner } from "../components/ui/Spinner";
 import { NicknameField, ProfileImagePicker } from "../components/profile/ProfileForm";
 import { useNicknameCheck, useProfileImage } from "../hooks/useProfileForm";
+import { useKeyboardClearance } from "../hooks/useKeyboardClearance";
 
 export function SetupProfile() {
   const { t } = useTranslation();
@@ -20,6 +22,10 @@ export function SetupProfile() {
   const [busy, setBusy] = useState(false);
   const checkToken = nick.checkToken;
   const canSubmit = !!checkToken && !busy && !image.uploading;
+  // 시작하기 stays above the iOS keyboard while the nickname is typed.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useKeyboardClearance(scrollRef, submitRef);
 
   async function submit() {
     if (!canSubmit) {
@@ -44,7 +50,7 @@ export function SetupProfile() {
 
   return (
     <div className="screen setupp">
-      <div className="setupp__scroll">
+      <div className="setupp__scroll" ref={scrollRef}>
         <div className="setupp__inner">
           <h1 className="setupp__title">{t("profileSetup.setupTitle")}</h1>
           <p className="setupp__subtitle">{t("profileSetup.setupSubtitle")}</p>
@@ -56,10 +62,10 @@ export function SetupProfile() {
           <NicknameField
             value={nick.nickname}
             onChange={nick.change}
-            placeholder={t("profileSetup.nicknamePlaceholderSetup")}
+            placeholder={t("profileSetup.nicknamePlaceholderSetup", { max: NICKNAME_MAX_LENGTH })}
             checkLabel="profileSetup.checkDuplicate"
             checkA11y="profileSetup.checkDuplicateA11y"
-            checkDisabled={nick.checking || nick.trimmed.length < 2}
+            checkDisabled={nick.checking || nicknameLength(nick.nickname) < NICKNAME_MIN_LENGTH || nick.tooLong}
             checking={nick.checking}
             onCheck={nick.check}
             message={nick.message}
@@ -68,6 +74,7 @@ export function SetupProfile() {
           <div className="setupp__spacer" />
 
           <button
+            ref={submitRef}
             type="button"
             className="setupp__submit"
             onClick={submit}

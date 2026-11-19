@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "./lib/http";
 import { installChunkReload } from "./lib/chunkReload";
+import { installFocusModality } from "./lib/focusModality";
 import { bootChannelTalk } from "./lib/channelTalk";
 import { startNativeShell } from "./native/lifecycle";
 import { startPush } from "./native/push";
@@ -17,6 +18,8 @@ import "./styles/global.css";
 
 // A screen chunk left behind by a deploy reloads the tab into the new build.
 installChunkReload();
+// The focus ring is for keyboard users only, never a touch launch (lib/focusModality).
+installFocusModality();
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -3,12 +3,14 @@ import { ApiError, NetworkError, REFRESH_LOCK, http, setAuthHandlers } from "./h
 
 /** Minimal Response-shaped stub (the request layer only reads these fields). */
 function res(status: number, body?: unknown) {
-  return {
+  const r = {
     status,
     ok: status >= 200 && status < 300,
     text: async () => (body === undefined ? "" : JSON.stringify(body)),
     json: async () => body,
+    clone: () => r,
   };
+  return r;
 }
 
 const unauthorized = () => res(401, { code: "invalid_token", detail: "Token expired." });
@@ -62,6 +64,33 @@ describe("apiFetch token refresh", () => {
     await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
     expect(s.onRefreshed).toHaveBeenCalledWith("r1", "a2", "r2", 1800);
     expect(s.onExpired).not.toHaveBeenCalled();
+  });
+
+  it.each(["invalid_credentials", "account_inactive", "auth.social_token_invalid"])(
+    "a 401 %s refuses what the request carried: no refresh, no second request, no sign-out",
+    async (code) => {
+      // A wrong current password on /auth/password/change: refreshing spent a
+      // rotation and resent the password, counting twice against its limit.
+      const s = session("a1", "r1");
+      fetchMock.mockResolvedValue(res(401, { code, detail: "Wrong password." }));
+      await expect(http.post("/auth/password/change", { current_password: "x" })).rejects.toMatchObject({
+        status: 401,
+        code,
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(s.onRefreshed).not.toHaveBeenCalled();
+      expect(s.onExpired).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still refreshes for the API's own token refusal (`unauthorized`)", async () => {
+    const s = session("a1", "r1");
+    fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
+      if (isRefresh(url)) return res(200, { access_token: "a2", refresh_token: "r2", expires_in: 1800 });
+      return bearer(init) === "Bearer a2" ? res(200, { ok: true }) : res(401, { code: "unauthorized" });
+    });
+    await expect(http.get("/users/me")).resolves.toEqual({ ok: true });
+    expect(s.onRefreshed).toHaveBeenCalled();
   });
 
   it("signs out when the server rejects the refresh token", async () => {

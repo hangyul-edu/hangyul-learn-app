@@ -73,6 +73,14 @@ describe("RequireAuth — onboarding", () => {
   it("lets an onboarded member through", () => {
     expect(landOn("/home", { nickname: "me", onboarding_completed: true })).toBe("/home");
   });
+
+  it("keeps a member with a profile off the first-time profile registration", () => {
+    // POST /users/me/profile would overwrite the saved profile and restart
+    // onboarding; Back or an old address lands on the next step instead.
+    expect(landOn("/setup/profile", { nickname: "me", onboarding_completed: true })).toBe("/home");
+    expect(landOn("/setup/profile", { nickname: "me", onboarding_completed: false })).toBe("/setup/onboarding");
+    expect(landOn("/setup/profile", { nickname: null })).toBe("/setup/profile");
+  });
 });
 
 describe("RequireAuth — signed out", () => {

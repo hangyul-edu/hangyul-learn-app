@@ -75,6 +75,14 @@ describe("More — plan card", () => {
     expect(screen.queryByRole("button", { name: /구독하기/ })).not.toBeInTheDocument();
   });
 
+  it("sends a suspended member to the open payment, not to a subscribe the server refuses", async () => {
+    mine.mockResolvedValue(sub("suspended"));
+    renderPage();
+    expect(await screen.findByRole("button", { name: "결제 완료하기" })).toBeInTheDocument();
+    expect(screen.getByText("프리미엄 이용이 일시 중단됐어요")).toBeInTheDocument();
+    expect(screen.queryByText("구독하기")).not.toBeInTheDocument();
+  });
+
   it("offers to subscribe when there is no subscription", async () => {
     mine.mockResolvedValue(sub("expired", { subscription_id: null, plan_id: null }));
     renderPage();

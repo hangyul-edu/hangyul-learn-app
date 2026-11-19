@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
-const { start, lecture, audio, recordActivity } = vi.hoisted(() => ({
+const { start, lecture, audio, recordActivity, toastError } = vi.hoisted(() => ({
+  toastError: vi.fn(),
   start: vi.fn(),
   lecture: vi.fn(),
   audio: vi.fn(),
@@ -17,10 +18,11 @@ vi.mock("../api/endpoints", () => ({
   learnApi: { lecture, recordActivity },
   quizApi: { audio, attempt: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
 }));
-vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), show: vi.fn() }) }));
+vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: toastError, success: vi.fn(), show: vi.fn() }) }));
 
 import { Practice } from "./Practice";
 import { InLanguage } from "../test/InLanguage";
+import { ApiError } from "../lib/http";
 
 /** A listening question as the server sends it: the clip has no URL. */
 const LISTENING = {
@@ -61,5 +63,55 @@ describe("Practice — listening clip", () => {
     await waitFor(() =>
       expect(document.querySelector("audio")?.getAttribute("src")).toBe("https://cdn.example/clip.mp3"),
     );
+  });
+});
+
+describe("Practice — writing below TOPIK II", () => {
+  it("says writing starts at level 3 and goes back to the lesson", async () => {
+    start.mockRejectedValue(
+      new ApiError(422, "validation_error", "TOPIK I has no writing", { reason: "topik_no_writing" }),
+    );
+    render(
+      <InLanguage language="ko">
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={["/lectures/L1/practice"]}>
+            <Routes>
+              <Route path="/lectures/:lectureId/practice" element={<Practice />} />
+              <Route path="/lectures/:lectureId" element={<p>lesson page</p>} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
+    expect(await screen.findByText("lesson page")).toBeInTheDocument();
+    expect(toastError).toHaveBeenCalledWith(
+      "쓰기 연습은 TOPIK 3급부터 할 수 있어요. TOPIK I(1~2급)에는 쓰기 영역이 없어요.",
+    );
+  });
+});
+
+describe("Practice — a listening lesson", () => {
+  it("goes back to the lesson instead of leaving the count picker refusing every count", async () => {
+    start.mockRejectedValue(
+      new ApiError(422, "validation_error", "Listening practice needs audio", {
+        reason: "listening_audio_unavailable",
+      }),
+    );
+    render(
+      <InLanguage language="ko">
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={["/lectures/L1/practice"]}>
+            <Routes>
+              <Route path="/lectures/:lectureId/practice" element={<Practice />} />
+              <Route path="/lectures/:lectureId" element={<p>lesson page</p>} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
+    expect(await screen.findByText("lesson page")).toBeInTheDocument();
+    expect(toastError).toHaveBeenCalledTimes(1);
   });
 });

@@ -29,6 +29,11 @@ export function noticeReasonKey(failureClass?: string | null): TranslationKey {
       return "paymentRecovery.reasonProviderOutage";
     case "currency_mismatch":
       return "paymentRecovery.reasonCurrencyMismatch";
+    // Nothing was charged: there was no method to charge. The generic
+    // "자동결제 with the registered method failed" named a method that does
+    // not exist.
+    case "no_payment_method":
+      return "paymentRecovery.reasonNoMethod";
     default:
       return "paymentRecovery.reasonGeneric";
   }
@@ -51,7 +56,9 @@ export function retryBlockedKey(reason?: string | null): TranslationKey {
       return "paymentRecovery.blockedAttemptCap";
     case "in_progress":
       return "paymentRecovery.blockedInProgress";
+    // No method at all is not "this payment method can't be charged".
     case "no_payment_method":
+      return "paymentRecovery.blockedNoMethod";
     case "method_unusable":
       return "paymentRecovery.blockedNeedsMethod";
     case "cancelled":
@@ -77,8 +84,32 @@ export function retryRefusal(error: unknown): { reason: string; retryAfter: stri
   return { reason, retryAfter };
 }
 
+/**
+ * The failure the notice describes. A renewal that found no method to charge
+ * makes no attempt, and GET /billing/recovery reads `failure_class` from the
+ * last failed attempt, so for it the class comes back empty; the retry is then
+ * refused with `no_payment_method`, which says the same thing. Without this the
+ * card fell back to the generic "the charge to your saved payment method
+ * didn't go through", naming a method that does not exist. A class from an
+ * earlier attempt (declined, then the card removed) stays what it was.
+ */
+export function recoveryFailureClass(recovery: {
+  failure_class?: string | null;
+  retry_blocked_reason?: string | null;
+}): string | null {
+  if (recovery.failure_class) return recovery.failure_class;
+  return recovery.retry_blocked_reason === "no_payment_method" ? "no_payment_method" : null;
+}
+
 /** Guidance appended after the failure reason in the notice card. */
 export const NOTICE_GUIDANCE_KEY: TranslationKey = "paymentRecovery.noticeGuidance";
+
+/** The guidance for this failure, or none: with no method on file there is no
+ *  "different" one to choose, and the card's blocked line (blockedNoMethod)
+ *  already says to add one. */
+export function noticeGuidanceKey(failureClass?: string | null): TranslationKey | null {
+  return failureClass === "no_payment_method" ? null : NOTICE_GUIDANCE_KEY;
+}
 
 /** Two-line failure-modal copy, adjusted per reason (§9). */
 export function failureModalKeys(failureClass?: string | null): [TranslationKey, TranslationKey] {
@@ -93,6 +124,8 @@ export function failureModalKeys(failureClass?: string | null): [TranslationKey,
       return ["paymentRecovery.failTemporaryTitle", "paymentRecovery.failTemporarySub"];
     case "currency_mismatch":
       return ["paymentRecovery.failCurrencyTitle", "paymentRecovery.failCurrencySub"];
+    case "no_payment_method":
+      return ["paymentRecovery.failNoMethodTitle", "paymentRecovery.failNoMethodSub"];
     default:
       return ["paymentRecovery.failGenericTitle", "paymentRecovery.failGenericSub"];
   }

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { CountrySelect } from "../components/ui/CountrySelect";
@@ -20,6 +21,7 @@ import { useAgreements } from "../hooks/useAgreements";
 export function Signup() {
   const { t } = useTranslation();
   const back = useBack();
+  const nav = useNavigate();
   const toast = useToast();
   const completeLogin = useLoginFlow();
   const [busy, setBusy] = useState(false);
@@ -97,6 +99,7 @@ export function Signup() {
       return;
     }
     setBusy(true);
+    let created = false;
     try {
       const res = await authApi.signup({
         name: name.trim(),
@@ -109,12 +112,21 @@ export function Signup() {
         nationality: country,
         ...agreementPayload(agree),
       });
+      created = true;
       if (res.requires_login) {
         const token = await authApi.login(email.trim(), password, true);
         await completeLogin(token, true);
       }
     } catch (e) {
-      toast.error(errorMessage(e));
+      if (created) {
+        // The account exists; only the sign-in after it failed. Sending the
+        // form again would be refused (the email and phone are taken now), so
+        // the way on is the login screen.
+        toast.show(t("signup.createdSignIn"), "notice");
+        nav("/login", { replace: true });
+      } else {
+        toast.error(errorMessage(e));
+      }
     } finally {
       setBusy(false);
     }

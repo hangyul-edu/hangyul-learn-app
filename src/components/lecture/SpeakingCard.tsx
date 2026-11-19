@@ -3,7 +3,7 @@ import { useTranslation } from "../../i18n";
 import { sentenceApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
 import type { SpeechInput, SpeechTakeHandlers } from "../../hooks/useSpeechInput";
-import { errorMessage } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { needsRetake, speechErrorMessage } from "../../lib/recording";
 import { isUnrelatedSpeech } from "../../lib/speech";
 import { resolveMessage } from "../../i18n/current";
@@ -219,15 +219,36 @@ export function SpeakingCard({
     const audio = unlockedAudio();
     audioRef.current?.pause();
     audioRef.current = audio;
+    // After the model clip — played out, or failed — the card listens again.
+    // A clip that cannot play (no TTS provider configured, the provider or
+    // the network down) used to leave the card on its prompt with no take
+    // running and nothing to tap but the same failing speaker: the learner
+    // could never answer. Once per tap, and only while this clip is the
+    // card's current one.
+    let resumed = false;
+    const resume = () => {
+      if (resumed || audioRef.current !== audio) return;
+      resumed = true;
+      if (outcome === "prompt") listenAgain();
+    };
     try {
       const { url } = await sentenceApi.audio(sentence.sentence_id);
       if (audioRef.current !== audio) return;
-      audio.onended = () => {
-        if (outcome === "prompt") listenAgain();
-      };
+      audio.onended = resume;
       await playOn(audio, url);
+      // Failed after it started (the stream cut off): no `ended` will come.
+      audio.onerror = () => {
+        toast.error(t("saved.audioError"));
+        resume();
+      };
     } catch (e) {
-      toast.error(errorMessage(e));
+      // A newer clip (or leaving the card) interrupted this one: not an error.
+      if (audioRef.current !== audio) return;
+      // The API's own message for a failed fetch; a media failure would show
+      // the browser's raw English text ("Failed to load because no supported
+      // source was found.") in either language.
+      toast.error(e instanceof ApiError ? errorMessage(e) : t("saved.audioError"));
+      resume();
     }
   }
 
@@ -316,7 +337,9 @@ export function SpeakingCard({
             <span className="lspk__arrow" aria-hidden="true" />
           )}
         </div>
-        {sentence.romanization && <p className="lspk__roman">[{sentence.romanization}]</p>}
+        {/* Trimmed: a sentence stored with edge spaces comes back with a padded
+            romanization, which read "[ nuni … ]" with the "]" wrapped alone. */}
+        {sentence.romanization?.trim() && <p className="lspk__roman">[{sentence.romanization.trim()}]</p>}
         <p className="lspk__trans">{sentence.translation}</p>
         {outcome === "wrong" && unrelated && <p className="lspk__note">{t("courses.speakUnrelated")}</p>}
       </div>

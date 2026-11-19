@@ -42,6 +42,8 @@ const SPEEDS = [1, 1.25, 1.5, 2] as const;
 /** A saved position this close to the end means the video was watched to the
  * end (finishing saves the full length): the next visit starts over. */
 const RESTART_NEAR_END_SECONDS = 3;
+/** A card closed this close to the video's end ends the lecture rather than playing on. */
+const END_EPSILON_SECONDS = 0.25;
 
 /** A speaking checkpoint this close ahead gets the speech session ready. */
 export const SPEAKING_WARM_AHEAD_SECONDS = 15;
@@ -96,6 +98,12 @@ export function Lecture() {
   const retryAtRef = useRef(0);
   // The end-of-video completion is in flight (onEnded can fire twice).
   const finishingRef = useRef(false);
+  // The open checkpoint, set as it opens: the video can report its end in the
+  // same tick, before the card has rendered.
+  const activeRef = useRef<LectureCheckpoint | null>(null);
+  // The video ended under an open card (a checkpoint on its last moments):
+  // the end of the lecture waits until the card is answered and closed.
+  const endedUnderCardRef = useRef(false);
   const markStudied = useMarkStudied();
 
   // Always read fresh on open — the saved position comes with it — and only
@@ -286,13 +294,33 @@ export function Lecture() {
     );
     if (due) {
       v.pause();
+      activeRef.current = due;
       setActive(due);
     }
   }
 
   function closeCheckpoint() {
+    activeRef.current = null;
     setActive(null);
+    const v = videoRef.current;
+    // A card on the video's last moments: pausing for it in the final time
+    // update can keep the video from reporting its end, and playing on would
+    // start it over. The lecture ends here instead.
+    const atEnd = !!v && (v.ended || (v.duration > 0 && v.currentTime >= v.duration - END_EPSILON_SECONDS));
+    if ((endedUnderCardRef.current || atEnd) && q.data) {
+      endedUnderCardRef.current = false;
+      void finish(q.data);
+      return;
+    }
     play();
+  }
+
+  function onVideoEnded(l: Lec) {
+    if (activeRef.current) {
+      endedUnderCardRef.current = true; // COU-009 must not cover the card
+      return;
+    }
+    void finish(l);
   }
 
   async function finish(l: Lec) {
@@ -426,6 +454,7 @@ export function Lecture() {
                     lastTimeRef.current = leftOn.at_second;
                     lastBeatRef.current = leftOn.at_second;
                     setPos(leftOn.at_second);
+                    activeRef.current = leftOn;
                     setActive(leftOn);
                     return;
                   }
@@ -446,7 +475,7 @@ export function Lecture() {
                   setPlaying(false);
                   if (!e.currentTarget.ended) void heartbeat(e.currentTarget.currentTime);
                 }}
-                onEnded={() => void finish(lecture)}
+                onEnded={() => onVideoEnded(lecture)}
                 // A stream that stopped (its signed URL ran out, or hls.js gave
                 // up) gets a fresh URL; until it plays again the controls stay
                 // up so the learner is not left on a blank screen.

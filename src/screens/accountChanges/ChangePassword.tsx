@@ -5,7 +5,7 @@ import { useTranslation } from "../../i18n";
 import { authApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
-import { errorMessage } from "../../lib/http";
+import { errorMessage, isWrongPassword } from "../../lib/http";
 import { passwordProblem } from "../../lib/validation";
 import { Spinner } from "../../components/ui/Spinner";
 import { BackChevronIcon } from "../../components/brand/Glyphs";
@@ -57,7 +57,9 @@ export function ChangePassword() {
       hardSignOut();
       nav("/login", { replace: true });
     } catch (e) {
-      toast.error(errorMessage(e));
+      // The API's invalid_credentials sentence speaks of "email or password";
+      // here only the current password was asked for.
+      toast.error(isWrongPassword(e) ? t("accountChanges.currentPasswordWrong") : errorMessage(e));
     } finally {
       setBusy(false);
     }

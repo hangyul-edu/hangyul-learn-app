@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useMySubscription } from "../../api/queries";
 import { useTranslation } from "../../i18n";
 import { formatLongDate } from "../../lib/format";
-import { hasLiveSubscription, isTrialStatus } from "../../lib/subscription";
+import { hasLiveSubscription, isSuspended, isTrialStatus } from "../../lib/subscription";
 import icChevron from "../../assets/brand/ic-16-chevron.svg";
 import subTrialRibbon from "../../assets/brand/sub-trial-ribbon.svg";
 import icStarCheck from "../../assets/brand/ic-star-check.svg";
@@ -24,6 +24,9 @@ export function PlanCard() {
   const inTrial = s?.in_trial ?? isTrialStatus(s?.status);
   const subState: "trial" | "paid" | "none" = inTrial ? "trial" : hasLiveSubscription(s) ? "paid" : "none";
   const planName = s?.plan_name || t("more.planFallback");
+  // A suspended subscription is no plan in force, but it cannot be subscribed
+  // over either: the same card, leading to the open payment.
+  const suspended = isSuspended(s);
   // MOR-001 prints the date in the app language, not always in Korean.
   const nextBilling = formatLongDate(s?.current_period_end, language);
   // While loading or on error the state is unknown — render a neutral (paid-style)
@@ -49,19 +52,19 @@ export function PlanCard() {
           <button
             className="more__sub-plan more__sub-emptyrow"
             onClick={() => nav("/subscription")}
-            aria-label={t("more.noPlanA11y")}
+            aria-label={suspended ? t("subscription.suspendedTitle") : t("more.noPlanA11y")}
           >
             <span className="more__sub-title-row">
-              <span className="more__sub-empty">{t("more.noPlan")}</span>
+              <span className="more__sub-empty">{t(suspended ? "subscription.suspendedTitle" : "more.noPlan")}</span>
               <img className="more__sub-chevron" src={icChevron} alt="" aria-hidden="true" />
             </span>
           </button>
           <button
             className="more__sub-cta"
-            onClick={() => nav("/subscription/start")}
-            aria-label={t("more.subscribeA11y")}
+            onClick={() => nav(suspended ? "/account/payment" : "/subscription/start")}
+            aria-label={suspended ? t("subscription.completePayment") : t("more.subscribeA11y")}
           >
-            {t("more.subscribe")}
+            {t(suspended ? "subscription.completePayment" : "more.subscribe")}
           </button>
         </>
       ) : (

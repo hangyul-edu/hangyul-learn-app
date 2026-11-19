@@ -524,3 +524,37 @@ describe("SessionTopik — adaptive session", () => {
     expect(await screen.findByText("문제 B")).toBeInTheDocument();
   });
 });
+
+describe("SessionTopik — listening the server cannot serve", () => {
+  it("shows the server's reason with a way back instead of a retry that is refused again", async () => {
+    // Listening is refused with listening_audio_unavailable (no recorded
+    // audio): the screen used to say "couldn't load" and offer 다시 시도,
+    // which only ever got the same 422.
+    questions.mockRejectedValue(
+      new ApiError(422, "validation_error", "Listening questions can't be generated", {
+        reason: "listening_audio_unavailable",
+      }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const router = createMemoryRouter(
+      [
+        { path: "/prev", element: <p>practice page</p> },
+        { path: "/", element: <SessionTopik /> },
+      ],
+      { initialEntries: ["/prev", { pathname: "/", state: { section: "listening" } }], initialIndex: 1 },
+    );
+    render(
+      <InLanguage language="ko">
+        <QueryClientProvider client={qc}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    expect(
+      await screen.findByText("지금은 음성이 있는 듣기 문제가 없어요. 읽기 문제를 풀어 보세요."),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "뒤로 가기" }));
+    expect(await screen.findByText("practice page")).toBeInTheDocument();
+  });
+});

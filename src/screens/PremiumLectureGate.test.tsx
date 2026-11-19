@@ -133,6 +133,10 @@ describe("series page: the Free chip", () => {
     renderAt(["/series/S1"]);
     await screen.findByRole("list", { name: "SERIES" });
     expect(document.querySelectorAll(".cdet__free")).toHaveLength(2);
+    // The chip is drawn over the thumbnail, out of the accessibility tree; the
+    // thumbnail's own name says it, as the lecture tab's cards do.
+    expect(screen.getByRole("button", { name: "강의 F1, 무료 강의" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "강의 P1" })).toBeInTheDocument();
   });
 
   it("is hidden for a premium member, to whom every lesson is open", async () => {
@@ -167,7 +171,7 @@ describe("series page: a premium lesson is blocked before it opens", () => {
   it("a free lesson still opens for a free member", async () => {
     api.lecture.mockReturnValue(new Promise(() => {}));
     renderAt(["/series/S1"]);
-    fireEvent.click((await screen.findAllByRole("button", { name: "강의 F1" }))[0]);
+    fireEvent.click((await screen.findAllByRole("button", { name: "강의 F1, 무료 강의" }))[0]);
     await waitFor(() => expect(api.lecture).toHaveBeenCalledWith("F1", "ko"));
     expect(api.show).not.toHaveBeenCalled();
   });
@@ -175,7 +179,7 @@ describe("series page: a premium lesson is blocked before it opens", () => {
   it("a free TOPIK lesson itself still opens for a free member", async () => {
     api.lecture.mockReturnValue(new Promise(() => {}));
     renderAt(["/series/S1"]);
-    fireEvent.click((await screen.findAllByRole("button", { name: "강의 FT" }))[0]);
+    fireEvent.click((await screen.findAllByRole("button", { name: "강의 FT, 무료 강의" }))[0]);
     await waitFor(() => expect(api.lecture).toHaveBeenCalledWith("FT", "ko"));
     expect(api.show).not.toHaveBeenCalled();
   });

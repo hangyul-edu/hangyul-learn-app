@@ -4,7 +4,8 @@
  * Resolves an opaque invitation token to the inviter's safe public profile and
  * lets the (authenticated) opener send/accept the appropriate request. It never
  * auto-creates a friendship — the user always confirms. Invalid, revoked, or
- * expired tokens surface a friendly message, not a leak.
+ * expired tokens (404) surface a friendly message, not a leak; any other
+ * failure offers a retry.
  */
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -13,7 +14,7 @@ import { Button } from "../components/ui/kit";
 import { RankAvatar } from "../components/brand/RankBits";
 import { friendApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
-import { errorMessage } from "../lib/http";
+import { errorMessage, isNotFound } from "../lib/http";
 import { useTranslation } from "../i18n";
 import { BackChevronIcon } from "../components/brand/Glyphs";
 import { useRefreshSocial } from "../api/queries";
@@ -67,6 +68,15 @@ export function InviteLanding() {
         {q.isLoading ? (
           <div className="afs__panel afs__panel--empty">
             <span className="spinner spinner--lg" />
+          </div>
+        ) : q.error && !isNotFound(q.error) ? (
+          // Offline or a server error says nothing about the link: retry,
+          // rather than calling a good invitation invalid with no way back.
+          <div className="afs__panel afs__panel--empty afs__panel--invite">
+            <p className="afs__panel-sub">{errorMessage(q.error)}</p>
+            <Button variant="secondary" onClick={() => q.refetch()}>
+              {t("common.retry")}
+            </Button>
           </div>
         ) : q.error || !inviter ? (
           <div className="afs__panel afs__panel--empty afs__panel--invite">

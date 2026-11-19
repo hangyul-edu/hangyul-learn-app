@@ -5,7 +5,7 @@ import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
 import { useTranslation } from "../../i18n";
 import { ApiError, errorMessage, isNotFound } from "../../lib/http";
-import { formatRetryAt, retryBlockedKey, retryRefusal } from "../../lib/paymentRecovery";
+import { formatRetryAt, recoveryFailureClass, retryBlockedKey, retryRefusal } from "../../lib/paymentRecovery";
 import { QUERY_KEYS } from "../../api/queries";
 
 const RECOVERY_QK = ["payment-recovery"] as const;
@@ -55,7 +55,7 @@ export function useRecoveryRetry() {
       if (i < 2) await sleep(300);
     }
     const rec = await billingApi.recovery();
-    if (rec.outstanding_invoice_id) return { kind: "failure", failureClass: rec.failure_class };
+    if (rec.outstanding_invoice_id) return { kind: "failure", failureClass: recoveryFailureClass(rec) };
     return "pending";
   }
 

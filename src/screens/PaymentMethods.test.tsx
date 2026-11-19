@@ -813,6 +813,22 @@ describe("PaymentMethods recovery flow", () => {
     expect(await screen.findByText(/다른 결제수단을 추가하거나 선택해 주세요/)).toBeInTheDocument();
   });
 
+  it("R2d. a renewal that found no method (no attempt, so no failure_class) says so, not 'your saved method'", async () => {
+    setMethods();
+    setRecovery({
+      ...RECOVERY,
+      failure_class: null,
+      failure_code: null,
+      can_retry_immediately: false,
+      retry_blocked_reason: "no_payment_method",
+    });
+    renderScreen();
+    const notice = await screen.findByRole("alert", { name: "자동 결제 실패 안내" });
+    expect(within(notice).getByText(/등록된 결제수단이 없어 자동결제가 되지 않았어요/)).toBeInTheDocument();
+    expect(within(notice).queryByText(/등록된 결제수단으로 자동결제가/)).not.toBeInTheDocument();
+    expect(within(notice).getByText(/아래에서 카드를 추가하면 바로 결제할 수 있어요/)).toBeInTheDocument();
+  });
+
   it("R3. maps the failure reason to safe Korean copy", async () => {
     setMethods(card());
     setRecovery({ ...RECOVERY, failure_class: "card_expired" });

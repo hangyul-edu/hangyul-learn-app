@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../../i18n";
 import type { Course, SeriesLevel, SeriesSummary } from "../../lib/types";
@@ -29,6 +30,10 @@ function SeriesCard({ series, isPremium }: { series: SeriesSummary; isPremium: b
   const done = series.lesson_count > 0 && series.completed_lesson_count >= series.lesson_count;
   const marker = done ? t("courses.done") : series.started ? t("courses.resume") : null;
   const level = series.level ? LEVEL_CHIP[series.level] : null;
+  // Art that fails to load (a removed file, the CDN down) falls back to the
+  // placeholder: the browser's broken-image box would leave a nameless card,
+  // since the series' name is drawn into the art.
+  const [artFailed, setArtFailed] = useState(false);
   const label = [series.title, series.level ? t(LEVEL_A11Y[series.level]) : null, marker].filter(Boolean).join(", ");
   return (
     <button
@@ -38,10 +43,16 @@ function SeriesCard({ series, isPremium }: { series: SeriesSummary; isPremium: b
     >
       {/* Figma's cards are the key art alone — the series' name is drawn
           into it. The name stays in the button's label, and is printed on
-          the placeholder when a series has no art yet. */}
+          the placeholder when a series has no art yet (or it fails to load). */}
       <div className="lechome__thumb">
-        {series.thumbnail_url ? (
-          <img className="lechome__thumb-img" src={series.thumbnail_url} alt="" loading="lazy" />
+        {series.thumbnail_url && !artFailed ? (
+          <img
+            className="lechome__thumb-img"
+            src={series.thumbnail_url}
+            alt=""
+            loading="lazy"
+            onError={() => setArtFailed(true)}
+          />
         ) : (
           <div className="lechome__thumb-ph" aria-hidden="true">
             <span className="lechome__thumb-ph-title">{series.title}</span>
@@ -49,7 +60,7 @@ function SeriesCard({ series, isPremium }: { series: SeriesSummary; isPremium: b
         )}
         {showFree && (
           <span className="lechome__free" aria-hidden="true">
-            Free
+            {t("courses.freeChip")}
           </span>
         )}
         {level && (

@@ -18,8 +18,9 @@ type Handlers = {
   onUnavailable: () => void;
 };
 
-const { attempt, speechAttempt, recorder } = vi.hoisted(() => ({
+const { attempt, speechAttempt, toastError, recorder } = vi.hoisted(() => ({
   attempt: vi.fn(),
+  toastError: vi.fn(),
   speechAttempt: vi.fn(),
   recorder: {
     start: vi.fn<(take?: { subject?: string; handlers?: Handlers }) => Promise<void>>(() => Promise.resolve()),
@@ -40,7 +41,7 @@ vi.mock("../../api/endpoints", () => ({
   quizApi: { attempt, bookmark: vi.fn(), unbookmark: vi.fn(), audio: vi.fn() },
   sentenceApi: { speechAttempt, audio: vi.fn(), bookmark: vi.fn(), unbookmark: vi.fn() },
 }));
-vi.mock("../../hooks/toast", () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn() }) }));
+vi.mock("../../hooks/toast", () => ({ useToast: () => ({ error: toastError, success: vi.fn() }) }));
 
 import { sentenceApi } from "../../api/endpoints";
 import { InLanguage } from "../../test/InLanguage";
@@ -120,6 +121,35 @@ describe("QuestionCard", () => {
     expect(second.client_request_id).toBe(first.client_request_id);
     expect(second.learning_session_id).toBe("set-1");
   });
+
+  // A short-answer checkpoint showed its passage and its question twice (the
+  // card's own, then QuestionView's), and its answer came back 422 for want
+  // of the blank's label.
+  it("shows a short-answer question's passage and prompt once, and labels the blank it sends", async () => {
+    const SHORT = {
+      quiz_id: "q2",
+      prompt: "빈칸에 알맞은 말을 쓰십시오.",
+      prompt_translation: "Fill in the blank.",
+      material: { kind: "text", html: "<p>저는 매일 아침 ( ㄱ ) 운동을 합니다.</p>", image_url: null, audio: null },
+      answer: { format: "short_answer", choices: [], blanks: [{ label: "ㄱ" }] },
+    } as unknown as Quiz;
+    attempt.mockResolvedValueOnce({ attempt_id: "a1", correct: true });
+    ko(<QuestionCard quiz={SHORT} source="lecture" onDone={vi.fn()} />);
+
+    expect(screen.getAllByText("저는 매일 아침 ( ㄱ ) 운동을 합니다.")).toHaveLength(1);
+    expect(screen.getAllByText("빈칸에 알맞은 말을 쓰십시오.")).toHaveLength(1);
+    expect(screen.getAllByText("Fill in the blank.")).toHaveLength(1);
+
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: " 공원에서 " } });
+    fireEvent.click(screen.getByRole("button", { name: "제출" }));
+    await waitFor(() =>
+      expect(attempt).toHaveBeenCalledWith("q2", {
+        blank_answers: [{ label: "ㄱ", text: "공원에서" }],
+        source: "lecture",
+        client_request_id: expect.any(String),
+      }),
+    );
+  });
 });
 
 const TAKE = { filename: "attempt.m4a", durationMs: 1800 };
@@ -156,6 +186,99 @@ describe("SpeakingCard", () => {
       expect(recorder.stop).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  // A sentence stored with edge spaces arrives with a padded romanization.
+  it("shows a padded romanization without the spaces inside its brackets", () => {
+    const padded = {
+      ...SENTENCE,
+      korean: "  눈이 와서 길이 미끄러워요. ",
+      romanization: "  nuni waseo giri mikkeureowoyo. ",
+    };
+    ko(<SpeakingCard speech={session} sentence={padded} onMicDeclined={vi.fn()} />);
+    expect(document.querySelector(".lspk__roman")?.textContent).toBe("[nuni waseo giri mikkeureowoyo.]");
+  });
+
+  // With no playable clip the browser rejects play() with its own English
+  // text, which the toast used to show as is.
+  it("says the model audio could not play, not the browser's media error", async () => {
+    vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn.example/x.mp3" } as never);
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockRejectedValue(
+        new DOMException("Failed to load because no supported source was found.", "NotSupportedError"),
+      );
+    try {
+      ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+      fireEvent.click(document.querySelector(".lspk__speaker")!);
+      await waitFor(() => expect(toastError).toHaveBeenCalled());
+      expect(toastError).toHaveBeenCalledWith("오디오를 재생할 수 없어요.");
+      expect(toastError).not.toHaveBeenCalledWith(expect.stringContaining("supported source"));
+    } finally {
+      play.mockRestore();
+    }
+  });
+
+  // Regression: with no playable model clip (TTS unconfigured → the mock's
+  // placeholder bytes, or the provider down) the speaker cancelled the take,
+  // the clip failed, and the card sat on its prompt with no take running and
+  // no way to start one: the learner could never answer the sentence.
+  it("listens again when the model clip cannot play, so the sentence can still be answered", async () => {
+    vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn.example/mock.mp3" } as never);
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockRejectedValue(new DOMException("no supported source", "NotSupportedError"));
+    try {
+      ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+      await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
+      recorder.recording = true;
+      try {
+        fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
+      } finally {
+        recorder.recording = false;
+      }
+      expect(recorder.cancel).toHaveBeenCalled();
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith("오디오를 재생할 수 없어요."));
+      await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+      expect(recorder.start).toHaveBeenLastCalledWith(expect.objectContaining({ subject: "s1" }));
+    } finally {
+      play.mockRestore();
+    }
+  });
+
+  it("listens again when the sentence audio cannot be fetched", async () => {
+    vi.mocked(sentenceApi.audio).mockRejectedValue(new ApiError(503, "Audio unavailable", "tts.unavailable"));
+    ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+    await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+  });
+
+  it("listens again, once, when a playing model clip breaks off", async () => {
+    vi.mocked(sentenceApi.audio).mockResolvedValue({ url: "https://cdn.example/s1.mp3" } as never);
+    const created: HTMLMediaElement[] = [];
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+      if (!created.includes(this)) created.push(this);
+      return Promise.resolve();
+    });
+    try {
+      ko(<SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />);
+      await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(1));
+      fireEvent.click(screen.getByRole("button", { name: "문장 듣기" }));
+      await waitFor(() => expect(created[0]?.src).toBe("https://cdn.example/s1.mp3"));
+      await waitFor(() => expect(created[0].onerror).toBeTypeOf("function"));
+      act(() => {
+        created[0].dispatchEvent(new Event("error"));
+        created[0].dispatchEvent(new Event("ended"));
+      });
+      expect(toastError).toHaveBeenCalledWith("오디오를 재생할 수 없어요.");
+      await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(recorder.start).toHaveBeenCalledTimes(2);
+    } finally {
+      play.mockRestore();
     }
   });
 

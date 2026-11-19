@@ -129,8 +129,8 @@ export function NicknameField({
           className="setupp__nick-input"
           placeholder={placeholder}
           aria-label={t("profileSetup.nicknameA11y")}
+          aria-invalid={message?.ok === false || undefined}
           value={value}
-          maxLength={10}
           {...inputProps}
           onChange={(e) => onChange(e.target.value)}
         />

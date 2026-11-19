@@ -118,8 +118,12 @@ function HistoryRow({ item }: { item: LeagueHistoryItem }) {
   return (
     <li className="lh__row" aria-label={rowAria(item, t)}>
       <LeagueTierIcon tier={item.tier} />
-      <span className="lh__row-date">{`${mmdd(item.week_start)}~${mmdd(item.week_end)}`}</span>
-      {item.is_current && <span className="lh__ongoing">{t("leagueHistory.ongoing")}</span>}
+      {/* One wrapping group: on a 320 screen "In Progress" drops under the
+          date instead of pushing the points out of the card. */}
+      <span className="lh__row-when">
+        <span className="lh__row-date">{`${mmdd(item.week_start)}~${mmdd(item.week_end)}`}</span>
+        {item.is_current && <span className="lh__ongoing">{t("leagueHistory.ongoing")}</span>}
+      </span>
       <span className="lh__row-spacer" />
       <RankPennant rank={item.rank} />
       <span className="lh__row-pts">{item.points}P</span>

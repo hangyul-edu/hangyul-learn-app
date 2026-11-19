@@ -312,7 +312,8 @@ hangyul-learn-app/
 ├─ .env.example
 └─ src/
    ├─ csp.ts               # the Content-Security-Policy (header + the build's <meta>)
-   ├─ main.tsx             # providers: QueryClient, I18n, Toast, Auth
+   ├─ main.tsx             # providers: QueryClient, I18n, Toast, Auth; the stale-chunk reload, the
+   │                       #   native shell and push, and the keyboard-only focus ring (lib/focusModality)
    ├─ App.tsx              # router (createBrowserRouter), auth gating (RequireAuth / RequireGuest),
    │                       #   retired-address redirects, app-root gates (attendance, realtime, timezone)
    ├─ styles/              # theme.css (tokens) + global.css (every screen's rules, Figma node ids in comments)

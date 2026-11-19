@@ -182,7 +182,7 @@ export function QuestionCard({
               })}
             </ul>
           ) : (
-            <QuestionView quiz={quiz} value={value} onChange={change} disabled={finished} />
+            <QuestionView quiz={quiz} value={value} onChange={change} disabled={finished} answerOnly />
           )}
         </div>
 

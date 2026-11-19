@@ -1,4 +1,5 @@
 import { useTranslation } from "../i18n";
+import { useCardClearOfSheet } from "../hooks/useCardClearOfSheet";
 import icArrow from "../assets/brand/ic-16-arrow.svg";
 import { Spinner } from "./ui/Spinner";
 /**
@@ -32,6 +33,7 @@ export function CorrectAnswerSheet({
   completing?: boolean;
 }) {
   const { t } = useTranslation();
+  useCardClearOfSheet();
   const spinner = <Spinner size={20} stroke={2} />;
   return (
     <>

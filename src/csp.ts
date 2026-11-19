@@ -32,7 +32,12 @@
  *   API, so a host list fixed at build time would break the first time an
  *   operator changes them; these two stay at any https host (plus data: for
  *   the unlock silence in lib/unlockedAudio.ts and blob: for hls.js's
- *   MediaSource).
+ *   MediaSource). A development build against a local API on plain http
+ *   (only native development allows one: scripts/native-build.mjs) also
+ *   takes media from that API under both loopback names — the dev API's mock
+ *   video host and its /media links name it by api_base_url (127.0.0.1),
+ *   which need not be how the app reaches it (localhost via adb reverse).
+ *   An https API adds nothing: deployed builds stay https-only.
  * - connect: the API (REST, the /events/stream SSE), LiveKit's signalling
  *   (wss) and its https validate call, hls.js fetching Stream playlists and
  *   segments, Toss's SDK calls and ChannelTalk's API and websocket.
@@ -98,8 +103,8 @@ export function documentPolicy(env: BuildEnv): Policy {
     "script-src": ["'self'", TOSS_SCRIPTS, ...(channel ? [CHANNEL] : [])],
     "style-src": ["'self'", ...(channel ? ["'unsafe-inline'"] : []), PRETENDARD],
     "font-src": ["'self'", "data:", PRETENDARD, ...(channel ? [CHANNEL] : [])],
-    "img-src": ANY_HTTPS_MEDIA,
-    "media-src": ANY_HTTPS_MEDIA,
+    "img-src": unique([...ANY_HTTPS_MEDIA, ...localApiMedia(env.apiBaseUrl)]),
+    "media-src": unique([...ANY_HTTPS_MEDIA, ...localApiMedia(env.apiBaseUrl)]),
     "connect-src": unique([
       "'self'",
       ...apiOrigins(env.apiBaseUrl),
@@ -124,6 +129,19 @@ function apiOrigins(url: string | undefined): string[] {
   // Relative ("/api") or empty: the app's own origin, already 'self'.
   if (!value || value.startsWith("/")) return [];
   return [origin(value, "VITE_API_BASE_URL")];
+}
+
+const LOOPBACK_NAMES = ["localhost", "127.0.0.1"];
+
+/** A local http API's origin under each loopback name, for its media; nothing
+ * for an https or non-loopback API. */
+function localApiMedia(url: string | undefined): string[] {
+  const value = (url ?? "").trim();
+  if (!value || value.startsWith("/")) return [];
+  const parsed = new URL(origin(value, "VITE_API_BASE_URL"));
+  if (parsed.protocol !== "http:" || !LOOPBACK_NAMES.includes(parsed.hostname)) return [];
+  const port = parsed.port ? `:${parsed.port}` : "";
+  return LOOPBACK_NAMES.map((name) => `http://${name}${port}`);
 }
 
 /** livekit-client signals over ws(s) and calls the same host over http(s)

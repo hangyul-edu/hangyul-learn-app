@@ -18,6 +18,11 @@ export function isAnswered(quiz: Quiz, v: AnswerValue): boolean {
 export function quizAttemptBody(quiz: Quiz, v: AnswerValue): Record<string, unknown> {
   const f = quiz.answer.format;
   if (f === "single_choice") return { answer: v.choiceKey };
-  if (f === "short_answer") return { blank_answers: (v.blanks ?? []).map((t) => ({ text: t.trim() })) };
+  if (f === "short_answer") {
+    // The server grades each blank by its marker (ㄱ/ㄴ, or "" for a single
+    // unlabelled blank) and rejects an entry without one (422).
+    const labels = quiz.answer.blanks.length ? quiz.answer.blanks.map((b) => b.label) : [""];
+    return { blank_answers: labels.map((label, i) => ({ label, text: (v.blanks?.[i] ?? "").trim() })) };
+  }
   return { answer: (v.text ?? "").trim() };
 }

@@ -475,8 +475,25 @@ textarea.input {
     bottom: calc((100dvh - var(--app-h)) / 2 + var(--nav-total) + 12px);
   }
 }
+/* In a learning session the foot of the screen is the card's own controls (the
+   Hint and input-mode chips) and, once answered, the answer sheet; on a 320x568
+   screen a three-line notice sat right on the mode chip. Session notices drop
+   in under the session's 50px top bar instead, the end of the screen nothing
+   is answered from. */
+:root:has(.sess) .hg-toast-wrap {
+  top: calc(var(--safe-top) + 58px);
+  bottom: auto;
+}
+@media (min-width: 620px) {
+  :root:has(.sess) .hg-toast-wrap {
+    top: calc((100dvh - var(--app-h)) / 2 + 58px);
+    bottom: auto;
+  }
+}
 .hg-toast {
-  pointer-events: auto;
+  /* A notice has nothing to tap, so a tap on whatever it covers goes through
+     to that control instead of being swallowed for the three seconds it is up. */
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1073,6 +1090,33 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 25px;
+}
+/* The 25 gaps put each count past the rule, and the last one off the card,
+   under 375. */
+@media (max-width: 374px) {
+  .lmgmt__totals,
+  .lmgmt__totals-col {
+    gap: 8px;
+  }
+  .lmgmt__totals {
+    padding-inline: 12px;
+  }
+  .lmgmt__totals-col {
+    justify-content: space-between;
+  }
+  /* Scoped under `.lmgmt__totals` so these outrank the base label/value rules
+     further down (same specificity, later in the file, would win). Even at 13
+     the English labels ("Sentences learned", 112 wide) do not fit a ~120 half
+     beside their count at 320, so a label may wrap here rather than run under
+     the next column. */
+  .lmgmt__totals .lmgmt__totals-label,
+  .lmgmt__totals .lmgmt__totals-value {
+    font-size: 13px;
+  }
+  .lmgmt__totals .lmgmt__totals-label {
+    min-width: 0;
+    white-space: normal;
+  }
 }
 .lmgmt__totals .lmgmt__summary-divider {
   height: 10px;
@@ -2539,6 +2583,15 @@ textarea.input {
   /* Figma AME-006 — 20px gutters, like every other account screen. */
   padding: calc(var(--safe-top) + 8px) 20px calc(20px + var(--safe-bottom));
 }
+/* Profile setup (AME-005) with the iOS keyboard up: useKeyboardClearance sets
+   --kb-overlap on the scroller (the covered height + 12) so 시작하기 can be
+   scrolled up above the keyboard. 0 otherwise. */
+.setupp:not(.setupp--edit) .setupp__scroll {
+  --kb-overlap: 0px;
+}
+.setupp:not(.setupp--edit) .setupp__inner {
+  padding-bottom: calc(20px + var(--safe-bottom) + var(--kb-overlap));
+}
 
 .setupp__title {
   /* Figma "heading 1" (I290:13199;2537:25942) — Pretendard SemiBold 32 / 1.38,
@@ -3664,6 +3717,13 @@ textarea.input {
 .onbi {
   min-height: 640px;
 }
+/* The canvases with a floor are taller than a short frame, and their CTA is
+   pinned to the foot: without this the frame clipped it out of reach. */
+.app-frame:has(> .onbi),
+.app-frame:has(> .onbq),
+.app-frame:has(> .sysoff) {
+  overflow-y: auto;
+}
 
 /* ============================ Onboarding question screens ============================
    Figma AUR-002 (67:6111) / AUR-003 (40:6921) / AUR-004 (2149:24792) /
@@ -3676,6 +3736,9 @@ textarea.input {
   overflow: hidden;
   /* Keep the fixed canvas from collapsing on short viewports. */
   min-height: 660px;
+  /* The frames' y values start under the status bar, and every piece here is
+     absolute against the padding box: a border moves them all clear of it. */
+  border-top: var(--safe-top) solid #ffffff;
 }
 
 /* cp_B_01_topNav — 50px bar at the top, 20px gutters, 24px glyph. */
@@ -3922,6 +3985,26 @@ textarea.input {
   z-index: 1;
   pointer-events: none;
 }
+/* The art is placed by percentages of the canvas, the answer rows by fixed
+   offsets, so on a canvas shorter than the frame the mascot climbed onto the
+   last rows: measured at 320x568 and 375x667 (canvas 660/667) it covered
+   "Fluent" / "유창", "40 Conqueror" and TOPIK "Lv.5"/"Lv.6". The screens with
+   a mascot under their rows keep a taller floor (the frame scrolls, as for
+   the 660 one) so the mascot stays below the rows. */
+.onbq:has(.onbq__art--wave),
+.onbq:has(.onbq__art--steps) {
+  min-height: 760px;
+}
+/* TOPIK's six grade rows run 62px further down than the five speaking rows. */
+.onbq:has(.onbq__art--wave):has(.onbq__answer:nth-child(6)) {
+  min-height: 800px;
+}
+/* Under 375 the goal screen's notice takes a third line (20px more). */
+@media (max-width: 374px) {
+  .onbq:has(.onbq__art--steps) {
+    min-height: 790px;
+  }
+}
 /* Group 1410118495 — 148.05x122 at (200, 583). */
 .onbq__art--wave {
   left: 53.33%;
@@ -4026,7 +4109,9 @@ textarea.input {
   box-sizing: border-box;
   width: 330px;
   max-width: calc(100cqw - 44px);
-  height: 54px;
+  /* A floor, not a height: under 375 the English copy (and the Korean at 320)
+     takes three lines, and the third ran out of the tint box. */
+  min-height: 54px;
   margin: 0;
   /* The copy sits 12/14.5 into a 54-tall box; its two 20px lines run past the
      content box exactly as the Figma text node does. */
@@ -4038,6 +4123,7 @@ textarea.input {
   font-size: 12px;
   line-height: 20px;
   white-space: pre-line;
+  padding-bottom: 2px;
 }
 .onbg__answers {
   display: flex;
@@ -4091,6 +4177,7 @@ textarea.input {
 .home__greet b {
   font-weight: 600;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 .home__bell {
   /* Figma ic_24_bell (node 1825:26660) */
@@ -4439,6 +4526,36 @@ textarea.input {
   transform: scale(0.99);
 }
 
+/* The 112 gauge left the title 108 of a 320 card: an English track name ran
+   under the ring. */
+@media (max-width: 359px) {
+  .home__hero-title {
+    font-size: 20px;
+  }
+  /* The column is 137 inside its indent here: "Daily Target" (85) + 12 +
+     a two-digit "30/30" (49) wrapped the English label onto two lines, with
+     the count hanging beside its first. Tighter gap and count keep one line. */
+  .home__hero .home__hero-goal {
+    gap: 8px;
+  }
+  .home__hero .home__hero-goal-label {
+    white-space: nowrap;
+  }
+  .home__hero .home__hero-goal-frac {
+    font-size: 15px;
+  }
+  .home__hero .home__gauge {
+    width: 84px;
+    height: 71px;
+    margin-right: 0;
+  }
+  .home__hero .home__gauge-num {
+    font-size: 26px;
+  }
+  .home__hero .home__gauge-val {
+    top: 42px;
+  }
+}
 /* Circular daily gauge */
 .home__gauge {
   /* Figma Ellipse 961 — 102.4x86 ring (the SVG viewBox is cropped to the arc),
@@ -4952,6 +5069,13 @@ textarea.input {
   font-weight: 600;
   font-size: 20px;
   line-height: 20px;
+  white-space: nowrap;
+}
+/* Its 32 right inset left 79 for the title's 80 on a 320 screen. */
+@media (max-width: 359px) {
+  .plearn__review {
+    padding-right: 16px;
+  }
 }
 .plearn__review-actions {
   /* Figma 1825:29264 / 1825:29267 — 32h pills 35 apart. They are NOT equal
@@ -5030,7 +5154,7 @@ textarea.input {
      and only bites in the no-spare-height case; -7 bottom is the band's tuck
      under the nav (band 731 / nav 724). */
   position: relative;
-  margin: -4px -20px -7px;
+  /* The -4 / -20 / -7 margins are on .plearn__tail, which holds the band. */
   aspect-ratio: 375 / 170;
   z-index: 0;
   pointer-events: none;
@@ -5176,6 +5300,42 @@ textarea.input {
   transform: scale(0.96);
 }
 
+/* Practice puts the band in a wrapper with the chatbot button's rail over it.
+   The wrapper takes the band's old margins (tucked 4 under the review card, 7
+   under the nav, bleeding past both gutters). */
+.plearn__tail {
+  position: relative;
+  margin: -4px -20px -7px;
+}
+/* The rail runs from 12px under the review card (the 4px tuck + 12) to the
+   foot of the band. The button sits at the rail's foot and is sticky: it rises
+   to TAL-001's spot (12 above the nav, 15 in from the right) while that spot is
+   inside the rail, and never above the rail's top. On a tall screen that is
+   the same place as before; on a short one (320x568, where the spot is 50px up
+   inside the review card) the button waits under the card and scrolls into
+   view with the band, instead of covering the second review button. */
+.plearn__fab-rail {
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  right: calc(15px + var(--safe-right, 0px));
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 2;
+  pointer-events: none;
+}
+.plearn__fab-rail .plearn__fab {
+  position: sticky;
+  right: auto;
+  /* Measured from the scroller's content edge, which .plearn__body's bottom
+     padding already keeps a nav's height above the frame's foot. */
+  bottom: 12px;
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+
 /* ============================ Learning session ============================ */
 .sess {
   /* TAL-005 (673:10442) and TAL-041 (540:11954) share one page fill: a warm
@@ -5192,6 +5352,16 @@ textarea.input {
 .sess__inner {
   /* TAL-006 (553:9157) — 20px gutters; cp_B_01_topNav owns the first 50px. */
   padding: var(--safe-top) 20px calc(28px + var(--safe-bottom));
+}
+/* While the answer sheet (.casheet: 29 + 111 tiles + 42 + home indicator =
+   182) is up, the scroller keeps that much room below the card, and scroll
+   padding so the card is scrolled clear of it (useCardClearOfSheet): on a
+   320x568 screen the solved sentence and its translation sat under the sheet. */
+:root:has(.casheet) .sess__inner {
+  padding-bottom: calc(182px + 16px + var(--safe-bottom));
+}
+:root:has(.casheet) .sess__scroll {
+  scroll-padding-bottom: calc(182px + 16px + var(--safe-bottom));
 }
 /* Single-item review: the header stays at the top and the chatbot is pinned to
    the top-right corner, while the review card is centered vertically AND
@@ -5359,6 +5529,9 @@ textarea.input {
   line-height: 19.504px;
   font-weight: 500;
   color: #262c31;
+}
+.sess__prompt-input:focus {
+  outline: none;
 }
 .sess__prompt-input::placeholder {
   color: #adb4ba;
@@ -5886,6 +6059,10 @@ textarea.input {
   /* 673:11453 sits 47 under the head row. */
   color: #547cf1;
   margin-top: 47px;
+  /* Whole words, as the blank form above it and the lecture card wrap: at 320
+     the solved sentence broke inside words ("팀 / 장님께", "드리겠 / 습니다"). */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .sess__said {
   /* The learner's own words in the solved blank (not drawn in Figma): the
@@ -5990,6 +6167,19 @@ textarea.input {
   line-height: 25.2px;
   cursor: pointer;
 }
+/* Two 135 floors and the 23 gap are wider than the card under 375: the chips
+   left it on both sides. */
+@media (max-width: 374px) {
+  .sess__card-actions {
+    gap: 8px;
+  }
+  .sess__chip {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: 14px;
+  }
+}
 /* The "?" export in its own rounded inset (1718:26125). */
 .sess__chip-q {
   display: inline-flex;
@@ -5997,6 +6187,10 @@ textarea.input {
   padding: 4px 8px;
   border-radius: 10px;
   background: var(--gray-2);
+}
+.sess__chip:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .sess__chip-q img {
   width: 7.15px;
@@ -6937,7 +7131,10 @@ textarea.input {
   align-items: center;
   gap: 0;
   height: 58px;
-  padding: 0 0 var(--safe-bottom);
+  /* No bottom inset here: .askai__sheet already reserves it, and a second one
+     squeezed the box under the 58-tall input, which then rode up off the send
+     button and over the disclaimer. */
+  padding: 0;
 }
 .askai__input {
   flex: 1;
@@ -7550,6 +7747,9 @@ textarea.input {
   /* Figma Heading 7 — Pretendard SemiBold 20 / 28 */
   font: var(--t-h7);
   color: var(--ink);
+  /* An unbroken 40-character nickname must wrap, not push the card wider. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .more__nick-arrow {
   /* ic_16_arrow 1:5563 — the instance is 16x16 with its vector at (6,3) 4.5x9,
@@ -7688,20 +7888,26 @@ textarea.input {
   flex: 0 0 auto;
   background: none;
   border: none;
-  color: #f2762a;
+  color: var(--brand-500);
   font-weight: 700;
   font-size: 13.5px;
   cursor: pointer;
 }
 .more__sub-cta {
+  /* cp_C_01_primaryBtn in Comp_subs_box Variant2 (187:6822): Brand color 1
+     (#FF6700) fill, 45 tall, r12, Body 4 (Bold 15 / 20.3) in white, and the
+     dy4 / sigma2 / black 10% drop shadow. Was a 49px r16 ExtraBold 16 with no
+     shadow, in #F2762A before that. */
   align-self: stretch;
-  background: #f2762a;
+  height: 45px;
+  background: var(--brand-500);
   color: #fff;
   border: none;
-  border-radius: 16px;
-  padding: 15px;
-  font-size: 16px;
-  font-weight: 800;
+  border-radius: 12px;
+  padding: 0 10px;
+  font: var(--t-body-4);
+  line-height: 20.3px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
   cursor: pointer;
 }
 .more__sub-plan {
@@ -7832,7 +8038,15 @@ textarea.input {
      lines. */
   display: flex;
   flex-direction: column;
-  margin-top: -4.78px;
+  /* Was -4.78px, which laid 탈퇴하기's 45px box 4.78 over the last menu row's
+     57px one, so a tap on the strip between them was a coin toss. The block
+     now starts where the menu ends and each label is lifted the same 4.78
+     inside its own box (below), so both stay on Figma's lines (1:5556 / 1:5557,
+     45 apart) and the boxes only touch. */
+  margin-top: 0;
+}
+.more__account-actions .more__muted-action {
+  padding-bottom: 9.56px;
 }
 .more__muted-action {
   /* Figma nodes 1:5556 / 1:5557 — Caption 2 SemiBold 13 / 18.75, Gray 4 */
@@ -8109,7 +8323,8 @@ input[type="tel"] {
     font-size: 12px;
   }
 }
-.pchg__phone.is-error {
+.pchg__phone.is-error,
+.pchg__phone.is-error:focus {
   border-color: var(--danger);
 }
 .pchg__phone:focus {
@@ -8277,6 +8492,19 @@ input[type="tel"] {
   opacity: 0.4;
   box-shadow: none;
   cursor: default;
+}
+/* The frames' pinned 178 / 262 fields leave the button 28 / 8 wide on a 320
+   screen, its label spilling out: the button keeps its label, the field gives. */
+@media (max-width: 359px) {
+  .pchg__phone,
+  .pchg__code-wrap {
+    flex: 1 1 0;
+  }
+  .pchg__resend,
+  .pchg__confirm {
+    flex: 0 0 auto;
+    padding-inline: 12px;
+  }
 }
 /* Inline verification/result message. MOR-004 renders this line as Medium 13
    / 1.4 (2065:25190 KO, 2065:25367 EN) — the same spec `.echg__msg` already
@@ -8873,7 +9101,10 @@ input[type="tel"] {
 .casheet__scrim {
   position: fixed;
   inset: 0;
-  z-index: 190;
+  /* Under every popup (.overlay is 150, .askai 170): the session's quit dialog
+     and the tutor open while this sheet is up, and it covered the tutor's
+     composer and stayed tappable through the dialog's scrim. */
+  z-index: 145;
   background: rgba(20, 22, 25, 0.12);
   animation: fade 0.2s ease;
 }
@@ -8882,7 +9113,7 @@ input[type="tel"] {
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 191;
+  z-index: 146;
   margin: 0 auto;
   width: 100%;
   max-width: var(--app-max);
@@ -8964,6 +9195,25 @@ input[type="tel"] {
 }
 .casheet__arrows img:last-child {
   left: 7px;
+}
+/* A short screen (320x568, a 667 phone with browser chrome) gets a compact
+   sheet: 16 + 84 + 16 = 116 instead of TAL-008's 29 + 111 + 42 = 182, which
+   took a third of a 568 screen. The scroller's reserved room follows, so the
+   solved sentence, its translation and the session header have ~66px more to
+   show in. TAL-008 is only drawn at 812. */
+@media (max-height: 640px) {
+  .casheet {
+    padding: 16px 0 calc(16px + var(--safe-bottom));
+  }
+  .casheet__btn {
+    height: 84px;
+  }
+  :root:has(.casheet) .sess__inner {
+    padding-bottom: calc(116px + 16px + var(--safe-bottom));
+  }
+  :root:has(.casheet) .sess__scroll {
+    scroll-padding-bottom: calc(116px + 16px + var(--safe-bottom));
+  }
 }
 
 /* ---------------- Subscription purchase screen ---------------- */
@@ -9066,8 +9316,11 @@ input[type="tel"] {
      (The KO frame 1:4068 is an older revision that puts it top-left; the EN
      frame 784:50692 is the current one and governs.) */
   position: absolute;
-  top: calc(var(--safe-top) - 1px);
-  right: 15px;
+  /* Figma's (310, 43) is 1px into the 44px status bar; on a phone that 1px is
+     the safe area, so the box starts at the inset, and keeps out of a
+     landscape notch on the right. */
+  top: var(--safe-top);
+  right: calc(15px + var(--safe-right, 0px));
   width: 50px;
   height: 50px;
   display: grid;
@@ -9089,6 +9342,11 @@ input[type="tel"] {
   margin: 0 auto;
   padding: calc(var(--safe-top) + 132px) 20px calc(28px + var(--safe-bottom));
   text-align: center;
+  /* Korean lines break between words, never inside one (결제됩/니다 at 320),
+     and a paragraph avoids ending on one short word where the browser can. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 .subp__body--trial {
   padding-top: calc(var(--safe-top) + 117px);
@@ -9115,6 +9373,13 @@ input[type="tel"] {
   font-weight: 600;
   font-size: 20px;
   line-height: 28px;
+}
+/* At 320 the second line (모든 학습을 자유롭게 이용할 수 있어요) wraps; balanced,
+   it splits into two even halves instead of leaving 있어요 alone. A balanced
+   block cannot see past a <br>, so each line is its own block. */
+.subp__headline-line {
+  display: block;
+  text-wrap: balance;
 }
 .subp__desc {
   /* Body 9 (Medium 14 / 21.5) in #898A8D, centred on the frame. The box is 232
@@ -9237,6 +9502,12 @@ input[type="tel"] {
 }
 .plan__orig-line s {
   text-decoration-thickness: 1px;
+}
+/* Right-anchored, it met "12 months" on the left of a 320 card. */
+@media (max-width: 359px) {
+  .plan__orig-line {
+    font-size: 10px;
+  }
 }
 
 /* ---- plan label (radio + term) — cp_D_06_radio, 16px + 8 gap at x=29 ---- */
@@ -9867,10 +10138,16 @@ input[type="tel"] {
      DEVIATION (requested): the frame starts this copy at x=15, same 5px drift as
      the voucher band. Pulled to the page's 20 guide; the CTA is anchored on
      `right`, so it does not move. */
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin: 24px -20px 0;
-  height: 60px;
-  padding: 5px 20px;
+  /* Grows when the copy wraps, which it does beside the CTA on a narrow screen
+     or with the longer English lines. */
+  min-height: 60px;
+  padding: 5px 15px 5px 20px;
+  box-sizing: border-box;
   background: #f8fafa;
 }
 .subm__nosub-text {
@@ -9891,21 +10168,22 @@ input[type="tel"] {
   font-weight: 600;
   font-size: 12px;
   line-height: 25px;
-  white-space: nowrap;
+  word-break: keep-all;
 }
 .subm__subscribe {
-  /* cp_C_01_primaryBtn at 111x42.
+  /* cp_C_01_primaryBtn at 111x42, wider only for a label that needs it
+     ("Complete payment"; a fixed 111 clipped it).
 
-     Anchored on its RIGHT edge, not `left: 251`. The frame puts this button's
-     right edge on 362 and the voucher band's on 360 — 2px apart — and pinning
-     the left edge also meant the width setting the right edge. Both bands use a
-     15px gutter, so both buttons now end on 360 and stay aligned whatever the
-     labels do. DEVIATION (requested): the frame's own 2px offset. */
-  position: absolute;
-  right: 15px;
-  top: 9px;
-  width: 111px;
+     Ends on the band's RIGHT padding, not `left: 251`. The frame puts this
+     button's right edge on 362 and the voucher band's on 360 — 2px apart — and
+     pinning the left edge also meant the width setting the right edge. Both
+     bands use a 15px gutter, so both buttons now end on 360 and stay aligned
+     whatever the labels do. DEVIATION (requested): the frame's own 2px offset. */
+  flex: 0 0 auto;
+  min-width: 111px;
   height: 42px;
+  padding: 0 12px;
+  white-space: nowrap;
   border: none;
   border-radius: 12px;
   background: var(--brand-500);
@@ -9925,8 +10203,11 @@ input[type="tel"] {
      the 335-wide inner column at (228, 22). */
   position: relative;
   margin: 24px -20px 0;
-  height: 85px;
-  padding: 5px 20px;
+  /* The right padding keeps the three lines off the pinned button (16 + 111 +
+     8); a line that no longer fits wraps and the band grows. */
+  min-height: 85px;
+  padding: 5px 135px 5px 20px;
+  box-sizing: border-box;
   background: #f8fafa;
 }
 .subm__cnotice-text {
@@ -9937,13 +10218,15 @@ input[type="tel"] {
   font-weight: 600;
   font-size: 12px;
   line-height: 25px;
-  white-space: nowrap;
+  word-break: keep-all;
 }
 .subm__cnotice-btn {
-  /* cp_C_01_primaryBtn at 111x42. */
+  /* cp_C_01_primaryBtn at 111x42. Right-anchored like .subm__subscribe: the
+     frame's x=248 is 16 in from the edge at 375, and pinning the left ran the
+     button to the screen edge at 360 and off it below that. */
   position: absolute;
-  left: 248px;
-  top: 22px;
+  right: 16px;
+  top: calc(50% - 20.5px);
   width: 111px;
   height: 42px;
   border: none;
@@ -9958,6 +10241,31 @@ input[type="tel"] {
 .subm__cnotice-btn:disabled {
   opacity: 0.6;
   cursor: default;
+}
+/* The unpaid-renewal band: the cancellation band's look, laid out as a row so
+   the button sizes to its label (Complete payment is wider than the 111 the
+   해지 취소 frame draws) and the copy wraps beside it, never under it. */
+.subm__cnotice--due {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 20px;
+}
+.subm__cnotice--due .subm__cnotice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 20px;
+  /* App-authored copy with no frame behind it, so not MOR-014's Gray 5 (3.8:1
+     on this band): Gray 6, 5.9:1. */
+  color: var(--gray-6);
+}
+.subm__cnotice--due .subm__cnotice-btn {
+  position: static;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 111px;
+  padding: 0 14px;
+  white-space: nowrap;
 }
 
 /* Voucher row */
@@ -10017,7 +10325,10 @@ input[type="tel"] {
      208px of white under it. `min-height: 40vh` was the old stopgap — a fixed
      fraction that neither guaranteed reaching the bottom nor scaled. */
   flex: 1 0 auto;
-  /* Containing block for the centred empty state. */
+  /* Containing block for the centred empty state. Tall enough that the
+     centred line clears the heading when there is no leftover height to grow
+     into (320x568 with the unpaid-renewal band put the two on one line). */
+  min-height: 180px;
   position: relative;
 }
 .subm__pay .subm__h {
@@ -10195,6 +10506,10 @@ input[type="tel"] {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.vou__close:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .vou__close img {
   display: block;
   width: 16px;
@@ -10256,6 +10571,7 @@ input[type="tel"] {
 .vou__submit {
   /* cp_C_01_primaryBtn at 285x49 — 2.5px wider than the modal's text column. */
   width: 285px;
+  max-width: calc(100% + 5px);
   height: 49px;
   margin: 9px 0 0 -2.5px;
   border: none;
@@ -10376,6 +10692,7 @@ input[type="tel"] {
 .vsc__confirm {
   /* cp_C_01_primaryBtn at 285x49. */
   width: 285px;
+  max-width: calc(100% + 5px);
   height: 49px;
   margin: 13.75px 0 0 -2.5px;
   border: none;
@@ -10467,6 +10784,7 @@ input[type="tel"] {
   display: block;
   box-sizing: border-box;
   width: 291px;
+  max-width: calc(100% + 11px);
   height: 112px;
   margin: 12px 0 0 -6px;
   padding: 8px 9px;
@@ -11382,7 +11700,9 @@ input[type="tel"] {
 .rev__back {
   position: absolute;
   left: 10px;
-  top: 50%;
+  /* The header's middle counts the inset above the title: half of it again
+     brings the button back onto the title's line. */
+  top: calc(50% + var(--safe-top) / 2);
   transform: translateY(-50%);
   width: 44px;
   height: 44px;
@@ -11528,6 +11848,8 @@ input[type="tel"] {
 }
 .rev__row1 {
   display: flex;
+  /* Below about 342 wide the chips and the sort button do not fit one row. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -11726,6 +12048,8 @@ input[type="tel"] {
   flex-direction: column;
   gap: 2px;
   width: 260px;
+  /* Stops short of the pinned play button on a phone narrower than 360. */
+  max-width: calc(100% - 60px);
   height: 43px;
   flex: 0 0 auto;
   min-width: 0;
@@ -11920,7 +12244,7 @@ input[type="tel"] {
      all measured from the row's OUTER edge. The 1px border sits inside the
      border box, so the padding has to be 1 less than each of those. */
   box-sizing: border-box;
-  height: 70px;
+  min-height: 70px;
   padding: 0 25.5px 0 20.5px;
   background: var(--surface);
   border: 1px solid #dfdfdf;
@@ -12001,6 +12325,9 @@ input[type="tel"] {
   min-width: 0;
   margin-left: 9px;
   display: flex;
+  /* The region / currency tag drops to its own line rather than squeezing the
+     issuer down to its first letter. */
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0;
 }
@@ -12013,6 +12340,9 @@ input[type="tel"] {
 .pm__row-main:not(.pm__row-main--logo) {
   align-self: flex-start;
   margin-top: 26.25px; /* puts the ink on Figma's 31.75..44.75 */
+  /* Room under a tag that dropped to its own line; the row grows past 70 only
+     when the number wraps too. */
+  margin-bottom: 4px;
 }
 /* Provider marks are the Figma image fills, drawn at the exact size the frame
    renders them (SET-002: Toss Pay 97x19 at x=78, Naver Pay 61x21 at x=76). */
@@ -12043,6 +12373,7 @@ input[type="tel"] {
 }
 .pm__row-masked {
   flex: 0 0 auto;
+  margin-right: 6px;
   font-size: 10px;
   line-height: 22.3px;
   color: var(--ink-3);
@@ -12220,9 +12551,11 @@ input[type="tel"] {
   font-weight: 500;
   color: var(--gray-4);
 }
+.pm__row-name + .pm__row-tag {
+  margin-left: 6px;
+}
 .pm__row-tag {
   flex: 0 0 auto;
-  margin-left: 6px;
   padding: 0 6px;
   border-radius: 6px;
   background: #f4f4f5;
@@ -12241,6 +12574,38 @@ input[type="tel"] {
 }
 
 /* Overseas-card form (InternationalCardSheet). */
+/* Currency choice: comp_btn_choiceChip_round (935:20007), outlined, r24, 7/15
+   padding; the selected chip takes the brand outline, not a fill. */
+.chiprow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+.chiprow::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: 0 0 auto;
+  padding: 7px 15px;
+  border: 1.5px solid #f4f4f5;
+  border-radius: 24px;
+  background: transparent;
+  color: #27272a;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21.5px;
+  cursor: pointer;
+}
+.chip.is-active {
+  border-color: var(--brand-500);
+  color: var(--brand-500);
+  font-weight: 600;
+}
+.chip:disabled {
+  cursor: default;
+}
 .pm-intl {
   display: flex;
   flex-direction: column;
@@ -12379,6 +12744,7 @@ input[type="tel"] {
 .pm__pay-now {
   /* cp_C_01_primaryBtn at a fixed 280x49, centred, 14.21 under the copy. */
   width: 280px;
+  max-width: 100%;
   height: 49px;
   margin: 14.21px auto 0;
   display: flex;
@@ -13734,6 +14100,7 @@ input[type="tel"] {
   display: flex;
   flex-direction: column;
   width: 333px;
+  max-width: 100%;
   margin: 36px auto 0;
   padding: 30px 22px;
   border-radius: 16px;
@@ -13810,6 +14177,7 @@ input[type="tel"] {
 /* 1718:24831 — 277 wide, centred, Heading 8 on black. */
 .pqz__stem {
   width: 277px;
+  max-width: 100%;
   margin: 21px auto 0;
   font-size: 18px;
   font-weight: 600;
@@ -13821,6 +14189,7 @@ input[type="tel"] {
 }
 .pqz__trans {
   width: 277px;
+  max-width: 100%;
   margin: 6px auto 0;
   font-size: 13px;
   font-weight: 400;
@@ -14589,7 +14958,9 @@ input[type="tel"] {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 77px;
+  /* At least 77, not exactly: a longer title grew past a fixed 77 and ran over
+     the next row's title and duration (320, Korean titles). */
+  min-height: 77px;
   margin: 0 24px;
 }
 .cdet__thumb {
@@ -14657,6 +15028,15 @@ input[type="tel"] {
   font-size: 15px;
   line-height: 20.3px;
   color: #000000;
+  /* Two lines at most, cut with an ellipsis (the lecture screen and the
+     thumbnail's label carry the whole title): beside the status chip and the
+     mic the column is ~70px at 320, and a long title took six lines. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .cdet__dur {
   /* Caption 4 — Medium 12 / 16.5, Gray 5. */
@@ -14710,6 +15090,43 @@ input[type="tel"] {
   display: block;
   width: 29px;
   height: 29px;
+}
+/* Under 360 the status chip moves under the duration. Beside the chip and the
+   mic, a 320 screen left the title ~74px (two or three syllables a line in
+   Korean, where 학습 미완료 is wider still); in the second row of the text
+   column the title gets ~150. COU-002 (2414:27684) only draws 375, where the
+   chip keeps its place on the right. */
+@media (max-width: 359px) {
+  .cdet__row {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb main act"
+      "thumb status act";
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 14px;
+    row-gap: 4px;
+    padding: 4px 0;
+  }
+  .cdet__thumb {
+    grid-area: thumb;
+    align-self: center;
+  }
+  .cdet__main {
+    grid-area: main;
+    align-self: end;
+  }
+  .cdet__status {
+    grid-area: status;
+    justify-self: start;
+    align-self: start;
+  }
+  .cdet__mic,
+  .cdet__note {
+    grid-area: act;
+    align-self: center;
+  }
 }
 
 /* ========================= League History (리그 히스토리) ================= */
@@ -14966,11 +15383,21 @@ input[type="tel"] {
   width: 30px;
   height: 36.2px;
 }
+/* The date and its 진행 중 pill, 22 past the disc and 8 apart, on one line
+   where they fit; at 320 ("In Progress" is 66 wide) the pill wraps under the
+   date, where it used to push the points 11px past the screen's edge. */
+.lh__row-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  margin-left: 22px;
+}
 .lh__row-date {
   /* 386:11590 — Medium 13 / 22.672 in black, 22 past the disc. At SemiBold 16
      the run was 95.8 wide against Figma's 78, which pushed the 진행 중 pill out
      of place and crowded the ribbon. */
-  margin-left: 22px;
   font-size: 13px;
   font-weight: 500;
   line-height: 22.672px;
@@ -14981,7 +15408,6 @@ input[type="tel"] {
   /* 421:15154 — a 44x18 Brand 1 pill 8px past the date. */
   /* 421:15154 — Caption 5 SemiBold 11/14 on Brand 1, 6/2 padding, r24. */
   flex-shrink: 0;
-  margin-left: 8px;
   padding: 2px 6px;
   border-radius: 24px;
   background: #ff6700;
@@ -15144,6 +15570,7 @@ input[type="tel"] {
    that row; the extra lift puts the card back where the frame has it. */
 .llc__card {
   width: 335px;
+  max-width: 100%;
   flex-shrink: 0;
   min-height: 172px;
   /* The scrim ends at the bottom nav, which lifts its centre by half the nav;
@@ -15261,6 +15688,7 @@ input[type="tel"] {
   align-items: center;
   justify-content: center;
   width: 262px;
+  max-width: calc(100% - 16px);
   height: 38px;
   margin: 10px auto 0;
   border: 0;
@@ -15923,7 +16351,7 @@ input[type="tel"] {
      either way, so the width follows the label instead of being pinned. */
   position: absolute;
   right: 20px;
-  top: 7px;
+  top: calc(var(--safe-top) + 7px);
   height: 36px;
   display: inline-flex;
   align-items: center;
@@ -15999,6 +16427,12 @@ input[type="tel"] {
   display: flex;
   flex-direction: column;
   padding: 0 20px calc(24px + var(--safe-bottom));
+}
+/* Manage Friends sits on the tab bar: without the bar's height at the foot the
+   last row's Remove stayed under the bar at every size, never scrollable clear
+   (found by the 2.5.8 sweep at 320x568). */
+:root:has(.bottomnav) .fm__body {
+  padding-bottom: calc(var(--nav-total) + 24px);
 }
 .fm__pad {
   padding: 8px 2px;
@@ -16521,6 +16955,7 @@ input[type="tel"] {
   font-size: 17px;
   font-weight: 800;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .afs__friends-tag {
   font-size: 14px;
@@ -16789,10 +17224,14 @@ input[type="tel"] {
 .faq__search-input {
   flex: 1;
   min-width: 0;
+  /* The whole 45px field takes the tap, not just the 22px line of text: the
+     input fills the box's padding (12 above and below) without moving. */
+  align-self: stretch;
+  margin: -12px 0;
   border: none;
   outline: none;
   background: none;
-  padding: 0;
+  padding: 12px 0;
   font: var(--t-body-6);
   color: var(--ink);
 }
@@ -17603,6 +18042,11 @@ input[type="tel"] {
      also pushed the line box 0.8 past the blank's own height. */
   vertical-align: bottom;
 }
+/* A blank and the punctuation right after it (FillSentence): one unbreakable
+   run, so a "." never wraps alone onto the next line. */
+.sess__blank-group {
+  white-space: nowrap;
+}
 .sess__blank--edit {
   padding: 2px 6px;
   background: #eafaf7;
@@ -17617,7 +18061,12 @@ input[type="tel"] {
   color: #17635a;
   text-align: center;
   min-width: 3em;
-  padding: 4px 2px;
+  /* Inside the 32.107 blank, not 4px past it on each side: the sentence's
+     32.107 line-height made the inherited-font input 40 tall, so a second
+     blank on the next line sat under the first one's top 8px. */
+  height: 100%;
+  padding: 0 2px;
+  line-height: normal;
 }
 /* The revealed hint shows here as a faded placeholder, replaced on typing. */
 .sess__blank-input::placeholder {
@@ -17847,6 +18296,12 @@ input[type="tel"] {
   line-height: 1.38;
   letter-spacing: -0.3px;
   text-align: center;
+  /* The KO frame's one line (375) needs more than the 320 a 360 screen gives:
+     it broke inside 확인해주세요, leaving 요 alone. Whole words only, and two
+     even lines (인터넷 연결을 / 확인해주세요). */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .sysoff__desc {
   position: absolute;
@@ -18074,7 +18529,16 @@ input[type="tel"] {
      34px home indicator lives inside that 39, so `max` keeps the button at the
      Figma position on a device with a safe-area inset instead of pushing it
      another 34 down (which is what `5px + safe` did, leaving it 34 too low). */
-  padding: 0 20px max(39px, calc(5px + var(--safe-bottom)));
+  padding: var(--safe-top) 20px max(39px, calc(5px + var(--safe-bottom)));
+}
+/* While the iOS keyboard covers the foot of the frame, useKeyboardClearance
+   sets --kb-overlap on the scroller (the covered height + 12) so the Save
+   button can be scrolled up above it. */
+.setupp--edit .setupp__scroll {
+  --kb-overlap: 0px;
+}
+.setupp--edit .setupp__inner {
+  padding-bottom: calc(max(39px, calc(5px + var(--safe-bottom))) + var(--kb-overlap));
 }
 
 .setupp--edit .setupp__back {
@@ -18292,6 +18756,7 @@ input[type="tel"] {
   flex-direction: column;
   align-items: center;
   width: 333px;
+  max-width: 100%;
   min-height: 423px;
   margin: 0 auto;
   padding: 24px 24px 40px;
@@ -18303,6 +18768,7 @@ input[type="tel"] {
   align-items: center;
   justify-content: space-between;
   width: 285px;
+  max-width: 100%;
 }
 .lspk__title {
   margin: 0;
@@ -18562,6 +19028,11 @@ input[type="tel"] {
   background: var(--surface);
   box-shadow: 0 4px 73.6px rgba(77, 35, 57, 0.25);
 }
+/* The bar carries the foot's padding and inset itself: the body's own left it
+   floating that far above the screen edge once scrolled to the end. */
+.screen--practice > .screen__body:has(.spk-page__bar) {
+  padding-bottom: 0;
+}
 .spk-page__tile {
   width: 131px;
   height: 111px;
@@ -18741,4 +19212,153 @@ input[type="tel"] {
   padding: 0;
   font: var(--t-caption-2);
   color: var(--brand-500);
+}
+
+/* ======================== Touch targets ======================== */
+/* Glyphs the frames draw under the 44px touch minimum: the box stays the drawn
+   size so nothing moves, and a pseudo-element grows the hit area around it
+   (as on .topnav__back). Rows with two controls side by side are left alone,
+   where a larger area would land on the neighbour. */
+.topbar__btn,
+.lecp__close,
+.pqz__save,
+.pm__del,
+.lg__info-btn,
+.sess__bookmark,
+.signup__agree-box {
+  position: relative;
+}
+.ntc__dheader .ntc__back {
+  position: relative;
+  left: auto;
+  top: auto;
+}
+.topbar__btn::after,
+.strk__back::after,
+.onbq__back::after,
+.nset__back::after,
+.ntc__back::after,
+.home__bell::after,
+.lecp__close::after,
+.qcount__close::after,
+.pqz__save::after,
+.afs__search-btn::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+.strk__arrow::after {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+.pm__del::after {
+  content: "";
+  position: absolute;
+  inset: -16px -17px;
+}
+.plearn__streak::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+.lg__info-btn::after,
+.sess__bookmark::after,
+.signup__agree-box::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+/* 2.5.8 sweep (320x568). Each area below is sized to stop short of its
+   neighbour: the saved rows' speaker sits 3px from the play button and the
+   play 17px from the bin, so those grow mostly away from each other. */
+.rev__speaker,
+.cdet__mic,
+.cdet__note,
+.lechome__filter,
+.ntf__chip,
+.more__nick,
+.nset__switch,
+.subp__refund {
+  position: relative;
+}
+/* 16x16 -> 27x36: left and up/down, 1px right, clear of the play button. */
+.rev__speaker::after {
+  content: "";
+  position: absolute;
+  inset: -10px -1px -10px -10px;
+}
+/* 25 -> 31x41 and 24 -> 30x40, each growing 6 into the 17px between them. */
+.rev__row .rev__play::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px -8px 0;
+}
+.rev__row .rev__action::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0 -8px -6px;
+}
+/* The 29px mic / notebook -> 45 (rows are 77+ tall, 14 from the chip). */
+.cdet__mic::after,
+.cdet__note::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+/* Single rows of chips and switches: taller only, never sideways into the
+   next chip. 26 / 25 / 28 -> 44. */
+.lechome__filter::after,
+.ntf__chip::after,
+.nset__switch::after {
+  content: "";
+  position: absolute;
+  inset: -9px 0;
+}
+.more__nick::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+/* The refund link is a 20px line of text: 44 tall without moving it. */
+.subp__refund::after {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+/* ======================== Reduced motion ======================== */
+/* Sheets, popups, menus and toasts fade in place instead of sliding or scaling
+   (their closing animations too), and the skeleton shimmer stops. Spinners and
+   the thinking dots keep moving: they are the only sign the app is working. */
+@media (prefers-reduced-motion: reduce) {
+  .hg-toast,
+  .lsw__menu,
+  .lmgmt__period-menu,
+  .sheet,
+  .askai__sheet,
+  .casheet,
+  .lgg,
+  .dialog,
+  .scomp__card,
+  .wd,
+  .wdp,
+  .wdd,
+  .lgo,
+  .lsm,
+  .tpart,
+  .addlearn,
+  .vou,
+  .vsc,
+  .crm,
+  .wfa,
+  .qcount {
+    animation: fade 0.15s ease-out;
+  }
+  .lgg.is-closing {
+    animation: lgg-fade-out 0.26s forwards;
+  }
+  .skeleton {
+    animation: none;
+  }
 }

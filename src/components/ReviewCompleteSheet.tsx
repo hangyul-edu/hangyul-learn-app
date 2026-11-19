@@ -1,5 +1,6 @@
 import type { ReviewSessionCopy } from "../lib/reviewSessionCopy";
 import { Spinner } from "./ui/Spinner";
+import { useCardClearOfSheet } from "../hooks/useCardClearOfSheet";
 
 /**
  * Bottom action sheet shown after a saved item is reviewed correctly. Two equal
@@ -23,6 +24,7 @@ export function ReviewCompleteSheet({
   completing?: boolean;
   copy: ReviewSessionCopy;
 }) {
+  useCardClearOfSheet();
   const spinner = <Spinner size={20} stroke={2} />;
   return (
     <>

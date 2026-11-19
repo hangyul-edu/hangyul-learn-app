@@ -97,7 +97,9 @@ export function SpeakPractice() {
     items.isPending || refused ? (
       <LoadingState />
     ) : items.isError ? (
-      <EmptyState emoji="😢" title={errorMessage(items.error)} />
+      // A failed load can be retried here (it used to be a dead end: an
+      // empty-state message with nothing to tap but back).
+      <ErrorState message={errorMessage(items.error)} onRetry={() => void items.refetch()} />
     ) : total === 0 ? (
       <EmptyState emoji="🎤" title={t("courses.noSpeakPractice")} />
     ) : (

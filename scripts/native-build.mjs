@@ -86,6 +86,17 @@ for (const name of [...PUBLIC_VARIABLES, "CSP_LIVEKIT_URL"]) {
 run("npx", ["tsc", "--noEmit"], buildEnv);
 run("npx", ["vite", "build", "--mode", mode, "--outDir", OUT_DIR, "--emptyOutDir"], buildEnv);
 
+// ---- 2b. a release policy loads nothing over plain http --------------------
+// Only a development bundle may name a local http API (its media included,
+// src/csp.ts); staging and production pages must be https/wss-only.
+if (!development) {
+  const page = readFileSync(join(root, OUT_DIR, "index.html"), "utf8");
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1] ?? "";
+  const plain = csp.split(/[\s;]+/).filter((source) => /^(http|ws):\/\//.test(source));
+  if (!csp) fail(`${OUT_DIR}/index.html has no Content-Security-Policy <meta>.`);
+  if (plain.length) fail(`the ${envName} page's Content-Security-Policy allows plain http/ws: ${plain.join(", ")}`);
+}
+
 // ---- 3. nothing secret in the bundle --------------------------------------
 const SECRET_PATTERNS = [
   ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],

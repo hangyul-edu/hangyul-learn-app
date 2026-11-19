@@ -90,6 +90,13 @@ describe("Subscription — my plan", () => {
     expect(screen.queryByRole("button", { name: "해지하기" })).not.toBeInTheDocument();
   });
 
+  it("sends a suspended member to pay the open invoice, not to subscribe again (the server refuses that)", async () => {
+    mine.mockResolvedValue(sub("suspended"));
+    renderPage();
+    expect(await screen.findByRole("button", { name: "결제 완료하기" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "구독하기" })).not.toBeInTheDocument();
+  });
+
   it("names the plan in force, older plans included", async () => {
     // The name comes with /subscriptions/me: an older plan that only renews
     // is not in the public plan list, so looking it up there showed the fallback.

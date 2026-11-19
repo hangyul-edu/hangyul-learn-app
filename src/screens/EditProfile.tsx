@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "../i18n";
 import type { AvatarKey } from "../components/brand/characterArt";
@@ -6,6 +6,7 @@ import { UnsavedChangesModal } from "../components/UnsavedChangesModal";
 import { userApi } from "../api/endpoints";
 import { useAuth } from "../hooks/auth";
 import { errorMessage } from "../lib/http";
+import { sameNickname } from "../lib/nickname";
 import type { ProfileImageType } from "../lib/types";
 /* Group 8159 (290:13289) — AME-006's own camera glyph, 20.2128 x 16 in Gray 4. */
 import icCamera from "../assets/brand/ic-camera.svg";
@@ -17,6 +18,7 @@ import { NicknameField, ProfileImagePicker } from "../components/profile/Profile
 import { useNicknameCheck, useProfileImage } from "../hooks/useProfileForm";
 import { BackChevronIcon } from "../components/brand/Glyphs";
 import { useUnsavedGuard } from "../hooks/useUnsavedGuard";
+import { useKeyboardClearance } from "../hooks/useKeyboardClearance";
 
 /**
  * Profile edit ("프로필 변경") — reuses the profile-registration visual system
@@ -41,8 +43,12 @@ export function EditProfile() {
   });
   const { imageType, avatarKey, customUrl, uploading } = image;
   const [busy, setBusy] = useState(false);
+  // Save stays above the iOS keyboard while the nickname is typed.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const saveRef = useRef<HTMLButtonElement>(null);
+  useKeyboardClearance(scrollRef, saveRef);
 
-  const nickChanged = trimmed !== (me?.nickname ?? "");
+  const nickChanged = !sameNickname(trimmed, me?.nickname ?? "");
   const imageChanged =
     imageType !== initialType ||
     (imageType === "AVATAR" && avatarKey !== me?.avatar_key) ||
@@ -85,7 +91,7 @@ export function EditProfile() {
 
   return (
     <div className="screen setupp setupp--edit">
-      <div className="setupp__scroll">
+      <div className="setupp__scroll" ref={scrollRef}>
         <div className="setupp__inner">
           <button
             className="setupp__back"
@@ -114,7 +120,7 @@ export function EditProfile() {
             placeholder={t("profileSetup.nicknamePlaceholderEdit")}
             checkLabel="profileSetup.changeNickname"
             checkA11y="profileSetup.changeNicknameA11y"
-            checkDisabled={checking || trimmed.length < 1}
+            checkDisabled={checking || trimmed.length < 1 || nick.tooLong}
             checking={checking}
             onCheck={nick.check}
             message={nick.message}
@@ -124,6 +130,7 @@ export function EditProfile() {
           <div className="setupp__spacer" />
 
           <button
+            ref={saveRef}
             type="button"
             className="setupp__submit"
             onClick={save}

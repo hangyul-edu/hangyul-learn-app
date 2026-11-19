@@ -13,6 +13,7 @@ vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: "ko" } }
 
 import { friendApi } from "../api/endpoints";
 import { InviteLanding } from "./InviteLanding";
+import { ApiError, NetworkError } from "../lib/http";
 
 const api = friendApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -83,9 +84,21 @@ describe("InviteLanding", () => {
   });
 
   it("shows a friendly message for an invalid/expired token", async () => {
-    api.resolveInvitation.mockRejectedValue(new Error("gone"));
+    // The API answers 404 not_found for an unknown, revoked or expired token.
+    api.resolveInvitation.mockRejectedValue(new ApiError(404, "not_found", "gone"));
     renderInvite("bad");
     expect(await screen.findByText("유효하지 않은 초대 링크예요")).toBeInTheDocument();
     expect(api.request).not.toHaveBeenCalled();
+  });
+
+  it("offline, it offers a retry instead of calling a good link invalid", async () => {
+    api.resolveInvitation.mockRejectedValueOnce(new NetworkError()).mockResolvedValueOnce({
+      inviter: { user_id: "u1", nickname: "Beam", profile_image_type: "NONE", relationship: "none" },
+      is_self: false,
+    });
+    renderInvite();
+    await userEvent.click(await screen.findByRole("button", { name: "다시 시도" }));
+    expect(screen.queryByText("유효하지 않은 초대 링크예요")).not.toBeInTheDocument();
+    expect(await screen.findByText("Beam")).toBeInTheDocument();
   });
 });

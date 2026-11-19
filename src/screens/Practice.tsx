@@ -14,7 +14,7 @@ import { learnApi, practiceApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
 import { isSubscriptionRequired, useLeaveLockedLecture, usePremiumLectureGate } from "../hooks/premiumLecture";
-import { errorMessage } from "../lib/http";
+import { ApiError, errorMessage } from "../lib/http";
 import type { Quiz } from "../lib/types";
 import { randomUuid } from "../lib/uuid";
 import { QUERY_KEYS } from "../api/queries";
@@ -80,7 +80,18 @@ export function Practice() {
       setItems(res.items);
     } catch (e) {
       if (isSubscriptionRequired(e)) setLocked(true);
-      else toast.error(errorMessage(e));
+      else if (e instanceof ApiError && e.details?.reason === "topik_no_writing") {
+        // TOPIK I (levels 1–2) has no writing: no set can be made at this
+        // level, so say why and go back to the lesson instead of the picker.
+        toast.error(t("study.practiceNoWriting"));
+        back(`/lectures/${lectureId}`);
+      } else if (e instanceof ApiError && e.details?.reason === "listening_audio_unavailable") {
+        // A listening lesson: generated questions would have no audio, so no
+        // count ever works. Same way out as above (the picker used to stay up,
+        // refusing every count with the same toast).
+        toast.error(errorMessage(e));
+        back(`/lectures/${lectureId}`);
+      } else toast.error(errorMessage(e));
     } finally {
       setStarting(false);
     }

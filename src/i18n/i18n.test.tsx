@@ -8,6 +8,7 @@ import { ko } from "./locales/ko";
 import { en } from "./locales/en";
 import { LANGUAGE_STORAGE_KEY, normalizeLanguage, detectLanguage } from "../lib/language";
 import type { CatalogNode } from "./types";
+import { NetworkError, errorMessage } from "../lib/http";
 
 /** Every leaf path in a catalog, for structural comparison. */
 function leaves(node: CatalogNode, prefix = ""): string[] {
@@ -145,6 +146,30 @@ describe("I18nProvider", () => {
   });
 
   // Following the signed-in account's language: hooks/useAccountLanguage.test.
+
+  it("formats an error in the new language as soon as the language changes", () => {
+    // Regression: the register errorMessage() reads was set in an effect, after
+    // the children rendered, so an error on screen when the account's language
+    // replaced the device's stayed in the old language.
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, "ko");
+    function ErrorLine() {
+      const { setLanguage } = useI18n();
+      return (
+        <>
+          <p data-testid="err">{errorMessage(new NetworkError())}</p>
+          <button onClick={() => setLanguage("en")}>to en</button>
+        </>
+      );
+    }
+    render(
+      <I18nProvider>
+        <ErrorLine />
+      </I18nProvider>,
+    );
+    expect(screen.getByTestId("err")).toHaveTextContent("네트워크에 연결할 수 없어요");
+    act(() => screen.getByText("to en").click());
+    expect(screen.getByTestId("err")).toHaveTextContent("Can't reach the network");
+  });
 
   it("detects a supported browser language", () => {
     expect(["ko", "en"]).toContain(detectLanguage());

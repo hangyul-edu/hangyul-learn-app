@@ -66,8 +66,11 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "subscription.currency_mismatch": "This payment method can't be used for this plan.",
     "subscription.currency_not_offered": "This plan isn't sold in your billing currency.",
     "subscription.plan_not_available": "This plan is no longer offered.",
+    "subscription.same_plan": "You're already on this plan.",
     "subscription.unknown_plan": "We couldn't find that plan.",
     "subscription.price_changed": "The price has changed. Review the new price and try again.",
+    "subscription.payment_declined":
+      "The payment was declined, so your subscription didn't start. Check your payment method or try another one.",
     "subscription.invalid_state_transition": "That can't be done with your subscription as it is now.",
     "subscription.not_cancelable": "Your subscription can't be canceled right now.",
     "subscription.reactivation_not_allowed": "Your subscription can't be restarted right now.",
@@ -232,6 +235,8 @@ export const apiErrorsEn: ApiErrorCatalog = {
       "Your existing account already has another sign-in from this service. Sign in the way you usually do.",
     contact_recently_changed:
       "This was added to an account too recently to link a sign-in for the next 72 hours. Sign in the way you usually do.",
+    nickname_characters:
+      "This nickname has characters that can't be used. Remove line breaks and invisible characters.",
     image_required: "Please choose a photo.",
     image_too_large: "Photos can be up to {max_mb} MB.",
     image_type: "Only JPG, PNG, WebP and HEIC photos can be uploaded.",
@@ -257,6 +262,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     daily_goal_premium: "A free trial or subscription is needed to raise your daily goal.",
     lesson_incomplete: "Finish the lesson to create practice questions.",
     topik_no_writing: "TOPIK I (levels 1–2) has no writing section. Choose listening or reading.",
+    listening_audio_unavailable: "There are no listening questions with audio for you right now. Try reading instead.",
 
     // AI
     ai_daily_limit: "You can ask up to {limit} questions today. Upgrade to Premium for unlimited questions.",

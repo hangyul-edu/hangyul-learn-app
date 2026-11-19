@@ -8,7 +8,8 @@ import { TopikQuestion } from "../components/topik/TopikQuestion";
 import { TopikResult } from "../components/topik/TopikResult";
 import { ResultHeader, type ResultStatus } from "../components/topik/ResultHeader";
 import { SaveBookmarkButton } from "../components/SaveBookmarkButton";
-import { LoadingState, ErrorState, Spinner } from "../components/ui/states";
+import { EmptyState, LoadingState, ErrorState, Spinner } from "../components/ui/states";
+import { Button } from "../components/ui/kit";
 import { isStudyItem, revealedChoiceKey } from "../lib/studySession";
 import { useTopikSessionCopy } from "../lib/topikSessionCopy";
 import { PremiumLockedField } from "../components/session/PremiumLockedField";
@@ -106,7 +107,19 @@ export function SessionTopik() {
                 : { contextKind: "quiz", contextId: cur.quiz_id, autoExplain: false, bubble: false }
         }
       >
-        {s.error ? (
+        {s.unavailable ? (
+          // Listening with no recorded audio to serve: the server's reason and
+          // the way back to pick another part (retrying is refused the same).
+          <EmptyState
+            emoji="🎧"
+            title={s.unavailable}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => void s.exitSession()}>
+                {t("common.back")}
+              </Button>
+            }
+          />
+        ) : s.error ? (
           <ErrorState message={t("session.questionLoadError")} onRetry={s.retryLoad} />
         ) : !cur ? (
           <LoadingState />

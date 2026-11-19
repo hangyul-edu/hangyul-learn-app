@@ -155,6 +155,22 @@ describe("SeriesPage", () => {
     expect(screen.getByRole("list", { name: "KOREAN SURVIVAL KIT" })).toBeInTheDocument();
   });
 
+  it("drops cover and lesson art that fails to load instead of the broken-image box", async () => {
+    api.series.mockResolvedValue(
+      series([lesson("L1", "track_conversation", { thumbnail_url: "https://cdn.example.com/l1.png" })], {
+        lecture_id: "L1",
+        position_seconds: 0,
+      }),
+    );
+    const { container } = renderAt("/series/S1");
+    const cover = await screen.findByRole("img", { name: "KOREAN SURVIVAL KIT" });
+    fireEvent.error(cover);
+    expect(cover.style.visibility).toBe("hidden");
+    const thumb = container.querySelector<HTMLImageElement>(".cdet__thumb-img")!;
+    fireEvent.error(thumb);
+    expect(thumb.style.visibility).toBe("hidden");
+  });
+
   it("sends the mic to speaking practice and the TOPIK notebook to question practice", async () => {
     api.series.mockResolvedValue(
       series([lesson("L1", "track_conversation"), lesson("T1", "track_topik")], {
@@ -349,6 +365,18 @@ describe("SpeakPractice", () => {
     expect(mascot.querySelector(".lecp__mascot")).not.toBeNull();
     expect(mascot.querySelector("[class*='lecp__mascot--']")).toBeNull();
   });
+
+  it("offers a retry when the practice's sentences fail to load", async () => {
+    // The screen's own query retries twice before it gives up.
+    api.speakPractice
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new Error("offline"));
+    api.speakPractice.mockResolvedValueOnce({ lecture_id: "L1", items: [] });
+    renderAt("/lectures/L1/speak");
+    fireEvent.click(await screen.findByRole("button", { name: "다시 시도" }, { timeout: 8000 }));
+    expect(await screen.findByText("이 강의에는 따라 말하기 연습이 없어요")).toBeInTheDocument();
+  }, 12000);
 
   it("says so when the lecture has no speaking checkpoints", async () => {
     api.speakPractice.mockResolvedValue({ lecture_id: "L1", items: [] });

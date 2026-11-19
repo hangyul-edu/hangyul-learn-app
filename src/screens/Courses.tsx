@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
@@ -20,6 +20,14 @@ import { QUERY_KEYS } from "../api/queries";
 
 // The lecture tab (LectureHome) is the catalog browser; this file holds the
 // series screen (/series/:seriesId) and the old course link's redirect.
+
+/** Art that fails to load (a removed file, the CDN down) is dropped, leaving the
+ *  frame's own background as when there is none: the browser would otherwise
+ *  draw its broken-image box, or the alt text over the cover. */
+const hideBrokenArt = (e: SyntheticEvent<HTMLImageElement>) => {
+  // Not `hidden`: the art's own `display: block` would override it.
+  e.currentTarget.style.visibility = "hidden";
+};
 
 /**
  * Series lesson list — Figma COU-002_강의 선택 (2414:27684 / EN 2397:26192).
@@ -46,9 +54,19 @@ function LessonRow({
   const topik = lesson.track_id === "track_topik";
   return (
     <li className="cdet__row">
-      <button className="cdet__thumb" onClick={onOpen} aria-label={lesson.title}>
-        {lesson.thumbnail_url && <img className="cdet__thumb-img" src={lesson.thumbnail_url} alt="" />}
-        {showFree && lesson.access === "free" && <span className="cdet__free">Free</span>}
+      <button
+        className="cdet__thumb"
+        onClick={onOpen}
+        aria-label={`${lesson.title}${showFree && lesson.access === "free" ? t("courses.freeSuffix") : ""}`}
+      >
+        {lesson.thumbnail_url && (
+          <img className="cdet__thumb-img" src={lesson.thumbnail_url} alt="" onError={hideBrokenArt} />
+        )}
+        {showFree && lesson.access === "free" && (
+          <span className="cdet__free" aria-hidden="true">
+            {t("courses.freeChip")}
+          </span>
+        )}
         <img className="cdet__play" src={coursePlay} alt="" aria-hidden="true" />
       </button>
       <button className="cdet__main" onClick={onOpen}>
@@ -169,7 +187,9 @@ export function SeriesPage() {
             return (
               <>
                 <div className="cdet__hero">
-                  {s.thumbnail_url && <img className="cdet__hero-img" src={s.thumbnail_url} alt={s.title} />}
+                  {s.thumbnail_url && (
+                    <img className="cdet__hero-img" src={s.thumbnail_url} alt={s.title} onError={hideBrokenArt} />
+                  )}
                   {resume && (
                     <button
                       className="cdet__cta"

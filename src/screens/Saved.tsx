@@ -201,7 +201,11 @@ export function Saved() {
   // The empty frames use one message per mode and do NOT vary it by tab:
   // TAL-039(empty) is the 오답 tab and TAL-039(empty2) the 찜한 tab, and both
   // read "저장된 문장이 없어요". Same for TAL-043/044 on the question side.
-  const emptyCopy = t(mode === "sentence" ? "saved.emptySentences" : "saved.emptyQuestions");
+  // A section chip other than 전체 that matches nothing is not "nothing saved":
+  // the other sections may hold questions.
+  const emptyCopy = t(
+    mode === "sentence" ? "saved.emptySentences" : skill !== "all" ? "saved.emptySection" : "saved.emptyQuestions",
+  );
 
   return (
     <div className="screen rev">

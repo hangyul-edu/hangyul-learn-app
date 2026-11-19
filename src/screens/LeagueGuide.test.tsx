@@ -8,6 +8,7 @@ import { InLanguage } from "../test/InLanguage";
 /** The guide's copy now lives in the catalogs; assert against the Korean. */
 const ko = (key: Parameters<typeof translate>[1]) => translate("ko", key);
 import { LeagueGuideSheet } from "./LeagueGuide";
+import { closeTopDialog } from "../native/lifecycle";
 
 function renderGuide() {
   const onClose = vi.fn();
@@ -122,6 +123,12 @@ describe("Regular League guide sheet", () => {
   it("dismisses on hardware/browser back", async () => {
     const { onClose } = renderGuide();
     window.dispatchEvent(new PopStateEvent("popstate"));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it("dismisses on the Android back button (the shell's Escape to the top dialog) and on Escape", async () => {
+    const { onClose } = renderGuide();
+    expect(closeTopDialog()).toBe(true);
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 

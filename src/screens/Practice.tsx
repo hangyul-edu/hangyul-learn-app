@@ -20,6 +20,13 @@ import { randomUuid } from "../lib/uuid";
 import { QUERY_KEYS } from "../api/queries";
 
 /**
+ * Refusals of the lesson itself rather than of the chosen count: a listening
+ * lesson (generated questions would have no audio), and a lesson not yet
+ * watched to the end (the server makes practice only for a finished one).
+ */
+const LESSON_REFUSALS = new Set(["listening_audio_unavailable", "lesson_incomplete"]);
+
+/**
  * TOPIK practice for one lecture: COU-003's count picker (1464:21369), then
  * the question run — COU-017 (511:9629), wrong COU-018 (511:9962), last
  * COU-019 (511:10118).
@@ -85,10 +92,10 @@ export function Practice() {
         // level, so say why and go back to the lesson instead of the picker.
         toast.error(t("study.practiceNoWriting"));
         back(`/lectures/${lectureId}`);
-      } else if (e instanceof ApiError && e.details?.reason === "listening_audio_unavailable") {
-        // A listening lesson: generated questions would have no audio, so no
-        // count ever works. Same way out as above (the picker used to stay up,
-        // refusing every count with the same toast).
+      } else if (e instanceof ApiError && LESSON_REFUSALS.has(String(e.details?.reason))) {
+        // No count ever works for this lesson right now. Same way out as
+        // above (the picker used to stay up, refusing every count with the
+        // same toast).
         toast.error(errorMessage(e));
         back(`/lectures/${lectureId}`);
       } else toast.error(errorMessage(e));

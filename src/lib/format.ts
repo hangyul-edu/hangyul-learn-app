@@ -81,6 +81,11 @@ export function localeFor(language: AppLanguage): string {
   return language === "en" ? "en-US" : "ko-KR";
 }
 
+/** A count with the app language's digit grouping ("1,234"), never the device's (a German phone would print "1.234"). */
+export function formatCount(n: number, language: AppLanguage): string {
+  return new Intl.NumberFormat(localeFor(language)).format(n);
+}
+
 /**
  * A full date. The designs print "2025년 11월 29일" in Korean and the shortened
  * "Nov 29, 2025" in English (Figma MOR-010, 624:9777 / 784:62109).

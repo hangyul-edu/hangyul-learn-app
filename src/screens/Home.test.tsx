@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -39,7 +39,7 @@ const track = (category: "conversation" | "topik", name: string) => ({
 
 function renderHome() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     // Assertions below are written against the Korean design frames.
     <InLanguage language="ko">
       <QueryClientProvider client={qc}>
@@ -79,6 +79,7 @@ function renderHome() {
       </QueryClientProvider>
     </InLanguage>,
   );
+  return { ...view, qc };
 }
 
 beforeEach(() => {
@@ -117,6 +118,27 @@ describe("Home — TOPIK part-selection gating", () => {
     await userEvent.click(screen.getByRole("button", { name: /시작할게요/ }));
     await waitFor(() => expect(screen.getByText("TOPIK SESSION")).toBeInTheDocument());
     expect(screen.getByTestId("loc")).toHaveTextContent('"section":"reading"');
+  });
+});
+
+describe("Home — track tabs", () => {
+  it("still marks the shown track's tab when a refetch drops the one chosen", async () => {
+    const { qc } = renderHome();
+    await userEvent.click(await screen.findByRole("tab", { name: "TOPIK" }));
+    expect(screen.getByRole("tab", { name: "TOPIK" })).toHaveAttribute("aria-selected", "true");
+
+    summary.mockResolvedValue({
+      user_id: "u1",
+      streak_days: 2,
+      last_study_date: null,
+      today_minutes: 0,
+      studied_today: false,
+      paywall_required: false,
+      tracks: [track("conversation", "회화")],
+    });
+    await act(() => qc.invalidateQueries());
+    await waitFor(() => expect(screen.queryByRole("tab", { name: "TOPIK" })).not.toBeInTheDocument());
+    expect(screen.getByRole("tab", { name: "실전 회화" })).toHaveAttribute("aria-selected", "true");
   });
 });
 

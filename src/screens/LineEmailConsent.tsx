@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
 import { LineIcon } from "../components/brand/AuthBrand";
 import { PolicySheet } from "./Policy";
 import { useSocialLogin } from "../hooks/socialLogin";
+import { isNativeApp } from "../native/shell";
 import type { PolicyId } from "../lib/policies";
 import { Spinner } from "../components/ui/Spinner";
 import { CloseIcon } from "../components/brand/Glyphs";
@@ -30,11 +31,24 @@ export function LineEmailConsent() {
     back("/welcome");
   }
 
+  // Back from LINE's page restores this one from the back/forward cache
+  // as it was left — mid-"leaving" — so take the button out of it.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setLeaving(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   async function agree() {
     if (leaving) return;
     setLeaving(true);
     try {
       await social.start("line");
+      // The web leaves the page; the apps' sign-in sheet resolves here when
+      // the member closes it, and the button must work again.
+      if (isNativeApp()) setLeaving(false);
     } catch {
       setLeaving(false);
     }

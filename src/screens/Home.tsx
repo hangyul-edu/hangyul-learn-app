@@ -78,7 +78,10 @@ export function Home() {
         >
           {(d: DashboardSummary) => {
             const tracks = d.tracks;
-            const active: DashboardTrack | undefined = tracks[Math.min(tab, tracks.length - 1)];
+            // Clamped: a refetch may return fewer tracks than the tab chosen
+            // before it, and the tab bar must still mark the one shown.
+            const shownTab = Math.max(0, Math.min(tab, tracks.length - 1));
+            const active: DashboardTrack | undefined = tracks[shownTab];
             const target = active?.goal.target ?? 0;
             const rawCurrent = active?.goal.current ?? 0;
             // Completed = authoritative flag AND a valid goal reached (guards
@@ -101,7 +104,7 @@ export function Home() {
                   <TrackDashboard
                     tracks={tracks}
                     active={active}
-                    tab={tab}
+                    tab={shownTab}
                     onTab={setTab}
                     onSettings={() => nav("/recommend/settings", { state: settingsOrigin("/home") })}
                     ratio={ratio}

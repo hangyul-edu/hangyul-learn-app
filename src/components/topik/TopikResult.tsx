@@ -14,7 +14,7 @@ export function TopikResult({ result, copy }: { result: QuizAttemptResult; copy:
   if (w) {
     return (
       <div className="tq-result tq-result--writing">
-        <div className="tq-result__score" role="status" aria-label={copy.scoreA11y(w.score)}>
+        <div className="tq-result__score" role="status" aria-label={copy.scoreA11y(w.score, w.max_score)}>
           <span className="tq-result__score-num">{w.score}</span>
           <span className="tq-result__score-max">/ {w.max_score}</span>
         </div>

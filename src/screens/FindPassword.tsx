@@ -5,7 +5,7 @@ import { useTranslation } from "../i18n";
 import { authApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { useVerification } from "../hooks/verification";
-import { errorMessage } from "../lib/http";
+import { ApiError, errorMessage } from "../lib/http";
 import { checkPhone } from "../lib/phone";
 import { usePhoneProblemMessage } from "../hooks/phoneProblem";
 import { Spinner } from "../components/ui/Spinner";
@@ -51,7 +51,7 @@ export function FindPassword() {
   // Any change to an identity-tied value invalidates SMS verification and
   // requires re-verifying (email is validated together with the phone at reset).
   function invalidateOnChange() {
-    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending || phoneV.error) phoneV.reset();
     setVerifiedFor(null);
   }
 
@@ -88,6 +88,11 @@ export function FindPassword() {
       // Generic handling for all failures (mismatch, expired, network, …) so we
       // never reveal whether the email/phone exists.
       toast.error(errorMessage(e));
+      // A phone proof the server no longer accepts (it expires): verify again.
+      if (e instanceof ApiError && e.code === "phone_verification_failed") {
+        phoneV.reset();
+        setVerifiedFor(null);
+      }
     } finally {
       setBusy(false);
     }

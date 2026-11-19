@@ -26,3 +26,20 @@ export function quizAttemptBody(quiz: Quiz, v: AnswerValue): Record<string, unkn
   }
   return { answer: (v.text ?? "").trim() };
 }
+
+/**
+ * The `answer` of a study-session attempt (POST /study-sessions/{id}/activities/{aid}/attempts):
+ * the choice key, a single blank's text, or — several blanks — a JSON object
+ * of the blanks' text by label (the API's "the blank text, or a JSON object of
+ * blank answers").
+ */
+export function studyAttemptAnswer(quiz: Quiz, v: AnswerValue): string {
+  const f = quiz.answer.format;
+  if (f === "single_choice") return v.choiceKey ?? "";
+  if (f === "short_answer") {
+    const blanks = quiz.answer.blanks;
+    if (blanks.length <= 1) return (v.blanks?.[0] ?? "").trim();
+    return JSON.stringify(Object.fromEntries(blanks.map((b, i) => [b.label, (v.blanks?.[i] ?? "").trim()])));
+  }
+  return (v.text ?? "").trim();
+}

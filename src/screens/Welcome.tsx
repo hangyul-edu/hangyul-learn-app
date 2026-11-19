@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation, type TranslationKey } from "../i18n";
 import {
@@ -39,6 +40,15 @@ export function Welcome() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const social = useSocialLogin();
+  const [startFailed, setStartFailed] = useState(false);
+
+  // Starting a provider can fail before the page leaves (no Web Crypto for the
+  // PKCE challenge, the apps' sign-in sheet refusing to open): say so instead
+  // of leaving an unhandled rejection and a button that seems to do nothing.
+  function startSocial(provider: SocialProvider) {
+    setStartFailed(false);
+    social.start(provider).catch(() => setStartFailed(true));
+  }
 
   return (
     <div className="screen auth">
@@ -63,7 +73,7 @@ export function Welcome() {
           </button>
           <button
             className="auth__btn auth__btn--google"
-            onClick={() => social.start("google")}
+            onClick={() => startSocial("google")}
             aria-label={t("welcome.google")}
           >
             <span className="auth__btn-icon">
@@ -73,7 +83,7 @@ export function Welcome() {
           </button>
           <button
             className="auth__btn auth__btn--apple"
-            onClick={() => social.start("apple")}
+            onClick={() => startSocial("apple")}
             aria-label={t("welcome.apple")}
           >
             <span className="auth__btn-icon">
@@ -83,6 +93,12 @@ export function Welcome() {
           </button>
         </div>
 
+        {startFailed && (
+          <div className="login__error" role="alert">
+            ⚠ {t("welcome.socialFailed")}
+          </div>
+        )}
+
         {/* Circular providers. Facebook is implemented but not launched
             (lib/launch.ts), so the row currently holds Kakao and LINE. */}
         <div className="auth__socials">
@@ -91,7 +107,7 @@ export function Welcome() {
               <button
                 key={provider}
                 className={`auth__circle ${className}`}
-                onClick={() => (provider === "line" ? nav(LINE_EMAIL_CONSENT_PATH) : social.start(provider))}
+                onClick={() => (provider === "line" ? nav(LINE_EMAIL_CONSENT_PATH) : startSocial(provider))}
                 aria-label={t(labelKey)}
               >
                 <Icon />

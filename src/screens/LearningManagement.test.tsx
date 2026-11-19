@@ -149,6 +149,29 @@ describe("LearningManagement", () => {
     expect(screen.getByText("1h0m")).toBeInTheDocument(); // current bucket duration
   });
 
+  it("groups counts the app language's way, not the device's", async () => {
+    // A device set to German formats a bare toLocaleString() as "1.234".
+    const native = Number.prototype.toLocaleString;
+    const spy = vi.spyOn(Number.prototype, "toLocaleString").mockImplementation(function (
+      this: number,
+      locales?: Intl.LocalesArgument,
+      options?: Intl.NumberFormatOptions,
+    ) {
+      return native.call(this, locales ?? "de-DE", options);
+    });
+    try {
+      management.mockImplementation((period: ManagementPeriod) =>
+        Promise.resolve(
+          stats(period, { today: { study_seconds: 0, conversation_sentence_count: 1234, topik_question_count: 2 } }),
+        ),
+      );
+      renderPage("en");
+      expect(await within(await screen.findByTestId("lmgmt-today-sentences")).findByText(/1,234/)).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   /* The API used to send Korean bucket labels that ignored the app language;
      that field is gone and each client formats its own, so the
      axis is formatted client-side. These lock the wording to HMA-002: the

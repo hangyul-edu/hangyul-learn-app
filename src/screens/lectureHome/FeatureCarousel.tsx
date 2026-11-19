@@ -38,6 +38,9 @@ export function FeatureCarousel() {
   const idxRef = useRef(0);
   const [idx, setIdx] = useState(0);
   const heldRef = useRef(false); // a finger or mouse button is on the band
+  // Held while a banner has the keyboard focus: rotating would move the
+  // focused banner off screen, and Enter would open one the member can't see.
+  const focusedRef = useRef(false);
   const restUntilRef = useRef(0); // no auto-step before this (after a swipe)
   const settleRef = useRef<number | undefined>(undefined);
 
@@ -78,7 +81,7 @@ export function FeatureCarousel() {
   useEffect(() => {
     if (count < 2 || prefersReducedMotion()) return;
     const t = window.setInterval(() => {
-      if (heldRef.current || settleRef.current !== undefined || document.hidden) return;
+      if (heldRef.current || focusedRef.current || settleRef.current !== undefined || document.hidden) return;
       if (Date.now() < restUntilRef.current) return;
       show((idxRef.current + 1) % count, "smooth");
     }, ROTATE_MS);
@@ -147,6 +150,10 @@ export function FeatureCarousel() {
         onPointerUp={(e) => e.pointerType === "mouse" && release()}
         onPointerLeave={(e) => e.pointerType === "mouse" && release()}
         onWheel={() => (restUntilRef.current = Date.now() + ROTATE_MS)}
+        onFocus={() => (focusedRef.current = true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focusedRef.current = false;
+        }}
       >
         {/* Each slide is exactly one screen wide and holds one 335px card with
             20px either side (2658:26022), so a single banner shows at a time

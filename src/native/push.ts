@@ -203,9 +203,18 @@ export function onPushOpen(listener: Listener): () => void {
   return () => openers.delete(listener);
 }
 
-/** `deep_link` when it is an in-app path, else null (never another site). */
+/** `deep_link` when it is an in-app path, else null (never another site).
+ *  A tab or line break is refused too: the URL parser drops them, so
+ *  "/\t/evil.example" reads as "//evil.example", and the router answers the
+ *  cross-origin address its history refuses with a full-page load of it. */
 export function inAppPath(value: unknown): string | null {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    // eslint-disable-next-line no-control-regex
+    /[\\\u0000-\u001f\u007f]/.test(value)
+  ) {
     return null;
   }
   return value;

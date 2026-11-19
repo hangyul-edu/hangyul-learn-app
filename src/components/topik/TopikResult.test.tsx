@@ -28,6 +28,8 @@ describe("TopikResult", () => {
     });
     expect(screen.getByText("42")).toBeInTheDocument();
     expect(screen.getByText("/ 50")).toBeInTheDocument();
+    // The label replaces the visible "42 / 50", so it must carry the maximum too.
+    expect(screen.getByRole("status", { name: "50점 만점에 42점" })).toBeInTheDocument();
     expect(screen.getByText(copy.suggestionsTitle)).toBeInTheDocument();
     expect(screen.getByText("문장을 더 짧게 나눠 보세요")).toBeInTheDocument();
     expect(screen.getByText(copy.grammarTitle)).toBeInTheDocument();

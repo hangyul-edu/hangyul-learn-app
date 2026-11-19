@@ -36,11 +36,13 @@ interface SubscribedNotice {
 /**
  * When a subscription in force ends on its own — a cancelled period or a
  * coupon pass — or null while it renews (or a charge is being decided). The
- * server's `details.ends_at` on `coupon_subscription_active` says the same.
+ * server's `details.ends_at` on `coupon_subscription_active` says the same:
+ * `expires_at`, which outlasts `current_period_end` when a renewal that failed
+ * is cancelled during its retries or grace (the paid period is already over).
  */
 function subscriptionEnd(sub: MySubscription): string | null {
   if (sub.status === "payment_pending") return null;
-  return sub.cancel_at_period_end || sub.coupon_backed ? (sub.current_period_end ?? null) : null;
+  return sub.cancel_at_period_end || sub.coupon_backed ? (sub.expires_at ?? sub.current_period_end ?? null) : null;
 }
 
 /**

@@ -87,6 +87,40 @@ describe("AskAiSheet — session activity (grounded tutor)", () => {
   });
 });
 
+describe("AskAiSheet — tutor question limits and retries", () => {
+  it("caps a question at the tutor's 500 characters and names a refused one as too long", async () => {
+    tutor.askTutor.mockRejectedValue(new ApiError(422, "tutor.bad_question", "Ask in 1–500 characters."));
+    renderSheet(activityContext());
+    const input = screen.getByPlaceholderText("채팅을 입력하세요.");
+    expect(input).toHaveAttribute("maxLength", "500");
+    await userEvent.type(input, "질문");
+    await userEvent.click(screen.getByRole("button", { name: "메시지 보내기" }));
+    expect(await screen.findByText("질문은 500자까지 쓸 수 있어요.")).toBeInTheDocument();
+  });
+
+  it("sends the same question again with the same request id, so a lost answer is replayed, not recounted", async () => {
+    tutor.askTutor.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(reply("답"));
+    renderSheet(activityContext());
+    await userEvent.type(screen.getByPlaceholderText("채팅을 입력하세요."), "다시");
+    await userEvent.click(screen.getByRole("button", { name: "메시지 보내기" }));
+    await waitFor(() => expect(tutor.askTutor).toHaveBeenCalledTimes(1));
+    await userEvent.click(screen.getByRole("button", { name: "메시지 보내기" }));
+    await waitFor(() => expect(tutor.askTutor).toHaveBeenCalledTimes(2));
+    const [first, second] = tutor.askTutor.mock.calls.map((c) => c[2].client_request_id);
+    expect(second).toBe(first);
+  });
+
+  it("takes no question of the learner's while the automatic hint is still coming", async () => {
+    tutor.askTutor.mockReturnValue(new Promise(() => {}));
+    renderSheet(activityContext({ autoExplain: true }));
+    await waitFor(() => expect(tutor.askTutor).toHaveBeenCalledTimes(1));
+    const input = screen.getByPlaceholderText("채팅을 입력하세요.");
+    await userEvent.type(input, "제 질문{Enter}");
+    expect(screen.getByRole("button", { name: "메시지 보내기" })).toBeDisabled();
+    expect(tutor.askTutor).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("AskAiSheet — item chatbot", () => {
   const sentenceContext: AskContext = { contextKind: "sentence", contextId: "s_1", autoExplain: false, bubble: false };
 

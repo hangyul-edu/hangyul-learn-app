@@ -57,3 +57,19 @@ describe("PlanCard trial ribbon", () => {
     expect(screen.getByText("월간 플랜")).toBeInTheDocument();
   });
 });
+
+describe("PlanCard next billing date", () => {
+  it("shows when the current period renews", () => {
+    sub.data = { ...base, status: "active", current_period_end: "2099-10-10T00:00:00Z" };
+    renderCard();
+    expect(screen.getByText("다음 결제일")).toBeInTheDocument();
+  });
+
+  it("never offers a date gone by as the next billing date (a renewal being retried)", () => {
+    sub.data = { ...base, status: "payment_failed", current_period_end: "2020-10-10T00:00:00Z" };
+    renderCard();
+    expect(screen.getByText("월간 플랜")).toBeInTheDocument();
+    expect(screen.queryByText("다음 결제일")).not.toBeInTheDocument();
+    expect(screen.queryByText(/2020/)).not.toBeInTheDocument();
+  });
+});

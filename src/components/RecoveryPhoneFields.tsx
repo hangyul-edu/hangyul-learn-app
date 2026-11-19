@@ -79,6 +79,12 @@ export function RecoveryPhoneFields({
           </button>
         </div>
         {phoneErr && <p className="findemail__err">{phoneErr}</p>}
+        {/* A refused code request: there is no code row to show it in yet. */}
+        {!phoneErr && !v.requested && v.error && (
+          <p className="findemail__err" role="alert">
+            {v.error}
+          </p>
+        )}
       </div>
 
       {/* Verification code — rendered ONLY after a code has actually

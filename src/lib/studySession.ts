@@ -1,4 +1,5 @@
 import { ApiError } from "./http";
+import type { AnswerValue } from "./quizAnswer";
 import type {
   Quiz,
   QuizAttemptResult,
@@ -190,6 +191,35 @@ export function practiceSaid(reveal: StudyReveal | null, typed: string): string 
     if (full && full.includes(answer) && t === norm(full.replace(answer, phrase))) return phrase;
   }
   return null;
+}
+
+/** The server's typed-answer comparison form (`normalize_typed_answer`): NFC,
+ *  edge punctuation and spaces stripped, whitespace runs collapsed, case-folded. */
+function typedForm(text: string): string {
+  return text
+    .normalize("NFC")
+    .replace(/^[\s.?!…"'“”‘’()[\]{},、。！？·:;~\\]+|[\s.?!…"'“”‘’()[\]{},、。！？·:;~\\]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Practice re-answer of a closed TOPIK activity, checked against the revealed
+ * key (nothing is recorded): the chosen option, or every typed blank —
+ * matched by its label, as the server grades it.
+ */
+export function practiceQuizCorrect(quiz: Quiz, v: AnswerValue, reveal: StudyReveal | null | undefined): boolean {
+  if (quiz.answer.format === "single_choice") return !!v.choiceKey && v.choiceKey === revealedChoiceKey(reveal);
+  if (quiz.answer.format !== "short_answer") return false;
+  const keyBlanks = reveal?.answer_key?.blanks ?? [];
+  if (keyBlanks.length === 0) return false;
+  const labels = quiz.answer.blanks.length ? quiz.answer.blanks.map((b) => b.label) : [""];
+  const typed = new Map(labels.map((label, i) => [label, v.blanks?.[i] ?? ""]));
+  return keyBlanks.every((b, i) => {
+    const mine = typed.get(b.label ?? "") ?? (keyBlanks.length === 1 ? (v.blanks?.[0] ?? "") : (v.blanks?.[i] ?? ""));
+    return b.answer != null && typedForm(mine) === typedForm(b.answer);
+  });
 }
 
 /** Map a session attempt onto the conversation screen's feedback shape. */

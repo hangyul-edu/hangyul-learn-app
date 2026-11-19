@@ -406,6 +406,34 @@ export function useSpeechInput({
     [markEnding, muteMicrophone],
   );
 
+  /** After the tail: the microphone has nothing more to add, and only what was heard is waited for. */
+  const closeLive = useCallback(
+    (take: LiveTake) => {
+      beginStopping(take);
+      if (settled(take)) {
+        if (take.utterances.length > 0 || take.failed) {
+          finishTake();
+          return;
+        }
+        // Nothing heard yet: the agent's `stopped` reply settles whether speech
+        // had just started; if it never comes, close the take as silent.
+        take.timers.push(
+          setTimeout(() => {
+            if (takeRef.current === take && settled(take)) finishTake();
+          }, STOP_GRACE_MS),
+        );
+      }
+      // Speech in flight: its transcript ends the take — within a bound, so a
+      // stalled agent never leaves the screen hanging.
+      take.timers.push(
+        setTimeout(() => {
+          if (takeRef.current === take) finishTake();
+        }, TRANSCRIPT_WAIT_MS),
+      );
+    },
+    [beginStopping, finishTake],
+  );
+
   const onAgentMessage = useCallback(
     (message: SpeechAgentMessage) => {
       const take = takeRef.current;
@@ -453,8 +481,11 @@ export function useSpeechInput({
         // short has already been announced (`vad silence`), so if nothing is
         // pending now, nothing is coming. The agent stops a take that ran
         // far too long itself (`reason: "timeout"`).
-        if (!take.stopping) beginStopping(take);
+        // Speech still in flight is waited for within the same bound as a
+        // stop's, also when this reply (or the agent's own timeout) comes
+        // before the app's tail has run out.
         if (settled(take)) finishTake();
+        else if (!take.stopping) closeLive(take);
       } else if (message.type === "cancelled" || message.type === "error") {
         // The agent dropped this take (another start replaced it) or never
         // saw it start (it took the room over): nothing more is coming.
@@ -464,7 +495,7 @@ export function useSpeechInput({
         finishTake();
       }
     },
-    [beginStopping, finishTake],
+    [closeLive, finishTake],
   );
 
   const endLiveSession = useCallback(() => {
@@ -775,34 +806,6 @@ export function useSpeechInput({
       }
     },
     [clearTake, endLiveSession, ensureLive, handlersFor, maxDurationMs, muteMicrophone, send, upload],
-  );
-
-  /** After the tail: the microphone has nothing more to add, and only what was heard is waited for. */
-  const closeLive = useCallback(
-    (take: LiveTake) => {
-      beginStopping(take);
-      if (settled(take)) {
-        if (take.utterances.length > 0 || take.failed) {
-          finishTake();
-          return;
-        }
-        // Nothing heard yet: the agent's `stopped` reply settles whether speech
-        // had just started; if it never comes, close the take as silent.
-        take.timers.push(
-          setTimeout(() => {
-            if (takeRef.current === take && settled(take)) finishTake();
-          }, STOP_GRACE_MS),
-        );
-      }
-      // Speech in flight: its transcript ends the take — within a bound, so a
-      // stalled agent never leaves the screen hanging.
-      take.timers.push(
-        setTimeout(() => {
-          if (takeRef.current === take) finishTake();
-        }, TRANSCRIPT_WAIT_MS),
-      );
-    },
-    [beginStopping, finishTake],
   );
 
   /**

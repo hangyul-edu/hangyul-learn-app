@@ -4,7 +4,7 @@
  * next to the Google and Apple buttons.
  */
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { InLanguage } from "../test/InLanguage";
 import { Welcome } from "./Welcome";
@@ -35,5 +35,12 @@ describe("Welcome social login options", () => {
     }
     const circles = container.querySelectorAll(".auth__socials .auth__circle");
     expect(Array.from(circles, (c) => c.getAttribute("aria-label"))).toEqual(["Kakao로 계속하기", "LINE으로 계속하기"]);
+  });
+
+  it("says so when a provider cannot be started, instead of failing silently", async () => {
+    start.mockRejectedValueOnce(new Error("no crypto"));
+    renderWelcome();
+    fireEvent.click(screen.getByLabelText("Google로 계속하기"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("소셜 로그인을 시작하지 못했어요");
   });
 });

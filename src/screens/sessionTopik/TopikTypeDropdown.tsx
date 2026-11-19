@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useTranslation, type Translate } from "../../i18n";
 import { useDismiss } from "../../hooks/useDismiss";
+import { useReturnFocusOnClose } from "../../hooks/useReturnFocusOnClose";
 import { TOPIK_TYPE_LABEL_EN, TOPIK_TYPE_LABEL_KO } from "../../lib/topikTypeLabels";
 import type { TopikQuestionType } from "../../lib/types";
 
@@ -45,11 +46,14 @@ export function TopikTypeDropdown({
   // own, so nothing else would close it. Choosing a type is inside the panel,
   // so selection is untouched.
   useDismiss(panelRef, open, () => onOpenChange(false));
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  useReturnFocusOnClose(open, triggerRef);
 
   const selected = value ? options.find((x) => x.code === value) : undefined;
   return (
     <div className="sess__dropdown" ref={panelRef}>
       <button
+        ref={triggerRef}
         className="sess__dropdown-field"
         onClick={() => onOpenChange(!open)}
         aria-expanded={open}

@@ -93,6 +93,7 @@ export const ko = {
     facebook: "Facebook으로 계속하기",
     kakao: "Kakao로 계속하기",
     line: "LINE으로 계속하기",
+    socialFailed: "소셜 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.", // app-authored
   },
 
   /** Forgot Password / AME-010, Figma 1:3319 (EN 784:50299). */
@@ -943,7 +944,7 @@ export const ko = {
     audioPause: "듣기 멈춤",
     audioLoading: "불러오는 중",
     audioError: "오디오를 재생하지 못했어요.",
-    scoreA11y: "점수 {percent}점",
+    scoreA11y: "{max}점 만점에 {score}점",
   },
 
   /** Saved-item review session. */
@@ -1448,6 +1449,7 @@ export const ko = {
     tutorAutoQuestion: "제 답이 왜 틀렸는지 힌트를 주세요.",
     tutorLimit: "이 문제에 대한 질문을 모두 사용했어요.",
     tutorWithdrawn: "이 문제는 오류로 회수되어 설명할 수 없어요.",
+    tutorTooLong: "질문은 {max}자까지 쓸 수 있어요.", // app-authored
   },
 
   /** Chat sheet (Ask AI). */
@@ -1523,7 +1525,6 @@ export const ko = {
     /** A lecture played to its end with a stretch the server never heard
      *  about (offline, in the background): where to watch from. */
     notWatchedFrom: "{time}부터 시청 기록이 끊겼어요. 그 부분을 보면 완료돼요.", // app-authored
-    /** COU-002 (2414:27684) — the lesson row's completion chip and CTA. */
     /** COU-004 (230:7011) — the video player's chrome. */
     excludeSpeaking: "말하기 제외", // 230:7048
     excludePractice: "문제 풀이 제외", // COU-005 1135:20041

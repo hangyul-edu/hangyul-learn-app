@@ -169,6 +169,9 @@ function tutorReply(res: TutorAnswer): string {
   return parts.join("\n\n");
 }
 
+/** The tutor's question limit (`MAX_QUESTION_CHARS`, tutor/domain/policy.py); longer is `422 tutor.bad_question`. */
+const TUTOR_MAX_QUESTION_CHARS = 500;
+
 function TutorSheet({ open, context, onClose }: { open: boolean; context: AskContext; onClose: () => void }) {
   const { t, language } = useTranslation();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -180,6 +183,10 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
   const limitNotice = useAiLimitNotice();
   const started = useRef(false);
   const alive = useRef(true);
+  // The idempotency key of the question last sent: asking the same question
+  // again (a retry after a lost response) reuses it, so the server replays
+  // its answer instead of counting a second question.
+  const pendingRequest = useRef<{ question: string; id: string } | null>(null);
 
   useEffect(() => {
     alive.current = true;
@@ -191,13 +198,15 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
   /** `automatic`: the app's own hint request, not one of the learner's
    *  daily free questions (the server still refuses it once they're spent). */
   async function ask(question: string, automatic = false): Promise<boolean> {
+    if (pendingRequest.current?.question !== question) pendingRequest.current = { question, id: randomUuid() };
     try {
       const res = await studyApi.askTutor(context.sessionId!, context.contextId, {
         question,
-        client_request_id: randomUuid(),
+        client_request_id: pendingRequest.current.id,
         language: language === "ko" ? "ko" : "en",
         ...(automatic ? { automatic: true } : {}),
       });
+      if (pendingRequest.current?.question === question) pendingRequest.current = null;
       if (!alive.current) return false;
       setMessages((m) => [...m, line("user", question), line("assistant", tutorReply(res))]);
       setTurnsLeft(res.turns_left);
@@ -215,7 +224,9 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
           ? t("session.tutorLimit")
           : isApiCode(e, "tutor.content_withdrawn")
             ? t("session.tutorWithdrawn")
-            : t("misc.explanationError"),
+            : isApiCode(e, "tutor.bad_question")
+              ? t("session.tutorTooLong", { max: TUTOR_MAX_QUESTION_CHARS })
+              : t("misc.explanationError"),
       );
       if (isApiCode(e, "tutor.turn_limit")) setTurnsLeft(0);
       return false;
@@ -242,7 +253,8 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
 
   async function send() {
     const text = draft.trim();
-    if (!text || sending || turnsLeft === 0) return;
+    // Not while the automatic hint is still coming: one question at a time.
+    if (!text || sending || loading || turnsLeft === 0) return;
     setSending(true);
     // Keep the draft on failure so the learner can retry without re-typing.
     if (await ask(text)) setDraft("");
@@ -259,11 +271,12 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
       onRetry={messages.length === 0 && context.autoExplain ? () => void autoAsk() : undefined}
       draft={draft}
       sending={sending}
-      canSend={turnsLeft !== 0}
+      canSend={turnsLeft !== 0 && !loading}
       onDraft={setDraft}
       onSend={() => void send()}
       onClose={onClose}
       dataSource="session"
+      maxLength={TUTOR_MAX_QUESTION_CHARS}
       limitNotice={limitNotice.limit}
     />
   );

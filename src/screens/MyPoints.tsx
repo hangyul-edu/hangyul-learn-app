@@ -3,7 +3,7 @@ import { useTranslation, type Translate } from "../i18n";
 import { useQuery } from "@tanstack/react-query";
 import { EmptyState, ErrorState, LoadingState, SkeletonList, Spinner } from "../components/ui/states";
 import { gameApi } from "../api/endpoints";
-import { localeFor } from "../lib/format";
+import { formatCount, localeFor } from "../lib/format";
 import type { AppLanguage } from "../lib/language";
 import type { PointTransaction } from "../lib/types";
 import { useLoadMoreSentinel } from "../hooks/useLoadMoreSentinel";
@@ -111,7 +111,7 @@ function PointRow({ tx, lang }: { tx: PointTransaction; lang: AppLanguage }) {
   const title = copy.title(tx.reason);
   const desc = describe(tx, t);
   const negative = tx.amount < 0;
-  const amount = `${negative ? "−" : "+"}${Math.abs(tx.amount).toLocaleString()} P`;
+  const amount = `${negative ? "−" : "+"}${formatCount(Math.abs(tx.amount), lang)} P`;
   const date = dateLabel(new Date(tx.occurred_at), lang);
   const aria = t("points.rowA11y", {
     title,
@@ -225,7 +225,7 @@ export function MyPoints() {
       <div className="mp__summary">
         <div className="mp__summary-label">{copy.currentLeague}</div>
         <div className="mp__summary-total">
-          <span className="mp__summary-num">{(bal.data?.season_points ?? 0).toLocaleString()}</span>
+          <span className="mp__summary-num">{formatCount(bal.data?.season_points ?? 0, lang)}</span>
           <span className="mp__summary-suffix">p</span>
         </div>
       </div>

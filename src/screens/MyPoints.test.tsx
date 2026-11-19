@@ -105,6 +105,30 @@ describe("My Points screen", () => {
     expect(screen.getByText("문장 복습 완료")).toBeInTheDocument();
   });
 
+  it("groups the total and amounts the app language's way, not the device's", async () => {
+    // A device set to German formats a bare toLocaleString() as "1.234".
+    const native = Number.prototype.toLocaleString;
+    const spy = vi.spyOn(Number.prototype, "toLocaleString").mockImplementation(function (
+      this: number,
+      locales?: Intl.LocalesArgument,
+      options?: Intl.NumberFormatOptions,
+    ) {
+      return native.call(this, locales ?? "de-DE", options);
+    });
+    try {
+      api.points.mockResolvedValue({ user_id: "u", season_points: 12345 });
+      api.pointsHistory.mockResolvedValue({
+        next_cursor: null,
+        items: [tx("e9", "level_up", 1500, "2026-07-17T12:00:00Z", { level: 3 })],
+      });
+      renderPoints();
+      expect(await screen.findByText("12,345")).toBeInTheDocument();
+      expect(await screen.findByText("+1,500 P")).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("renders each transaction's persisted amount + date, and an a11y label", async () => {
     renderPoints();
     await screen.findByText("리그 포인트");
@@ -159,7 +183,12 @@ describe("My Points screen", () => {
     renderPoints();
     expect(await screen.findByText("League Points")).toBeInTheDocument();
     expect(screen.getByText("July 2026")).toBeInTheDocument();
-    expect(screen.getByText("Course completed")).toBeInTheDocument();
+    // A lecture is a "class" and 맞춤 학습 is "Practice", as in the League
+    // guide; a "course" is a group of series, never what earned the points.
+    expect(screen.getByText("Class completed")).toBeInTheDocument();
+    expect(screen.queryByText("Course completed")).not.toBeInTheDocument();
+    expect(screen.queryByText("Customized Learning")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Practice").length).toBeGreaterThan(0);
     expect(screen.getByText("7-day attendance streak bonus")).toBeInTheDocument();
   });
 

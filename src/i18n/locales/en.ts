@@ -89,6 +89,7 @@ export const en: Catalog = {
     facebook: "Continue with Facebook",
     kakao: "Continue with Kakao",
     line: "Continue with LINE",
+    socialFailed: "Couldn't start social sign-in. Please try again in a moment.", // app-authored
   },
 
   /** Forgot Password / AME-010, Figma 784:50299. */
@@ -913,7 +914,7 @@ export const en: Catalog = {
     audioPause: "Pause audio",
     audioLoading: "Loading",
     audioError: "Couldn't play the audio.",
-    scoreA11y: "Score {percent}",
+    scoreA11y: "Score: {score} out of {max}",
   },
 
   /** Saved-item review session. */
@@ -1078,8 +1079,10 @@ export const en: Catalog = {
     loadMore: "Load more",
     listAria: "Point history",
     reasonAttendance: "Attendance",
-    reasonSentence: "Customized Learning",
-    reasonLecture: "Course",
+    // The names the League guide and the tab bar use: 맞춤 학습 is "Practice",
+    // a lecture is a "class" (a "course" is a group of series).
+    reasonSentence: "Practice",
+    reasonLecture: "Class",
     reasonReview: "Review",
     reasonLevelUp: "Level Up",
     descAttendance: "Daily attendance",
@@ -1087,7 +1090,7 @@ export const en: Catalog = {
     descStreakBonus: "Attendance streak bonus",
     descQuestionDone: "Question completed",
     descSentenceDone: "Sentence completed",
-    descLectureDone: "Course completed",
+    descLectureDone: "Class completed",
     descQuestionReview: "Question review completed",
     descSentenceReview: "Sentence review completed",
     descLevelReached: "Reached level {level}",
@@ -1437,6 +1440,7 @@ export const en: Catalog = {
     tutorAutoQuestion: "Give me a hint about why my answer was wrong.",
     tutorLimit: "You've used all your questions for this item.",
     tutorWithdrawn: "This item was withdrawn for an error, so it can't be explained.",
+    tutorTooLong: "Questions can be up to {max} characters.", // app-authored
   },
 
   /** Chat sheet (Ask AI). */
@@ -1499,7 +1503,6 @@ export const en: Catalog = {
     practicePremiumRequired: "Extra question practice is Premium only\nGo Premium for more practice ✨",
     videoLoadError: "Couldn't load the video.", // app-authored
     notWatchedFrom: "Your viewing wasn't recorded from {time}. Watch from there to complete the lecture.", // app-authored
-    /** COU-002 (EN 2397:26192) — the lesson row's completion chip and CTA. */
     /** COU-004 (EN 784:55155) — the video player's chrome. */
     excludeSpeaking: "Skip speaking", // EN 784:55155
     excludePractice: "Skip practice", // EN 1135:20153

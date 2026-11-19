@@ -33,7 +33,7 @@ export function buildTopikSessionCopy(t: Translate) {
     audioPause: t("topikSession.audioPause"),
     audioLoading: t("topikSession.audioLoading"),
     audioError: t("topikSession.audioError"),
-    scoreA11y: (percent: number) => t("topikSession.scoreA11y", { percent }),
+    scoreA11y: (score: number, max: number) => t("topikSession.scoreA11y", { score, max }),
   };
 }
 

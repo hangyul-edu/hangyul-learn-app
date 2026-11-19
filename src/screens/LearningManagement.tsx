@@ -7,6 +7,7 @@ import { learnApi } from "../api/endpoints";
 import { LearningSectionHeader } from "../components/LearningSectionSwitcher";
 import { Button } from "../components/ui/kit";
 import { ErrorState } from "../components/ui/states";
+import { formatCount } from "../lib/format";
 import { errorMessage } from "../lib/http";
 import type { ManagementPeriod } from "../lib/types";
 import { Chart } from "./learningManagement/Chart";
@@ -35,7 +36,7 @@ function Figure({
 }
 
 export function LearningManagement() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const nav = useNavigate();
   const navigatingRef = useRef(false);
   const [period, setPeriod] = useState<ManagementPeriod>("7d");
@@ -70,7 +71,7 @@ export function LearningManagement() {
     nav("/recommend");
   }
 
-  const count = (n: number) => t("learningManagement.countUnit", { n: n.toLocaleString() });
+  const count = (n: number) => t("learningManagement.countUnit", { n: formatCount(n, language) });
   const empty = !!data && !data.has_any_eligible_learning_record;
   const headline = t(empty ? "learningManagement.waiting" : "learningManagement.praise");
 

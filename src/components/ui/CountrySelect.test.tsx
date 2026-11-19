@@ -47,10 +47,13 @@ describe("CountrySelect", () => {
     const names = options.map((o) => o.querySelector(".country-select__label")!.textContent!);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "ko")));
     expect(names[0]).toBe("가나");
-    expect(screen.getByRole("option", { name: /^캐나다 \+1$/ })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /^푸에르토리코 \+1$/ })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /^카자흐스탄 \+7$/ })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /^코소보 \+383$/ })).toBeInTheDocument();
+    // Read label + dial straight from the DOM: a role/name query per country
+    // computes accessible names for all ~240 options and times out under load.
+    const entries = options.map(
+      (o) =>
+        `${o.querySelector(".country-select__label")!.textContent} ${o.querySelector(".country-select__dial")!.textContent}`,
+    );
+    expect(entries).toEqual(expect.arrayContaining(["캐나다 +1", "푸에르토리코 +1", "카자흐스탄 +7", "코소보 +383"]));
   });
 
   it("sorts A–Z in English", async () => {

@@ -16,6 +16,11 @@ import { LineEmailConsent, LINE_EMAIL_CONSENT_PATH } from "./LineEmailConsent";
 
 const start = vi.fn();
 vi.mock("../hooks/socialLogin", () => ({ useSocialLogin: () => ({ start }) }));
+const native = vi.hoisted(() => ({ app: false }));
+vi.mock("../native/shell", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../native/shell")>()),
+  isNativeApp: () => native.app,
+}));
 
 function Loc() {
   return <span data-testid="loc">{useLocation().pathname}</span>;
@@ -38,6 +43,7 @@ function renderFrom(path: string, language: "ko" | "en" = "ko") {
 beforeEach(() => {
   start.mockReset();
   start.mockResolvedValue(undefined);
+  native.app = false;
 });
 
 describe("LINE email notice", () => {
@@ -63,6 +69,25 @@ describe("LINE email notice", () => {
     await userEvent.click(screen.getByRole("button", { name: ko.lineConsent.agree }));
     expect(start).toHaveBeenCalledTimes(1);
     expect(start).toHaveBeenCalledWith("line");
+  });
+
+  it("in the apps, closing LINE's sign-in sheet leaves the consent button usable again", async () => {
+    native.app = true;
+    renderFrom(LINE_EMAIL_CONSENT_PATH);
+    await userEvent.click(screen.getByRole("button", { name: ko.lineConsent.agree }));
+    await waitFor(() => expect(screen.getByRole("button", { name: ko.lineConsent.agree })).toBeEnabled());
+    await userEvent.click(screen.getByRole("button", { name: ko.lineConsent.agree }));
+    expect(start).toHaveBeenCalledTimes(2);
+  });
+
+  it("back from LINE's page (restored from the back/forward cache) leaves the button usable", async () => {
+    start.mockReturnValue(new Promise(() => {}));
+    renderFrom(LINE_EMAIL_CONSENT_PATH);
+    await userEvent.click(screen.getByRole("button", { name: ko.lineConsent.agree }));
+    const restored = new Event("pageshow") as PageTransitionEvent;
+    Object.defineProperty(restored, "persisted", { value: true });
+    window.dispatchEvent(restored);
+    await waitFor(() => expect(screen.getByRole("button", { name: ko.lineConsent.agree })).toBeEnabled());
   });
 
   it("X returns to the previous screen without starting LINE", async () => {

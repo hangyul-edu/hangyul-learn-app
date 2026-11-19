@@ -21,10 +21,20 @@ function isTextEntry(target: EventTarget | null): boolean {
   );
 }
 
+/** Key events the app sends itself (the Android back button's Escape to the
+ *  top dialog): no key was pressed, so they earn no focus ring. */
+const synthetic = new WeakSet<Event>();
+
+/** Mark a key event the app dispatches itself; see `synthetic`. */
+export function markSyntheticKey<E extends Event>(event: E): E {
+  synthetic.add(event);
+  return event;
+}
+
 export function installFocusModality(doc: Document = document): () => void {
   const root = doc.documentElement;
   const onKey = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || synthetic.has(e)) return;
     // Tab leaves a field, so it counts even from one.
     if (e.key !== "Tab" && isTextEntry(e.target)) return;
     root.setAttribute(KEYBOARD_FOCUS_ATTRIBUTE, "");

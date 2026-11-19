@@ -12,6 +12,7 @@ import {
 import { CitrusBadge, GuideBanner, RewardIcon } from "../components/brand/LeagueGuideArt";
 import { CloseIcon } from "../components/brand/Glyphs";
 import { useEffectEvent } from "../hooks/useEffectEvent";
+import { useModalFocus } from "../hooks/useModalFocus";
 
 /**
  * Regular League guide, presented as a native bottom-up sheet (slide from the
@@ -54,9 +55,12 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
     timerRef.current = setTimeout(finishClose, 280);
   };
 
+  // Escape — and the Android back button, which the native shell turns into
+  // an Escape on the top dialog — closes it; Tab stays inside; the background
+  // does not scroll. Focus is moved (and given back) below.
+  useModalFocus({ open: true, containerRef: cardRef, onEscape: requestClose, initialFocus: "none" });
+
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const prevFocus = document.activeElement as HTMLElement | null;
     // Move screen-reader focus into the sheet. `preventScroll` is essential:
     // during the slide-up the close button is still off-screen, and a scrolling
@@ -66,7 +70,6 @@ export function LeagueGuideSheet({ onClose }: { onClose: () => void }) {
     const onPop = () => closeOnPop();
     window.addEventListener("popstate", onPop);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("popstate", onPop);
       if (timerRef.current) clearTimeout(timerRef.current);
       prevFocus?.focus?.();

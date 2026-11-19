@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -261,6 +261,26 @@ describe("LectureHome — banner carousel (COU-001)", () => {
       const dots = () => [...container.querySelectorAll(".lechome__dot")].map((d) => d.classList.contains("is-active"));
       return { el, dots };
     }
+
+    it("holds the rotation while a banner has the keyboard focus, and rotates without it", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const { el } = await band();
+        const first = el.querySelectorAll<HTMLElement>(".lechome__feature")[0];
+        act(() => first.focus());
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(6_000);
+        });
+        expect(el.scrollLeft).toBe(0); // the focused banner stays on screen
+        act(() => first.blur());
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(5_100);
+        });
+        expect(el.scrollLeft).toBe(375);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
 
     it("a scroll that stops between two banners settles exactly on the nearer one", async () => {
       const { el, dots } = await band();

@@ -197,7 +197,26 @@ interface RequestOptions {
   keepalive?: boolean;
 }
 
+/**
+ * Whether an API path could leave the endpoint it names once the URL parser
+ * reads it. Paths are built from ids, and some ids come from the address bar
+ * (`/lectures/:lectureId`, `/friend/invite/:token`), which the router decodes:
+ * a crafted link can put `..`, `%2e%2e`, a backslash (read as `/`) or a `?` /
+ * `#` (which cut off the rest of the path) into one. Sent as is, that request
+ * would go — with the member's token, and for a POST with its body — to
+ * another endpoint (`/lectures/..\..\subscriptions\cancel?/practice` is
+ * `POST /subscriptions/cancel`). No real id contains these, and query
+ * parameters travel in `query`, never in the path.
+ */
+function escapesEndpoint(path: string): boolean {
+  return /[?#\\]/.test(path) || path.split("/").some((seg) => /^(?:\.|%2e){1,2}$/i.test(seg));
+}
+
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
+  if (!path.startsWith("http") && escapesEndpoint(path)) {
+    // Nothing on the server answers to it: the same as a missing item.
+    throw new ApiError(404, "not_found", "httpError.notFound");
+  }
   const url = new URL(path.startsWith("http") ? path : API_BASE_URL + path, window.location.origin);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
@@ -252,9 +271,11 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
     payload = JSON.stringify(body);
   }
 
+  // Built before the request: a refused path is an ApiError, not a network failure.
+  const url = buildUrl(path, query);
   let res: Response;
   try {
-    res = await fetch(buildUrl(path, query), { method, headers, body: payload, signal, keepalive });
+    res = await fetch(url, { method, headers, body: payload, signal, keepalive });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
     throw new NetworkError();

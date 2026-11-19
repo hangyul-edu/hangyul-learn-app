@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "../../i18n";
 import { useAnchoredPosition } from "../../hooks/useAnchoredPosition";
+import { useReturnFocusOnClose } from "../../hooks/useReturnFocusOnClose";
 import type { ManagementPeriod } from "../../lib/types";
 import { PERIODS } from "./format";
 
@@ -20,6 +21,7 @@ export function PeriodDropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Right-aligned under the trigger.
   const pos = useAnchoredPosition(triggerRef, open, (r) => ({ top: r.bottom + 6, left: r.right }));
+  useReturnFocusOnClose(open, triggerRef);
 
   useEffect(() => {
     if (!open) return;

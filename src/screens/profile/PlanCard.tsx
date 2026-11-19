@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMySubscription } from "../../api/queries";
 import { useTranslation } from "../../i18n";
@@ -28,7 +29,12 @@ export function PlanCard() {
   // over either: the same card, leading to the open payment.
   const suspended = isSuspended(s);
   // MOR-001 prints the date in the app language, not always in Korean.
-  const nextBilling = formatLongDate(s?.current_period_end, language);
+  // A period that has already ended is no next billing date: a renewal that
+  // failed holds access through its retries and grace (the payment is owed,
+  // see Subscription), and one being charged right now has no date yet.
+  const [now] = useState(() => Date.now());
+  const periodEnded = !!s?.current_period_end && new Date(s.current_period_end).getTime() <= now;
+  const nextBilling = periodEnded ? "" : formatLongDate(s?.current_period_end, language);
   // While loading or on error the state is unknown — render a neutral (paid-style)
   // card, never the orange no-subscription CTA.
   const cardVariant = sub.isLoading || sub.isError ? "paid" : subState;

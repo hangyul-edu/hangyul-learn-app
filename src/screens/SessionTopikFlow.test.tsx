@@ -462,6 +462,48 @@ describe("SessionTopik — adaptive session", () => {
     expect(screen.getByRole("button", { name: "다음" })).toBeInTheDocument();
   });
 
+  it("sends a typed short answer: one blank as its text, several as a JSON object by label", async () => {
+    const shortAnswer = (id: string, blanks: { label: string }[]) =>
+      quizActivity(id, {
+        content: {
+          ...quizActivity(id).content,
+          answer_format: "short_answer",
+          topik_section: "writing",
+          topik_question_type: "writing_51",
+          choices: [],
+          choice_keys: [],
+          blanks,
+        },
+      });
+    study.start.mockResolvedValue(
+      topikSession([shortAnswer("A", [{ label: "" }]), shortAnswer("B", [{ label: "ㄱ" }, { label: "ㄴ" }])]),
+    );
+    study.attempt.mockResolvedValue(
+      studyRes({
+        correct: true,
+        activity_status: "completed",
+        attempts_left: 0,
+        completed_now: true,
+        points_earned: 10,
+      }),
+    );
+    renderScreen();
+    await screen.findByText("문제 A");
+    await userEvent.type(screen.getByRole("textbox"), " 학교 ");
+    await userEvent.click(submitBtn());
+    await waitFor(() =>
+      expect(study.attempt).toHaveBeenCalledWith("ss_t", "act_A", expect.objectContaining({ answer: "학교" })),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "다음" }));
+    await screen.findByText("문제 B");
+    const [first, second] = screen.getAllByRole("textbox");
+    await userEvent.type(first, "가요");
+    await userEvent.type(second, "와요");
+    await userEvent.click(submitBtn());
+    await waitFor(() => expect(study.attempt).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(study.attempt.mock.calls[1][2].answer)).toEqual({ ㄱ: "가요", ㄴ: "와요" });
+  });
+
   it("bookmarks through the session activity, never by a question id", async () => {
     study.start.mockResolvedValue(topikSession([quizActivity("A", { bookmarked: true }), quizActivity("B")]));
     study.unbookmark.mockResolvedValue(undefined);

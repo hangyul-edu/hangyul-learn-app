@@ -247,3 +247,33 @@ describe("apiFetch token refresh", () => {
     });
   });
 });
+
+describe("apiFetch path ids from the address bar", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    fetchMock = vi.fn(async () => res(200, {}));
+    vi.stubGlobal("fetch", fetchMock);
+    session("a1", "r1");
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // The router decodes route params, so /lectures/..%5C..%5Csubscriptions%5Ccancel%3F/practice
+  // hands the screen this id; the URL parser reads it as POST /subscriptions/cancel.
+  it.each(["..\\..\\subscriptions\\cancel?", "..", "%2e%2E", ".%2e", "x#", "x?y=1"])(
+    "never sends a request whose id %s leaves the endpoint",
+    async (id) => {
+      const err = await http.post(`/lectures/${id}/practice`, { count: 5 }).catch((e: unknown) => e);
+      expect(err).toBeInstanceOf(ApiError);
+      expect((err as ApiError).status).toBe(404);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("sends ordinary ids, dots inside them included", async () => {
+    await http.get("/lectures/lec_1.v2/play", { lang: "ko" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/lectures/lec_1.v2/play?lang=ko");
+  });
+});

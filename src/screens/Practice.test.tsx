@@ -115,3 +115,29 @@ describe("Practice — a listening lesson", () => {
     expect(toastError).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Practice — a lesson not watched to the end", () => {
+  it("says to finish the lesson and goes back to it instead of refusing every count", async () => {
+    // The server makes practice only for a completed lesson (403, reason
+    // lesson_incomplete); the series page offers the notebook on every
+    // TOPIK lesson, finished or not.
+    start.mockRejectedValue(
+      new ApiError(403, "forbidden", "Complete the lesson first", { reason: "lesson_incomplete" }),
+    );
+    render(
+      <InLanguage language="ko">
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={["/lectures/L1/practice"]}>
+            <Routes>
+              <Route path="/lectures/:lectureId/practice" element={<Practice />} />
+              <Route path="/lectures/:lectureId" element={<p>lesson page</p>} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "시작할게요!" }));
+    expect(await screen.findByText("lesson page")).toBeInTheDocument();
+    expect(toastError).toHaveBeenCalledWith("강의를 마친 뒤에 연습 문제를 만들 수 있어요.");
+  });
+});

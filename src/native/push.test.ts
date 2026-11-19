@@ -131,6 +131,11 @@ describe("taps", () => {
     expect(push.inAppPath("https://evil.example")).toBeNull();
     expect(push.inAppPath("//evil.example")).toBeNull();
     expect(push.inAppPath("/\\evil")).toBeNull();
+    // The URL parser drops tabs and line breaks: these are "//evil.example".
+    expect(push.inAppPath("/\t/evil.example")).toBeNull();
+    expect(push.inAppPath("/\n/evil.example")).toBeNull();
+    expect(push.inAppPath("/\r\n/evil.example")).toBeNull();
+    expect(push.inAppPath("/social?tab=received&request=fr_1")).toBe("/social?tab=received&request=fr_1");
     expect(push.inAppPath(undefined)).toBeNull();
   });
 

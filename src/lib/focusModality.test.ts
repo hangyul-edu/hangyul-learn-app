@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { KEYBOARD_FOCUS_ATTRIBUTE, installFocusModality } from "./focusModality";
+import { closeTopDialog } from "../native/lifecycle";
 
 const marked = () => document.documentElement.hasAttribute(KEYBOARD_FOCUS_ATTRIBUTE);
 const key = (target: EventTarget, k: string, init: KeyboardEventInit = {}) =>
@@ -45,6 +46,14 @@ describe("installFocusModality", () => {
     uninstall();
     expect(marked()).toBe(false);
     key(document.body, "Tab");
+    expect(marked()).toBe(false);
+  });
+
+  it("the Android back button closing a dialog (an Escape the app sends) draws no ring", () => {
+    uninstall = installFocusModality();
+    const dialog = document.body.appendChild(document.createElement("div"));
+    dialog.setAttribute("role", "dialog");
+    expect(closeTopDialog()).toBe(true);
     expect(marked()).toBe(false);
   });
 });

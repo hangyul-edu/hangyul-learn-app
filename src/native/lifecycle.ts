@@ -17,6 +17,7 @@
  */
 import { App } from "@capacitor/app";
 import { openAppLink } from "./appLinks";
+import { markSyntheticKey } from "../lib/focusModality";
 import { HangyulShell, isNativeApp, nativePlatform } from "./shell";
 
 export function startNativeShell(): void {
@@ -48,6 +49,6 @@ export function closeTopDialog(): boolean {
   const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"]');
   const top = dialogs[dialogs.length - 1];
   if (!top) return false;
-  top.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  top.dispatchEvent(markSyntheticKey(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
   return true;
 }

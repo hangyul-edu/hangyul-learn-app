@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "../hooks/ToastProvider";
 import { InLanguage } from "../test/InLanguage";
-import { NetworkError } from "../lib/http";
+import { ApiError, NetworkError } from "../lib/http";
 
 vi.mock("../hooks/loginFlow", () => ({ useLoginFlow: () => vi.fn() }));
 vi.mock("../api/endpoints", () => ({
@@ -83,5 +83,56 @@ describe("sign-up, then sign-in", () => {
     expect(await screen.findByText(/Can't reach the network/)).toBeInTheDocument();
     expect(screen.queryByText("LOGIN SCREEN")).not.toBeInTheDocument();
     expect(api.login).not.toHaveBeenCalled();
+  });
+
+  it("an email proof the server no longer accepts unlocks the email field to verify again", async () => {
+    api.signup.mockRejectedValue(
+      new ApiError(422, "email_verification_failed", "Email verification token is invalid."),
+    );
+    await fillAndSubmit();
+    await vi.waitFor(() => expect(api.signup).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(screen.getByLabelText("Email", { selector: "#su-email" })).not.toBeDisabled());
+    expect(screen.getByRole("button", { name: "Request email verification code" })).not.toBeDisabled();
+    // The phone proof is untouched.
+    expect(screen.getByLabelText("Phone number")).toBeDisabled();
+  });
+
+  it("a taken phone number unlocks the phone field", async () => {
+    api.signup.mockRejectedValue(new ApiError(409, "phone_already_registered", "taken"));
+    await fillAndSubmit();
+    await vi.waitFor(() => expect(screen.getByLabelText("Phone number")).not.toBeDisabled());
+  });
+});
+
+describe("sign-up code requests", () => {
+  it("a refused first code request says why", async () => {
+    api.startPhone.mockRejectedValue(new ApiError(422, "phone_number_undeliverable", "x"));
+    const user = userEvent.setup();
+    render(
+      <InLanguage language="en">
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/signup"]}>
+            <Signup />
+          </MemoryRouter>
+        </ToastProvider>
+      </InLanguage>,
+    );
+    await user.type(screen.getByLabelText("Phone number"), "1012345678");
+    await user.click(screen.getByRole("button", { name: "Request phone verification code" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We can't send a verification text to this number.");
+    expect(screen.queryByLabelText("Phone verification code")).not.toBeInTheDocument();
+  });
+
+  it("the name is capped at the API's 50 characters", () => {
+    render(
+      <InLanguage language="en">
+        <ToastProvider>
+          <MemoryRouter initialEntries={["/signup"]}>
+            <Signup />
+          </MemoryRouter>
+        </ToastProvider>
+      </InLanguage>,
+    );
+    expect(screen.getByLabelText("Name")).toHaveAttribute("maxLength", "50");
   });
 });

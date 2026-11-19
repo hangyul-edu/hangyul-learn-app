@@ -291,6 +291,21 @@ describe("Subscription — coupon redemption", () => {
     expect(await screen.findByRole("alertdialog")).toHaveTextContent("현재 구독이 2026.10.10에 끝나요");
   });
 
+  it("names the day access ends, not the unpaid period's end, for a renewal cancelled in grace", async () => {
+    // The paid period ended 10.10; access is held through grace to 10.24, which
+    // is when the server (details.ends_at = expires_at) accepts a coupon.
+    mine.mockResolvedValue(
+      sub("grace_period", {
+        cancel_at_period_end: true,
+        current_period_end: "2026-10-10T00:00:00Z",
+        expires_at: "2026-10-24T00:00:00Z",
+      }),
+    );
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "등록하기" }));
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("현재 구독이 2026.10.24에 끝나요");
+  });
+
   it("shows the same notice when the server refuses a subscribed member", async () => {
     // The screen's copy of the subscription can be stale; the server decides.
     mine.mockResolvedValue(NO_SUB);

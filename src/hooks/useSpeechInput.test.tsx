@@ -1015,6 +1015,37 @@ describe("useSpeechInput — takes in one session", () => {
     expect(result.current.recording).toBe(false);
   });
 
+  it("a take the agent stopped itself with speech in flight still ends, bounded, when the transcript stalls", async () => {
+    vi.useFakeTimers();
+    const { result, onSpoken, onNothingHeard } = setup();
+    await started(result);
+    emit(message({ type: "vad", state: "speaking" }));
+    emit(message({ type: "vad", state: "silence", speech_ms: 800 }));
+    emit(message({ type: "stopped", in_flight: 1, reason: "timeout" }));
+    expect(result.current.processing).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(TRANSCRIPT_WAIT_MS + 100);
+    });
+    expect(onNothingHeard).toHaveBeenCalledTimes(1);
+    expect(onSpoken).not.toHaveBeenCalled();
+    expect(result.current.processing).toBe(false);
+  });
+
+  it("a stop confirmed before the tail runs out still bounds the wait for a stalled transcript", async () => {
+    vi.useFakeTimers();
+    const { result, onNothingHeard } = setup();
+    await started(result);
+    emit(message({ type: "vad", state: "speaking" }));
+    act(() => result.current.stop());
+    emit(message({ type: "vad", state: "silence", speech_ms: 800 }));
+    emit(message({ type: "stopped", in_flight: 1 }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(STOP_TAIL_MS + TRANSCRIPT_WAIT_MS + 100);
+    });
+    expect(onNothingHeard).toHaveBeenCalledTimes(1);
+    expect(result.current.processing).toBe(false);
+  });
+
   it("a take the agent never saw start is a failure to retry", async () => {
     const onFailed = vi.fn();
     const { result, onNothingHeard } = setup({ onFailed });

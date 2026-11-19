@@ -8,7 +8,7 @@ import { authApi } from "../api/endpoints";
 import { useLoginFlow } from "../hooks/loginFlow";
 import { useToast } from "../hooks/toast";
 import { useVerification } from "../hooks/verification";
-import { errorMessage } from "../lib/http";
+import { ApiError, errorMessage } from "../lib/http";
 import { passwordProblem, isEmailLike } from "../lib/validation";
 import { applyPhoneInput, checkPhone, phoneExample } from "../lib/phone";
 import { usePhoneProblemMessage } from "../hooks/phoneProblem";
@@ -56,10 +56,10 @@ export function Signup() {
   // for the old value behind — which would fail at submit with the verified
   // field already locked.
   function resetPhoneVerification() {
-    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending || phoneV.error) phoneV.reset();
   }
   function resetEmailVerification() {
-    if (emailV.requested || emailV.verified || emailV.sending) emailV.reset();
+    if (emailV.requested || emailV.verified || emailV.sending || emailV.error) emailV.reset();
   }
 
   function requestPhone() {
@@ -126,6 +126,17 @@ export function Signup() {
         nav("/login", { replace: true });
       } else {
         toast.error(errorMessage(e));
+        // A proof the server no longer accepts (verification tokens expire
+        // after 10 minutes) or an address/number taken meanwhile: unlock that
+        // field so it can be verified again instead of failing every submit.
+        const code = e instanceof ApiError ? e.code : undefined;
+        if (code === "phone_verification_failed" || code === "phone_already_registered") {
+          phoneV.reset();
+          setErrors((x) => ({ ...x, phone: errorMessage(e) }));
+        } else if (code === "email_verification_failed" || code === "email_already_registered") {
+          emailV.reset();
+          setErrors((x) => ({ ...x, email: errorMessage(e) }));
+        }
       }
     } finally {
       setBusy(false);
@@ -152,6 +163,7 @@ export function Signup() {
               id="su-name"
               className={`signup__input ${errors.name ? "is-error" : ""}`}
               placeholder={t("signup.namePlaceholder")}
+              maxLength={50} /* the API's limit on `name` */
               value={name}
               onChange={(e) => setName(e.target.value)}
               onBlur={() => setName((n) => n.trim())}
@@ -206,6 +218,12 @@ export function Signup() {
               </button>
             </div>
             {errors.phone && <p className="signup__err">{errors.phone}</p>}
+            {/* A refused code request (no code row to show it in yet). */}
+            {!errors.phone && !phoneV.requested && phoneV.error && (
+              <p className="signup__err" role="alert">
+                {phoneV.error}
+              </p>
+            )}
           </div>
 
           <CodeField
@@ -254,6 +272,11 @@ export function Signup() {
               </button>
             </div>
             {errors.email && <p className="signup__err">{errors.email}</p>}
+            {!errors.email && !emailV.requested && emailV.error && (
+              <p className="signup__err" role="alert">
+                {emailV.error}
+              </p>
+            )}
           </div>
 
           <CodeField

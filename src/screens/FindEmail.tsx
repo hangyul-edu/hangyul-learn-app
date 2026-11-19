@@ -47,7 +47,7 @@ export function FindEmail() {
   });
 
   function invalidateOnChange() {
-    if (phoneV.requested || phoneV.verified || phoneV.sending) phoneV.reset();
+    if (phoneV.requested || phoneV.verified || phoneV.sending || phoneV.error) phoneV.reset();
     setVerifiedFor(null);
   }
 
@@ -94,6 +94,11 @@ export function FindEmail() {
         nav("/find-email/no-match", { state: { noMatch: true } });
       } else {
         toast.error(errorMessage(e));
+        // A phone proof the server no longer accepts (it expires): verify again.
+        if (e instanceof ApiError && e.code === "phone_verification_failed") {
+          phoneV.reset();
+          setVerifiedFor(null);
+        }
       }
     } finally {
       setBusy(false);
@@ -120,6 +125,7 @@ export function FindEmail() {
               id="fe-name"
               className={`findemail__input ${nameErr ? "is-error" : ""}`}
               placeholder={t("findEmail.namePlaceholder")}
+              maxLength={50} /* the API's limit on `name` */
               value={name}
               onChange={(e) => {
                 setName(e.target.value);

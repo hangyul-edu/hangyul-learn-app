@@ -28,6 +28,7 @@ export function ChatSheetView({
   onClose,
   dataSource,
   limitNotice = null,
+  maxLength = 2000,
 }: {
   messages: ChatMessage[];
   loading: boolean;
@@ -44,6 +45,8 @@ export function ChatSheetView({
   /** The day's question limit while the limit-reached notice is up (see
    *  lib/aiQuestionLimit), else null. */
   limitNotice?: number | null;
+  /** The longest message the surface's endpoint accepts (the chatbot's 2000 by default). */
+  maxLength?: number;
 }) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -145,7 +148,7 @@ export function ChatSheetView({
                 onSend();
               }
             }}
-            maxLength={2000}
+            maxLength={maxLength}
             aria-label={t("chat.inputA11y")}
           />
           <button

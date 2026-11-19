@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "../../i18n";
 import { quizApi, recApi, studyApi } from "../../api/endpoints";
 import { useDashboard } from "../../api/queries";
-import { quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
+import { quizAttemptBody, studyAttemptAnswer, type AnswerValue } from "../../lib/quizAnswer";
 import { canSubmitTopik } from "../../components/topik/question/kind";
 import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
@@ -30,7 +30,7 @@ import {
   isOpenActivity,
   isStudyItem,
   localizedMessage,
-  revealedChoiceKey,
+  practiceQuizCorrect,
   studyToQuizResult,
   visibleActivities,
   type StudyQuiz,
@@ -435,14 +435,16 @@ export function useTopikSession() {
       return {
         res: {
           attempt_id: `${q.activity_id}:practice`,
-          correct: submitted.choiceKey === revealedChoiceKey(q.reveal),
+          correct: practiceQuizCorrect(q, submitted, q.reveal),
         },
         closedNow: false,
         practice: true,
       };
     }
     const r = await studyApi.attempt(study!.sessionId, q.activity_id, {
-      answer: submitted.choiceKey ?? "",
+      // A typed short answer is sent as typed: `choiceKey` alone left it
+      // empty, refused (422), and the activity could never be completed.
+      answer: studyAttemptAnswer(q, submitted),
       client_request_id: clientRequestId,
     });
     if (r.reveal) {

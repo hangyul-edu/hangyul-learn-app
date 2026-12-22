@@ -201,6 +201,12 @@ export const ko = {
     changeNicknameA11y: "닉네임 변경 확인",
     startBlockedA11y: "닉네임 중복확인을 완료하면 시작할 수 있어요",
     saveBlockedA11y: "변경 사항이 없거나 닉네임 확인이 필요해 저장할 수 없어요",
+    /* Nationality (optional, the member's own — not the phone's country). */
+    nationalityLabel: "국적 (선택)",
+    nationalityNone: "선택 안 함",
+    nationalityHint: "휴대폰 번호의 국가와는 별개예요.",
+    nationalityClear: "지우기",
+    nationalityClearA11y: "국적 지우기",
     imageUploadedA11y: "프로필 이미지: 업로드한 사진",
     imageCharacterA11y: "프로필 이미지: {name}",
     imageDefaultA11y: "프로필 이미지: 기본 이미지",
@@ -1144,10 +1150,13 @@ export const ko = {
     emptyLine1: "친구를 추가하고",
     emptyLine2: "함께 경쟁해보세요!",
     rankingAria: "친구 리그 순위",
-    podiumA11y: "{rank}위, {name}, {points}포인트",
-    rowA11y: "{rank}위, {name}{league}, {points}포인트{me}",
+    podiumA11y: "{rank}위, {name}, {points}포인트{medal}",
+    rowA11y: "{rank}위, {name}{league}, {points}포인트{medal}{me}",
     leagueSuffix: ", {league}",
     meSuffix: ", 현재 사용자",
+    medalGold: ", 금메달",
+    medalSilver: ", 은메달",
+    medalBronze: ", 동메달",
     addFriend: "친구 추가",
   },
 
@@ -1592,6 +1601,14 @@ export const ko = {
     doneChip: "학습 완료", // 2414:27707
     notDone: "학습 미완료", // 2414:27720
     practiceA11y: "{title} 말하기 연습",
+  },
+
+  /** Banner asking to replace a stored email the server no longer accepts
+      (`email_valid: false`): More tab and Account management. */
+  emailFix: {
+    title: "이메일 주소를 확인해 주세요",
+    body: "등록된 이메일({email})은 올바른 주소가 아니어서 안내 메일을 받지 못할 수 있어요. 지금 쓰는 이메일로 변경해 주세요.",
+    action: "이메일 변경",
   },
 
   /** Account management / MOR-002, Figma 1:5823. */

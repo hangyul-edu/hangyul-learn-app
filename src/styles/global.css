@@ -8193,6 +8193,48 @@ textarea.input {
   transition: transform 0.08s ease;
   white-space: nowrap;
 }
+
+/* InvalidEmailBanner — a stored email the server no longer accepts
+   (`email_valid: false`). Shown on the More tab and Account management;
+   its action opens the verified email-change flow. */
+.email-fix {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.email-fix__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.email-fix__title {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 700;
+  color: var(--danger);
+}
+.email-fix__action {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
 .acct__action:active {
   transform: scale(0.98);
 }
@@ -18661,6 +18703,40 @@ input[type="tel"] {
   font-size: 13px;
   line-height: 18.75px;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Nationality (optional) — no Figma node: the nickname row's geometry, with
+   the shared country selector in place of the text field's leading edge and
+   the chosen country's name in a read-only Gray 1 box. */
+.setupp--edit .setupp__nat-country {
+  height: 50.3px;
+  border-radius: 12px;
+}
+
+.setupp--edit .setupp__nat-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f4f6f6;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22.3px;
+  color: #262c31;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.setupp--edit .setupp__nat-name.is-empty {
+  color: #adb4ba;
+}
+
+.setupp--edit .setupp__nat-row + .setupp__nick-msg {
+  color: #8a929a;
 }
 
 .setupp--edit .setupp__submit {

@@ -118,10 +118,15 @@ export const authApi = {
     http.post<SocialLoginResponse>("/auth/social/exchange", { login_code, client_verifier }, { auth: false }),
   /** A first social sign-in's phone step: signs in to the account holding the
    *  verified number (`is_new_user=false`), or creates one only now. */
-  completeSocialSignup: (signup_token: string, phone: string, phone_verification_token: string, nationality: string) =>
+  completeSocialSignup: (
+    signup_token: string,
+    phone: string,
+    phone_verification_token: string,
+    phone_country: string,
+  ) =>
     http.post<TokenResponse>(
       "/auth/signup/social/phone",
-      { signup_token, phone, phone_verification_token, nationality },
+      { signup_token, phone, phone_verification_token, phone_country },
       { auth: false },
     ),
   /** `email: null` — the account has no real address (shown as not registered). */
@@ -137,14 +142,14 @@ export const authApi = {
     http.post<void>("/auth/password/reset", { reset_token, new_password, new_password_confirmation }, { auth: false }),
   changePassword: (current_password: string, new_password: string, confirm_new_password: string) =>
     http.post<void>("/auth/password/change", { current_password, new_password, confirm_new_password }),
-  /** `nationality` is recorded only on an account without one; the server
-   *  refuses another country's number (`phone_country_locked`) or another
-   *  nationality (`nationality_locked`) — both are fixed at sign-up. */
-  changePhone: (phone: string, phone_verification_token: string, nationality?: string) =>
-    http.post<{ phone: string; nationality?: string | null }>("/auth/phone/change", {
+  /** `phone_country` is the region picked with the number; the server
+   *  refuses a number of another calling code (`phone_country_locked`) — the
+   *  country is fixed at sign-up. The member's nationality is never touched. */
+  changePhone: (phone: string, phone_verification_token: string, phone_country?: string) =>
+    http.post<{ phone: string; phone_country?: string | null }>("/auth/phone/change", {
       phone,
       phone_verification_token,
-      nationality,
+      phone_country,
     }),
   startEmailChange: (email: string) =>
     http.post<VerificationStart>("/auth/email/change/verification", { email, language: activeLanguage() }),
@@ -176,6 +181,9 @@ export const userApi = {
   checkNickname: (nickname: string) => http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
   registerProfile: (body: Record<string, unknown>) => http.post<Me>("/users/me/profile", body),
   updateProfile: (body: Record<string, unknown>) => http.patch<Me>("/users/me/profile", body),
+  /** The member's own nationality (ISO code, or `null` to clear it) —
+   *  independent of the phone number's country. */
+  updateNationality: (nationality: string | null) => http.patch<Me>("/users/me", { nationality }),
   uploadImage: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);

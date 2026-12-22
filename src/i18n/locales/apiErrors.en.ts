@@ -30,7 +30,6 @@ export const apiErrorsEn: ApiErrorCatalog = {
     email_already_registered: "This email is already registered. Sign in the way you signed up.",
     phone_already_registered: "This phone number is already registered to another account.",
     phone_country_locked: "You can only change to a number from the country you signed up with.",
-    nationality_locked: "Your country can't be changed after sign-up.",
     nickname_already_taken: "That nickname is already taken.",
     nickname_check_required: "Please check the nickname's availability again.",
     password_mismatch: "The passwords don't match.",
@@ -218,6 +217,15 @@ export const apiErrorsEn: ApiErrorCatalog = {
     verification_daily_limit: "Too many codes were sent here today. Please try again tomorrow.",
     verification_network_limit: "Too many code requests from your network. Please try again in a little while.",
     verification_account_limit: "Too many code requests from your account. Please try again in a little while.",
+
+    // Finding friends by phone number (contact suggestions, phone search)
+    contact_lookup_daily_limit: "You've looked up a lot of phone numbers today. Please try again tomorrow.",
+    contact_lookup_monthly_limit:
+      "You've reached this month's limit for finding friends by phone number. Please try again later.",
+    contact_lookup_device_limit: "Too many phone numbers were looked up on this device. Please try again later.",
+    contact_lookup_network_limit: "Too many phone numbers were looked up from your network. Please try again later.",
+    contact_lookup_locked:
+      "Finding friends by phone number is paused after unusually many lookups. You can still invite friends with your link.",
 
     // Account
     current_password: "Your current password is incorrect.",

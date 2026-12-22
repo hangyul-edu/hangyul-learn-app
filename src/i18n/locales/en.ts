@@ -190,6 +190,12 @@ export const en: Catalog = {
     changeNicknameA11y: "Confirm nickname change",
     startBlockedA11y: "Check your nickname to continue",
     saveBlockedA11y: "Nothing to save, or the nickname still needs checking",
+    /* Nationality (optional, the member's own — not the phone's country). */
+    nationalityLabel: "Nationality (optional)",
+    nationalityNone: "Not set",
+    nationalityHint: "Separate from your phone number's country.",
+    nationalityClear: "Clear",
+    nationalityClearA11y: "Clear nationality",
     imageUploadedA11y: "Profile image: uploaded photo",
     imageCharacterA11y: "Profile image: {name}",
     imageDefaultA11y: "Profile image: default image",
@@ -1132,10 +1138,13 @@ export const en: Catalog = {
     emptyLine1: "Add friends and",
     emptyLine2: "compete together!",
     rankingAria: "Friend League ranking",
-    podiumA11y: "Rank {rank}, {name}, {points} points",
-    rowA11y: "Rank {rank}, {name}{league}, {points} points{me}",
+    podiumA11y: "Rank {rank}, {name}, {points} points{medal}",
+    rowA11y: "Rank {rank}, {name}{league}, {points} points{medal}{me}",
     leagueSuffix: ", {league}",
     meSuffix: ", you",
+    medalGold: ", gold medal",
+    medalSilver: ", silver medal",
+    medalBronze: ", bronze medal",
     addFriend: "Add",
   },
 
@@ -1562,6 +1571,14 @@ export const en: Catalog = {
     doneChip: "Done",
     notDone: "Not done",
     practiceA11y: "Speaking practice for {title}",
+  },
+
+  /** Banner asking to replace a stored email the server no longer accepts
+      (`email_valid: false`): More tab and Account management. */
+  emailFix: {
+    title: "Please check your email address",
+    body: "Your registered email ({email}) isn't a valid address, so you may not receive our emails. Please change it to an email you use.",
+    action: "Change email",
   },
 
   /** Account management. */

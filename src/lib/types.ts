@@ -82,9 +82,20 @@ export interface Me {
   /** `null` when the account has no real address (a social sign-up whose
    *  provider gave none): shown as not registered, never as a placeholder. */
   email: string | null;
+  /** `false` when `email` is an address the server no longer accepts (an
+   *  older account's, e.g. `user@localhost`): it still signs in, but the
+   *  member is asked to replace it (InvalidEmailBanner). Older servers don't
+   *  send it. */
+  email_valid?: boolean;
   name: string;
   nickname: string | null;
   phone: string | null;
+  /** ISO region picked with the phone number at sign-up: the account's
+   *  country, fixed (a new number keeps its calling code). Older servers
+   *  don't send it. */
+  phone_country?: string | null;
+  /** The member's own, optional nationality (Edit Profile); never derived
+   *  from the phone. */
   nationality: string | null;
   profile_image_type: ProfileImageType;
   avatar_key: string | null;
@@ -548,7 +559,12 @@ export interface RankingEntry {
   group_id?: string;
   points: number;
   outcome?: string | null;
+  /** Friend league only: the medal the server awarded this row — `gold` /
+   *  `silver` / `bronze` for rank 1–3 (tied ranks share one), `null` below
+   *  that or without points. Drawn as sent, never derived from `rank`. */
+  medal?: FriendLeagueMedal | null;
 }
+export type FriendLeagueMedal = "gold" | "silver" | "bronze";
 export interface RankingResponse {
   season_id: string;
   group_id?: string | null;

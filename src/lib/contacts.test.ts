@@ -45,8 +45,8 @@ it("is empty on the web, which has no address book", async () => {
   expect(HangyulShell.readContactPhoneNumbers).not.toHaveBeenCalled();
 });
 
-it("splits into the API's 1000-hash requests", () => {
-  const items = Array.from({ length: 2001 }, (_, i) => i);
-  expect(inBatches(items).map((b) => b.length)).toEqual([1000, 1000, 1]);
+it("splits into the API's 500-hash requests", () => {
+  const items = Array.from({ length: 1001 }, (_, i) => i);
+  expect(inBatches(items).map((b) => b.length)).toEqual([500, 500, 1]);
   expect(inBatches([])).toEqual([]);
 });

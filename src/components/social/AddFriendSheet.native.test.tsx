@@ -23,6 +23,7 @@ vi.mock("../../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: "en",
 
 import { friendApi } from "../../api/endpoints";
 import { HangyulShell } from "../../native/shell";
+import { ApiError } from "../../lib/http";
 import { AddFriendSheet } from "./AddFriendSheet";
 import { InLanguage } from "../../test/InLanguage";
 import { ToastProvider } from "../../hooks/ToastProvider";
@@ -68,4 +69,28 @@ it("offers nothing more once access is held", async () => {
   render(wrap(<AddFriendSheet open onClose={() => {}} />));
   await waitFor(() => expect(HangyulShell.readContactPhoneNumbers).toHaveBeenCalled());
   expect(screen.queryByRole("button", { name: "Find friends from contacts" })).toBeNull();
+});
+
+it("keeps who the earlier batches found when the budget runs out, and explains it", async () => {
+  native.state = "granted";
+  // Two batches' worth of numbers (the API takes 500 a call).
+  native.numbers = Array.from({ length: 501 }, (_, i) => `010-5555-${String(i).padStart(4, "0")}`);
+  const recommendations = vi.mocked(friendApi.recommendations);
+  recommendations.mockResolvedValueOnce({
+    recommendations: [{ user_id: "a", nickname: "Ann", profile_image_type: "NONE", relationship: "none" }],
+  });
+  recommendations.mockRejectedValueOnce(
+    new ApiError(429, "rate_limited", "busy", { reason: "contact_lookup_daily_limit", retry_after_seconds: 3600 }),
+  );
+  try {
+    render(wrap(<AddFriendSheet open onClose={() => {}} />));
+    expect(await screen.findByText("Ann")).toBeInTheDocument();
+    expect(
+      await screen.findByText("You've looked up a lot of phone numbers today. Please try again tomorrow."),
+    ).toBeInTheDocument();
+    expect(recommendations).toHaveBeenCalledTimes(2);
+    expect(recommendations.mock.calls.map(([batch]) => batch.length)).toEqual([500, 1]);
+  } finally {
+    native.numbers = ["010-1234-5678"];
+  }
 });

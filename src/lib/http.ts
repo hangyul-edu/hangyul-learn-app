@@ -1,6 +1,7 @@
 import { API_BASE_URL } from "./config";
 import { resolveMessage } from "../i18n/current";
 import { apiErrorText } from "../i18n/apiErrors";
+import { installId } from "./installId";
 
 /** One entry of a `validation_error` problem's `errors[]`: which field, never its value. */
 export interface ApiFieldError {
@@ -261,6 +262,9 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
     keepalive,
   } = opts;
   const headers: Record<string, string> = { accept: "application/json" };
+  // Our API only (never a third-party URL): the per-install id the
+  // phone-number friend lookups are budgeted by (lib/installId).
+  if (!path.startsWith("http") || path.startsWith(API_BASE_URL)) headers["x-install-id"] = installId();
   const sentToken = auth ? (handlers?.getAccessToken() ?? null) : null;
   if (sentToken) headers.authorization = `Bearer ${sentToken}`;
   let payload: BodyInit | undefined;

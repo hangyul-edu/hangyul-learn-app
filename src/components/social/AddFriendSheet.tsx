@@ -19,7 +19,7 @@ import { friendApi } from "../../api/endpoints";
 import { useRefreshSocial } from "../../api/queries";
 import { useBusyKeys } from "../../hooks/useBusyKeys";
 import { useToast } from "../../hooks/toast";
-import { errorMessage } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { memberName } from "../../lib/format";
 import {
   DEFAULT_PHONE_COUNTRY,
@@ -128,7 +128,11 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
   const contactsCountry = registeredPhoneCountry(null, me?.phone) ?? DEFAULT_PHONE_COUNTRY;
   const recs = useQuery({
     queryKey: ["friend-recommendations"],
-    queryFn: async () => recommendFromContacts(await getContactPhoneHashes(contactsCountry)),
+    queryFn: async () =>
+      recommendFromContacts(
+        await getContactPhoneHashes(contactsCountry),
+        qc.getQueryData<ContactSuggestions>(["friend-recommendations"])?.recommendations ?? [],
+      ),
     enabled: open,
     staleTime: Infinity,
   });
@@ -268,6 +272,8 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
   };
 
   const recommendations = recs.data?.recommendations ?? [];
+  // The lookups' budget ran out (or they are paused): why, in the member's language.
+  const limitNotice = recs.data?.limited ? errorMessage(recs.data.limited) : null;
 
   return (
     <Sheet open={open} onClose={onClose} bare contained label={copy.title}>
@@ -399,6 +405,11 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
                 })}
               </ul>
             )}
+            {limitNotice && (
+              <p className="afs__section-sub afs__limit" role="status">
+                {limitNotice}
+              </p>
+            )}
           </div>
         )}
 
@@ -420,21 +431,44 @@ export function AddFriendSheet({ open, onClose }: { open: boolean; onClose: () =
   );
 }
 
+interface ContactSuggestions {
+  recommendations: RecommendedUser[];
+  /** The `429` that stopped the batches: the budget ran out or the lookups
+   *  are paused. Shown, never retried. */
+  limited: ApiError | null;
+}
+
+const isRateLimited = (e: unknown): e is ApiError => e instanceof ApiError && e.status === 429;
+
 /**
- * Suggestions for the address book's hashes. The API takes at most 1000 per
+ * Suggestions for the address book's hashes. The API takes at most 500 per
  * call and answers at most two people per call, so a larger book is sent in
  * batches until two distinct people are found. No hashes (the web, or no
  * access) is still one call, which answers with nobody.
+ *
+ * The lookups are budgeted (distinct numbers per account, install and
+ * network; numbers already sent are free). A `429` ends the batches without
+ * a retry — retrying cannot make room — keeping whoever the earlier batches
+ * found, or else the suggestions already on screen (`previous`), and saying
+ * why.
  */
-async function recommendFromContacts(hashes: string[]): Promise<{ recommendations: RecommendedUser[] }> {
+async function recommendFromContacts(hashes: string[], previous: RecommendedUser[]): Promise<ContactSuggestions> {
   const batches = inBatches(hashes);
-  if (batches.length <= 1) return friendApi.recommendations(batches[0] ?? []);
   const found = new Map<string, RecommendedUser>();
-  for (const batch of batches) {
-    for (const user of (await friendApi.recommendations(batch)).recommendations) {
-      if (!found.has(user.user_id)) found.set(user.user_id, user);
+  let limited: ApiError | null = null;
+  for (const batch of batches.length ? batches : [[]]) {
+    try {
+      for (const user of (await friendApi.recommendations(batch)).recommendations) {
+        if (!found.has(user.user_id)) found.set(user.user_id, user);
+      }
+    } catch (e) {
+      if (!isRateLimited(e)) throw e;
+      limited = e;
+      break;
     }
     if (found.size >= 2) break;
   }
-  return { recommendations: [...found.values()].slice(0, 2) };
+  const recommendations = found.size || !limited ? [...found.values()] : previous;
+  // One call's answer is shown as the server gave it; across batches, two.
+  return { recommendations: batches.length > 1 ? recommendations.slice(0, 2) : recommendations, limited };
 }

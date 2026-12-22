@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, NetworkError, REFRESH_LOCK, http, setAuthHandlers } from "./http";
+import { resetInstallIdForTests } from "./installId";
 
 /** Minimal Response-shaped stub (the request layer only reads these fields). */
 function res(status: number, body?: unknown) {
@@ -275,5 +276,39 @@ describe("apiFetch path ids from the address bar", () => {
     await http.get("/lectures/lec_1.v2/play", { lang: "ko" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toContain("/lectures/lec_1.v2/play?lang=ko");
+  });
+});
+
+describe("apiFetch install id", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    fetchMock = vi.fn(async () => res(200, {}));
+    vi.stubGlobal("fetch", fetchMock);
+    localStorage.removeItem("hangyul.install-id.v1");
+    resetInstallIdForTests();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const sentId = (call: number) =>
+    (fetchMock.mock.calls[call][1] as { headers: Record<string, string> }).headers["x-install-id"];
+
+  it("sends one stable per-install id to the API, kept across launches", async () => {
+    await http.post("/friends/search/phone", { phone_hash: "x" });
+    await http.get("/friends");
+    const id = sentId(0);
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(sentId(1)).toBe(id);
+    expect(localStorage.getItem("hangyul.install-id.v1")).toBe(id);
+    // A new launch (nothing in memory) reads the same id back.
+    resetInstallIdForTests();
+    await http.get("/friends");
+    expect(sentId(2)).toBe(id);
+  });
+
+  it("never sends it to another host", async () => {
+    await http.get("https://cdn.example.com/file.json");
+    expect(sentId(0)).toBeUndefined();
   });
 });

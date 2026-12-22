@@ -22,6 +22,7 @@ let mockLang: "ko" | "en" = "ko";
 vi.mock("../../hooks/auth", () => ({ useAuth: () => ({ me: { app_language: mockLang } }) }));
 
 import { friendApi } from "../../api/endpoints";
+import { ApiError } from "../../lib/http";
 import { AddFriendSheet, IncomingFriendRequestSheet } from "./AddFriendSheet";
 import { InLanguage } from "../../test/InLanguage";
 
@@ -318,6 +319,59 @@ describe("AddFriendSheet", () => {
     expect(await screen.findByText("No suggestions available")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Share friend invitation link" })).toBeInTheDocument();
     expect(screen.getByText("Send friend request link")).toBeInTheDocument();
+  });
+});
+
+describe("AddFriendSheet when the phone-number lookups are limited", () => {
+  const locked = () =>
+    new ApiError(429, "rate_limited", "paused", { reason: "contact_lookup_locked", retry_after_seconds: 600 });
+
+  it("explains the pause, offers the invite link, and never retries", async () => {
+    api.recommendations.mockRejectedValue(locked());
+    // The app's own policy retries a 429 twice; the suggestions must not.
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: 2, retryDelay: 0 } } });
+    render(
+      <InLanguage language="ko">
+        <QueryClientProvider client={qc}>
+          <ToastProvider>
+            <AddFriendSheet open onClose={() => {}} />
+          </ToastProvider>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    expect(
+      await screen.findByText(
+        "비정상적으로 많은 조회가 감지되어 전화번호로 친구 찾기가 잠시 중지되었어요. 친구 신청 링크로 친구를 초대해 보세요.",
+      ),
+    ).toHaveAttribute("role", "status");
+    expect(screen.getByText("추천할 친구가 없어요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "친구 신청 링크 공유하기" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(api.recommendations).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the suggestions already shown when a refresh is refused", async () => {
+    mockLang = "en";
+    api.recommendations.mockResolvedValueOnce({ recommendations: [rec("a", "Ann", "none")] });
+    api.recommendations.mockRejectedValue(
+      new ApiError(429, "rate_limited", "busy", { reason: "contact_lookup_daily_limit", retry_after_seconds: 60 }),
+    );
+    wrap(<AddFriendSheet open onClose={() => {}} />);
+    expect(await screen.findByText("Ann")).toBeInTheDocument();
+    // Sending a request refreshes the suggestions; that refresh is refused.
+    await userEvent.click(screen.getByRole("button", { name: "Friend Request" }));
+    expect(
+      await screen.findByText("You've looked up a lot of phone numbers today. Please try again tomorrow."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Ann")).toBeInTheDocument();
+    expect(api.recommendations).toHaveBeenCalledTimes(2);
+  });
+
+  it("still reports any other failure as an error", async () => {
+    api.recommendations.mockRejectedValue(new ApiError(503, "session_store_unavailable", "down"));
+    wrap(<AddFriendSheet open onClose={() => {}} />);
+    expect(await screen.findByText("추천할 친구가 없어요")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: /조회/ })).not.toBeInTheDocument();
   });
 });
 

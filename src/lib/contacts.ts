@@ -2,8 +2,10 @@
  * Contact-hash provider for contact-based friend recommendations.
  *
  * The recommendation API matches SHA-256 hashes of the user's contact phone
- * numbers (POST /friends/recommendations/contacts: ≤ 1000 hashes per call,
- * each call answers ≤ 2 people, nothing is stored). Reading the address book
+ * numbers (POST /friends/recommendations/contacts: ≤ 500 hashes per call,
+ * each call answers ≤ 2 people, nothing is stored; distinct numbers per
+ * account, install and network are budgeted, numbers already sent are free).
+ * Reading the address book
  * is a native capability:
  *
  * - **The Android and iOS apps** read it through the shell
@@ -21,8 +23,8 @@ import { hasNativePermission } from "../native/permissions";
 import { HangyulShell, isNativeApp } from "../native/shell";
 import { DEFAULT_PHONE_COUNTRY, checkPhone, hashPhone } from "./phone";
 
-/** The API's per-request limit on hashes. */
-export const CONTACT_HASH_BATCH = 1000;
+/** The API's per-request limit on hashes (`CONTACT_LOOKUP_BATCH_MAX_HASHES`). */
+export const CONTACT_HASH_BATCH = 500;
 
 export async function getContactPhoneHashes(country: string = DEFAULT_PHONE_COUNTRY): Promise<string[]> {
   if (!isNativeApp() || !(await hasNativePermission("contacts"))) return [];

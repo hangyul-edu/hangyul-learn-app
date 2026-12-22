@@ -5,7 +5,7 @@ import { payApi, subApi } from "../../api/endpoints";
 import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
 import { useTranslation } from "../../i18n";
-import { ApiError } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import type { Plan } from "../../lib/types";
 import { QUERY_KEYS, useMySubscription } from "../../api/queries";
@@ -91,6 +91,20 @@ export function usePurchase() {
             ? "submitting"
             : "ready";
 
+  /** A trial or subscription is in force: re-read what it changed and show it. */
+  async function toManagement() {
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.offers });
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
+    // A paid start is a new row in the payment history the management
+    // screen lists, which it may have read seconds ago.
+    qc.invalidateQueries({ queryKey: QUERY_KEYS.invoices });
+    // Premium gates read the profile's membership, so re-read it now rather
+    // than leave a new trial or subscriber treated as free until a reload.
+    await bootstrapMe().catch(() => undefined);
+    nav("/subscription", { replace: true });
+  }
+
   async function start() {
     if (submittingRef.current) return; // one request per press
     const plan = plans.find((p) => p.plan_id === selectedId);
@@ -128,17 +142,23 @@ export function usePurchase() {
         // Charge not decided yet: no access until it settles, so say so.
         if (res?.subscription?.status === "payment_pending") toast.show(t("subscription.subPending"));
       }
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.offers });
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.dashboard });
-      // A paid start is a new row in the payment history the management
-      // screen lists, which it may have read seconds ago.
-      qc.invalidateQueries({ queryKey: QUERY_KEYS.invoices });
-      // Premium gates read the profile's membership, so re-read it now rather
-      // than leave a new trial or subscriber treated as free until a reload.
-      await bootstrapMe().catch(() => undefined);
-      nav("/subscription", { replace: true });
+      await toManagement();
     } catch (e) {
+      if (e instanceof ApiError && e.code === "subscription.already_active") {
+        // The member is subscribed already: an earlier press went through
+        // and its answer was lost (network, timeout), or another device
+        // started one. Nothing new was charged; show the subscription
+        // instead of a button the server can only refuse again.
+        toast.show(errorMessage(e));
+        await toManagement();
+        return;
+      }
+      // An answer that never came (network, 5xx) may still have started the
+      // subscription: re-read it rather than keep the screen's copy.
+      if (!(e instanceof ApiError) || e.status >= 500) {
+        qc.invalidateQueries({ queryKey: QUERY_KEYS.subscription });
+        qc.invalidateQueries({ queryKey: QUERY_KEYS.invoices });
+      }
       // e.g. trial already used → refresh eligibility so the UI switches to paid.
       // subscription.currency_mismatch gets its own copy (card vs plan currency).
       if (e instanceof ApiError && e.code === "subscription.price_changed") toast.error(t("purchase.priceChanged"));

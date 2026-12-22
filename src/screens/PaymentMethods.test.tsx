@@ -552,6 +552,69 @@ describe("PaymentMethods screen", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
+  it("14d2. in English, a declined window says why in English, not Toss's Korean message", async () => {
+    setMethods();
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <InLanguage language="en">
+        <QueryClientProvider client={qc}>
+          <MemoryRouter
+            initialEntries={["/account/payment?code=REJECT_CARD_COMPANY&message=%EA%B1%B0%EC%A0%88%EB%90%A8"]}
+          >
+            <ToastProvider>
+              <PaymentMethods />
+            </ToastProvider>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    const failed = await screen.findByRole("dialog", { name: "Card Registration Failed" });
+    expect(within(failed).getByText(/The card company declined this card/)).toBeInTheDocument();
+    expect(within(failed).queryByText("거절됨")).not.toBeInTheDocument();
+  });
+
+  it("14d3. in English, a Naver Pay window that failed shows English copy, not Toss's Korean message", async () => {
+    setMethods();
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "naver_pay", intentId: "pmi_n", customerKey: "cus_1" }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    render(
+      <InLanguage language="en">
+        <QueryClientProvider client={qc}>
+          <MemoryRouter initialEntries={["/account/payment?code=SOME_NEW_CODE&message=%EC%8B%A4%ED%8C%A8"]}>
+            <ToastProvider>
+              <PaymentMethods />
+            </ToastProvider>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </InLanguage>,
+    );
+    expect(await screen.findByText("We couldn't register the payment method. Please try again.")).toBeInTheDocument();
+    expect(screen.queryByText("실패")).not.toBeInTheDocument();
+    expect(api.naverpayConfirm).not.toHaveBeenCalled();
+  });
+
+  it("14d4. a confirm whose answer was lost re-reads the methods (the card may be on file)", async () => {
+    const { NetworkError } = await import("../lib/http");
+    api.methods.mockResolvedValueOnce({ methods: [], registration: DOMESTIC });
+    api.methods.mockResolvedValue({ methods: [card()], registration: DOMESTIC });
+    sessionStorage.setItem(
+      PENDING_KEY,
+      JSON.stringify({ provider: "toss_card", intentId: "pmi_c", customerKey: "cus_1" }),
+    );
+    api.cardConfirm.mockRejectedValue(new NetworkError());
+    renderScreen("/account/payment?customerKey=cus_1&authKey=ak_1");
+    await screen.findByRole("dialog", { name: "신용/체크카드 등록 실패" });
+    await waitFor(() => expect(api.methods).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Shinhan Card")).toBeInTheDocument();
+  });
+
   it("14e. a window the member cancelled returns quietly", async () => {
     launch.tossPay = true; // exercises the kept Toss Pay flow
     setMethods();

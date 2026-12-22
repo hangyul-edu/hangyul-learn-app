@@ -291,6 +291,8 @@ export const ko = {
     invoiceOpen: "미결제",
     invoiceVoid: "결제 실패",
     invoiceRefunded: "환불됨",
+    /** app-authored: part of a paid invoice was paid back (`refunded_cents`). */
+    invoicePartlyRefunded: "{amount} 부분 환불됨",
   },
 
   /**
@@ -370,6 +372,9 @@ export const ko = {
     webViewOutdated:
       "이 휴대폰의 Android System WebView에서는 결제창을 안전하게 열 수 없어요. Play 스토어에서 Android System WebView를 업데이트한 뒤 다시 시도해 주세요.",
     registerFailed: "결제수단을 등록하지 못했어요. 다시 시도해 주세요.",
+    // A registration window's fail return (`?code=…`), by Toss's code.
+    windowRejectedByCard: "카드사에서 카드 등록을 거절했어요. 카드 정보를 확인하거나 다른 카드로 시도해 주세요.",
+    windowAborted: "결제창에서 등록이 완료되지 않았어요. 다시 시도해 주세요.",
     authValueLabel: "인증 값",
     registerDone: "등록 완료",
     registered: "등록되었어요",

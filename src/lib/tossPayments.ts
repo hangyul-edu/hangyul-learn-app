@@ -63,6 +63,14 @@ declare global {
 
 const loading = new Map<string, Promise<unknown>>();
 
+/**
+ * How long the SDK script may take before the attempt is given up. A stalled
+ * connection fires neither `load` nor `error`; without a limit the button
+ * stayed busy and every later attempt waited on the same cached load until
+ * the page was reloaded.
+ */
+export const SDK_LOAD_TIMEOUT_MS = 20_000;
+
 function loadSdk<T>(src: string): Promise<T> {
   const cached = loading.get(src);
   if (cached) return cached as Promise<T>;
@@ -74,10 +82,19 @@ function loadSdk<T>(src: string): Promise<T> {
     // A message key, not English: errorMessage() shows it in the app's
     // language (the payment window could not be reached).
     const fail = () => {
+      window.clearTimeout(timer);
       loading.delete(src);
       reject(new Error("httpError.network"));
     };
+    const timer = window.setTimeout(() => {
+      // Abandon this load: a late `load` must not settle anything now.
+      script.onload = null;
+      script.onerror = null;
+      script.remove();
+      fail();
+    }, SDK_LOAD_TIMEOUT_MS);
     script.onload = () => {
+      window.clearTimeout(timer);
       // Read at once: the other SDK version may overwrite the global later.
       const factory = window.TossPayments;
       if (typeof factory === "function") resolve(factory as T);

@@ -279,6 +279,7 @@ export const en: Catalog = {
     invoiceOpen: "Unpaid",
     invoiceVoid: "Payment failed",
     invoiceRefunded: "Refunded",
+    invoicePartlyRefunded: "{amount} partly refunded",
   },
 
   /** app-authored: no design frame exists for payment-method management. */
@@ -352,6 +353,9 @@ export const en: Catalog = {
     webViewOutdated:
       "The payment window can't open safely on this phone's Android System WebView. Update Android System WebView in the Play Store, then try again.",
     registerFailed: "We couldn't register the payment method. Please try again.",
+    // A registration window's fail return (`?code=…`), by Toss's code.
+    windowRejectedByCard: "The card company declined this card. Check the card details or try another card.",
+    windowAborted: "The registration wasn't completed in the payment window. Please try again.",
     authValueLabel: "Verification value",
     registerDone: "Finish registration",
     registered: "Registered",

@@ -463,6 +463,26 @@ describe("SubscriptionPurchase", () => {
     expect(screen.getByTestId("loc")).toHaveTextContent(/^\/subscription\/start/);
   });
 
+  it("a press refused as already subscribed (an earlier answer lost to the network) shows the subscription", async () => {
+    const { ApiError, NetworkError } = await import("../lib/http");
+    mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
+    // The first request went through, but its answer never arrived; the
+    // member presses again and the server refuses the second one.
+    subscribe
+      .mockRejectedValueOnce(new NetworkError())
+      .mockRejectedValueOnce(new ApiError(409, "subscription.already_active", "already active"));
+    renderPage();
+    const cta = await screen.findByRole("button", { name: "지금 바로 시작하기" });
+    await userEvent.click(cta);
+    await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
+    await userEvent.click(await screen.findByRole("button", { name: "지금 바로 시작하기" }));
+    await waitFor(() => expect(screen.getByText("MANAGE")).toBeInTheDocument());
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(toastError).toHaveBeenCalledTimes(1);
+    expect(toastShow).toHaveBeenCalledWith("이미 구독 중이에요.");
+    expect(bootstrapMe).toHaveBeenCalled();
+  });
+
   it("paid CTA (ineligible) calls the paid endpoint, never the trial one", async () => {
     mine.mockResolvedValue({ status: "expired", trial_started: true, trial_available: false });
     renderPage();

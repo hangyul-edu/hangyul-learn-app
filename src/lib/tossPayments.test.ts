@@ -88,3 +88,27 @@ it("keeps each SDK version's factory although both set the same global", async (
   expect(v1Auth).toHaveBeenCalledTimes(2);
   expect(v2Auth).toHaveBeenCalledTimes(1);
 });
+
+it("gives up a load that never answers, and the next attempt loads the SDK afresh", async () => {
+  vi.useFakeTimers();
+  try {
+    const { SDK_LOAD_TIMEOUT_MS } = await import("./tossPayments");
+    const scripts = captureScripts();
+
+    // A stalled connection: neither load nor error ever fires.
+    const first = requestTossBillingAuth(opts);
+    const settled = expect(first).rejects.toThrow("httpError.network");
+    await vi.advanceTimersByTimeAsync(SDK_LOAD_TIMEOUT_MS);
+    await settled;
+
+    const requestBillingAuth = vi.fn(async () => {});
+    const second = requestTossBillingAuth(opts);
+    expect(scripts).toHaveLength(2); // not the stalled load again
+    window.TossPayments = () => ({ payment: () => ({ requestBillingAuth }) });
+    scripts[1].onload?.(new Event("load"));
+    await expect(second).resolves.toBeUndefined();
+    expect(requestBillingAuth).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});

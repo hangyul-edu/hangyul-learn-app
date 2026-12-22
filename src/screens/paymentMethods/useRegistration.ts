@@ -5,7 +5,8 @@ import { useBack } from "../../lib/goBack";
 import { useQueryClient } from "@tanstack/react-query";
 import { payApi } from "../../api/endpoints";
 import { useToast } from "../../hooks/toast";
-import { useTranslation } from "../../i18n";
+import { useTranslation, type TranslationKey } from "../../i18n";
+import type { AppLanguage } from "../../lib/language";
 import { ApiError, errorMessage } from "../../lib/http";
 import { paymentErrorMessage } from "../../lib/paymentErrors";
 import {
@@ -42,6 +43,27 @@ type Registered = { method: PaymentMethod; returnTo: ReturnTo | null; viaWindow:
 /** A failed card registration (SET-011); `detail` is the provider's reason, if any. */
 type Failed = { detail: string | null };
 
+/**
+ * What a registration window's fail return (`?code=…&message=…`) tells the
+ * member. Toss's `message` is Korean prose, so it is shown as is only in the
+ * Korean app; the codes the billing-auth guide lists get the app's own copy
+ * in every language (https://docs.tosspayments.com/guides/v2/billing/integration).
+ */
+const WINDOW_FAILURE_KEY: Record<string, TranslationKey> = {
+  REJECT_CARD_COMPANY: "paymentMethods.windowRejectedByCard",
+  PAY_PROCESS_ABORTED: "paymentMethods.windowAborted",
+};
+export function windowFailureDetail(
+  code: string | null,
+  message: string | null,
+  language: AppLanguage,
+  t: (key: TranslationKey) => string,
+): string | null {
+  if (language === "ko" && message) return message;
+  const key = code ? WINDOW_FAILURE_KEY[code] : undefined;
+  return key ? t(key) : null;
+}
+
 /** No Toss window to open: shown as "this payment method can't be used now". */
 const windowUnavailable = () => new ApiError(503, "payment_method.provider_not_configured", "");
 
@@ -52,7 +74,7 @@ const windowUnavailable = () => new ApiError(503, "payment_method.provider_not_c
  * purchase screen, a registration leads back to it.
  */
 export function useRegistration() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
   const location = useLocation();
@@ -107,8 +129,9 @@ export function useRegistration() {
     if (ret.kind === "failed") {
       // Closing the window is the member's choice, not an error.
       if (ret.code === "PAY_PROCESS_CANCELED" || ret.code === "USER_CANCEL") return;
-      if (isCard) setFailed({ detail: ret.message || null });
-      else toast.error(ret.message || t("paymentMethods.registerFailed"));
+      const detail = windowFailureDetail(ret.code, ret.message, language, t);
+      if (isCard) setFailed({ detail });
+      else toast.error(detail || t("paymentMethods.registerFailed"));
       return;
     }
     setConfirming(true);
@@ -128,7 +151,14 @@ export function useRegistration() {
           backToPurchase(returnTo, true);
         }
       })
-      .catch((e) => (isCard ? setFailed({ detail: errorMessage(e) }) : toast.error(errorMessage(e))))
+      .catch((e) => {
+        // The exchange may have gone through even so (its answer lost to the
+        // network, or a confirm already made from another tab): the list is
+        // read again rather than left without a method that is on file.
+        void invalidate();
+        if (isCard) setFailed({ detail: errorMessage(e) });
+        else toast.error(errorMessage(e));
+      })
       .finally(() => {
         setConfirming(false);
         setConfirmingReturn(false);

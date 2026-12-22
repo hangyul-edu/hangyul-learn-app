@@ -520,6 +520,9 @@ export interface Invoice {
   period_start: string;
   period_end: string;
   paid_at: string | null;
+  /** How much of `total` was paid back, in its minor units (0 = none; equal to
+   *  the total once `status` is `refunded`). Older APIs omit it. */
+  refunded_cents?: number;
 }
 
 /* ---- Gamification ---- */

@@ -89,6 +89,14 @@ export function InvoiceList() {
             {rows.map((r) => {
               const statusKey = invoiceStatusKey(r.status);
               const amount = formatMoney(r.total.amount_cents, r.total.currency);
+              // A paid invoice part of which was paid back (a full refund reads `refunded`).
+              const partRefund =
+                r.status === "paid" && (r.refunded_cents ?? 0) > 0
+                  ? t("subscription.invoicePartlyRefunded", {
+                      amount: formatMoney(r.refunded_cents ?? 0, r.total.currency),
+                    })
+                  : null;
+              const statusText = statusKey ? t(statusKey) : partRefund;
               return (
                 <li
                   key={r.invoice_id}
@@ -98,7 +106,7 @@ export function InvoiceList() {
                     plan: r.plan_name,
                     from: longDate(r.period_start),
                     to: longDate(r.period_end),
-                    amount: statusKey ? `${amount}, ${t(statusKey)}` : amount,
+                    amount: statusText ? `${amount}, ${statusText}` : amount,
                   })}
                 >
                   {/* 624:9876 — date + description are one group 19 apart; the
@@ -113,7 +121,7 @@ export function InvoiceList() {
                         {formatYmd(r.period_start, "/")}
                         <br />- {formatYmd(r.period_end, "/")}
                       </div>
-                      {statusKey && <div className="subm__pperiod subm__pstatus">{t(statusKey)}</div>}
+                      {statusText && <div className="subm__pperiod subm__pstatus">{statusText}</div>}
                     </div>
                   </div>
                   <span className="subm__pamt">{amount}</span>

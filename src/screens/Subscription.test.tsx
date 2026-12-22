@@ -202,6 +202,25 @@ describe("Subscription — billing history", () => {
     expect(screen.getByRole("listitem", { name: /US\$71\.88, 미결제/ })).toBeInTheDocument();
     expect(screen.getByRole("listitem", { name: /US\$71\.88$/ })).toBeInTheDocument();
   });
+
+  it("shows how much of a paid invoice was paid back", async () => {
+    // GET /billing/invoices `refunded_cents`: a partial refund leaves the
+    // invoice `paid`, so without it the list would read as fully kept.
+    mine.mockResolvedValue(sub("active"));
+    invoices.mockResolvedValue({
+      invoices: [
+        invoice({ invoice_id: "inv_part", refunded_cents: 2000 }),
+        invoice({ invoice_id: "inv_full", status: "refunded", refunded_cents: 7188 }),
+        invoice({ invoice_id: "inv_kept", refunded_cents: 0 }),
+      ],
+      next_cursor: null,
+    });
+    renderPage();
+    expect(await screen.findByText("US$20.00 부분 환불됨")).toBeInTheDocument();
+    expect(screen.getByText("환불됨")).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: /US\$71\.88, US\$20\.00 부분 환불됨/ })).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: /US\$71\.88$/ })).toBeInTheDocument();
+  });
 });
 
 describe("Subscription — coupon redemption", () => {

@@ -18,24 +18,34 @@ interface Entry extends PhoneCountry {
  * code so the caller can resolve the dial code for phone parsing. The chevron
  * points down when closed and up when open. The dropdown closes on outside
  * click or Escape.
+ *
+ * Outside a phone field (a nationality) `value` may be null — nothing chosen
+ * yet: the trigger shows a globe and `emptyLabel` names the state — and
+ * `showDial={false}` leaves the calling codes out of the list.
  */
 export function CountrySelect({
   value,
   onChange,
   className = "signup__country",
+  emptyLabel = "",
+  showDial = true,
 }: {
-  value: string;
+  value: string | null;
   onChange: (code: string) => void;
   /** Per-screen trigger class (geometry only); defaults to the sign-up style.
    * The shared `country-select__trigger` class is always applied alongside it
    * and owns the resting/active border behaviour. */
   className?: string;
+  /** What the trigger's label says while `value` is null. */
+  emptyLabel?: string;
+  /** Whether each row shows its calling code (the phone pickers do). */
+  showDial?: boolean;
 }) {
   const { t, language } = useTranslation();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
-  const current = phoneCountry(value);
+  const current = value === null ? null : phoneCountry(value);
 
   const entries = useMemo<Entry[]>(() => {
     return PHONE_COUNTRIES.map((c) => {
@@ -44,7 +54,7 @@ export function CountrySelect({
     }).sort((a, b) => a.name.localeCompare(b.name, language));
   }, [language]);
 
-  const currentName = entries.find((e) => e.code === current.code)?.name ?? current.code;
+  const currentName = current ? (entries.find((e) => e.code === current.code)?.name ?? current.code) : emptyLabel;
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -79,7 +89,7 @@ export function CountrySelect({
         aria-expanded={open}
       >
         <span className="signup__country-flag" aria-hidden="true">
-          {current.flag}
+          {current?.flag ?? "🌐"}
         </span>
         <span className="signup__country-chev" aria-hidden="true">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
@@ -109,10 +119,10 @@ export function CountrySelect({
           />
           <ul className="country-select__list" role="listbox" aria-label={t("ui.countrySelect")}>
             {visible.map((n) => (
-              <li key={n.code} role="option" aria-selected={n.code === current.code}>
+              <li key={n.code} role="option" aria-selected={n.code === current?.code}>
                 <button
                   type="button"
-                  className={`country-select__item ${n.code === current.code ? "is-selected" : ""}`}
+                  className={`country-select__item ${n.code === current?.code ? "is-selected" : ""}`}
                   onClick={() => {
                     onChange(n.code);
                     setOpen(false);
@@ -122,7 +132,7 @@ export function CountrySelect({
                     {n.flag}
                   </span>
                   <span className="country-select__label">{n.name}</span>
-                  <span className="country-select__dial">{n.dial}</span>
+                  {showDial && <span className="country-select__dial">{n.dial}</span>}
                 </button>
               </li>
             ))}

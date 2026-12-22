@@ -29,6 +29,7 @@ vi.mock("../api/endpoints", () => ({
     checkNickname: vi.fn(),
     uploadImage: vi.fn(),
     updateProfile: vi.fn(),
+    updateNationality: vi.fn(),
   },
 }));
 
@@ -255,5 +256,63 @@ describe("EditProfile nickname check", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "닉네임 변경 확인" })).toBeEnabled());
     expect(screen.queryByText("사용가능한 닉네임입니다.")).not.toBeInTheDocument();
     expect(document.querySelector<HTMLButtonElement>(".setupp__submit")).toBeDisabled();
+  });
+});
+
+describe("EditProfile nationality", () => {
+  // The member's own, optional answer — saved on its own endpoint, apart
+  // from the phone number's country.
+  const saveBtn = () => document.querySelector<HTMLButtonElement>(".setupp__submit")!;
+
+  beforeEach(() => {
+    mockMe.nickname = "곰돌이";
+    mockMe.phone = "+821012345678";
+    mockMe.phone_country = "KR";
+    mockMe.nationality = null;
+  });
+  afterEach(() => {
+    mockMe.phone = null;
+    delete mockMe.phone_country;
+    mockMe.nationality = null;
+  });
+
+  it("picks a nationality and saves only it, with PATCH /users/me", async () => {
+    api.updateNationality.mockResolvedValue({ ...mockMe, nationality: "JP" });
+    renderEdit();
+    expect(screen.getByText("국적 (선택)")).toBeInTheDocument();
+    expect(saveBtn()).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "국가 선택, 현재 선택 안 함" }));
+    // The nationality list has no calling codes: it is not a phone picker.
+    expect(document.querySelector(".country-select__dial")).toBeNull();
+    await userEvent.type(screen.getByRole("searchbox", { name: "국가명 또는 국가번호 검색" }), "일본");
+    await userEvent.click(screen.getByRole("button", { name: /일본/ }));
+    expect(screen.getByText("일본")).toBeInTheDocument();
+
+    expect(saveBtn()).toBeEnabled();
+    await userEvent.click(saveBtn());
+    await waitFor(() => expect(api.updateNationality).toHaveBeenCalledWith("JP"));
+    expect(api.updateProfile).not.toHaveBeenCalled();
+    expect(setMe).toHaveBeenCalledWith(expect.objectContaining({ nationality: "JP", phone_country: "KR" }));
+    expect(await screen.findByText("프로필이 변경됐습니다")).toBeInTheDocument();
+  });
+
+  it("clears a nationality with null", async () => {
+    mockMe.nationality = "US";
+    api.updateNationality.mockResolvedValue({ ...mockMe, nationality: null });
+    renderEdit();
+    expect(screen.getByText("미국")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "국적 지우기" }));
+    expect(screen.getByRole("button", { name: "국가 선택, 현재 선택 안 함" })).toBeInTheDocument();
+    await userEvent.click(saveBtn());
+    await waitFor(() => expect(api.updateNationality).toHaveBeenCalledWith(null));
+    expect(api.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it("counts as an unsaved change", async () => {
+    mockMe.nationality = "US";
+    renderEdit();
+    await userEvent.click(screen.getByRole("button", { name: "국적 지우기" }));
+    await userEvent.click(backBtn());
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
   });
 });

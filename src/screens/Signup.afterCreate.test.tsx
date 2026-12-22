@@ -69,6 +69,13 @@ async function fillAndSubmit() {
 }
 
 describe("sign-up, then sign-in", () => {
+  it("sends the picker's region as the phone country, and no nationality", async () => {
+    api.login.mockRejectedValue(new NetworkError());
+    await fillAndSubmit();
+    expect(api.signup).toHaveBeenCalledWith(expect.objectContaining({ phone: "+821012345678", phone_country: "KR" }));
+    expect(api.signup.mock.calls[0][0]).not.toHaveProperty("nationality");
+  });
+
   it("a sign-in that fails after the account was created leads to the login screen", async () => {
     api.login.mockRejectedValue(new NetworkError());
     await fillAndSubmit();

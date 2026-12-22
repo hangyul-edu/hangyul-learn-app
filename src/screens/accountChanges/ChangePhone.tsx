@@ -69,7 +69,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
   const [pending] = useState(() => (signup ? loadPendingSignup() : null));
 
   // The account's country, when it has one: fixed, so shown, never picked.
-  const fixedCountry = signup ? null : registeredPhoneCountry(me?.nationality, me?.phone);
+  const fixedCountry = signup ? null : registeredPhoneCountry(me?.phone_country, me?.phone);
   const [country, setCountry] = useState<string>(fixedCountry ?? DEFAULT_PHONE_COUNTRY);
   const [phoneErr, setPhoneErr] = useState<string | null>(null);
   // A refused code, shown under the code field until the member types again.
@@ -200,7 +200,7 @@ export function ChangePhone({ mode = "change" }: { mode?: "change" | "setup" | "
     }
     try {
       const res = await authApi.changePhone(e164, token!, country);
-      if (me) setMe({ ...me, phone: res.phone ?? e164, nationality: res.nationality ?? country });
+      if (me) setMe({ ...me, phone: res.phone ?? e164, phone_country: res.phone_country ?? country });
       // The number's calling code decides the billing currency and which
       // card the member may register. A replacement stays in its country, but
       // an account's first number can move both (from the next billing date

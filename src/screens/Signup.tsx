@@ -109,7 +109,9 @@ export function Signup() {
         phone: e164,
         phone_verification_token: phoneV.token,
         email_verification_token: emailV.token,
-        nationality: country,
+        // The picker's region is the phone number's country, not a
+        // nationality (that is optional, set later in Edit Profile).
+        phone_country: country,
         ...agreementPayload(agree),
       });
       created = true;

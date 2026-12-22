@@ -7,6 +7,7 @@ import {
   normalizeE164,
   phoneCountry,
   phoneExample,
+  registeredPhoneCountry,
   sanitizePhoneInput,
 } from "./phone";
 
@@ -142,5 +143,21 @@ describe("formatPhoneForDisplay", () => {
     expect(formatPhoneForDisplay("+821012345678")).toBe("010-1234-5678");
     expect(formatPhoneForDisplay("+12015550123")).toBe("+1 201 555 0123");
     expect(formatPhoneForDisplay("+447911123456")).toBe("+44 7911 123456");
+  });
+});
+
+describe("registeredPhoneCountry", () => {
+  it("is the region recorded with the number, which tells +1 countries apart", () => {
+    expect(registeredPhoneCountry("CA", "+12015550100")).toBe("CA");
+    expect(registeredPhoneCountry("KR", "+821012345678")).toBe("KR");
+  });
+
+  it("falls back to the number's own country", () => {
+    expect(registeredPhoneCountry(null, "+819012345678")).toBe("JP");
+    expect(registeredPhoneCountry("ZZ", "+821012345678")).toBe("KR");
+  });
+
+  it("is null for an account with neither", () => {
+    expect(registeredPhoneCountry(null, null)).toBeNull();
   });
 });

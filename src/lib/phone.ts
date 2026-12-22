@@ -155,7 +155,7 @@ export function checkPhone(country: string, input: string): PhoneCheck {
  *
  * Only a different *calling code* moves the picker: a Canadian number typed
  * nationally with 🇺🇸 selected stays on US (both are +1), since the picker
- * also records the user's nationality.
+ * also records the number's region (`phone_country`).
  */
 export function adoptCountry(country: string, input: string): { country: CountryCode; national: string } | null {
   const value = sanitizePhoneInput(input);
@@ -182,15 +182,16 @@ export function applyPhoneInput(country: string, raw: string): { country: string
 
 /**
  * The country an account's phone number belongs to, which is fixed at sign-up
- * (Terms of Service, Articles 5 and 7): the nationality the sign-up picker
- * recorded, else — on an account from before the picker — its number's
- * country. Null for an account with neither, whose first number sets it.
+ * (Terms of Service, Articles 5 and 7): the region recorded with the number
+ * (`Me.phone_country`, picked at sign-up — it tells 🇺🇸 from 🇨🇦 on +1),
+ * else its number's country. Null for an account with neither, whose first
+ * number sets it. Never the member's nationality, which is theirs to choose.
  */
 export function registeredPhoneCountry(
-  nationality: string | null | undefined,
+  phoneCountryCode: string | null | undefined,
   phone: string | null | undefined,
 ): CountryCode | null {
-  if (isPhoneCountry(nationality)) return nationality;
+  if (isPhoneCountry(phoneCountryCode)) return phoneCountryCode;
   const country = phone ? parsePhoneNumberFromString(phone)?.country : undefined;
   return isPhoneCountry(country) ? country : null;
 }

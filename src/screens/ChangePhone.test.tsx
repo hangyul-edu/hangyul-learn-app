@@ -11,11 +11,13 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
-const { me } = vi.hoisted(() => ({
-  me: { current: null as null | { phone: string | null; nationality: string | null } },
+type TestMe = { phone: string | null; phone_country?: string | null; nationality: string | null };
+const { me, setMe } = vi.hoisted(() => ({
+  me: { current: null as null | TestMe },
+  setMe: vi.fn(),
 }));
 vi.mock("../api/endpoints", () => ({ authApi: { startPhone: vi.fn(), confirmPhone: vi.fn(), changePhone: vi.fn() } }));
-vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: me.current, setMe: vi.fn() }) }));
+vi.mock("../hooks/auth", () => ({ useAuth: () => ({ me: me.current, setMe }) }));
 const { toastError, toastSuccess } = vi.hoisted(() => ({ toastError: vi.fn(), toastSuccess: vi.fn() }));
 vi.mock("../hooks/toast", () => ({ useToast: () => ({ error: toastError, success: toastSuccess, show: vi.fn() }) }));
 
@@ -42,14 +44,14 @@ const requestCode = () => screen.getByRole("button", { name: /verification code/
 
 beforeEach(() => {
   vi.clearAllMocks();
-  me.current = { phone: "+821099998888", nationality: "KR" };
+  me.current = { phone: "+821099998888", phone_country: "KR", nationality: null };
   const later = new Date(Date.now() + 180_000).toISOString();
   api.startPhone.mockResolvedValue({ verification_id: "v1", expires_at: later, resend_available_at: later });
 });
 
 describe("ChangePhone", () => {
   it("shows the account's country as information and applies that country's rules", async () => {
-    me.current = { phone: "+819012345678", nationality: "JP" };
+    me.current = { phone: "+819012345678", phone_country: "JP", nationality: null };
     const user = userEvent.setup();
     renderScreen();
     const country = screen.getByRole("img", { name: "Country Japan, can't be changed after sign-up" });
@@ -64,8 +66,16 @@ describe("ChangePhone", () => {
     expect(api.startPhone).toHaveBeenCalledWith("+818012345678", "change_phone");
   });
 
-  it("takes the number's country when the nationality is unknown", () => {
-    me.current = { phone: "+821099998888", nationality: "ZZ" };
+  it("shows the phone's recorded region, never the member's nationality", () => {
+    // A US-range number recorded as 🇨🇦 (+1 is shared), by a member who said
+    // they are Korean: the country shown is the phone's.
+    me.current = { phone: "+12015550100", phone_country: "CA", nationality: "KR" };
+    renderScreen();
+    expect(screen.getByRole("img", { name: "Country Canada, can't be changed after sign-up" })).toBeInTheDocument();
+  });
+
+  it("takes the number's country when the phone country is unknown", () => {
+    me.current = { phone: "+821099998888", phone_country: "ZZ", nationality: "JP" };
     renderScreen();
     expect(
       screen.getByRole("img", { name: "Country South Korea, can't be changed after sign-up" }),
@@ -88,7 +98,7 @@ describe("ChangePhone", () => {
   });
 
   it("lets an account without a number or country pick its first one", () => {
-    me.current = { phone: null, nationality: null };
+    me.current = { phone: null, phone_country: null, nationality: "JP" };
     renderScreen();
     expect(screen.getByRole("button", { name: "Select country, currently South Korea" })).toBeInTheDocument();
   });
@@ -168,11 +178,11 @@ describe("ChangePhone", () => {
     // cached for the old number is kept (an account's first number can move
     // both).
     api.confirmPhone.mockResolvedValue({ verification_token: "tok" });
-    api.changePhone.mockResolvedValue({ phone: "+14155550123", nationality: "US" });
+    api.changePhone.mockResolvedValue({ phone: "+14155550123", phone_country: "US" });
     const qc = new QueryClient();
     const invalidate = vi.spyOn(qc, "invalidateQueries");
     const user = userEvent.setup();
-    me.current = { phone: "+12015550100", nationality: "US" };
+    me.current = { phone: "+12015550100", phone_country: "US", nationality: "JP" };
     renderScreen(qc);
     await user.type(phoneField(), "415-555-0123");
     await user.click(requestCode());
@@ -182,6 +192,11 @@ describe("ChangePhone", () => {
     expect(invalidate).not.toHaveBeenCalled();
     await user.click(document.querySelector<HTMLButtonElement>(".pchg__submit")!);
     await waitFor(() => expect(api.changePhone).toHaveBeenCalled());
+    // The picked region goes as the phone country; the nationality stays as it was.
+    expect(api.changePhone).toHaveBeenCalledWith("+14155550123", "tok", "US");
+    expect(setMe).toHaveBeenCalledWith(
+      expect.objectContaining({ phone: "+14155550123", phone_country: "US", nationality: "JP" }),
+    );
     const keys = invalidate.mock.calls.map(([f]) => JSON.stringify(f?.queryKey));
     expect(keys).toEqual(
       expect.arrayContaining(['["payment-methods"]', '["sub-offers"]', '["sub-me"]', '["intl-card-options"]']),

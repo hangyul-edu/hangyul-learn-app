@@ -19,15 +19,22 @@ import { useNicknameCheck, useProfileImage } from "../hooks/useProfileForm";
 import { BackChevronIcon } from "../components/brand/Glyphs";
 import { useUnsavedGuard } from "../hooks/useUnsavedGuard";
 import { useKeyboardClearance } from "../hooks/useKeyboardClearance";
+import { CountrySelect } from "../components/ui/CountrySelect";
+import { countryName } from "../lib/phone";
 
 /**
  * Profile edit ("프로필 변경") — reuses the profile-registration visual system
  * (.setupp__*) but pre-fills the current profile and gates a Save button that
  * only enables for validated changes. Image source is exclusive: uploading a
  * photo (CUSTOM) supersedes a selected character (AVATAR) and vice-versa.
+ *
+ * Below the nickname, the member's nationality — optional, theirs to set,
+ * change or clear, and separate from the phone number's country (which is
+ * fixed at sign-up and never shown as editable). It saves with
+ * `PATCH /users/me`, the profile fields with `PATCH /users/me/profile`.
  */
 export function EditProfile() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const nav = useNavigate();
   /* Save outcome, shown as an AME-006 modal rather than a toast. */
   const [result, setResult] = useState<null | "saved" | "failed">(null);
@@ -42,6 +49,8 @@ export function EditProfile() {
     customUrl: me?.profile_image_type === "CUSTOM" ? (me?.profile_image_url ?? null) : null,
   });
   const { imageType, avatarKey, customUrl, uploading } = image;
+  const savedNationality = me?.nationality ?? null;
+  const [nationality, setNationality] = useState<string | null>(savedNationality);
   const [busy, setBusy] = useState(false);
   // Save stays above the iOS keyboard while the nickname is typed.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -53,7 +62,9 @@ export function EditProfile() {
     imageType !== initialType ||
     (imageType === "AVATAR" && avatarKey !== me?.avatar_key) ||
     (imageType === "CUSTOM" && customUrl !== me?.profile_image_url);
-  const anyChanged = nickChanged || imageChanged;
+  const profileChanged = nickChanged || imageChanged;
+  const nationalityChanged = nationality !== savedNationality;
+  const anyChanged = profileChanged || nationalityChanged;
   // A changed nickname needs a passing duplicate check; an unchanged one is fine.
   const nickOk = !nickChanged || !!checkToken;
   const canSave = !!me && anyChanged && nickOk && !busy && !uploading && !checking;
@@ -68,13 +79,15 @@ export function EditProfile() {
     if (!canSave) return;
     setBusy(true);
     try {
-      const body: Record<string, unknown> = image.payload();
-      if (nickChanged) {
-        body.nickname = trimmed;
-        body.nickname_check_token = checkToken;
+      if (profileChanged) {
+        const body: Record<string, unknown> = image.payload();
+        if (nickChanged) {
+          body.nickname = trimmed;
+          body.nickname_check_token = checkToken;
+        }
+        setMe(await userApi.updateProfile(body));
       }
-      const updated = await userApi.updateProfile(body);
-      setMe(updated);
+      if (nationalityChanged) setMe(await userApi.updateNationality(nationality));
       guard.allowLeave(); // saved → deliberate exit, don't trip the guard
       // AME-006 confirms the save with a modal (2231:24627), not a toast; the
       // navigation happens when the user acknowledges it.
@@ -126,6 +139,31 @@ export function EditProfile() {
             message={nick.message}
             inputProps={{ autoCapitalize: "none", autoCorrect: "off" }}
           />
+
+          <div className="setupp__label">{t("profileSetup.nationalityLabel")}</div>
+          <div className="setupp__nick-row setupp__nat-row">
+            <CountrySelect
+              value={nationality}
+              onChange={setNationality}
+              className="signup__country setupp__nat-country"
+              emptyLabel={t("profileSetup.nationalityNone")}
+              showDial={false}
+            />
+            <div className={`setupp__nat-name ${nationality ? "" : "is-empty"}`} aria-hidden="true">
+              {nationality ? countryName(nationality, language) : t("profileSetup.nationalityNone")}
+            </div>
+            {nationality && (
+              <button
+                type="button"
+                className="setupp__nick-btn"
+                onClick={() => setNationality(null)}
+                aria-label={t("profileSetup.nationalityClearA11y")}
+              >
+                {t("profileSetup.nationalityClear")}
+              </button>
+            )}
+          </div>
+          <p className="setupp__nick-msg">{t("profileSetup.nationalityHint")}</p>
 
           <div className="setupp__spacer" />
 

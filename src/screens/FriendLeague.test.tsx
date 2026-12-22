@@ -29,21 +29,23 @@ import { InLanguage } from "../test/InLanguage";
 
 const api = gameApi as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-const entry = (rank: number, id: string, name: string, tier: string, points: number) => ({
+type Medal = "gold" | "silver" | "bronze" | null;
+const entry = (rank: number, id: string, name: string, tier: string, points: number, medal: Medal = null) => ({
   rank,
   user_id: id,
   nickname: name,
   profile_image_type: "NONE" as const,
   tier,
   points,
+  medal,
 });
 
 const full: RankingResponse = {
   season_id: "2026-W28",
   entries: [
-    entry(1, "u1", "Hai", "golden", 2000),
-    entry(2, "u2", "Hoa", "orange", 1500),
-    entry(3, "u3", "Beam", "orange", 1000),
+    entry(1, "u1", "Hai", "golden", 2000, "gold"),
+    entry(2, "u2", "Hoa", "orange", 1500, "silver"),
+    entry(3, "u3", "Beam", "orange", 1000, "bronze"),
     entry(4, "me", "Taro", "yellow", 500),
     entry(5, "u5", "Yuta", "yellow", 200),
   ],
@@ -172,6 +174,47 @@ describe("Friend League screen", () => {
     expect(medalCount(rows[2])).toBeGreaterThan(0);
     expect(medalCount(rows[3])).toBe(0);
     expect(medalCount(rows[4])).toBe(0);
+    expect(rows.slice(0, 3).map((row) => row.querySelector(".rank-medal")?.getAttribute("data-medal"))).toEqual([
+      "gold",
+      "silver",
+      "bronze",
+    ]);
+    expect(rows[0]).toHaveAttribute("aria-label", "1위, Hai, Golden 리그, 2000포인트, 금메달");
+    expect(document.querySelector(".fl__place--r2")).toHaveAttribute("aria-label", "2위, Hoa, 1500포인트, 은메달");
+  });
+
+  it("shows no medal in a week where nobody has scored, though everyone shares rank 1", async () => {
+    api.friendRankings.mockResolvedValue({
+      ...full,
+      entries: [
+        entry(1, "u1", "Hai", "golden", 0),
+        entry(1, "u2", "Hoa", "orange", 0),
+        entry(1, "u3", "Beam", "orange", 0),
+        entry(1, "me", "Taro", "yellow", 0),
+      ],
+      me: entry(1, "me", "Taro", "yellow", 0),
+    });
+    renderFriend();
+    const list = await screen.findByRole("list", { name: "친구 리그 순위" });
+    expect(list.querySelectorAll(".rank-medal")).toHaveLength(0);
+    expect(document.querySelectorAll(".rank-medal")).toHaveLength(0);
+  });
+
+  it("draws the medal the server sent, not one worked out from the rank", async () => {
+    // Ranked 2nd and 3rd on 0 points: no medal, as the server decided.
+    api.friendRankings.mockResolvedValue({
+      ...full,
+      entries: [
+        entry(1, "u1", "Hai", "golden", 30, "gold"),
+        entry(2, "me", "Taro", "yellow", 0),
+        entry(2, "u3", "Beam", "orange", 0),
+      ],
+      me: entry(2, "me", "Taro", "yellow", 0),
+    });
+    renderFriend();
+    const list = await screen.findByRole("list", { name: "친구 리그 순위" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((row) => row.querySelectorAll(".rank-medal").length)).toEqual([1, 0, 0]);
   });
 
   it("highlights only the current user's row and exposes it to a11y", async () => {
@@ -235,13 +278,13 @@ describe("Friend League screen", () => {
     api.friendRankings.mockResolvedValue({
       ...full,
       entries: [
-        entry(1, "u1", "Hai", "golden", 2000),
-        entry(1, "u2", "Hoa", "orange", 2000),
-        entry(3, "u3", "Beam", "orange", 1000),
-        entry(3, "me", "Taro", "yellow", 1000),
+        entry(1, "u1", "Hai", "golden", 2000, "gold"),
+        entry(1, "u2", "Hoa", "orange", 2000, "gold"),
+        entry(3, "u3", "Beam", "orange", 1000, "bronze"),
+        entry(3, "me", "Taro", "yellow", 1000, "bronze"),
         entry(5, "u5", "Yuta", "yellow", 200),
       ],
-      me: entry(3, "me", "Taro", "yellow", 1000),
+      me: entry(3, "me", "Taro", "yellow", 1000, "bronze"),
     });
     renderFriend();
     const list = await screen.findByRole("list", { name: "친구 리그 순위" });
@@ -251,8 +294,14 @@ describe("Friend League screen", () => {
     expect(document.querySelector(".fl__place--r2")).toHaveAttribute("aria-label", expect.stringContaining("1위"));
     const rows = within(list).getAllByRole("listitem");
     expect(rows.map((row) => row.querySelector(".fl__row-no")?.textContent)).toEqual(["1", "1", "3", "3", "5"]);
-    // Everyone ranked 3rd or better has a medal, ties included.
-    expect(rows.map((row) => row.querySelectorAll(".rank-medal").length)).toEqual([1, 1, 1, 1, 0]);
+    // Same rank, same medal: two golds, no silver, two bronzes.
+    expect(rows.map((row) => row.querySelector(".rank-medal")?.getAttribute("data-medal") ?? null)).toEqual([
+      "gold",
+      "gold",
+      "bronze",
+      "bronze",
+      null,
+    ]);
   });
 
   it("supports a 2-participant fallback (no rank-3 podium)", async () => {

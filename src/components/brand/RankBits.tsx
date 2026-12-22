@@ -14,10 +14,11 @@ import type { AvatarSubject } from "../../lib/selfProfile";
  * 17.02x22), so the design does NOT tint it gold/silver/bronze: callers only
  * decide whether a medal shows at all.
  */
-export function MedalIcon({ size = 22 }: { size?: number }) {
+export function MedalIcon({ size = 22, kind }: { size?: number; kind?: "gold" | "silver" | "bronze" }) {
   return (
     <img
       className="rank-medal"
+      data-medal={kind}
       src={leagueMedal}
       alt=""
       aria-hidden="true"

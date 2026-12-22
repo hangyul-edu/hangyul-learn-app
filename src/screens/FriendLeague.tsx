@@ -6,8 +6,8 @@ import { withSelfProfile } from "../lib/selfProfile";
 import { AddFriendSheet } from "../components/social/AddFriendSheet";
 import { gameApi } from "../api/endpoints";
 import { TIER_META, type LeagueTier } from "../lib/league";
-import { useTranslation } from "../i18n";
-import type { RankingEntry } from "../lib/types";
+import { useTranslation, type TranslationKey } from "../i18n";
+import type { FriendLeagueMedal, RankingEntry } from "../lib/types";
 import { useAuth } from "../hooks/auth";
 import { PlusIcon } from "../components/PlusIcon";
 import drop1232 from "../assets/brand/fl-podium-drop1232.svg";
@@ -25,6 +25,17 @@ const useTierLabel = () => {
   };
 };
 const displayName = (e: RankingEntry, fallback: string) => e.nickname ?? fallback;
+
+const MEDAL_SUFFIX: Record<FriendLeagueMedal, TranslationKey> = {
+  gold: "friendLeague.medalGold",
+  silver: "friendLeague.medalSilver",
+  bronze: "friendLeague.medalBronze",
+};
+/** ", 금메달" for the screen reader — the medal the server awarded, if any. */
+const useMedalSuffix = () => {
+  const { t } = useTranslation();
+  return (e: RankingEntry) => (e.medal ? t(MEDAL_SUFFIX[e.medal]) : "");
+};
 
 /* ------------------------------ empty state ----------------------------- */
 /** Friend-League empty-state copy (`friendLeague.*`). */
@@ -131,6 +142,7 @@ function PodiumPlace({ entry, rank }: { entry: RankingEntry | undefined; rank: 1
   // The user's own avatar comes from /users/me, not from the standings row.
   const me = useAuth().me;
   const { t } = useTranslation();
+  const medalSuffix = useMedalSuffix();
   if (!entry) {
     // Only two of you so far: the 3rd block stands empty.
     return <span className={`fl__block fl__block--r${rank} is-empty`} aria-hidden="true" />;
@@ -142,7 +154,12 @@ function PodiumPlace({ entry, rank }: { entry: RankingEntry | undefined; rank: 1
   return (
     <div
       className={`fl__place fl__place--r${rank}`}
-      aria-label={t("friendLeague.podiumA11y", { rank: entry.rank, name, points: entry.points })}
+      aria-label={t("friendLeague.podiumA11y", {
+        rank: entry.rank,
+        name,
+        points: entry.points,
+        medal: medalSuffix(entry),
+      })}
     >
       <span className={`fl__block fl__block--r${rank}`} aria-hidden="true">
         <span className="fl__block-rank">{entry.rank}</span>
@@ -182,7 +199,9 @@ function FriendRow({ entry, meId }: { entry: RankingEntry; meId?: string }) {
   const isMe = entry.user_id === meId;
   const name = displayName(entry, t("home.defaultNickname"));
   const league = tierLabel(entry.tier);
-  const medal = entry.rank <= 3;
+  const medalSuffix = useMedalSuffix();
+  // The server's medal: tied friends share one, and none without points.
+  const medal = entry.medal ?? null;
   return (
     <li
       className={`fl__row ${isMe ? "is-me" : ""}`}
@@ -192,6 +211,7 @@ function FriendRow({ entry, meId }: { entry: RankingEntry; meId?: string }) {
         name,
         league: league ? t("friendLeague.leagueSuffix", { league }) : "",
         points: entry.points,
+        medal: medalSuffix(entry),
         me: isMe ? t("friendLeague.meSuffix") : "",
       })}
     >
@@ -211,7 +231,7 @@ function FriendRow({ entry, meId }: { entry: RankingEntry; meId?: string }) {
         </span>
       </span>
       <span className="fl__row-right">
-        {medal && <MedalIcon size={22} />}
+        {medal && <MedalIcon size={22} kind={medal} />}
         <span className="fl__row-pts">{entry.points}P</span>
       </span>
     </li>

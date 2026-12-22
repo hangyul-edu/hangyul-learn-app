@@ -103,7 +103,10 @@ export function QuestionView({
 /**
  * Listening clip. The question payload only says a clip exists (`duration_ms`);
  * the signed, short-lived URL comes from GET /quizzes/{id}/audio, fetched when
- * the learner asks to play it.
+ * the learner asks to play it. A clip that will not play — no file behind the
+ * URL (a question whose audio was never uploaded), or an expired URL — says so
+ * and offers to try again instead of leaving a silent player; the question can
+ * still be answered.
  */
 export function QuizAudio({ quizId }: { quizId: string }) {
   const { t } = useTranslation();
@@ -119,7 +122,19 @@ export function QuizAudio({ quizId }: { quizId: string }) {
     }
   }
 
-  if (src) return <audio controls autoPlay src={src} style={{ width: "100%" }} />;
+  if (src)
+    return (
+      <audio
+        controls
+        autoPlay
+        src={src}
+        style={{ width: "100%" }}
+        onError={() => {
+          setSrc(null);
+          setState("error");
+        }}
+      />
+    );
   return (
     <div className="stack" style={{ gap: 6 }}>
       <Button variant="secondary" block loading={state === "loading"} onClick={load}>

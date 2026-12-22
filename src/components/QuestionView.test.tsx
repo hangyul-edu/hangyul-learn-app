@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("../api/endpoints", () => ({
@@ -32,6 +32,37 @@ describe("QuestionView listening material", () => {
     expect(quizApi.audio).toHaveBeenCalledWith("q_listen");
     const audio = document.querySelector("audio");
     expect(audio).toHaveAttribute("src", "https://cdn.example/clip.mp3");
+  });
+});
+
+describe("QuestionView listening material without a file", () => {
+  it("says the clip cannot play and offers to try again when the audio does not load", async () => {
+    // A checkpoint question whose MP3 is missing: the signed URL points at nothing.
+    const { container } = render(
+      <InLanguage language="ko">
+        <QuestionView quiz={listening} value={{}} onChange={() => {}} />
+      </InLanguage>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "듣기 재생" }));
+    fireEvent.error(container.querySelector("audio") as HTMLAudioElement);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("오디오를 재생하지 못했어요.");
+    expect(container.querySelector("audio")).toBeNull();
+    // The question is still there to answer, and play can be tried again.
+    expect(screen.getByText("사과")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "듣기 재생" }));
+    expect(container.querySelector("audio")).not.toBeNull();
+  });
+
+  it("says the clip cannot play when the server has none to sign", async () => {
+    vi.mocked(quizApi.audio).mockRejectedValueOnce(new Error("404"));
+    render(
+      <InLanguage language="ko">
+        <QuestionView quiz={listening} value={{}} onChange={() => {}} />
+      </InLanguage>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "듣기 재생" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("오디오를 재생하지 못했어요.");
   });
 });
 

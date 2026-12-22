@@ -82,13 +82,88 @@ function anonymousBootOptions(): Record<string, unknown> {
 }
 
 /**
+ * Query parameters that carry a one-time credential or a payment window's
+ * result: Toss's `authKey` and the member's `customerKey` (and a failed
+ * window's `code` / `message`) on the return from a registration window, the
+ * sign-in returns' `login_code` / `reauth_code`. The page that receives them
+ * is the page the app boots on, and ChannelTalk records the page it is booted
+ * on (its page view, the page a chat is opened from) on its own servers.
+ */
+const PRIVATE_QUERY_PARAMS = ["authKey", "customerKey", "code", "message", "login_code", "reauth_code", "state"];
+
+/** The current page without its private query parameters, or null when it has none. */
+export function channelTalkSafePage(href: string = window.location.href): string | null {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  const found = PRIVATE_QUERY_PARAMS.filter((name) => url.searchParams.has(name));
+  if (found.length === 0) return null;
+  for (const name of found) url.searchParams.delete(name);
+  return url.toString();
+}
+
+/** Whether a stripped page was given to the SDK (`setPage`) and still stands. */
+let pagePinned = false;
+
+/**
+ * Boot with the page ChannelTalk may know: the current one stripped of its
+ * private parameters (`setPage`), queued before `boot` so it applies to the
+ * page view the boot records. On an ordinary page the SDK reads the page
+ * itself — after `resetPage` when an earlier boot pinned a stripped one.
+ */
+function bootOn(
+  channel: (command: string, ...args: unknown[]) => void,
+  options: Record<string, unknown>,
+  cb?: BootCallback | (() => void),
+) {
+  const safePage = channelTalkSafePage();
+  if (safePage) {
+    channel("setPage", safePage);
+    pagePinned = true;
+  } else if (pagePinned) {
+    channel("resetPage");
+    pagePinned = false;
+  }
+  if (cb) channel("boot", options, cb);
+  else channel("boot", options);
+}
+
+/**
  * Boot ChannelTalk anonymously if a plugin key is configured. Safe to call
  * once at startup; a no-op when unconfigured or outside the browser.
  */
 export function bootChannelTalk(): void {
   if (typeof window === "undefined" || !isChannelTalkConfigured()) return;
   loadSdk();
-  window.ChannelIO?.("boot", anonymousBootOptions());
+  if (channelTalkSafePage() === null) {
+    bootAnonymously();
+    return;
+  }
+  // The app was opened on a page carrying a one-time credential (a payment
+  // window's return, a sign-in return). `setPage` is queued before `boot`, but
+  // the SDK documents no guarantee that its boot never reads the real URL, so
+  // the boot waits until the app has consumed the return and dropped the query
+  // (it does at once). Only if that never happens does it boot with the
+  // stripped page after BOOT_DEFER_LIMIT_MS.
+  const deferredSince = Date.now();
+  const timer = window.setInterval(() => {
+    if (channelTalkSafePage() !== null && Date.now() - deferredSince < BOOT_DEFER_LIMIT_MS) return;
+    window.clearInterval(timer);
+    // A sign-in may have identified the member meanwhile; an anonymous boot
+    // now would replace that identity.
+    if (bootedAs === undefined) bootAnonymously();
+  }, BOOT_DEFER_POLL_MS);
+}
+
+/** How often a deferred startup boot checks the address, and how long it waits at most. */
+const BOOT_DEFER_POLL_MS = 200;
+const BOOT_DEFER_LIMIT_MS = 60_000;
+
+function bootAnonymously(): void {
+  if (typeof window.ChannelIO === "function") bootOn(window.ChannelIO, anonymousBootOptions());
   bootedAs = null;
 }
 
@@ -133,9 +208,9 @@ export function identifyChannelTalkUser(
     // Identity refused: keep support reachable as an anonymous visitor rather
     // than leaving the messenger un-booted.
     bootedAs = null;
-    channel("boot", anonymousBootOptions(), () => onReady?.(false));
+    bootOn(channel, anonymousBootOptions(), () => onReady?.(false));
   };
-  channel("boot", options, onBoot);
+  bootOn(channel, options, onBoot);
   return true;
 }
 
@@ -154,7 +229,7 @@ export function resetChannelTalkUser(onReady?: () => void): void {
   }
   channel("shutdown");
   bootedAs = null;
-  channel("boot", anonymousBootOptions(), () => onReady?.());
+  bootOn(channel, anonymousBootOptions(), () => onReady?.());
 }
 
 /** The member id the SDK is booted as (`null` anonymous, `undefined` never

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { passwordProblem } from "./validation";
+import { isEmailLike, isRegisteredEmailLike, passwordProblem } from "./validation";
 
 // The server (src/modules/auth/application/password_policy.py) uses Python's
 // Unicode-aware str.isalnum and counts code points. Anything accepted here must
@@ -25,5 +25,20 @@ describe("passwordProblem", () => {
     // 62 code points; each emoji is two UTF-16 units, so .length would be 64+.
     const p = "a1" + "😀".repeat(60);
     expect(passwordProblem(p)).toBeNull();
+  });
+});
+
+describe("isRegisteredEmailLike", () => {
+  it("takes a legacy address the strict check rejects, as the server's sign-in lookup does", () => {
+    expect(isEmailLike("member@localhost")).toBe(false);
+    expect(isRegisteredEmailLike("member@localhost")).toBe(true);
+    expect(isRegisteredEmailLike("member@example.com")).toBe(true);
+  });
+
+  it("still refuses what the server refuses: no @, whitespace, control characters, over 254", () => {
+    expect(isRegisteredEmailLike("member")).toBe(false);
+    expect(isRegisteredEmailLike("mem ber@example.com")).toBe(false);
+    expect(isRegisteredEmailLike("member@exa\u0007mple.com")).toBe(false);
+    expect(isRegisteredEmailLike("a@" + "b".repeat(253))).toBe(false);
   });
 });

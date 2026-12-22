@@ -91,4 +91,16 @@ describe("phone recovery verification", () => {
     renderScreen(<FindEmail />);
     expect(screen.getByLabelText(ko.findEmail.nameLabel)).toHaveAttribute("maxLength", "50");
   });
+
+  it("Forgot password: an account whose stored address the strict check rejects can still reset", async () => {
+    // An older account may hold `user@localhost`; the server looks it up as typed.
+    api.resetVerify.mockResolvedValue({ reset_token: "r", expires_at: new Date(Date.now() + 60_000).toISOString() });
+    const user = userEvent.setup();
+    renderScreen(<FindPassword />);
+    await user.type(screen.getByLabelText(ko.login.emailLabel, { selector: "#fp-email" }), "member@localhost");
+    await verifyPhone(user);
+    await user.click(screen.getByRole("button", { name: ko.findPassword.submit }));
+    await waitFor(() => expect(api.resetVerify).toHaveBeenCalledTimes(1));
+    expect(api.resetVerify.mock.calls[0]).toContain("member@localhost");
+  });
 });

@@ -26,3 +26,14 @@ export function passwordProblem(p: string): TranslationKey | null {
 export function isEmailLike(email: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
 }
+
+/** An address to look an existing account up by (password reset), as the
+ * server takes it: an older account may hold an address the stricter
+ * {@link isEmailLike} rejects (`user@localhost`), and refusing it would lock
+ * that member out of resetting their password. One token with an `@`, no
+ * whitespace or control characters, at most 254 characters. New and changed
+ * addresses still go through {@link isEmailLike}. */
+export function isRegisteredEmailLike(email: string): boolean {
+  // eslint-disable-next-line no-control-regex
+  return email.length <= 254 && email.includes("@") && !/[\s\u0000-\u001f\u007f]/.test(email);
+}

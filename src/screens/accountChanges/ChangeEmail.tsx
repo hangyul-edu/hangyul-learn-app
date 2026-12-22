@@ -112,7 +112,9 @@ export function ChangeEmail() {
     setSaving(true);
     try {
       const res = await authApi.changeEmail(emailNorm, token!);
-      if (me) setMe({ ...me, email: res.email ?? emailNorm });
+      // The server only accepts a valid new address, so an older account's
+      // invalid one is fixed now (and its InvalidEmailBanner goes away).
+      if (me) setMe({ ...me, email: res.email ?? emailNorm, email_valid: true });
       toast.success(t("accountChanges.emailChanged"));
       back("/account");
     } catch (e) {

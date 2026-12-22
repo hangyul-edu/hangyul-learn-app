@@ -10,7 +10,7 @@ import { checkPhone } from "../lib/phone";
 import { usePhoneProblemMessage } from "../hooks/phoneProblem";
 import { Spinner } from "../components/ui/Spinner";
 import { BackChevronIcon } from "../components/brand/Glyphs";
-import { isEmailLike } from "../lib/validation";
+import { isRegisteredEmailLike } from "../lib/validation";
 import { RecoveryPhoneFields } from "../components/RecoveryPhoneFields";
 
 /**
@@ -58,10 +58,10 @@ export function FindPassword() {
   const verifiedMatches =
     phoneV.verified && !!verifiedFor && verifiedFor.e164 === e164 && verifiedFor.country === country;
 
-  const canSubmit = isEmailLike(email.trim()) && verifiedMatches && !busy;
+  const canSubmit = isRegisteredEmailLike(email.trim()) && verifiedMatches && !busy;
 
   function requestSms() {
-    if (!isEmailLike(email.trim())) {
+    if (!isRegisteredEmailLike(email.trim())) {
       setEmailErr(t("findPassword.emailInvalid"));
       return;
     }

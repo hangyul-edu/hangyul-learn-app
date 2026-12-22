@@ -3,6 +3,7 @@ import { useTranslation } from "../i18n";
 import { useAuth } from "../hooks/auth";
 import { formatPhone } from "../lib/phone";
 import { DetailHeader } from "../components/DetailHeader";
+import { InvalidEmailBanner } from "../components/InvalidEmailBanner";
 
 /**
  * Account Management ("계정관리") — read-only summary of account-level identity
@@ -21,6 +22,8 @@ export function Account() {
       <div className="acct__scroll">
         <DetailHeader title={t("account.title")} />
         <div className="acct__inner">
+          <InvalidEmailBanner me={me} />
+
           {/* Name — read-only */}
           {/* The name row is the only one MOR-002 leaves as an unmodified
               cp_D_01_inputFields instance, so its label keeps the component's

@@ -3,6 +3,7 @@ import icBell from "../assets/brand/ic-24-bell-dark.svg";
 import { useAuth } from "../hooks/auth";
 import { useTranslation, type TranslationKey } from "../i18n";
 import { useUnreadNotifications } from "../api/queries";
+import { InvalidEmailBanner } from "../components/InvalidEmailBanner";
 import { AccountFlowModals } from "./profile/AccountFlowModals";
 import { PlanCard } from "./profile/PlanCard";
 import { ProfileSummary } from "./profile/ProfileSummary";
@@ -56,6 +57,8 @@ export function Profile() {
         </header>
 
         <ProfileSummary me={me} />
+
+        <InvalidEmailBanner me={me} />
 
         <PlanCard />
 

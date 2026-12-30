@@ -12,6 +12,7 @@ import { AskAiSheet } from "../components/AskAiSheet";
 import { QuestionCard } from "../components/lecture/QuestionCard";
 import { learnApi, practiceApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
+import { useFeatures } from "../hooks/features";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
 import { isSubscriptionRequired, useLeaveLockedLecture, usePremiumLectureGate } from "../hooks/premiumLecture";
 import { ApiError, errorMessage } from "../lib/http";
@@ -55,6 +56,7 @@ export function Practice() {
   const [solved, setSolved] = useState(false);
   const [wrongAttempt, setWrongAttempt] = useState<string | null>(null);
   const [askOpen, setAskOpen] = useState(false);
+  const { ai_chat } = useFeatures();
   const [quitOpen, setQuitOpen] = useState(false);
 
   // COU-018's nav carries the lesson name; the practice payload does not include
@@ -186,14 +188,16 @@ export function Practice() {
         <span className="pqz-page__count">{t("study.practiceCount", { current: idx + 1, total: items.length })}</span>
         {/* 511:9971 — the 45px mascot above the progress rail; after a wrong
             answer its bubble offers the explanation (COU-018). */}
-        {wrongAttempt && (
+        {ai_chat && wrongAttempt && (
           <button className="pqz-page__bubble" onClick={() => setAskOpen(true)}>
             {t("courses.explainBubble")}
           </button>
         )}
-        <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
-          <AskMascot />
-        </button>
+        {ai_chat && (
+          <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
+            <AskMascot />
+          </button>
+        )}
         <div className="pqz-page__progress">
           {/* COU-016/019: the rail is full when the counter reads n/n, so it
               tracks the question on screen, not the ones already answered. */}
@@ -223,7 +227,7 @@ export function Practice() {
 
         <AskAiSheet
           key={wrongAttempt ?? current.quiz_id}
-          open={askOpen}
+          open={askOpen && ai_chat}
           context={
             wrongAttempt
               ? { contextKind: "quiz_attempt", contextId: wrongAttempt, autoExplain: true, bubble: true }

@@ -5,6 +5,7 @@ import { useTranslation } from "../../i18n";
 import { recApi, sentenceApi, studyApi, speechApi } from "../../api/endpoints";
 import { hasBlank } from "../../lib/fillBlank";
 import { useToast } from "../../hooks/toast";
+import { useFeatures } from "../../hooks/features";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import {
   activityBookmarks,
@@ -24,7 +25,7 @@ import {
   type ConversationSessionSnapshot,
 } from "../../lib/conversationSessionSnapshot";
 import { errorMessage } from "../../lib/http";
-import { needsRetake, speechErrorMessage } from "../../lib/recording";
+import { isSpeechUnavailable, needsRetake, speechErrorMessage } from "../../lib/recording";
 import { resolveMessage } from "../../i18n/current";
 import { useSavedReturn } from "../../lib/savedReturn";
 import { useSessionConversationCopy } from "../../lib/sessionConversationCopy";
@@ -112,13 +113,21 @@ export function useConversationSession() {
   // answer revealed (button hidden). Keyed by sentence_id so each item is
   // independent and advancing to the next item resets the button automatically.
   const [hintStage, setHintStage] = useState<Record<string, HintStage>>({});
-  const [keyboard, setKeyboard] = useState(false);
+  const [keyboardChosen, setKeyboard] = useState(false);
+  // The item whose spoken answer the server could not recognize at all.
+  const [speechDownFor, setSpeechDownFor] = useState<string | null>(null);
+  const features = useFeatures();
   const [typed, setTyped] = useState("");
   // Per-sentence server-revealed hint prefix (persists across mode switches /
   // rerenders for the current item).
   const [revealed, setRevealed] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [hintBusy, setHintBusy] = useState(false);
+  const total = items?.length ?? 0;
+  const cur = items?.[idx];
+  // Without speech the answer is typed, whatever mode was chosen.
+  const canSpeak = features.speech && (!cur || speechDownFor !== cur.sentence_id);
+  const keyboard = keyboardChosen || !canSpeak;
   const composingRef = useRef(false); // true while a Korean IME composition is active
   const reqIdRef = useRef<string | null>(null); // idempotency key for the current item's attempt
   // Review mode only: identifies THIS review session to the server so review
@@ -147,7 +156,8 @@ export function useConversationSession() {
   // credited. `missed` = closed without a correct answer (never counted correct).
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [missed, setMissed] = useState<Set<string>>(new Set());
-  const startedAt = useRef(Date.now());
+  const [openedAt] = useState(() => Date.now());
+  const startedAt = useRef(openedAt);
   // True once the user has made any attempt (correct or not) — decides whether
   // the session is worth recording on exit, independent of correctness.
   const attemptedRef = useRef(false);
@@ -323,9 +333,6 @@ export function useConversationSession() {
   });
   useEffect(() => boot(), [ready]);
 
-  const total = items?.length ?? 0;
-  const cur = items?.[idx];
-
   usePresentActivity(study, isStudyItem(cur) ? cur.activity_id : null);
 
   // Natural-language customization of the rest of the adaptive session, from
@@ -425,7 +432,7 @@ export function useConversationSession() {
       hintStage,
       prompt,
       startedAt: startedAt.current,
-      keyboard,
+      keyboard: keyboardChosen,
       additionalCount,
       studySessionId: study?.sessionId ?? null,
     });
@@ -439,7 +446,7 @@ export function useConversationSession() {
     revealed,
     hintStage,
     prompt,
-    keyboard,
+    keyboardChosen,
     additionalCount,
     study,
     isReview,
@@ -615,7 +622,7 @@ export function useConversationSession() {
       } catch (e) {
         if (seq === attemptSeq.current && !recoverStudy(e)) {
           // Silence / an unreadable take was not graded: say why, record again.
-          toast.error(needsRetake(e) ? speechErrorMessage(e) : copy.retryMessage);
+          voiceFailed(e, sentence);
         }
       } finally {
         setScoring(false);
@@ -652,10 +659,18 @@ export function useConversationSession() {
       // A technical failure is not a wrong answer: keep the item and show a
       // localized retryable message, never the raw provider error. Silence or
       // an unreadable take gets its own line, so the learner knows to retake.
-      if (seq === attemptSeq.current) toast.error(needsRetake(e) ? speechErrorMessage(e) : copy.retryMessage);
+      if (seq === attemptSeq.current) voiceFailed(e, sentence);
     } finally {
       setScoring(false);
     }
+  }
+
+  /** A spoken answer that was not graded: another take, or — with no speech
+   * recognition to hear it — typing (or moving on) instead. */
+  function voiceFailed(e: unknown, s: Sentence) {
+    const off = isSpeechUnavailable(e);
+    if (off) setSpeechDownFor(s.sentence_id);
+    toast.error(off || needsRetake(e) ? speechErrorMessage(e) : copy.retryMessage);
   }
 
   /** Spoken practice of a closed activity: what was heard, checked locally like typed practice. */
@@ -673,7 +688,7 @@ export function useConversationSession() {
       }
       record(practiceAttempt(sentence, heardText), sentence, "voice");
     } catch (e) {
-      if (seq === attemptSeq.current) toast.error(needsRetake(e) ? speechErrorMessage(e) : copy.retryMessage);
+      if (seq === attemptSeq.current) voiceFailed(e, sentence);
     } finally {
       setScoring(false);
     }
@@ -687,6 +702,20 @@ export function useConversationSession() {
     recorder.cancel();
     if (idx >= total - 1) finishOrExit();
     else setIdx((i) => i + 1);
+  }
+
+  // Speech went away under a take: it is dropped, and the answer is typed.
+  const dropTake = useEffectEvent(() => recorder.cancel());
+  useEffect(() => {
+    if (!canSpeak) dropTake();
+  }, [canSpeak]);
+
+  /** Past a sentence that can only be spoken, where speech is not recognized:
+   * resolved, never counted correct. */
+  function skip(s: Sentence) {
+    setAnswered((a) => withKey(a, s.sentence_id));
+    if (isReview) backToSaved();
+    else next();
   }
 
   // 다시 시작 — reset the single review item to its answerable state so it can be
@@ -756,6 +785,8 @@ export function useConversationSession() {
     hintStage,
     hintBusy,
     keyboard,
+    canSpeak,
+    skip,
     typed,
     submitting,
     // Where the spoken answer is, for the mic: getting the microphone live

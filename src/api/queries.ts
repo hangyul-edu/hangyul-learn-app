@@ -18,6 +18,8 @@ export const QUERY_KEYS = {
   dashboard: ["dashboard"],
   streak: ["streak"],
   points: ["points"],
+  /** Which AI and voice features the server offers (components/FeaturesProvider). */
+  features: ["features"],
   notifUnread: ["notif-unread"],
   learningPrefs: ["learning-prefs"],
   /** Learning Management stats, by period. */

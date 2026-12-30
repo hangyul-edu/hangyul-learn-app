@@ -261,6 +261,12 @@ export const quizAttempt = (correct: boolean) => ({
   completed_now: correct,
 });
 
+/** Which AI and voice features the server offers. */
+export const availability = (on: boolean) => ({
+  realtime_available: false,
+  features: { ai_chat: on, writing_grading: on, speech: on, tts: on },
+});
+
 /** The reads behind the shell and the main screens, for a signed-in member. */
 export const memberDefaults = (): Record<string, unknown> => ({
   "GET /users/me": me(),
@@ -273,6 +279,7 @@ export const memberDefaults = (): Record<string, unknown> => ({
     points_awarded: 0,
   },
   "GET /dashboard/summary": dashboard(),
+  "GET /speech/availability": availability(true),
   "GET /notifications/unread": { has_unread: false },
   "GET /friends/requests/received": { requests: [], count: 0 },
   "GET /subscriptions/me": subscription(),

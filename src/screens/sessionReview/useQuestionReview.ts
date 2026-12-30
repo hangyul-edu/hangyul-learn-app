@@ -4,6 +4,7 @@ import { quizApi } from "../../api/endpoints";
 import { canSubmitTopik } from "../../components/topik/question/kind";
 import { quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
 import { useToast } from "../../hooks/toast";
+import { useWritingGrading } from "../../hooks/writingGrading";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import { isSubscriptionRequired } from "../../hooks/premiumLecture";
 import { errorMessage } from "../../lib/http";
@@ -22,6 +23,7 @@ export function useQuestionReview(quizId: string) {
   const toast = useToast();
   const qc = useQueryClient();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const writing = useWritingGrading(quiz);
   const [error, setError] = useState(false);
   const [locked, setLocked] = useState(false);
   const [value, setValue] = useState<AnswerValue>({});
@@ -160,6 +162,7 @@ export function useQuestionReview(quizId: string) {
       }
     } catch (e) {
       // A technical failure is not a wrong answer — keep the draft, allow retry.
+      writing.onError(e);
       toast.error(errorMessage(e));
     } finally {
       setSubmitting(false);
@@ -201,6 +204,8 @@ export function useQuestionReview(quizId: string) {
   }
 
   return {
+    /** A writing answer nothing can score now: the draft is kept, with only the way back. */
+    ungraded: writing.ungraded,
     quiz,
     error,
     locked,

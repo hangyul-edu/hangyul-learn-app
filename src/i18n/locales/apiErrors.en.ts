@@ -142,7 +142,7 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "tutor.turn_not_found": "We couldn't find that conversation.",
     "tutor.content_withdrawn": "This question was removed because of an error, so the tutor can't explain it.",
     lecture_not_watched: "Watch the whole lecture to complete it.",
-    video_not_ready: "This video can't play yet. Please try again in a moment.",
+    video_not_ready: "This video isn't available yet.",
     video_hosting_error: "We couldn't load the video. Please try again in a moment.",
 
     // Speech and audio
@@ -161,9 +161,9 @@ export const apiErrorsEn: ApiErrorCatalog = {
     "speech.client_outdated": "Reload the app to use live speech recognition.",
     "speech.agent_unauthorized": "The speech recognition worker failed to authenticate.",
     "speech.agent_not_configured": "The speech recognition worker isn't configured.",
-    speech_recognition_unavailable: "We couldn't recognize the recording. Please try again.",
+    speech_recognition_unavailable: "Speech recognition isn't available right now.",
     pronunciation_assessment_unavailable: "We can't score pronunciation right now. Please try again.",
-    audio_unavailable: "The audio is being prepared. Please try again in a moment.",
+    audio_unavailable: "This audio isn't available right now.",
 
     // Level assessment
     "proficiency.already_placed": "You're already at or above this level.",

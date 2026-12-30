@@ -8,6 +8,7 @@ import { quizAttemptBody, studyAttemptAnswer, type AnswerValue } from "../../lib
 import { canSubmitTopik } from "../../components/topik/question/kind";
 import { useAuth } from "../../hooks/auth";
 import { useToast } from "../../hooks/toast";
+import { useWritingGrading } from "../../hooks/writingGrading";
 import { useRecordDisplayedItem } from "../../hooks/learningActivity";
 import {
   activityBookmarks,
@@ -327,6 +328,7 @@ export function useTopikSession() {
 
   const total = items?.length ?? 0;
   const cur = items?.[idx];
+  const writing = useWritingGrading(cur && !isStudyItem(cur) ? cur : null);
   // Progress is derived ONLY from server-confirmed correct completions vs the
   // daily goal — never from attempts, the question index, or response count.
   const dailyGoal = goalTarget || total || 1;
@@ -525,6 +527,7 @@ export function useTopikSession() {
       // Request failed: return to answering so the learner can retry safely.
       // No progress was credited (server never confirmed).
       setPhase(result ? "incorrect" : "answering");
+      writing.onError(e);
       // An ended session (idle expiry) cannot take answers: start a fresh one.
       if (isApiCode(e, "session.not_active")) void loadSet(typeCode);
       else toast.error(errorMessage(e));
@@ -532,7 +535,8 @@ export function useTopikSession() {
   }
 
   function next() {
-    // Only reachable once the question is resolved ("correct" or "revealed").
+    // Only reachable once the question is resolved ("correct" or "revealed"),
+    // or cannot be scored (`ungraded`).
     // Advance to the next one, or finish when the set is exhausted / the goal
     // is reached.
     if (cur) setDrafts((d) => withoutEntry(d, cur.quiz_id));
@@ -586,6 +590,8 @@ export function useTopikSession() {
     canSubmit,
     submit,
     next,
+    /** A writing answer nothing can score now: kept as typed, with only the way on. */
+    ungraded: writing.ungraded,
     isLastStep,
     /** The goal (or the extra batch) is done: leaving needs no confirmation. */
     targetReached,

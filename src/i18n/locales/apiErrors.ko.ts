@@ -147,7 +147,7 @@ export const apiErrorsKo = {
     "tutor.turn_not_found": "대화를 찾을 수 없어요.",
     "tutor.content_withdrawn": "오류가 있어 제외된 문제라 튜터가 설명할 수 없어요.",
     lecture_not_watched: "강의를 끝까지 시청해야 완료할 수 있어요.",
-    video_not_ready: "아직 영상을 재생할 수 없어요. 잠시 후 다시 시도해 주세요.",
+    video_not_ready: "아직 볼 수 없는 영상이에요.",
     video_hosting_error: "영상을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
 
     // Speech and audio
@@ -166,9 +166,9 @@ export const apiErrorsKo = {
     "speech.client_outdated": "앱을 새로고침하면 실시간 음성 인식을 쓸 수 있어요.",
     "speech.agent_unauthorized": "음성 인식 서버 인증에 실패했어요.",
     "speech.agent_not_configured": "음성 인식 서버가 설정되지 않았어요.",
-    speech_recognition_unavailable: "녹음을 인식하지 못했어요. 다시 시도해 주세요.",
+    speech_recognition_unavailable: "지금은 음성 인식을 이용할 수 없어요.",
     pronunciation_assessment_unavailable: "지금은 발음을 평가할 수 없어요. 다시 시도해 주세요.",
-    audio_unavailable: "음성을 준비하고 있어요. 잠시 후 다시 시도해 주세요.",
+    audio_unavailable: "지금은 이 음성을 들을 수 없어요.",
 
     // Level assessment
     "proficiency.already_placed": "이미 이 레벨 이상이에요.",

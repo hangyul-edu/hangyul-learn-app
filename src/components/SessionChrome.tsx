@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useBack } from "../lib/goBack";
 import { useTranslation } from "../i18n";
+import { useFeatures } from "../hooks/features";
 import { AskAiSheet, type AskContext } from "./AskAiSheet";
 import icAiHandle from "../assets/brand/ic-ai-handle.svg";
 import chatbotFab from "../assets/brand/chatbot-fab.svg";
@@ -16,7 +17,7 @@ import { BackChevronIcon } from "./brand/Glyphs";
  * The mascot is active whenever `askContext` is set (there is a current item);
  * the bubble shows only when `askContext.bubble` is set (after a
  * server-confirmed incorrect answer). Tapping either opens the context-anchored
- * chat sheet.
+ * chat sheet. While the server has no AI to answer, the mascot is not shown.
  */
 export function SessionChrome({
   title,
@@ -52,6 +53,7 @@ export function SessionChrome({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { ai_chat } = useFeatures();
   const back = useBack();
   const [collapsed, setCollapsed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -115,27 +117,33 @@ export function SessionChrome({
                 </span>
               </div>
             )}
-            <div className="sess__mascot-wrap">
-              {askContext?.bubble && (
-                <button className="sess__bubble" onClick={() => setSheetOpen(true)} aria-label={t("session.askAiA11y")}>
-                  {t("session.askAiHint")}
-                </button>
-              )}
-              <button
-                className="sess__mascot"
-                onClick={() => askContext && setSheetOpen(true)}
-                disabled={!askContext}
-                aria-label={t("session.askAiA11y")}
-              >
-                {/* The mascot here IS the chatbot entry point, and TAL-005
+            {ai_chat && (
+              <div className="sess__mascot-wrap">
+                {askContext?.bubble && (
+                  <button
+                    className="sess__bubble"
+                    onClick={() => setSheetOpen(true)}
+                    aria-label={t("session.askAiA11y")}
+                  >
+                    {t("session.askAiHint")}
+                  </button>
+                )}
+                <button
+                  className="sess__mascot"
+                  onClick={() => askContext && setSheetOpen(true)}
+                  disabled={!askContext}
+                  aria-label={t("session.askAiA11y")}
+                >
+                  {/* The mascot here IS the chatbot entry point, and TAL-005
                     places Group 1410118481 at (307,171) — the same group the
                     Personalized FAB and the AI message avatar already render
                     from chatbot-fab.svg. Reuse that one asset (ring, character
                     and shadow all baked in) rather than the AVATAR_01 profile
                     character this used to draw. */}
-                <img className="sess__mascot-art" src={chatbotFab} alt="" aria-hidden="true" />
-              </button>
-            </div>
+                  <img className="sess__mascot-art" src={chatbotFab} alt="" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Session progress bar — omitted in single-item review mode. */}
@@ -158,7 +166,7 @@ export function SessionChrome({
 
       {/* Context-anchored explanation sheet. Keyed per attempt so a new problem
           gets a fresh conversation and late responses can't cross over. */}
-      {askContext && (
+      {askContext && ai_chat && (
         <AskAiSheet
           key={`${askContext.contextId}:${askContext.autoExplain ? "explain" : "ask"}`}
           open={sheetOpen}

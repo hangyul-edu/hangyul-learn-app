@@ -46,6 +46,7 @@ export function SessionReview() {
     wrongKey,
     submitting,
     submit,
+    ungraded,
     completed,
     isWriting,
     incorrect,
@@ -116,15 +117,26 @@ export function SessionReview() {
                 keeps its exact height when the completion sheet slides up — on a
                 correct answer the Submit button is hidden (its space reserved),
                 not removed, so the background never reflows/shifts. */}
+            {ungraded && !completed && (
+              <p className="sess__note" role="note">
+                {t("features.writing")}
+              </p>
+            )}
             <div className="sess__cta" aria-hidden={completed}>
-              <button
-                className="sess__submit"
-                onClick={submit}
-                disabled={!canSubmitTopik(quiz, value) || submitting || completed}
-                style={completed ? { visibility: "hidden" } : undefined}
-              >
-                {submitting ? <Spinner size={20} stroke={2.5} /> : topikCopy.submit}
-              </button>
+              {ungraded && !completed ? (
+                <button className="sess__next" onClick={backToSaved}>
+                  {t("courses.finish")}
+                </button>
+              ) : (
+                <button
+                  className="sess__submit"
+                  onClick={submit}
+                  disabled={!canSubmitTopik(quiz, value) || submitting || completed}
+                  style={completed ? { visibility: "hidden" } : undefined}
+                >
+                  {submitting ? <Spinner size={20} stroke={2.5} /> : topikCopy.submit}
+                </button>
+              )}
             </div>
           </div>
         )}

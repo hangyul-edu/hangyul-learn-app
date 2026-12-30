@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useModalFocus } from "../hooks/useModalFocus";
+import { useFeatures } from "../hooks/features";
 import { useTranslation, type TranslationKey } from "../i18n";
 
 import type { TopikSection } from "../lib/types";
@@ -32,6 +33,7 @@ function topikSectionsFor(grade: number | null | undefined): TopikSection[] {
  *
  * `level` is the learner's TOPIK grade (the dashboard's TOPIK track level):
  * at grades 1–2 (TOPIK I) 쓰기 is not offered, since that exam has no writing.
+ * It cannot be picked either while the server has nothing to score it.
  */
 export function TopikPartSelectionModal({
   open,
@@ -45,6 +47,7 @@ export function TopikPartSelectionModal({
   onStart: (part: TopikSection) => void;
 }) {
   const { t } = useTranslation();
+  const { writing_grading } = useFeatures();
   const allowed = topikSectionsFor(level);
   const options = OPTIONS.filter((o) => allowed.includes(o.value));
   const [selected, setSelected] = useState<TopikSection>("listening");
@@ -93,6 +96,7 @@ export function TopikPartSelectionModal({
                 role="radio"
                 aria-checked={active}
                 className={`tpart__option${active ? " tpart__option--active" : ""}`}
+                disabled={o.value === "writing" && !writing_grading}
                 onClick={() => setSelected(o.value)}
               >
                 {t(o.label)}
@@ -100,6 +104,11 @@ export function TopikPartSelectionModal({
             );
           })}
         </div>
+        {!writing_grading && allowed.includes("writing") && (
+          <p className="tpart__note" role="note">
+            {t("features.writingPart")}
+          </p>
+        )}
 
         <button
           className="tpart__cta"

@@ -3991,6 +3991,15 @@
    "response": {
     "type": "object",
     "fields": {
+     "features": {
+      "type": "object",
+      "fields": {
+       "ai_chat": "boolean",
+       "speech": "boolean",
+       "tts": "boolean",
+       "writing_grading": "boolean"
+      }
+     },
      "realtime_available": "boolean"
     }
    }

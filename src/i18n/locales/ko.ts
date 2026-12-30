@@ -1199,6 +1199,14 @@ export const ko = {
   },
 
   /** A recording that could not be graded; nothing was counted, so the learner just records again. */
+  /** What a screen says where a feature the server has not turned on would be. */
+  features: {
+    speechType: "말하기는 아직 이용할 수 없어요. 답을 입력해 주세요.",
+    speechRead: "말하기는 아직 확인해 드릴 수 없어요. 문장을 소리 내어 읽고 다음으로 넘어가세요.",
+    audio: "음성 듣기는 아직 이용할 수 없어요.",
+    writing: "쓰기 채점은 아직 이용할 수 없어요. 계속 쓰거나 다음으로 넘어갈 수 있어요.",
+    writingPart: "쓰기는 아직 이용할 수 없어요.",
+  },
   speechError: {
     noSpeech: "목소리가 들리지 않았어요. 마이크 가까이에서 조금 더 크게 말해 주세요.",
     unsupportedAudio: "녹음을 읽을 수 없었어요. 다시 녹음해 주세요.",

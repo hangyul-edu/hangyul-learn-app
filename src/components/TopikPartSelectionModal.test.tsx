@@ -3,6 +3,7 @@ import { InLanguage } from "../test/InLanguage";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ALL_FEATURES, FeaturesContext } from "../hooks/features";
 import { TopikPartSelectionModal } from "./TopikPartSelectionModal";
 
 function setup(overrides: Partial<Parameters<typeof TopikPartSelectionModal>[0]> = {}) {
@@ -37,6 +38,22 @@ describe("TopikPartSelectionModal", () => {
     setup({ level });
     expect(screen.getAllByRole("radio")).toHaveLength(3);
     expect(screen.getByRole("radio", { name: "쓰기" })).toBeInTheDocument();
+  });
+
+  it("cannot start writing (쓰기) while the server has nothing to score it", async () => {
+    const onStart = vi.fn();
+    render(
+      <InLanguage language="ko">
+        <FeaturesContext.Provider value={{ ...ALL_FEATURES, writing_grading: false }}>
+          <TopikPartSelectionModal open level={5} onClose={vi.fn()} onStart={onStart} />
+        </FeaturesContext.Provider>
+      </InLanguage>,
+    );
+    expect(screen.getByRole("radio", { name: "쓰기" })).toBeDisabled();
+    expect(screen.getByText("쓰기는 아직 이용할 수 없어요.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "쓰기" }));
+    await userEvent.click(screen.getByRole("button", { name: /시작할게요/ }));
+    expect(onStart).toHaveBeenCalledWith("listening");
   });
 
   it("selects Listening (듣기) by default", () => {

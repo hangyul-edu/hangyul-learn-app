@@ -6351,6 +6351,28 @@ textarea.input {
 .sess__cta .sess__next {
   width: min(220px, 100%);
 }
+/* What a session says where a feature the server has not turned on would be. */
+.sess__note,
+.sess__speech-off p,
+.tpart__note,
+.lspk__note {
+  margin: 16px 0 0;
+  color: var(--gray-6);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 18.75px;
+  text-align: center;
+  word-break: keep-all;
+}
+.sess__speech-off {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.sess__speech-off .sess__next {
+  width: min(220px, 100%);
+}
 /* Figma TAL-015 btn (1718:24053) — a compact 116px pill, Heading 9 in white. */
 .sess__card--topik .sess__cta .sess__submit,
 .sess__card--topik .sess__cta .sess__next {
@@ -9866,6 +9888,11 @@ input[type="tel"] {
     border-color 0.12s,
     background 0.12s,
     color 0.12s;
+}
+.tpart__option:disabled {
+  background: var(--gray-1);
+  color: var(--gray-4);
+  cursor: default;
 }
 .tpart__option--active {
   /* Component 5 — Brand color 1 at 5%, hairline brand border, brand label. */

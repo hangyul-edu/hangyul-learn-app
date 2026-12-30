@@ -233,8 +233,18 @@ export interface BlankHint {
   revealed_text: string;
 }
 /** Whether the microphone can be streamed live (LiveKit + STT agent), and which recognizer transcribes. */
+/** Which AI and voice features the server has a provider for; false means its endpoints answer 503. */
+export interface FeatureAvailability {
+  ai_chat: boolean;
+  writing_grading: boolean;
+  speech: boolean;
+  /** Generated sentence audio. Recorded listening clips are not part of it. */
+  tts: boolean;
+}
 export interface SpeechAvailability {
   realtime_available: boolean;
+  /** Absent from an API that predates it. */
+  features?: FeatureAvailability;
 }
 export interface SpeechProviderInfo {
   provider: string;

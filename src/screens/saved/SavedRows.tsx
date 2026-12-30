@@ -1,3 +1,4 @@
+import { useFeatures } from "../../hooks/features";
 import { useTranslation, type Translate } from "../../i18n";
 import { Spinner } from "../../components/ui/Spinner";
 import type { Quiz, SavedSentenceItem } from "../../lib/types";
@@ -53,24 +54,27 @@ export function SentenceRow({
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
+  const { tts } = useFeatures();
   return (
     <li className="rev__row">
       <div className="rev__main">
         <div className="rev__ko">
           <span className="rev__ko-text">{item.korean}</span>
-          <button
-            className={`rev__speaker ${playing ? "is-playing" : ""}`}
-            onClick={onToggleAudio}
-            aria-label={t(playing ? "saved.stopSentenceA11y" : "saved.playSentenceA11y", { sentence: item.korean })}
-          >
-            {loadingAudio ? (
-              <Spinner size={15} stroke={2} />
-            ) : (
-              /* Masked, not an <img>: the export is stroked #5ECECE, and the
+          {tts && (
+            <button
+              className={`rev__speaker ${playing ? "is-playing" : ""}`}
+              onClick={onToggleAudio}
+              aria-label={t(playing ? "saved.stopSentenceA11y" : "saved.playSentenceA11y", { sentence: item.korean })}
+            >
+              {loadingAudio ? (
+                <Spinner size={15} stroke={2} />
+              ) : (
+                /* Masked, not an <img>: the export is stroked #5ECECE, and the
                  glyph has to switch between the idle and playing colours. */
-              <span className="rev__speaker-ic" aria-hidden="true" />
-            )}
-          </button>
+                <span className="rev__speaker-ic" aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
         <div className="rev__tr">{item.translation}</div>
       </div>

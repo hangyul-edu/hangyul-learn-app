@@ -77,6 +77,11 @@ export function needsRetake(e: unknown): boolean {
   return e instanceof ApiError && e.code in RETAKE_MESSAGES;
 }
 
+/** True when nothing can be recognized right now: another take would only fail the same way. */
+export function isSpeechUnavailable(e: unknown): boolean {
+  return e instanceof ApiError && e.code === "speech_recognition_unavailable";
+}
+
 /** `errorMessage`, with a friendly line for the not-graded cases above. */
 export function speechErrorMessage(e: unknown): string {
   if (e instanceof ApiError && e.code in RETAKE_MESSAGES) return resolveMessage(RETAKE_MESSAGES[e.code]);

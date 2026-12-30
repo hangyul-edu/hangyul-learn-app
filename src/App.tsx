@@ -16,6 +16,7 @@ import { useAccountLanguage } from "./hooks/useAccountLanguage";
 import { AppShell } from "./components/layout/AppShell";
 import { ScreenFallback } from "./components/layout/ScreenFallback";
 import { FriendRequestGate } from "./components/social/FriendRequestGate";
+import { FeaturesProvider } from "./components/FeaturesProvider";
 import { RealtimeSync } from "./components/RealtimeSync";
 import { AttendanceGate } from "./components/AttendanceGate";
 import { useDeviceTimezoneSync } from "./hooks/useDeviceTimezoneSync";
@@ -622,7 +623,9 @@ export function App() {
           friend-request gate and the league lifecycle update as the server
           announces changes (components/RealtimeSync). */}
       <RealtimeSync />
-      <RouterProvider router={router} />
+      <FeaturesProvider>
+        <RouterProvider router={router} />
+      </FeaturesProvider>
       {/* App-root daily attendance: fires the check-in once per signed-in
           session and shows the completion modal for a fresh, points-awarding
           check-in (overlays whatever screen is active). */}

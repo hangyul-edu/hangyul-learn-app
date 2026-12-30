@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "../../i18n";
 import { sentenceApi } from "../../api/endpoints";
+import { useFeatures } from "../../hooks/features";
 import { useToast } from "../../hooks/toast";
 import type { SpeechInput, SpeechTakeHandlers } from "../../hooks/useSpeechInput";
 import { ApiError, errorMessage } from "../../lib/http";
-import { needsRetake, speechErrorMessage } from "../../lib/recording";
+import { isSpeechUnavailable, needsRetake, speechErrorMessage } from "../../lib/recording";
 import { isUnrelatedSpeech } from "../../lib/speech";
 import { resolveMessage } from "../../i18n/current";
 import { SaveBookmarkButton } from "../SaveBookmarkButton";
@@ -20,9 +21,10 @@ import { playOn, unlockedAudio } from "../../lib/unlockedAudio";
 /**
  * `error` — the take could not be graded (the server or the network failed):
  * not a wrong reading, so it never counts against the learner; the card asks
- * to try again.
+ * to try again. `skipped` — nothing can be recognized right now, so there is
+ * no other take to make: the learner reads aloud and moves on.
  */
-export type SpeakingOutcome = "prompt" | "correct" | "wrong" | "error";
+export type SpeakingOutcome = "prompt" | "correct" | "wrong" | "error" | "skipped";
 
 /**
  * How long a take listens before it is graded: long enough to read the
@@ -69,11 +71,16 @@ function koreanSize(korean: string): "lg" | "md" | "sm" | "xs" {
  * it only as that sentence. The screen passes its `speech` session in — the
  * standalone practice's, or the lecture's (through CheckpointOverlay): one
  * LiveKit room for every card — and the card only runs takes on it.
+ *
+ * Where the server recognizes no speech the card never listens: it says so,
+ * and `onContinue` (or the practice's arrows) moves on. Without generated
+ * audio the pill is only the listening light.
  */
 export function SpeakingCard({
   sentence,
   onOutcome,
   onMicDeclined,
+  onContinue,
   prev,
   next,
   speech,
@@ -82,6 +89,8 @@ export function SpeakingCard({
   onOutcome?: (outcome: SpeakingOutcome) => void;
   /** 닫기 on the permission modal — the learner chose not to speak. */
   onMicDeclined: () => void;
+  /** Moves on from a sentence that cannot be checked (over a lecture). */
+  onContinue?: () => void;
   /** COU-015's ‹ › arrows, standalone practice only. */
   prev?: () => void;
   next?: () => void;
@@ -90,7 +99,9 @@ export function SpeakingCard({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const features = useFeatures();
   const [outcome, setOutcome] = useState<SpeakingOutcome>("prompt");
+  const silent = !features.speech || outcome === "skipped";
   const [unrelated, setUnrelated] = useState(false);
   const [scoring, setScoring] = useState(false);
   const [micBlocked, setMicBlocked] = useState(false);
@@ -137,7 +148,8 @@ export function SpeakingCard({
         toast.error(speechErrorMessage(e));
         // Silence or an unreadable take was not graded: let them record again.
         // A failed grading (server / network) is not a wrong reading either.
-        if (!needsRetake(e)) settle("error");
+        if (isSpeechUnavailable(e)) settle("skipped");
+        else if (!needsRetake(e)) settle("error");
       } finally {
         setScoring(false);
       }
@@ -189,8 +201,9 @@ export function SpeakingCard({
     setSaved(!!sentence.bookmarked);
     setMicBlocked(false);
   }
+  const canListen = features.speech;
   useEffect(() => {
-    void listen();
+    if (canListen) void listen();
     return () => {
       clearTimer();
       // Moving on (or away) drops this sentence's take: nothing it heard is
@@ -199,7 +212,7 @@ export function SpeakingCard({
       audioRef.current?.pause();
       audioRef.current = null;
     };
-  }, [sentence, listen]);
+  }, [sentence, listen, canListen]);
 
   /** Another take on the same sentence (the microphone asked for again). */
   function listenAgain() {
@@ -229,7 +242,7 @@ export function SpeakingCard({
     const resume = () => {
       if (resumed || audioRef.current !== audio) return;
       resumed = true;
-      if (outcome === "prompt") listenAgain();
+      if (outcome === "prompt" && !silent) listenAgain();
     };
     try {
       const { url } = await sentenceApi.audio(sentence.sentence_id);
@@ -283,7 +296,11 @@ export function SpeakingCard({
   );
 
   return (
-    <div className={`lspk lspk--${outcome === "error" ? "wrong" : outcome}`} role="group" aria-label={title}>
+    <div
+      className={`lspk lspk--${outcome === "error" ? "wrong" : outcome === "skipped" ? "prompt" : outcome}`}
+      role="group"
+      aria-label={title}
+    >
       <div className="lspk__head">
         <h2 className="lspk__title">{title}</h2>
         <SaveBookmarkButton
@@ -297,13 +314,13 @@ export function SpeakingCard({
           long sentence and its romanization outgrow the card. */}
       <div className="lspk__scroll">
         <div className="lspk__glyph">
-          {outcome === "prompt" ? (
+          {silent && !features.tts ? null : outcome === "prompt" || outcome === "skipped" ? (
             <button
               className={`lspk__speaker ${speech.recording ? "is-listening" : ""}`}
               onClick={() => void playModel()}
-              disabled={grading}
+              disabled={grading || !features.tts}
               aria-busy={grading || undefined}
-              aria-label={t("courses.listenA11y")}
+              aria-label={t(features.tts ? "courses.listenA11y" : "features.audio")}
             >
               {grading ? (
                 <ThinkingDots className="lspk__dots" />
@@ -341,10 +358,17 @@ export function SpeakingCard({
             romanization, which read "[ nuni … ]" with the "]" wrapped alone. */}
         {sentence.romanization?.trim() && <p className="lspk__roman">[{sentence.romanization.trim()}]</p>}
         <p className="lspk__trans">{sentence.translation}</p>
+        {!features.tts && <p className="lspk__note">{t("features.audio")}</p>}
+        {silent && <p className="lspk__note">{t("features.speechRead")}</p>}
         {outcome === "wrong" && unrelated && <p className="lspk__note">{t("courses.speakUnrelated")}</p>}
       </div>
 
-      {outcome !== "prompt" && (
+      {silent && onContinue && (
+        <button className="pqz__cta" onClick={onContinue}>
+          {t("study.cardNext")}
+        </button>
+      )}
+      {outcome !== "prompt" && !silent && (
         <button className="lspk__retry" onClick={retry}>
           <img src={icRetry} alt="" aria-hidden="true" width={19} height={20} />
           {t("courses.speakRetry")}

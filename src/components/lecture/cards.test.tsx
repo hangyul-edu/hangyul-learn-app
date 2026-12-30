@@ -45,6 +45,7 @@ vi.mock("../../hooks/toast", () => ({ useToast: () => ({ error: toastError, succ
 
 import { sentenceApi } from "../../api/endpoints";
 import { InLanguage } from "../../test/InLanguage";
+import { ALL_FEATURES, FeaturesContext } from "../../hooks/features";
 import { ApiError } from "../../lib/http";
 import { QuestionCard } from "./QuestionCard";
 import { SpeakingCard } from "./SpeakingCard";
@@ -155,6 +156,39 @@ describe("QuestionCard", () => {
 const TAKE = { filename: "attempt.m4a", durationMs: 1800 };
 /** The screen's speech session the card runs its takes on (SpeakPractice's or the lecture's). */
 const session = recorder as unknown as SpeechInput;
+
+describe("QuestionCard, writing", () => {
+  const ESSAY = {
+    quiz_id: "w1",
+    prompt: "자신의 생각을 쓰십시오.",
+    answer: { format: "free_response", choices: [], blanks: [], min_length: 1, max_length: 50 },
+  } as unknown as Quiz;
+
+  it("keeps the answer when the server cannot score it, and moves on", async () => {
+    const onDone = vi.fn();
+    attempt.mockRejectedValue(new ApiError(503, "llm.not_configured", ""));
+    ko(<QuestionCard quiz={ESSAY} source="lecture" onDone={onDone} />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "제 생각은" } });
+    fireEvent.click(screen.getByRole("button", { name: "제출" }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "다음" }));
+    expect(screen.getByRole("textbox")).toHaveValue("제 생각은");
+    expect(screen.queryByRole("button", { name: "제출" })).not.toBeInTheDocument();
+    expect(onDone).toHaveBeenCalledWith(false);
+  });
+
+  it("offers no submit where writing is not scored, but a choice question keeps its own", () => {
+    const off = { ...ALL_FEATURES, writing_grading: false };
+    ko(
+      <FeaturesContext.Provider value={off}>
+        <QuestionCard quiz={ESSAY} source="lecture" onDone={vi.fn()} />
+        <QuestionCard quiz={QUIZ} source="lecture" onDone={vi.fn()} />
+      </FeaturesContext.Provider>,
+    );
+    expect(screen.getAllByText(/쓰기 채점은 아직/)).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "제출" })).toHaveLength(1);
+  });
+});
 
 describe("SpeakingCard", () => {
   it("a take still starting when the card moves on leaves no timer to stop a later card's take", async () => {
@@ -323,7 +357,7 @@ describe("SpeakingCard", () => {
 
   it("treats a failed grading as an error to retry, never as a wrong reading", async () => {
     const onOutcome = vi.fn();
-    speechAttempt.mockRejectedValue(new ApiError(503, "speech_recognition_unavailable", "down"));
+    speechAttempt.mockRejectedValue(new ApiError(500, "internal_error", "down"));
     ko(<SpeakingCard speech={session} sentence={SENTENCE} onOutcome={onOutcome} onMicDeclined={vi.fn()} />);
     await waitFor(() => expect(recorder.start).toHaveBeenCalled());
     await act(async () => {
@@ -335,6 +369,57 @@ describe("SpeakingCard", () => {
     expect(screen.getByText("채점하지 못했어요. 다시 시도해 주세요.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /다시하기/ }));
     await waitFor(() => expect(recorder.start).toHaveBeenCalledTimes(2));
+  });
+
+  it("says a take cannot be recognized right now, and moves on instead of asking for another", async () => {
+    const onOutcome = vi.fn();
+    const onContinue = vi.fn();
+    speechAttempt.mockRejectedValue(new ApiError(503, "speech_recognition_unavailable", "down"));
+    ko(
+      <SpeakingCard
+        speech={session}
+        sentence={SENTENCE}
+        onOutcome={onOutcome}
+        onContinue={onContinue}
+        onMicDeclined={vi.fn()}
+      />,
+    );
+    await waitFor(() => expect(recorder.start).toHaveBeenCalled());
+    await act(async () => {
+      await recorder.take().onSpoken({ audio: new Blob(["x"]), take: TAKE });
+    });
+
+    expect(toastError).toHaveBeenCalledWith("지금은 음성 인식을 이용할 수 없어요.");
+    expect(onOutcome).not.toHaveBeenCalledWith("wrong");
+    expect(screen.queryByRole("button", { name: /다시하기/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "다음" }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it("without speech or audio on the server: never listens, offers no listen button, and has a way on", async () => {
+    const onContinue = vi.fn();
+    ko(
+      <FeaturesContext.Provider value={{ ...ALL_FEATURES, speech: false, tts: false }}>
+        <SpeakingCard speech={session} sentence={SENTENCE} onContinue={onContinue} onMicDeclined={vi.fn()} />
+      </FeaturesContext.Provider>,
+    );
+    expect(screen.getByText("반갑습니다")).toBeInTheDocument();
+    expect(screen.getByText(/말하기는 아직/)).toBeInTheDocument();
+    expect(screen.getByText("음성 듣기는 아직 이용할 수 없어요.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "문장 듣기" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "다음" }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(recorder.start).not.toHaveBeenCalled();
+  });
+
+  it("still listens where only the sentence audio is missing", async () => {
+    ko(
+      <FeaturesContext.Provider value={{ ...ALL_FEATURES, tts: false }}>
+        <SpeakingCard speech={session} sentence={SENTENCE} onMicDeclined={vi.fn()} />
+      </FeaturesContext.Provider>,
+    );
+    await waitFor(() => expect(recorder.start).toHaveBeenCalled());
+    expect(screen.getByRole("button", { name: "음성 듣기는 아직 이용할 수 없어요." })).toBeDisabled();
   });
 
   it("stops breathing the moment the take ends and shows grading until the verdict", async () => {

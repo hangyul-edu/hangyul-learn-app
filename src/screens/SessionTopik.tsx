@@ -155,8 +155,17 @@ export function SessionTopik() {
                 adaptive item runs out of tries (`revealed`). */}
             {phase === "correct" && result && isWriting && <TopikResult result={result} copy={copy} />}
 
+            {s.ungraded && !resolved && (
+              <p className="sess__note" role="note">
+                {t("features.writing")}
+              </p>
+            )}
             <div className="sess__cta">
-              {resolved ? (
+              {s.ungraded && !resolved ? (
+                <button className="sess__next" onClick={s.next}>
+                  {s.isLastStep ? t("courses.finish") : copy.next}
+                </button>
+              ) : resolved ? (
                 // The final step's 완료 lives in the bottom-up completion sheet
                 // (rendered below); intermediate answers keep the inline 다음.
                 s.isLastStep ? null : (

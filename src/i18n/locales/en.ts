@@ -1186,6 +1186,14 @@ export const en: Catalog = {
   },
 
   /** A recording that could not be graded; nothing was counted, so the learner just records again. */
+  /** What a screen says where a feature the server has not turned on would be. */
+  features: {
+    speechType: "Speaking isn't available yet. Please type your answer.",
+    speechRead: "Speaking can't be checked yet. Read the sentence aloud, then move on.",
+    audio: "Audio isn't available yet.",
+    writing: "Writing can't be scored yet. You can keep writing or move on.",
+    writingPart: "Writing isn't available yet.",
+  },
   speechError: {
     noSpeech: "We couldn't hear you. Move closer to the microphone and speak a little louder.",
     unsupportedAudio: "We couldn't read that recording. Please record again.",

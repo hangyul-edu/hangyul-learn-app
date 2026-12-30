@@ -14,6 +14,7 @@ import { learnApi } from "../api/endpoints";
 import { useToast } from "../hooks/toast";
 import { useMarkStudied } from "../hooks/learningActivity";
 import { useAutoHideControls } from "../hooks/useAutoHideControls";
+import { useFeatures } from "../hooks/features";
 import { useSpeechInput } from "../hooks/useSpeechInput";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
 import { ApiError, errorMessage } from "../lib/http";
@@ -123,15 +124,16 @@ export function Lecture() {
   });
   // The video waits for that fresh read (cached data shows the title meanwhile).
   const fresh = q.isFetchedAfterMount && !!q.data;
-  const { videoUrl, premiumLocked, playFailed, requestPlay, refreshStream, takeReload } = useLectureStream({
-    lectureId,
-    ready: fresh,
-    position: () => {
-      const v = videoRef.current;
-      return { at: v?.currentTime ?? lastTimeRef.current, play: !!v && !v.paused };
-    },
-    onTrouble: controls.show,
-  });
+  const { videoUrl, premiumLocked, playFailed, videoMissing, requestPlay, refreshStream, takeReload } =
+    useLectureStream({
+      lectureId,
+      ready: fresh,
+      position: () => {
+        const v = videoRef.current;
+        return { at: v?.currentTime ?? lastTimeRef.current, play: !!v && !v.paused };
+      },
+      onTrouble: controls.show,
+    });
   // A premium lecture without premium access (a direct link, a notification,
   // a membership that lapsed): the server refuses the lecture or its video,
   // and the page leaves with the subscription notice instead of opening.
@@ -155,12 +157,14 @@ export function Lecture() {
       c.at_second >= pos &&
       !isExcluded(c.interaction_type, q.data?.track_id ?? "", exclude),
   );
+  const features = useFeatures();
   const speech = useSpeechInput({
     purpose: "sentence",
     context: { lecture_id: lectureId, source: "lecture" },
     warm:
-      active?.interaction_type === "speaking_exercise" ||
-      (!!nextSpeaking && nextSpeaking.at_second - pos <= SPEAKING_WARM_AHEAD_SECONDS),
+      features.speech &&
+      (active?.interaction_type === "speaking_exercise" ||
+        (!!nextSpeaking && nextSpeaking.at_second - pos <= SPEAKING_WARM_AHEAD_SECONDS)),
   });
 
   // The saved position, until the video reports its own.
@@ -484,6 +488,11 @@ export function Lecture() {
                   refreshStream();
                 }}
               />
+            ) : videoMissing ? (
+              // Nothing to retry: the lesson has no video yet.
+              <div className="lecp__gate" role="alert">
+                <div className="lecp__gate-title">{videoMissing}</div>
+              </div>
             ) : playFailed && !premiumLocked ? (
               <div className="lecp__gate" role="alert">
                 <div className="lecp__gate-title">{t("courses.videoLoadError")}</div>
@@ -530,23 +539,25 @@ export function Lecture() {
           <>
             {/* 230:7051 / 230:7053 — the tutor prompt and the 45px mascot open
                   the 물어보기 sheet over the paused video (COU-010). */}
-            <button
-              {...hoverHold}
-              className="lecp__ask"
-              onClick={() => {
-                videoRef.current?.pause();
-                setAskOpen(true);
-              }}
-              aria-label={t("courses.chatbotA11y")}
-            >
-              {prompt === "showing" && (
-                <span className="lecp__ask-bubble" aria-hidden="true" onAnimationEnd={() => setPrompt("done")}>
-                  {t("courses.askBubble")}
-                </span>
-              )}
-              {/* 230:7053 — a white 45px disc with a 3px gradient ring. */}
-              <AskMascot />
-            </button>
+            {features.ai_chat && (
+              <button
+                {...hoverHold}
+                className="lecp__ask"
+                onClick={() => {
+                  videoRef.current?.pause();
+                  setAskOpen(true);
+                }}
+                aria-label={t("courses.chatbotA11y")}
+              >
+                {prompt === "showing" && (
+                  <span className="lecp__ask-bubble" aria-hidden="true" onAnimationEnd={() => setPrompt("done")}>
+                    {t("courses.askBubble")}
+                  </span>
+                )}
+                {/* 230:7053 — a white 45px disc with a 3px gradient ring. */}
+                <AskMascot />
+              </button>
+            )}
 
             <PlayerControls
               hoverHold={hoverHold}
@@ -569,7 +580,7 @@ export function Lecture() {
       )}
 
       <ChatbotBottomSheet
-        open={askOpen}
+        open={askOpen && features.ai_chat}
         source="lecture"
         context={{ kind: "lecture", lecture_id: lectureId }}
         onClose={() => setAskOpen(false)}

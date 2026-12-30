@@ -124,6 +124,7 @@ class MockMediaRecorder {
 
 import { SessionConversation } from "./SessionConversation";
 import { speechApi } from "../api/endpoints";
+import { ALL_FEATURES, FeaturesContext } from "../hooks/features";
 import { InLanguage } from "../test/InLanguage";
 import { ApiError } from "../lib/http";
 
@@ -140,7 +141,7 @@ const SENTENCE = {
   bookmarked: false,
 };
 
-function renderScreen() {
+function renderScreen(features = ALL_FEATURES) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter([{ path: "/", element: <SessionConversation /> }], {
     initialEntries: ["/"],
@@ -148,7 +149,9 @@ function renderScreen() {
   return render(
     <InLanguage language="ko">
       <QueryClientProvider client={qc}>
-        <RouterProvider router={router} />
+        <FeaturesContext.Provider value={features}>
+          <RouterProvider router={router} />
+        </FeaturesContext.Provider>
       </QueryClientProvider>
     </InLanguage>,
   );
@@ -1116,5 +1119,39 @@ describe("SessionConversation — a recommender blank holds what the learner sai
     const solved = await screen.findByRole("status", { name: /정답입니다/ });
     expect(solved).toHaveTextContent("덕분에 잘 지내요 있어요.");
     expect(screen.getByText("다른 표현: 지내고")).toBeInTheDocument();
+  });
+});
+
+describe("SessionConversation — no speech recognition on the server", () => {
+  const OFF = { ...ALL_FEATURES, speech: false };
+
+  it("takes a blank's answer typed, without choosing keyboard mode first", async () => {
+    blankAttempt.mockResolvedValue(CORRECT);
+    renderScreen(OFF);
+    await userEvent.type(await screen.findByLabelText("빈칸에 들어갈 말"), "지내고{Enter}");
+    await waitFor(() =>
+      expect(blankAttempt).toHaveBeenCalledWith(
+        SENTENCE.sentence_id,
+        expect.objectContaining({ inputMode: "keyboard", answerText: "지내고" }),
+      ),
+    );
+    expect(await screen.findByText("정답이에요!")).toBeInTheDocument();
+  });
+
+  it("explains why, and offers no way back to voice", async () => {
+    const { container } = renderScreen(OFF);
+    expect(await screen.findByText("말하기는 아직 이용할 수 없어요. 답을 입력해 주세요.")).toBeInTheDocument();
+    expect(container.querySelector(".sess__mic")).toBeNull();
+    expect(screen.queryByRole("button", { name: /음성 모드/ })).not.toBeInTheDocument();
+  });
+
+  it("passes a sentence that can only be spoken, without counting it correct", async () => {
+    const whole = { ...SENTENCE, sentence_id: "sen_2", korean: "반갑습니다.", display_text: null, blanks: [] };
+    recSentences.mockResolvedValue({ items: [whole, SENTENCE] });
+    renderScreen(OFF);
+    expect(await screen.findByText(/말하기는 아직 확인해 드릴 수 없어요/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "다음" }));
+    expect(await screen.findByLabelText("빈칸에 들어갈 말")).toBeInTheDocument();
+    expect(speechAttempt).not.toHaveBeenCalled();
   });
 });

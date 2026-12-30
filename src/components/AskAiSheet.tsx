@@ -52,7 +52,7 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [convId, setConvId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [initError, setInitError] = useState<string | null>(null);
+  const [initError, setInitError] = useState<{ text: string; retry: boolean } | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -100,7 +100,8 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
       if (res.first_assistant_message) setMessages([res.first_assistant_message]);
     } catch (e) {
       if (!alive.current) return;
-      setInitError(errorMessage(e));
+      const off = isApiCode(e, "llm.not_configured"); // asking again could only be refused again
+      setInitError({ text: off ? errorMessage(e) : t("misc.explanationError"), retry: !off });
     } finally {
       if (alive.current) setLoading(false);
     }
@@ -142,10 +143,10 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
     <ChatSheetView
       messages={messages}
       loading={loading}
-      errorText={initError ? t("misc.explanationError") : sendError}
+      errorText={initError?.text ?? sendError}
       // Retry restarts a thread that failed to open; a failed send is retried
       // by sending the kept draft again.
-      onRetry={initError ? startThread : undefined}
+      onRetry={initError?.retry ? startThread : undefined}
       draft={draft}
       sending={sending}
       canSend={convId != null}
@@ -227,7 +228,9 @@ function TutorSheet({ open, context, onClose }: { open: boolean; context: AskCon
             ? t("session.tutorWithdrawn")
             : isApiCode(e, "tutor.bad_question")
               ? t("session.tutorTooLong", { max: TUTOR_MAX_QUESTION_CHARS })
-              : t("misc.explanationError"),
+              : isApiCode(e, "llm.not_configured")
+                ? errorMessage(e)
+                : t("misc.explanationError"),
       );
       if (isApiCode(e, "tutor.turn_limit")) setTurnsLeft(0);
       return false;

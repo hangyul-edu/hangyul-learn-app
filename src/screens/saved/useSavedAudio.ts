@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sentenceApi } from "../../api/endpoints";
+import { ApiError, errorMessage } from "../../lib/http";
 import { useToast } from "../../hooks/toast";
 import { useTranslation } from "../../i18n";
 import { playOn, unlockedAudio } from "../../lib/unlockedAudio";
@@ -50,8 +51,10 @@ export function useSavedAudio() {
       await playOn(a, url);
       setPlayingId(id);
       void sentenceApi.markViewed(id).catch(() => {});
-    } catch {
-      if (!superseded()) toast.error(t("saved.audioError"));
+    } catch (e) {
+      if (superseded()) return;
+      const off = e instanceof ApiError && e.code === "audio_unavailable";
+      toast.error(off ? errorMessage(e) : t("saved.audioError"));
     } finally {
       setLoadingId((current) => (current === id ? null : current));
     }

@@ -122,6 +122,7 @@ export function SessionConversation() {
               onStart: () => s.startVoice(cur),
               onStop: s.stopVoice,
             }}
+            speechOff={s.canSpeak ? null : { onSkip: () => s.skip(cur) }}
           />
         )}
       </SessionChrome>

@@ -50,6 +50,7 @@ vi.mock("../api/endpoints", () => ({
   learnApi: { recordSession },
 }));
 
+import { ApiError } from "../lib/http";
 import { SessionTopik } from "./SessionTopik";
 import { InLanguage } from "../test/InLanguage";
 
@@ -266,5 +267,21 @@ describe("SessionTopik — cp_G_01_modals around the session", () => {
       points_earned: 50,
     });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "채점 중이에요" })).not.toBeInTheDocument());
+  });
+
+  it("keeps the typed answer when the server cannot score writing, and goes on to the next question", async () => {
+    const short = { ...WRITING, answer: { ...WRITING.answer, min_length: 1 } };
+    questions.mockResolvedValue({ items: [short, { ...short, quiz_id: "q_2", prompt: "두 번째 문제" }] });
+    attempt.mockRejectedValue(new ApiError(503, "llm.not_configured", ""));
+    renderScreen();
+    await userEvent.type(await screen.findByRole("textbox"), "답안");
+    await userEvent.click(screen.getByRole("button", { name: "제출" }));
+
+    const next = await screen.findByRole("button", { name: "다음" });
+    expect(screen.getByRole("textbox")).toHaveValue("답안");
+    expect(screen.getByText(/쓰기 채점은 아직/)).toBeInTheDocument();
+    await userEvent.click(next);
+    expect(await screen.findByText("두 번째 문제")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("");
   });
 });

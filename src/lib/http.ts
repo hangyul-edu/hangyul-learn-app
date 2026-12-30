@@ -181,6 +181,15 @@ export async function refreshAccessToken(): Promise<string | null> {
   return null;
 }
 
+/** Codes of a feature the server has no provider for, or whose provider is down. */
+const FEATURE_UNAVAILABLE = new Set(["llm.not_configured", "speech_recognition_unavailable", "audio_unavailable"]);
+const featureListeners = new Set<() => void>();
+/** Told whenever an endpoint refuses because its feature is unavailable. Returns the unsubscribe. */
+export function onFeatureUnavailable(listener: () => void): () => void {
+  featureListeners.add(listener);
+  return () => void featureListeners.delete(listener);
+}
+
 interface RequestOptions {
   method?: string;
   body?: unknown;
@@ -324,6 +333,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
     // The problem body (RFC 7807 plus our `code` / `details` / `errors`), when there is one.
     const problem: ProblemBody = data && typeof data === "object" ? data : {};
     const code = problem.code || problem.title || "error";
+    if (FEATURE_UNAVAILABLE.has(code)) featureListeners.forEach((listener) => listener());
     const detail = problem.detail || friendlyFallback(res.status);
     throw new ApiError(res.status, code, detail, problem.details, pickFieldErrors(problem.errors));
   }

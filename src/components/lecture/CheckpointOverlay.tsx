@@ -76,6 +76,7 @@ export function CheckpointOverlay({
           sentence={data.sentence}
           speech={speech}
           onMicDeclined={onClose}
+          onContinue={onClose}
           onOutcome={(outcome) => {
             if (holdRef.current) clearTimeout(holdRef.current);
             holdRef.current = outcome === "correct" ? setTimeout(() => closeRef.current(), PASS_HOLD_MS) : null;

@@ -3,6 +3,7 @@ import { useTranslation } from "../../i18n";
 import { QuestionView, QuizAudio } from "../QuestionView";
 import { isAnswered, quizAttemptBody, type AnswerValue } from "../../lib/quizAnswer";
 import { quizApi } from "../../api/endpoints";
+import { useWritingGrading } from "../../hooks/writingGrading";
 import { useToast } from "../../hooks/toast";
 import { errorMessage } from "../../lib/http";
 import { sanitizeHtml } from "../../lib/sanitizeHtml";
@@ -46,6 +47,7 @@ export function QuestionCard({
 }) {
   const { t } = useTranslation();
   const toast = useToast();
+  const writing = useWritingGrading(quiz);
   const [value, setValue] = useState<AnswerValue>({});
   // The answer that was just marked wrong; submitting it again is pointless.
   const [rejected, setRejected] = useState<string | null>(null);
@@ -104,6 +106,7 @@ export function QuestionCard({
         onSolved?.();
       }
     } catch (e) {
+      writing.onError(e);
       toast.error(errorMessage(e));
     } finally {
       inFlightRef.current = false;
@@ -186,10 +189,15 @@ export function QuestionCard({
           )}
         </div>
 
+        {writing.ungraded && !finished && (
+          <p className="pqz__explain" role="note">
+            {t("features.writing")}
+          </p>
+        )}
         {finished && result.explanation && <p className="pqz__explain">{result.explanation}</p>}
       </div>
 
-      {!finished ? (
+      {!finished && !writing.ungraded ? (
         <button className="pqz__cta" disabled={busy || !isAnswered(quiz, value) || wrong} onClick={() => void submit()}>
           {busy ? <Spinner size={18} stroke={2} /> : t("study.submitShort")}
         </button>

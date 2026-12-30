@@ -3,6 +3,7 @@ import { useTranslation } from "../i18n";
 import { aiApi } from "../api/endpoints";
 import { ChatSheetView } from "./ChatSheetView";
 import { errorMessage } from "../lib/http";
+import { isApiCode } from "../lib/studySession";
 import { aiDailyLimit, useAiLimitNotice } from "../lib/aiQuestionLimit";
 import type { ChatContext, ChatMessage } from "../lib/types";
 import { useEffectEvent } from "../hooks/useEffectEvent";
@@ -40,6 +41,8 @@ export function ChatbotBottomSheet({
   const [messages, setMessages] = useState<ChatMessage[]>([greeting(t("misc.askAnything"))]);
   const [convId, setConvId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // No AI on the server: asking again could only be refused again.
+  const [aiOff, setAiOff] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const limitNotice = useAiLimitNotice();
@@ -63,7 +66,9 @@ export function ChatbotBottomSheet({
         setMessages([greeting(t("misc.askAnything")), res.first_assistant_message]);
       }
     } catch (e) {
-      if (alive.current) setError(errorMessage(e));
+      if (!alive.current) return;
+      setError(errorMessage(e));
+      setAiOff(isApiCode(e, "llm.not_configured"));
     }
   }
 
@@ -105,7 +110,7 @@ export function ChatbotBottomSheet({
       messages={messages}
       loading={false}
       errorText={error}
-      onRetry={convId ? undefined : start}
+      onRetry={convId || aiOff ? undefined : start}
       draft={draft}
       sending={sending}
       canSend={convId != null}

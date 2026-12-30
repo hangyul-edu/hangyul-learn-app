@@ -12,6 +12,7 @@ import { AskAiSheet } from "../components/AskAiSheet";
 import { SpeakingCard } from "../components/lecture/SpeakingCard";
 import type { SpeakingOutcome } from "../components/lecture/SpeakingCard";
 import { learnApi } from "../api/endpoints";
+import { useFeatures } from "../hooks/features";
 import { useRecordDisplayedItem } from "../hooks/learningActivity";
 import { useSpeechInput } from "../hooks/useSpeechInput";
 import { isSubscriptionRequired, useLeaveLockedLecture } from "../hooks/premiumLecture";
@@ -46,6 +47,7 @@ export function SpeakPractice() {
   const [outcome, setOutcome] = useState<SpeakingOutcome>("prompt");
   const [quitOpen, setQuitOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const features = useFeatures();
   const speech = useSpeechInput({ purpose: "sentence", context: { lecture_id: lectureId, source: "lecture" } });
 
   // A refusal (402: a premium lecture without premium access) is final.
@@ -106,9 +108,11 @@ export function SpeakPractice() {
       <div className="pqz-page">
         <span className="pqz-page__count">{t("courses.sentenceCount", { current: idx + 1, total })}</span>
         {/* 511:9103 — the 45px mascot disc, ringed like every chatbot button. */}
-        <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
-          <AskMascot />
-        </button>
+        {features.ai_chat && (
+          <button className="pqz-page__mascot" onClick={() => setAskOpen(true)} aria-label={t("courses.chatbotA11y")}>
+            <AskMascot />
+          </button>
+        )}
         <div className="pqz-page__progress">
           <span style={{ width: `${((idx + 1) / total) * 100}%` }} />
         </div>
@@ -130,7 +134,8 @@ export function SpeakPractice() {
           )}
         </div>
 
-        {last && (outcome === "correct" || outcome === "wrong") && (
+        {/* Without speech there is nothing to try: the last sentence ends the practice. */}
+        {last && (outcome === "correct" || outcome === "wrong" || outcome === "skipped" || !features.speech) && (
           <div className="spk-page__bar">
             <button className="spk-page__tile" onClick={restart}>
               {t("courses.restart")}
@@ -144,7 +149,7 @@ export function SpeakPractice() {
         {sentence.data && (
           <AskAiSheet
             key={sentence.data.sentence_id}
-            open={askOpen}
+            open={askOpen && features.ai_chat}
             context={{
               contextKind: "sentence",
               contextId: sentence.data.sentence_id,

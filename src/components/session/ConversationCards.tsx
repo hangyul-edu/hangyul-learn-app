@@ -144,6 +144,7 @@ export function AnswerSentenceCard({
   voice,
   revealedText,
   pronunciation,
+  speechOff = null,
 }: {
   sentence: Sentence;
   copy: SessionConversationCopy;
@@ -156,6 +157,9 @@ export function AnswerSentenceCard({
   revealedText: string;
   /** Voice-only feedback; null in keyboard mode or after a correct answer. */
   pronunciation: { score: number; message: string } | null;
+  /** Set where the server recognizes no speech: a blank is typed, and a
+   * sentence that can only be spoken is read aloud and passed. */
+  speechOff?: { onSkip: () => void } | null;
 }) {
   const { t } = useTranslation();
   const typingIntoBlank = answer.keyboard && hasBlank(sentence);
@@ -219,22 +223,34 @@ export function AnswerSentenceCard({
               {hint.stage === "hint" ? copy.answer : copy.hint}
             </button>
           )}
-          <button
-            className="sess__chip"
-            onClick={answer.onToggleKeyboard}
-            aria-pressed={answer.keyboard}
-            disabled={!hasBlank(sentence)}
-          >
-            {/* 2689:26087 — the mode chip is label-only in Figma. */}
-            {answer.keyboard ? copy.voiceMode : copy.keyboardMode}
-          </button>
+          {!speechOff && (
+            <button
+              className="sess__chip"
+              onClick={answer.onToggleKeyboard}
+              aria-pressed={answer.keyboard}
+              disabled={!hasBlank(sentence)}
+            >
+              {/* 2689:26087 — the mode chip is label-only in Figma. */}
+              {answer.keyboard ? copy.voiceMode : copy.keyboardMode}
+            </button>
+          )}
         </div>
       </div>
 
       {/* Keyboard mode has no separate confirm button: the answer is submitted
           by the keyboard's action key (Enter on a physical keyboard, Go/이동 on
           a mobile keyboard) — see FillSentence's onKeyDown + enterKeyHint. */}
-      {!typingIntoBlank && <VoiceMic voice={voice} copy={copy} incorrect={incorrect} />}
+      {speechOff && (
+        <div className="sess__speech-off">
+          <p role="note">{t(typingIntoBlank ? "features.speechType" : "features.speechRead")}</p>
+          {!typingIntoBlank && (
+            <button className="sess__next" onClick={speechOff.onSkip}>
+              {t("study.cardNext")}
+            </button>
+          )}
+        </div>
+      )}
+      {!typingIntoBlank && !speechOff && <VoiceMic voice={voice} copy={copy} incorrect={incorrect} />}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { learnApi } from "../../api/endpoints";
-import { ApiError } from "../../lib/http";
+import { ApiError, errorMessage } from "../../lib/http";
 import { useEffectEvent } from "../../hooks/useEffectEvent";
 
 /** At most this many fresh playback URLs per window before giving up on the stream. */
@@ -34,6 +34,8 @@ export function useLectureStream({
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [premiumLocked, setPremiumLocked] = useState(false);
   const [playFailed, setPlayFailed] = useState(false);
+  // The lesson has no video yet: the message, with nothing to retry.
+  const [videoMissing, setVideoMissing] = useState<string | null>(null);
   const reloadRef = useRef<StreamReload | null>(null);
   const refreshTimesRef = useRef<number[]>([]);
   const playRequestedRef = useRef(false);
@@ -41,11 +43,13 @@ export function useLectureStream({
   function requestPlay() {
     playRequestedRef.current = true;
     setPlayFailed(false);
+    setVideoMissing(null);
     learnApi
       .lecturePlay(lectureId)
       .then((r) => setVideoUrl(r.video.url))
       .catch((e) => {
         if (e instanceof ApiError && e.status === 402) setPremiumLocked(true);
+        else if (e instanceof ApiError && e.code === "video_not_ready") setVideoMissing(errorMessage(e));
         else setPlayFailed(true);
       });
   }
@@ -85,5 +89,5 @@ export function useLectureStream({
     return reload;
   }
 
-  return { videoUrl, premiumLocked, playFailed, requestPlay, refreshStream, takeReload };
+  return { videoUrl, premiumLocked, playFailed, videoMissing, requestPlay, refreshStream, takeReload };
 }

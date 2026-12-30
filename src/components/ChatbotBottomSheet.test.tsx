@@ -41,6 +41,17 @@ describe("ChatbotBottomSheet (shared page chatbot)", () => {
     await waitFor(() => expect(api.startConversation).toHaveBeenCalledWith({}));
   });
 
+  it("says AI is not available, with no retry that would only be refused again", async () => {
+    api.startConversation.mockRejectedValue(new ApiError(503, "llm.not_configured", ""));
+    render(
+      <InLanguage language="ko">
+        <ChatbotBottomSheet open source="personalized_learning" onClose={() => {}} />
+      </InLanguage>,
+    );
+    expect(await screen.findByText(/AI 기능/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /다시/ })).not.toBeInTheDocument();
+  });
+
   it("sends a message and appends the reply", async () => {
     render(
       <InLanguage language="ko">

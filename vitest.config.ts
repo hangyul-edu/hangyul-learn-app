@@ -1,6 +1,10 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
+// Dates are shown in the device's timezone; the expected ones are Korea's. CI
+// and Vercel run in UTC, so the zone is set before any worker starts.
+process.env.TZ = "Asia/Seoul";
+
 // Frontend unit/component test runner. Kept separate from vite.config.ts so the
 // production build config stays untouched. jsdom + Testing Library; tests mock
 // the network boundary (src/api) and never hit a real backend.

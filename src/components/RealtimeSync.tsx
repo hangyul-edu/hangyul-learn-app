@@ -71,6 +71,7 @@ export function RealtimeSync() {
       emitUserEvent(event);
     };
     const stream = new UserEventStream({
+      // api-contract-bearer: UserEventStream sends the token in the Authorization header
       url: API_BASE_URL + EVENTS_STREAM_PATH,
       getToken: getAccessToken,
       refreshToken: refreshAccessToken,

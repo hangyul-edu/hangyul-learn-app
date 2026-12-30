@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import {
   createBrowserRouter,
@@ -107,11 +107,16 @@ const LineEmailConsent = lazyScreen(() => import("./screens/LineEmailConsent"), 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status, me, retryStartup } = useAuth();
   const loc = useLocation();
+  // The member was using this screen: a sign-out (or a session that ended)
+  // from here is not a link to come back to at the next sign-in, which may
+  // even be someone else's.
+  const [wasMember, setWasMember] = useState(false);
+  if (status === "signed-in" && !wasMember) setWasMember(true);
   if (status === "booting") return <Splash />;
   if (status === "unreachable") return <OfflineScreen onRetry={retryStartup} />;
   if (status === "signed-out") {
     // Resumed once sign-in finishes (useLoginFlow / onboarding).
-    rememberReturnPath(loc.pathname + loc.search);
+    if (!wasMember) rememberReturnPath(loc.pathname + loc.search);
     return <Navigate to="/welcome" replace />;
   }
   // An older social account without a phone number verifies one before
@@ -143,12 +148,17 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function RequireGuest({ children }: { children: ReactNode }) {
+export function RequireGuest({ children }: { children: ReactNode }) {
   const { status, retryStartup } = useAuth();
+  // Signed in on this very screen: the login flow (useLoginFlow) is already on
+  // its way to the setup step or the link opened before signing in. Sending
+  // the member Home from here as well would overtake it and lose that link.
+  const [wasGuest, setWasGuest] = useState(false);
+  if (status === "signed-out" && !wasGuest) setWasGuest(true);
   if (status === "booting") return <Splash />;
   // A stored session that could not be checked: not a guest, not yet signed in.
   if (status === "unreachable") return <OfflineScreen onRetry={retryStartup} />;
-  if (status === "signed-in") return <Navigate to="/home" replace />;
+  if (status === "signed-in" && !wasGuest) return <Navigate to="/home" replace />;
   // First launch: AME-001 asks which language to start in before anything else.
   // Once a choice is stored (or the user is signed in and takes it from their
   // profile) this never fires again.

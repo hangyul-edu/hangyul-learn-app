@@ -203,6 +203,7 @@ export class UserEventStream {
       authorization: `Bearer ${token}`,
     };
     if (this.lastEventId) headers["last-event-id"] = this.lastEventId;
+    // api-contract-ignore: the caller names the address (components/RealtimeSync), where it is checked
     const fetchImpl = this.opts.fetchImpl ?? fetch;
     let res: Response;
     try {

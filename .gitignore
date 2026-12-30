@@ -15,3 +15,8 @@ npm-debug.log*
 dist-native/
 native/env/*.local
 native/env/.env.native-staging
+
+# End-to-end tests
+dist-e2e/
+playwright-report/
+test-results/

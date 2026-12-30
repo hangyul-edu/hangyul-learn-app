@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../lib/config", () => ({
   NATIVE_URL_SCHEME: "com.talkhangyul.hangyul",
-  publicWebOrigin: () => "https://talkhangyul.com",
+  publicWebOrigin: () => "https://app.talkhangyul.com",
 }));
 
 import { authReturnPath, openAppLink, websiteInvitePath } from "./appLinks";
@@ -38,29 +38,31 @@ describe("authReturnPath", () => {
   it("refuses another scheme, another page, and garbage", () => {
     expect(authReturnPath("evil://auth/complete?login_code=x")).toBeNull();
     expect(authReturnPath("com.talkhangyul.hangyul://profile?x=1")).toBeNull();
-    expect(authReturnPath("https://talkhangyul.com/auth/complete?login_code=x")).toBeNull();
+    expect(authReturnPath("https://app.talkhangyul.com/auth/complete?login_code=x")).toBeNull();
     expect(authReturnPath("not a url")).toBeNull();
   });
 });
 
 describe("websiteInvitePath", () => {
-  const site = "https://talkhangyul.com";
-  it("opens a friend invitation from the website, with or without www", () => {
-    expect(websiteInvitePath("https://talkhangyul.com/friend/invite/abc_123", site)).toBe("/friend/invite/abc_123");
-    expect(websiteInvitePath("https://www.talkhangyul.com/friend/invite/abc", site)).toBe("/friend/invite/abc");
+  const site = "https://app.talkhangyul.com";
+  it("opens a friend invitation from the website", () => {
+    expect(websiteInvitePath("https://app.talkhangyul.com/friend/invite/abc_123", site)).toBe("/friend/invite/abc_123");
   });
 
   it("ignores other pages, other sites and plain http", () => {
-    expect(websiteInvitePath("https://talkhangyul.com/account/payment", site)).toBeNull();
+    expect(websiteInvitePath("https://app.talkhangyul.com/account/payment", site)).toBeNull();
+    // The marketing site, which has no invitation page.
+    expect(websiteInvitePath("https://talkhangyul.com/friend/invite/abc", site)).toBeNull();
+    expect(websiteInvitePath("https://www.talkhangyul.com/friend/invite/abc", site)).toBeNull();
     expect(websiteInvitePath("https://evil.example/friend/invite/abc", site)).toBeNull();
     expect(websiteInvitePath("http://talkhangyul.com/friend/invite/abc", site)).toBeNull();
-    expect(websiteInvitePath("https://talkhangyul.com/friend/invite/../x", site)).toBeNull();
+    expect(websiteInvitePath("https://app.talkhangyul.com/friend/invite/../x", site)).toBeNull();
   });
 });
 
 describe("openAppLink", () => {
   const signIn = "com.talkhangyul.hangyul://auth/complete?login_code=c";
-  const invite = "https://talkhangyul.com/friend/invite/tok";
+  const invite = "https://app.talkhangyul.com/friend/invite/tok";
 
   it("opens the launch URL once, however many page loads replay it", () => {
     expect(openAppLink(signIn, "launch")).toBe(true);

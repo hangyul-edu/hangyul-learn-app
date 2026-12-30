@@ -235,19 +235,19 @@ admin portal is a separate Vercel project (hangyul-admin).
 
 ### Vercel project
 
-| Setting                        | Value                                                                                                                                                                                                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                                          |
-| Root Directory                 | the repository root                                                                                                                                                                                                      |
-| Framework preset               | Vite — `vercel.json` sets build `npm run build`, output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first)                                                        |
-| Response headers               | `vercel.json` sends `nosniff`, `strict-origin-when-cross-origin`, no framing (`X-Frame-Options: DENY`) and the Content-Security-Policy header (below) on every path; hashed `/assets/*` are cached a year as `immutable` |
-| Node.js                        | 22.x — Vercel takes it from `engines` in `package.json` (`^22.22.0`)                                                                                                                                                     |
-| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain                     |
-| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                                             |
-| `CSP_LIVEKIT_URL`              | The API's `LIVEKIT_URL` (`wss://…`). Empty → the page's policy blocks LiveKit and speaking practice uploads recordings instead; the build log warns                                                                      |
-| `APPLE_TEAM_ID`                | Optional — the apps' signing identity (§10). Empty → no iOS `/.well-known` link file, so invitation links open the website                                                                                               |
-| `ANDROID_CERT_SHA256`          | Optional — the same for Android (`assetlinks.json`)                                                                                                                                                                      |
-| Domain                         | the member app's domain, e.g. `talkhangyul.com`                                                                                                                                                                          |
+| Setting                        | Value                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Git repository                 | `hangyul-edu/hangyul-learn-app`                                                                                                                                                                                                                                                                                                               |
+| Root Directory                 | the repository root                                                                                                                                                                                                                                                                                                                           |
+| Framework preset               | Vite — `vercel.json` sets build `npm run build:vercel` (the API contract check, the native identity check and the unit tests before the build, and a check of the bundle after it: a failure keeps the previous deployment), output `dist`, and the SPA rewrite (every route → `index.html`; real files such as `/assets/*` are served first) |
+| Response headers               | `vercel.json` sends `nosniff`, `strict-origin-when-cross-origin`, no framing (`X-Frame-Options: DENY`) and the Content-Security-Policy header (below) on every path; hashed `/assets/*` are cached a year as `immutable`                                                                                                                      |
+| Node.js                        | 22.x — Vercel takes it from `engines` in `package.json` (`^22.22.0`)                                                                                                                                                                                                                                                                          |
+| `VITE_API_BASE_URL`            | **Required.** The API's https URL, no `/api` suffix, e.g. `https://api.talkhangyul.com`. A Vercel build without an https value fails on purpose: the `/api` default would call this app's own domain                                                                                                                                          |
+| `VITE_CHANNEL_TALK_PLUGIN_KEY` | Optional — the ChannelTalk plugin key (empty → no messenger)                                                                                                                                                                                                                                                                                  |
+| `CSP_LIVEKIT_URL`              | The API's `LIVEKIT_URL` (`wss://…`). Empty → the page's policy blocks LiveKit and speaking practice uploads recordings instead; the build log warns                                                                                                                                                                                           |
+| `APPLE_TEAM_ID`                | Optional — the apps' signing identity (§10). Empty → no iOS `/.well-known` link file, so invitation links open the website                                                                                                                                                                                                                    |
+| `ANDROID_CERT_SHA256`          | Optional — the same for Android (`assetlinks.json`)                                                                                                                                                                                                                                                                                           |
+| Domain                         | `app.talkhangyul.com` (the bare domain is the marketing site)                                                                                                                                                                                                                                                                                 |
 
 `VITE_*` values are **inlined at build time**: changing one requires a fresh
 build (redeploy with the build cache cleared), not just a restart. The same
@@ -280,10 +280,10 @@ must be added to `src/csp.ts` and `vercel.json` together.
 
 Set on the API (hangyul-api's `.env.example` / `docs/deployment.md`):
 
-| API setting          | Value                                                                            | Why                                                                                                      |
-| -------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `CORS_ALLOW_ORIGINS` | this app's origin(s), e.g. `https://talkhangyul.com,https://www.talkhangyul.com` | The browser calls the API cross-origin (Bearer token, no cookies)                                        |
-| `SOCIAL_WEB_APP_URL` | this app's origin                                                                | Social login lands on `/auth/complete` here; card registration windows return to `/account/payment` here |
+| API setting          | Value                                                    | Why                                                                                                      |
+| -------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `CORS_ALLOW_ORIGINS` | this app's origin(s), e.g. `https://app.talkhangyul.com` | The browser calls the API cross-origin (Bearer token, no cookies)                                        |
+| `SOCIAL_WEB_APP_URL` | this app's origin                                        | Social login lands on `/auth/complete` here; card registration windows return to `/account/payment` here |
 
 Social-provider consoles register the API's callback
 (`https://<api-domain>/auth/social/<provider>/callback`), not this app.
@@ -340,14 +340,28 @@ Design principles: a single typed API layer (`api/endpoints.ts`), a reusable UI
 kit + consistent design tokens, `@tanstack/react-query` for
 loading/error/retry/caching, and central token/refresh handling in `lib/http.ts`.
 
-Checks: `npm run check` runs all four — `npm run typecheck` (tsc, unused
-locals/parameters are errors), `npm run lint` (ESLint 9, `eslint.config.js`:
-the recommended JavaScript, TypeScript and React Hooks rules — the React
-Compiler ones included — plus React Refresh's; a disable comment that
-suppresses nothing is an error), `npm run format:check` (Prettier, config in
-`.prettierrc.json`: the defaults plus a 120-column width; `npm run format`
-rewrites in place) and `npm test` (vitest; tests mock the API boundary and
-never hit a backend).
+### Checks and tests
+
+`npm run check` runs everything that needs no browser:
+
+- `npm run typecheck` — tsc for the app and for `e2e/`; unused locals and parameters are errors.
+- `npm run lint` — ESLint 9 (`eslint.config.js`): the recommended JavaScript, TypeScript and React Hooks rules (the
+  React Compiler ones included) plus React Refresh's; a disable comment that suppresses nothing is an error.
+- `npm run format:check` — Prettier, 120 columns; `npm run format` rewrites in place.
+- `npm run contract:check` — every API call in the source still matches `contract/api-contract.json`, the part of the
+  API this app uses: method, path, query, body and the response fields it reads. After changing a call, or when the
+  API changed, run `npm run contract:update` with hangyul-api checked out next to this repository and commit the file.
+  The API can check a change of its own against this app before releasing it, with no install:
+  `node scripts/api-contract.mjs --against openapi.json`.
+- `npm test` — vitest; the network is mocked and no backend is contacted.
+
+`npm run test:e2e` builds the app for production, serves it on port 4973 with the headers in `vercel.json`, and walks
+through the main journeys in Chromium (`npx playwright install chromium` once). The API, Toss, ChannelTalk and the
+social providers are all mocked; a mock or a request that does not fit the contract, a request nobody mocked, an
+uncaught error and a Content-Security-Policy violation each fail the test.
+
+`.github/workflows/ci.yml` runs all of this on every push to `main` and pull request. Vercel does not wait for it, so
+its own build command repeats the parts that need no browser.
 
 ---
 
@@ -514,7 +528,7 @@ is set in Xcode when archiving.
   in-app path), also when it started the app. Android channels are created
   per category in the app's language. When the phone has the app's
   notifications off, the Settings screen says so and opens its settings.
-- **Invitation links** (`https://talkhangyul.com/friend/invite/…`) open in the
+- **Invitation links** (`https://app.talkhangyul.com/friend/invite/…`) open in the
   app when it is installed (Android App Links, iOS Universal Links), once the
   website serves the matching `/.well-known` files — see below — every time
   one is tapped. The invite

@@ -1,0 +1,115 @@
+import { expect, ok, refuse, test } from "./support/app";
+import { dashboard, lesson, me, quiz, quizAttempt, series, studyAttempt, studySession } from "./support/data";
+
+test("a TOPIK session from Home: wrong, right, next, the result", async ({ page, api, openSignedIn }) => {
+  let done = 0;
+  const attempts: Record<string, number> = {};
+  api
+    .on("GET /recommendations/topik-question-types", ok({ section: "reading", items: [] }))
+    .on("POST /study-sessions", ok(studySession()))
+    .on("POST /study-sessions/{session_id}/activities/{activity_id}/present", ok())
+    .on("POST /study-sessions/{session_id}/activities/{activity_id}/attempts", ({ path, body }) => {
+      attempts[path] = (attempts[path] ?? 0) + 1;
+      const correct = body?.answer === "1";
+      if (correct) done += 1;
+      return ok(studyAttempt(attempts[path], correct, done));
+    })
+    .on("POST /study-sessions/{session_id}/activities/{activity_id}/tutor", refuse(503, "ai_unavailable"))
+    .on("POST /study-sessions/{session_id}/complete", ok(studySession()))
+    .on("POST /learning/activity", ok({ studied_today: true }, 201))
+    .on("POST /learning/sessions", ok({ session_id: "ses_1", session_type: "sentence", duration_seconds: 5 }, 201))
+    .on("GET /dashboard/summary", () => ok(dashboard()));
+  await openSignedIn("/home");
+  await page.getByRole("tab", { name: /TOPIK/ }).click();
+  await page.getByRole("button", { name: "Start Now" }).click();
+  const part = page.getByRole("dialog");
+  await part.getByRole("radio", { name: "Reading" }).click();
+  await part.getByRole("button", { name: "Start studying the Reading part" }).click();
+
+  await expect(page).toHaveURL(/\/session\/topik$/);
+  await expect(page.getByText("Question number 1")).toBeVisible();
+  const submit = page.getByRole("button", { name: "Submit" });
+  await expect(submit).toBeDisabled();
+  await page.getByRole("radio", { name: /바나나/ }).click();
+  await submit.click();
+  await expect(page.getByRole("radio", { name: /바나나/ })).toHaveClass(/is-wrong/);
+  await page.getByRole("radio", { name: /사과/ }).click();
+  await submit.click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+
+  await expect(page.getByText("Question number 2")).toBeVisible();
+  await page.getByRole("radio", { name: /사과/ }).click();
+  await submit.click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  const result = page.getByRole("dialog");
+  await expect(result).toContainText("You solved 2 questions");
+  await expect(result).toContainText("20");
+  await result.getByRole("button", { name: "Confirm" }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect.poll(() => api.callsTo("POST /learning/sessions").length).toBe(1);
+});
+
+test("Classes: a series, its lesson, and the lesson's questions to the end", async ({ page, api, openSignedIn }) => {
+  const premium = { tier: "premium", is_premium: true, expires_at: null, role: "premium" };
+  api
+    .on("GET /users/me", ok(me({ membership: premium })))
+    .on("GET /dashboard/summary", ok(dashboard({ paywall_required: false })))
+    .on(
+      "GET /series/{series_id}",
+      ok({ ...series, track_id: "track_topik", course_title: "First steps", lessons: [lesson], resume: null }),
+    )
+    .on("GET /lectures/{lecture_id}", ok({ ...lesson, checkpoints: [], my_playback: null }))
+    .on("GET /lectures/{lecture_id}/play", refuse(503, "video_unavailable"))
+    .on(
+      "POST /lectures/{lecture_id}/practice",
+      ok({ practice_set_id: "set_1", items: [quiz(1), quiz(2)], count: 2 }, 201),
+    )
+    .on("POST /quizzes/{quiz_id}/attempts", ({ body }) => ok(quizAttempt(body?.answer === "1"), 201))
+    .on("POST /learning/activity", ok({ studied_today: true }, 201))
+    .on("POST /learning/sessions", ok({ session_id: "ses_1", session_type: "lecture", duration_seconds: 5 }, 201));
+  await openSignedIn("/courses");
+  await page.getByRole("button", { name: /Everyday Korean/ }).click();
+  await expect(page).toHaveURL(/\/series\/srs_1$/);
+  await page.getByRole("button", { name: "Ordering at a cafe", exact: true }).click();
+  await expect(page).toHaveURL(/\/lectures\/lec_1$/);
+  await expect(page.getByText("Couldn't load the video.")).toBeVisible();
+
+  await page.goto("/lectures/lec_1/practice");
+  await page.getByRole("dialog").getByRole("button", { name: /start/ }).click(); // five questions
+  for (const n of [1, 2]) {
+    await expect(page.getByText(`Lesson question ${n}`)).toBeVisible();
+    await page.getByRole("radio", { name: /커피/ }).click();
+    await page.getByRole("button", { name: "Submit" }).click();
+    await page.getByRole("button", { name: n === 1 ? "Next" : "Done", exact: true }).click();
+  }
+  await expect(page.getByText("Lesson question 2")).toHaveCount(0);
+  expect(api.callsTo("POST /quizzes/{quiz_id}/attempts").map((c) => c.body?.source)).toEqual(["custom", "custom"]);
+});
+
+test("a failed dashboard says so and loads on retry", async ({ page, api, openSignedIn }) => {
+  let down = true;
+  api.on("GET /dashboard/summary", () => (down ? refuse(500, "internal_error") : ok(dashboard())));
+  await openSignedIn("/home");
+  const retry = page.getByRole("button", { name: /retry|again/i });
+  await expect(retry).toBeVisible({ timeout: 20_000 });
+  down = false;
+  await retry.click();
+  await expect(page.getByText("3-Day Streak")).toBeVisible();
+});
+
+test("changing the language changes the app, the account and the next launch", async ({ page, api, openSignedIn }) => {
+  let language = "en";
+  api
+    .on("GET /users/me", () => ok(me({ app_language: language })))
+    .on("PUT /settings/me/language", ({ body }) => {
+      language = String(body?.app_language);
+      return ok({ app_language: language });
+    });
+  await openSignedIn("/settings/language");
+  await expect(page.getByRole("heading", { name: "Language" })).toBeVisible();
+  await page.getByRole("radio", { name: /한국어/ }).click();
+  await page.getByRole("button", { name: "Save language setting" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await page.goto("/home");
+  await expect(page.getByText("연속 학습 3일째")).toBeVisible();
+});

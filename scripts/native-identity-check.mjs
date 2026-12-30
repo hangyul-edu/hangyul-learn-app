@@ -11,10 +11,11 @@
  * copies honest: a renamed scheme or domain that reached one platform and not
  * the other would break sign-in returns or invitation links on that one only.
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
+import { parsePlist } from "./plist.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -41,9 +42,12 @@ expect(
   `app_name should be ${identity.appNameKo}`,
 );
 const manifest = read("native/android/app/src/main/AndroidManifest.xml");
-for (const host of [identity.webDomain, `www.${identity.webDomain}`]) {
-  expect("AndroidManifest.xml", manifest.includes(`android:host="${host}"`), `App Links should claim ${host}`);
-}
+const claimed = [...manifest.matchAll(/<data android:host="([^"]+)"/g)].map((m) => m[1]);
+expect(
+  "AndroidManifest.xml",
+  claimed.join() === identity.webDomain,
+  `App Links should claim ${identity.webDomain} alone, not ${claimed.join(", ") || "nothing"}`,
+);
 expect(
   "app/build.gradle",
   read("native/android/app/build.gradle").includes(`namespace = "${identity.appId}"`),
@@ -60,8 +64,7 @@ for (const [name, value] of [
 }
 
 // ---- iOS -------------------------------------------------------------------
-const plist = (path) =>
-  JSON.parse(execFileSync("plutil", ["-convert", "json", "-o", "-", join(root, path)], { encoding: "utf8" }));
+const plist = (path) => parsePlist(read(path));
 const info = plist("native/ios/App/App/Info.plist");
 const schemes = (info.CFBundleURLTypes ?? []).flatMap((t) => t.CFBundleURLSchemes ?? []);
 expect("Info.plist", schemes.includes(identity.urlScheme), `CFBundleURLSchemes should include ${identity.urlScheme}`);
@@ -83,13 +86,18 @@ for (const [lang, name] of [
 }
 const entitlements = plist("native/ios/App/App/App.entitlements");
 const domains = entitlements["com.apple.developer.associated-domains"] ?? [];
-for (const host of [identity.webDomain, `www.${identity.webDomain}`]) {
-  expect(
-    "App.entitlements",
-    domains.includes(`applinks:${host}`),
-    `associated domains should include applinks:${host}`,
-  );
-}
+expect(
+  "App.entitlements",
+  domains.join() === `applinks:${identity.webDomain}`,
+  `associated domains should be applinks:${identity.webDomain} alone, not ${domains.join(", ") || "nothing"}`,
+);
+// ---- What the store build is told its website is ---------------------------
+const release = parseEnv(read("native/env/.env.native-production"));
+expect(
+  "native/env/.env.native-production",
+  release.VITE_WEB_APP_URL === `https://${identity.webDomain}`,
+  `VITE_WEB_APP_URL should be https://${identity.webDomain}: invitation links and payment returns are built on it`,
+);
 
 if (problems.length) {
   console.error(`Native files disagree with native/app.identity.json:\n  - ${problems.join("\n  - ")}`);

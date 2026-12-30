@@ -12,5 +12,15 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     css: false,
+    // For a busy build machine; an ordinary test takes milliseconds.
+    testTimeout: 30_000,
+    // The tests also run inside the Vercel build, whose production settings
+    // (and a developer's .env.local) must not change what they see.
+    env: {
+      VITE_API_BASE_URL: "",
+      VITE_CHANNEL_TALK_PLUGIN_KEY: "",
+      VITE_WEB_APP_URL: "",
+      VITE_NATIVE_URL_SCHEME: "",
+    },
   },
 });

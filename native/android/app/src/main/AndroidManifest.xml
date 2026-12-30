@@ -52,7 +52,7 @@
             </intent-filter>
 
             <!--
-              Friend invitation links (https://talkhangyul.com/friend/invite/…,
+              Friend invitation links (https://app.talkhangyul.com/friend/invite/…,
               native/app.identity.json webDomain) open the app when it is
               installed. autoVerify: Android checks the website's
               /.well-known/assetlinks.json, which must list this app's signing
@@ -64,8 +64,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
-                <data android:host="talkhangyul.com" />
-                <data android:host="www.talkhangyul.com" />
+                <data android:host="app.talkhangyul.com" />
                 <data android:pathPrefix="/friend/invite/" />
             </intent-filter>
 

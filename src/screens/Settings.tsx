@@ -61,7 +61,7 @@ export function Settings() {
   const { t } = useTranslation();
 
   const q = useQuery({ queryKey: ["notif-settings"], queryFn: notifApi.settings });
-  const settings = q.data as Record<string, boolean> | undefined;
+  const settings = q.data;
   // One save at a time, across both switches: each save PUTs the whole object,
   // so two in flight could land out of order (reverting the other switch), and
   // one's rollback would undo the other's flip.

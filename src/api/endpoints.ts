@@ -8,6 +8,7 @@ import type {
   PracticeTranscription,
   SpeechAvailability,
   SpeechSessionOpened,
+  AgreementsBody,
   AttendanceCheckIn,
   CheckoutQuote,
   CheckpointInteraction,
@@ -23,6 +24,7 @@ import type {
   Faq,
   Friend,
   FriendListResponse,
+  FriendRankingResponse,
   FriendRequest,
   FriendRequestsResponse,
   ContactRecommendationsResponse,
@@ -35,6 +37,7 @@ import type {
   LeagueHistorySeasonsResponse,
   LeagueHistoryResponse,
   LeagueLifecycleResponse,
+  LeagueRankingResponse,
   LeagueStatus,
   LearningPreferences,
   LectureDetail,
@@ -46,21 +49,27 @@ import type {
   NicknameCheck,
   Notice,
   NotificationSection,
+  NotificationSettings,
   Offers,
+  OnboardingBody,
   PaymentMethod,
   PaymentMethodList,
   PointsBalance,
+  ProfileBody,
+  ProfileUpdateBody,
   PointsHistoryResponse,
+  ChatContext,
   ChatMessage,
   Quiz,
   TopikQuestionType,
   BlankAttempt,
   BlankHint,
+  QuizAttemptBody,
   QuizAttemptResult,
-  RankingResponse,
   RecQuota,
   SavedSentencesPage,
   Sentence,
+  SignupBody,
   SignupResponse,
   NextStep,
   SocialLoginResponse,
@@ -85,6 +94,7 @@ import type {
 export const authApi = {
   // `language`: the SMS / email is written in the app's current language.
   startPhone: (phone: string, purpose: string) =>
+    // api-contract-public: signed-in callers get their own checks; the token is optional
     http.post<VerificationStart>(
       "/auth/phone/verification",
       { phone, purpose, language: activeLanguage() },
@@ -93,12 +103,13 @@ export const authApi = {
   confirmPhone: (verification_id: string, code: string) =>
     http.post<VerificationConfirm>("/auth/phone/verification/confirm", { verification_id, code }, { auth: false }),
   startEmail: (email: string) =>
+    // api-contract-public: the token is optional
     http.post<VerificationStart>("/auth/email/verification", { email, language: activeLanguage() }, { auth: false }),
   confirmEmail: (verification_id: string, code: string) =>
     http.post<VerificationConfirm>("/auth/email/verification/confirm", { verification_id, code }, { auth: false }),
-  signup: (body: Record<string, unknown>) => http.post<SignupResponse>("/auth/signup/email", body, { auth: false }),
+  signup: (body: SignupBody) => http.post<SignupResponse>("/auth/signup/email", body, { auth: false }),
   /** Social signup's terms step: the same agreements as email signup. */
-  agreeSocialTerms: (body: Record<string, boolean>) =>
+  agreeSocialTerms: (body: AgreementsBody) =>
     http.post<{ next_step: NextStep }>("/auth/signup/social/agreements", body),
   login: (email: string, password: string, auto_login: boolean) =>
     http.post<TokenResponse>("/auth/login/email", { email, password, auto_login }, { auth: false }),
@@ -178,9 +189,11 @@ export const authApi = {
 export const userApi = {
   /** The signed-in member's profile — the launch check and every sign-in read it. */
   me: (opts?: { signal?: AbortSignal }) => http.get<Me>("/users/me", undefined, opts),
-  checkNickname: (nickname: string) => http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
-  registerProfile: (body: Record<string, unknown>) => http.post<Me>("/users/me/profile", body),
-  updateProfile: (body: Record<string, unknown>) => http.patch<Me>("/users/me/profile", body),
+  checkNickname: (nickname: string) =>
+    // api-contract-public: public; the token is optional
+    http.post<NicknameCheck>("/users/check-nickname", { nickname }, { auth: false }),
+  registerProfile: (body: ProfileBody) => http.post<Me>("/users/me/profile", body),
+  updateProfile: (body: ProfileUpdateBody) => http.patch<Me>("/users/me/profile", body),
   /** The member's own nationality (ISO code, or `null` to clear it) —
    *  independent of the phone number's country. */
   updateNationality: (nationality: string | null) => http.patch<Me>("/users/me", { nationality }),
@@ -196,7 +209,7 @@ export const userApi = {
 
 /* ---------------------------- Onboarding ---------------------------- */
 export const onboardingApi = {
-  submit: (body: Record<string, unknown>) =>
+  submit: (body: OnboardingBody) =>
     http.post<{ recommended_track_id: string | null; recommended_level: number | null }>("/onboarding/responses", body),
 };
 
@@ -320,7 +333,7 @@ export const quizApi = {
   // POST /quizzes/{id}/attempts (plural). `elapsed_ms` is required server-side;
   // default it to 0 when a caller doesn't track time. Pass `source: "review"`
   // for a saved-item review attempt (server awards review points, skips goal/level).
-  attempt: (id: string, body: Record<string, unknown>) =>
+  attempt: (id: string, body: QuizAttemptBody) =>
     http.post<QuizAttemptResult>(`/quizzes/${id}/attempts`, { elapsed_ms: 0, ...body }),
   bookmark: (id: string) => http.post<unknown>(`/quizzes/${id}/bookmark`),
   unbookmark: (id: string) => http.del<void>(`/quizzes/${id}/bookmark`),
@@ -350,7 +363,7 @@ export const learnApi = {
   course: (courseId: string, lang?: string) => http.get<Course>(`/courses/${courseId}`, { lang }),
   /** Courses for the Classes tab (COU-001), each with its series as cards. */
   courses: (track?: "track_conversation" | "track_topik", lang?: string) =>
-    http.get<{ items: Course[]; next_cursor: string | null; has_more: boolean }>("/courses", {
+    http.get<{ items: Omit<Course, "lessons">[]; next_cursor: string | null; has_more: boolean }>("/courses", {
       track,
       lang,
       limit: 50,
@@ -588,7 +601,7 @@ export const payApi = {
     }),
   naverpayConfirm: (intent_id: string, ret: WindowReturn) =>
     http.post<{ method: PaymentMethod }>("/payment-methods/naverpay/confirm", confirmBody(intent_id, ret)),
-  setDefault: (id: string) => http.post<void>(`/payment-methods/${id}/set-default`, {}),
+  setDefault: (id: string) => http.post<void>(`/payment-methods/${id}/set-default`),
   replace: (id: string, new_method_id: string) => http.put<void>(`/payment-methods/${id}/replace`, { new_method_id }),
   remove: (id: string) => http.del<void>(`/payment-methods/${id}`),
 };
@@ -601,7 +614,7 @@ export const billingApi = {
   /** Retry the outstanding invoice against the user's current default method.
    *  The invoice id is the idempotency anchor — a paid invoice returns 409. */
   retryInvoice: (invoiceId: string) =>
-    http.post<{ attempt_id: string; queued_at: string }>(`/billing/invoices/${invoiceId}/retry`, {}),
+    http.post<{ attempt_id: string; queued_at: string }>(`/billing/invoices/${invoiceId}/retry`),
 };
 export const aiApi = {
   /** Start a context-anchored conversation (e.g. explain the wrong answer). */
@@ -609,7 +622,7 @@ export const aiApi = {
     topic?: string;
     initial_message?: string;
     auto_assistant_reply?: boolean;
-    context?: Record<string, unknown>;
+    context?: ChatContext;
   }) =>
     http.post<{
       conversation: { conversation_id: string; title: string };
@@ -631,9 +644,9 @@ export const gameApi = {
   leagueStatus: () => http.get<LeagueStatus>("/leagues/status"),
   // The user's live regular-league leaderboard for the CURRENT season. Safe to
   // call unconditionally: a dormant league answers 200 with an empty board.
-  currentRankings: () => http.get<RankingResponse>("/leagues/current/rankings", { limit: 30 }),
+  currentRankings: () => http.get<LeagueRankingResponse>("/leagues/current/rankings", { limit: 30 }),
   // Every friend's row: the API takes no limit or paging for this board.
-  friendRankings: () => http.get<RankingResponse>("/leagues/friends/rankings"),
+  friendRankings: () => http.get<FriendRankingResponse>("/leagues/friends/rankings"),
   // League History screen: calendar-quarter dropdown + paginated weekly records.
   leagueHistorySeasons: () => http.get<LeagueHistorySeasonsResponse>("/leagues/history/seasons"),
   leagueHistory: (params: { seasonId?: string; cursor?: string; limit?: number } = {}) =>
@@ -683,8 +696,8 @@ export const notifApi = {
   unread: () => http.get<{ has_unread: boolean }>("/notifications/unread"),
   /** Open the inbox → mark every notification read (clears the bell badge). */
   readAll: () => http.post<void>("/notifications/read-all"),
-  settings: () => http.get<Record<string, unknown>>("/notifications/settings"),
-  updateSettings: (body: Record<string, unknown>) => http.put<Record<string, unknown>>("/notifications/settings", body),
+  settings: () => http.get<NotificationSettings>("/notifications/settings"),
+  updateSettings: (body: NotificationSettings) => http.put<NotificationSettings>("/notifications/settings", body),
   /** The native apps' push address (FCM token on Android, APNs token on iOS);
    *  registering again re-points it to whoever is signed in now. */
   registerDevice: (body: { token: string; platform: "ios" | "android"; app_version?: string; locale?: string }) =>

@@ -7,7 +7,7 @@ import { userApi } from "../api/endpoints";
 import { useAuth } from "../hooks/auth";
 import { errorMessage } from "../lib/http";
 import { sameNickname } from "../lib/nickname";
-import type { ProfileImageType } from "../lib/types";
+import type { ProfileImageType, ProfileUpdateBody } from "../lib/types";
 /* Group 8159 (290:13289) — AME-006's own camera glyph, 20.2128 x 16 in Gray 4. */
 import icCamera from "../assets/brand/ic-camera.svg";
 import { SuccessModal } from "../components/SuccessModal";
@@ -80,8 +80,8 @@ export function EditProfile() {
     setBusy(true);
     try {
       if (profileChanged) {
-        const body: Record<string, unknown> = image.payload();
-        if (nickChanged) {
+        const body: ProfileUpdateBody = image.payload();
+        if (nickChanged && checkToken) {
           body.nickname = trimmed;
           body.nickname_check_token = checkToken;
         }

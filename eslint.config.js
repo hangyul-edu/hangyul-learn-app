@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", "dist-native", "coverage", "native"]),
+  globalIgnores(["dist", "dist-native", "dist-e2e", "coverage", "native", "playwright-report", "test-results"]),
   {
     linterOptions: { reportUnusedDisableDirectives: "error" },
   },
@@ -25,11 +25,24 @@ export default defineConfig([
   },
   {
     // Build tooling and the asset scripts run in Node, not the browser.
-    files: ["vite.config.ts", "vitest.config.ts", "src/csp.ts", "scripts/**/*.mjs", "eslint.config.js"],
+    files: [
+      "vite.config.ts",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "src/csp.ts",
+      "scripts/**/*.mjs",
+      "e2e/**/*.mjs",
+      "eslint.config.js",
+    ],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["scripts/**/*.mjs", "eslint.config.js"],
+    // Playwright: its fixtures' `use` is not React's.
+    files: ["e2e/**/*.ts"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
+  {
+    files: ["scripts/**/*.mjs", "e2e/**/*.mjs", "eslint.config.js"],
     extends: [js.configs.recommended],
   },
 ]);

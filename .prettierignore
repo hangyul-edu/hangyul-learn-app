@@ -5,3 +5,7 @@ package-lock.json
 dist-native
 native/android
 native/ios
+contract/api-contract.json
+playwright-report
+test-results
+dist-e2e

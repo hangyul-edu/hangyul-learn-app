@@ -7,7 +7,7 @@ import { InLanguage } from "./test/InLanguage";
 const auth = vi.hoisted(() => ({ status: "signed-in", me: null as Partial<Me> | null }));
 vi.mock("./hooks/auth", () => ({ useAuth: () => auth }));
 
-import { RequireAuth } from "./App";
+import { RequireAuth, RequireGuest } from "./App";
 import { takeReturnPath } from "./lib/returnPath";
 
 function Where() {
@@ -112,6 +112,60 @@ describe("RequireAuth — signed out", () => {
     } finally {
       auth.status = "signed-in";
     }
+  });
+});
+
+describe("signing in and out on a screen", () => {
+  const at = (path: string) => (
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            <RequireGuest>
+              <Where />
+            </RequireGuest>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireAuth>
+              <Where />
+            </RequireAuth>
+          }
+        />
+        <Route path="*" element={<Where />} />
+      </Routes>
+    </MemoryRouter>
+  );
+  const member = { nickname: "me", onboarding_completed: true };
+
+  it("leaves the way on to the login flow, which knows the link to resume", () => {
+    // Regression: this guard's own redirect to /home overtook the flow's
+    // navigation, so a link opened while signed out was lost at sign-in.
+    localStorage.setItem("hangyul.language.v1", "en");
+    Object.assign(auth, { status: "signed-out", me: null });
+    const { rerender } = render(at("/login"));
+    Object.assign(auth, { status: "signed-in", me: member });
+    rerender(at("/login"));
+    expect(screen.getByTestId("where")).toHaveTextContent("/login");
+  });
+
+  it("sends an already signed-in member Home", () => {
+    Object.assign(auth, { status: "signed-in", me: member });
+    render(at("/login"));
+    expect(screen.getByTestId("where")).toHaveTextContent("/home");
+  });
+
+  it("does not remember the screen a member signed out from", () => {
+    Object.assign(auth, { status: "signed-in", me: member });
+    const { rerender } = render(at("/profile"));
+    Object.assign(auth, { status: "signed-out", me: null });
+    rerender(at("/profile"));
+    expect(screen.getByTestId("where")).toHaveTextContent("/welcome");
+    expect(takeReturnPath()).toBeNull();
+    auth.status = "signed-in";
   });
 });
 

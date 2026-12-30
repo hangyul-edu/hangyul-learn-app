@@ -4,7 +4,7 @@ import { aiApi } from "../api/endpoints";
 import { ChatSheetView } from "./ChatSheetView";
 import { errorMessage } from "../lib/http";
 import { aiDailyLimit, useAiLimitNotice } from "../lib/aiQuestionLimit";
-import type { ChatMessage } from "../lib/types";
+import type { ChatContext, ChatMessage } from "../lib/types";
 import { useEffectEvent } from "../hooks/useEffectEvent";
 
 /**
@@ -33,7 +33,7 @@ export function ChatbotBottomSheet({
   /** Which page opened the sheet; marked on the sheet as `data-source`. */
   source: "lecture" | "personalized_learning";
   /** Optional structured context (e.g. { kind: "lecture", lecture_id }). */
-  context?: Record<string, unknown>;
+  context?: ChatContext;
   onClose: () => void;
 }) {
   const { t } = useTranslation();

@@ -6,7 +6,7 @@ import { errorMessage } from "../lib/http";
 import { aiDailyLimit, useAiLimitNotice } from "../lib/aiQuestionLimit";
 import { isApiCode } from "../lib/studySession";
 import { randomUuid } from "../lib/uuid";
-import type { ChatMessage, TutorAnswer } from "../lib/types";
+import type { ChatContext, ChatMessage, TutorAnswer } from "../lib/types";
 import { useEffectEvent } from "../hooks/useEffectEvent";
 
 export interface AskContext {
@@ -67,7 +67,7 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
     };
   }, []);
 
-  const ID_FIELD: Record<Exclude<AskContext["contextKind"], "study_activity">, string> = {
+  const ID_FIELD: Record<Exclude<AskContext["contextKind"], "study_activity">, keyof ChatContext> = {
     sentence: "sentence_id",
     quiz: "quiz_id",
     quiz_attempt: "attempt_id",
@@ -77,9 +77,10 @@ function ChatbotAskSheet({ open, context, onClose }: { open: boolean; context: A
   async function startThread() {
     if (context.autoExplain) setLoading(true);
     setInitError(null);
-    const ctx: Record<string, unknown> = {
-      kind: context.contextKind,
-      [ID_FIELD[context.contextKind as keyof typeof ID_FIELD]]: context.contextId,
+    const kind = context.contextKind as keyof typeof ID_FIELD;
+    const ctx: ChatContext = {
+      kind,
+      [ID_FIELD[kind]]: context.contextId,
       reason: context.autoExplain ? "explain_mistake" : "explain_item",
     };
     try {

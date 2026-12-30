@@ -1,4 +1,4 @@
-import type { Quiz } from "./types";
+import type { Quiz, QuizAnswerBody } from "./types";
 
 /** A learner's answer to one quiz, in whichever shape its format takes. */
 export interface AnswerValue {
@@ -15,7 +15,7 @@ export function isAnswered(quiz: Quiz, v: AnswerValue): boolean {
 }
 
 /** Body for POST /quizzes/{id}/attempts. */
-export function quizAttemptBody(quiz: Quiz, v: AnswerValue): Record<string, unknown> {
+export function quizAttemptBody(quiz: Quiz, v: AnswerValue): QuizAnswerBody {
   const f = quiz.answer.format;
   if (f === "single_choice") return { answer: v.choiceKey };
   if (f === "short_answer") {

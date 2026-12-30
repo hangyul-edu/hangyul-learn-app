@@ -72,7 +72,7 @@ export function authReturnPath(raw: string): string | null {
   return path === COMPLETE_PATH ? path + url.search : null;
 }
 
-/** The in-app path of a friend invitation on the website (also www.), else null. */
+/** The in-app path of a friend invitation on the website, else null. */
 export function websiteInvitePath(raw: string, website: string): string | null {
   let url: URL;
   let site: URL;
@@ -82,8 +82,7 @@ export function websiteInvitePath(raw: string, website: string): string | null {
   } catch {
     return null;
   }
-  const bare = (host: string) => host.replace(/^www\./, "");
-  if (url.protocol !== "https:" || bare(url.host) !== bare(site.host)) return null;
+  if (url.protocol !== "https:" || url.host !== site.host) return null;
   return /^\/friend\/invite\/[A-Za-z0-9_-]+$/.test(url.pathname) ? url.pathname : null;
 }
 

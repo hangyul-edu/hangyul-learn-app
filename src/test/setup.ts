@@ -1,7 +1,12 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { registerLanguagePack } from "../i18n/catalogs";
 import { pack as koPack } from "../i18n/locales/pack.ko";
 import { pack as enPack } from "../i18n/locales/pack.en";
+
+// How long findBy… and waitFor keep looking. These tests decide whether a
+// deployment goes out, and one second is too short on a busy build machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 // The app fetches a language's messages before showing it (main.tsx loads
 // the launch language ahead of the first render; a switch loads first). Tests

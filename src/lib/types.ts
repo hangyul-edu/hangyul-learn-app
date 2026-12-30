@@ -37,6 +37,27 @@ export interface TokenResponse {
   membership: Membership;
   next_step: NextStep;
 }
+/** The signup agreements in the API's field names (lib/signupAgreements). */
+export interface AgreementsBody {
+  age_consent: boolean;
+  terms_accepted: boolean;
+  privacy_accepted: boolean;
+  third_party_accepted: boolean;
+  marketing_opt_in: boolean;
+  service_notification_opt_in: boolean;
+  ad_notification_opt_in: boolean;
+}
+/** POST /auth/signup/email. */
+export interface SignupBody extends AgreementsBody {
+  name: string;
+  email: string;
+  password: string;
+  confirm_password: string;
+  phone: string;
+  phone_country: string;
+  phone_verification_token: string;
+  email_verification_token: string;
+}
 export interface SignupResponse {
   user_id: string;
   email: string;
@@ -110,6 +131,30 @@ export interface Me {
    *  check-in so attendance is never recorded mid-onboarding. */
   onboarding_completed: boolean;
   membership: Membership;
+}
+/** PATCH /users/me/profile: only what changed. */
+export interface ProfileUpdateBody {
+  nickname?: string;
+  /** From POST /users/check-nickname; required with a new `nickname`. */
+  nickname_check_token?: string;
+  profile_image_type?: ProfileImageType;
+  avatar_key?: string | null;
+  profile_image_url?: string | null;
+}
+/** POST /users/me/profile. */
+export interface ProfileBody extends ProfileUpdateBody {
+  nickname: string;
+  nickname_check_token: string;
+  profile_image_type: ProfileImageType;
+}
+/** POST /onboarding/responses: the answers of the chosen purpose's steps. */
+export interface OnboardingBody {
+  purpose: "conversation" | "topik";
+  push_opt_in: boolean;
+  speaking_level?: string | null;
+  daily_sentence_goal?: number;
+  topik_target?: string | null;
+  daily_question_goal?: number;
 }
 export interface NicknameCheck {
   nickname: string;
@@ -232,8 +277,10 @@ export interface SpeechAttempt {
    * and the key's phrase — listed apart on the solved card when it differs.
    * Never sent by POST /sentences/{id}/speech-attempts: the app fills both
    * when it maps a blank or study attempt onto this shape (`blankToSpeech`,
-   * `studyToSpeech`). */
+   * `studyToSpeech`).
+   * @apiContractIgnore filled in by the app */
   said_answer?: string | null;
+  /** @apiContractIgnore filled in by the app */
   expected_answer?: string | null;
 }
 export interface SavedSentenceItem {
@@ -248,6 +295,16 @@ export interface SavedSentencesPage {
   counts: { total: number; favorite: number; auto_wrong: number; both: number };
 }
 
+/** What a chat is about (POST /ai/conversations): `kind` and that kind's id. */
+export interface ChatContext {
+  kind: "sentence" | "quiz" | "quiz_attempt" | "speech_attempt" | "lecture";
+  sentence_id?: string;
+  quiz_id?: string;
+  attempt_id?: string;
+  speech_attempt_id?: string;
+  lecture_id?: string;
+  reason?: "explain_mistake" | "explain_item";
+}
 /** One AI chat message (POST /ai/conversations…). */
 export interface ChatMessage {
   message_id: string;
@@ -321,6 +378,19 @@ export interface QuizWritingResult {
   grammar_issues: string[];
   suggestions: string[];
   corrected_text?: string | null;
+}
+/** The answer part of a quiz attempt (lib/quizAnswer). */
+export interface QuizAnswerBody {
+  answer?: string;
+  blank_answers?: { label: string; text: string }[];
+}
+/** POST /quizzes/{id}/attempts. */
+export interface QuizAttemptBody extends QuizAnswerBody {
+  elapsed_ms?: number;
+  source?: "custom" | "review" | "lecture";
+  client_request_id?: string;
+  learning_session_id?: string;
+  review_session_id?: string;
 }
 export interface QuizAttemptResult {
   attempt_id: string;
@@ -576,6 +646,17 @@ export interface RankingResponse {
   me?: RankingEntry | null;
 }
 
+/** GET /leagues/current/rankings: no medals (those are the friend league's). */
+export type LeagueRankingResponse = Omit<RankingResponse, "entries" | "me"> & {
+  entries: Omit<RankingEntry, "medal">[];
+  me?: Omit<RankingEntry, "medal"> | null;
+};
+/** GET /leagues/friends/rankings: one board, so no groups and no outcomes. */
+export type FriendRankingResponse = Omit<RankingResponse, "entries" | "me" | "group_id"> & {
+  entries: Omit<RankingEntry, "group_id" | "outcome">[];
+  me?: Omit<RankingEntry, "group_id" | "outcome"> | null;
+};
+
 /* ---- League history (calendar-quarter grouping over weekly records) ---- */
 export type LeagueQuarter = "spring" | "summer" | "fall" | "winter";
 export interface LeagueHistorySeason {
@@ -741,6 +822,13 @@ export interface NotificationSection {
   key?: string;
   label: string;
   items: NotificationItem[];
+}
+
+/** GET/PUT /notifications/settings. The API answers more switches than the
+ *  screen shows; a save sends back the whole object it read. */
+export interface NotificationSettings {
+  service_notifications: boolean;
+  marketing: boolean;
 }
 
 /* ---- Subscriptions ---- */

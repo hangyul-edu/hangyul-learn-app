@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, NetworkError, REFRESH_LOCK, http, setAuthHandlers } from "./http";
+import { ApiError, NetworkError, REFRESH_LOCK, apiFetch, http, setAuthHandlers } from "./http";
 import { resetInstallIdForTests } from "./installId";
 
 /** Minimal Response-shaped stub (the request layer only reads these fields). */
@@ -310,5 +310,56 @@ describe("apiFetch install id", () => {
   it("never sends it to another host", async () => {
     await http.get("https://cdn.example.com/file.json");
     expect(sentId(0)).toBeUndefined();
+  });
+});
+
+describe("apiFetch answers and errors", () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+  const answer = (body: string | null, init: ResponseInit) => fetchMock.mockResolvedValue(new Response(body, init));
+  const failure = () => apiFetch("/x", { auth: false }).catch((e: unknown) => e);
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("carries the problem's code, details and fields, and never a submitted value", async () => {
+    answer(
+      JSON.stringify({
+        code: "validation_error",
+        detail: "Invalid",
+        details: { reason: "too_long" },
+        errors: [{ loc: ["body", "name"], type: "string_too_long", msg: "Too long", input: "4111111111111111" }],
+      }),
+      { status: 422 },
+    );
+    const error = await failure();
+    expect(error).toMatchObject({
+      status: 422,
+      code: "validation_error",
+      details: { reason: "too_long" },
+      fieldErrors: [{ loc: ["body", "name"], type: "string_too_long", msg: "Too long" }],
+    });
+    expect(JSON.stringify(error)).not.toContain("4111");
+  });
+
+  it("survives a proxy's HTML error page and an empty one", async () => {
+    answer("<html>Bad gateway</html>", { status: 502 });
+    expect(await failure()).toMatchObject({ status: 502, code: "error" });
+    answer(null, { status: 503 });
+    expect(await failure()).toMatchObject({ status: 503, code: "error", detail: "httpError.server" });
+  });
+
+  it("tells an unreachable server from a cancelled request", async () => {
+    fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
+    expect(await failure()).toMatchObject({ name: "NetworkError" });
+    fetchMock.mockRejectedValue(new DOMException("Aborted", "AbortError"));
+    expect(await failure()).toMatchObject({ name: "AbortError" });
+  });
+
+  it("answers undefined for 204", async () => {
+    answer(null, { status: 204 });
+    expect(await apiFetch("/x", { auth: false })).toBeUndefined();
   });
 });

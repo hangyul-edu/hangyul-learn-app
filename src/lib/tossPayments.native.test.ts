@@ -20,8 +20,8 @@ afterEach(() => {
 const opts = {
   clientKey: "ck",
   customerKey: "cu",
-  successUrl: "https://talkhangyul.com/account/payment",
-  failUrl: "https://talkhangyul.com/account/payment?failed=1",
+  successUrl: "https://app.talkhangyul.com/account/payment",
+  failUrl: "https://app.talkhangyul.com/account/payment?failed=1",
 };
 
 function loadSdkWith(requestBillingAuth: () => Promise<void>) {

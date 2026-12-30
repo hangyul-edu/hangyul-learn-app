@@ -222,8 +222,8 @@ describe("useSpeechInput — live path", () => {
       },
     });
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
-    expect(result.current.recording).toBe(false);
-    expect(result.current.phase).toBe("idle");
+    await waitFor(() => expect(result.current.recording).toBe(false));
+    await waitFor(() => expect(result.current.phase).toBe("idle"));
     // No MediaRecorder was involved.
     expect(MockMediaRecorder.instances).toHaveLength(0);
   });
@@ -1012,7 +1012,7 @@ describe("useSpeechInput — takes in one session", () => {
     emit(message({ type: "stopped", in_flight: 0, reason: "timeout" }));
     await waitFor(() => expect(onSpoken).toHaveBeenCalledTimes(1));
     expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
-    expect(result.current.recording).toBe(false);
+    await waitFor(() => expect(result.current.recording).toBe(false));
   });
 
   it("a take the agent stopped itself with speech in flight still ends, bounded, when the transcript stalls", async () => {

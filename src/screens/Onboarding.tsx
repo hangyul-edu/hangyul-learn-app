@@ -10,6 +10,7 @@ import { OnboardingTopikTarget } from "./OnboardingTopikTarget";
 import { useAuth } from "../hooks/auth";
 import { useToast } from "../hooks/toast";
 import { errorMessage } from "../lib/http";
+import type { OnboardingBody } from "../lib/types";
 import { takeReturnPath } from "../lib/returnPath";
 
 type Purpose = "conversation" | "topik";
@@ -28,10 +29,11 @@ export function Onboarding() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
+    if (!purpose) return;
     setBusy(true);
     try {
       // Push reminders default on (the final screens no longer collect it).
-      const body: Record<string, unknown> = { purpose, push_opt_in: true };
+      const body: OnboardingBody = { purpose, push_opt_in: true };
       if (purpose === "conversation") {
         body.speaking_level = speaking;
         body.daily_sentence_goal = goal;

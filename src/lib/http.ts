@@ -2,6 +2,7 @@ import { API_BASE_URL } from "./config";
 import { resolveMessage } from "../i18n/current";
 import { apiErrorText } from "../i18n/apiErrors";
 import { installId } from "./installId";
+import type { TokenResponse } from "./types";
 
 /** One entry of a `validation_error` problem's `errors[]`: which field, never its value. */
 export interface ApiFieldError {
@@ -139,7 +140,7 @@ function refreshTokens(refreshToken: string): Promise<RefreshOutcome> {
         return { kind: "unavailable", error: new ApiError(res.status, `http_${res.status}`, "httpError.server") };
       }
       if (!res.ok) return { kind: "rejected" };
-      const data = await res.json();
+      const data = (await res.json()) as Pick<TokenResponse, "access_token" | "refresh_token" | "expires_in">;
       // Stored before the lock is released, so the next tab finds it.
       handlers?.onRefreshed(refreshToken, data.access_token, data.refresh_token, data.expires_in ?? 1800);
       return { kind: "refreshed" };
@@ -218,6 +219,7 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
     // Nothing on the server answers to it: the same as a missing item.
     throw new ApiError(404, "not_found", "httpError.notFound");
   }
+  // api-contract-ignore: the http client itself; its callers' paths are checked
   const url = new URL(path.startsWith("http") ? path : API_BASE_URL + path, window.location.origin);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
@@ -279,6 +281,7 @@ export async function apiFetch<T = unknown>(path: string, opts: RequestOptions =
   const url = buildUrl(path, query);
   let res: Response;
   try {
+    // api-contract-ignore: the http client itself; its callers' paths are checked
     res = await fetch(url, { method, headers, body: payload, signal, keepalive });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;

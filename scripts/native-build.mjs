@@ -25,6 +25,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
+import { SECRET_PATTERNS } from "./secret-patterns.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENVIRONMENTS = ["development", "staging", "production"];
@@ -98,15 +99,6 @@ if (!development) {
 }
 
 // ---- 3. nothing secret in the bundle --------------------------------------
-const SECRET_PATTERNS = [
-  ["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-  ["a Toss Payments secret key", /\b(live|test)_g?sk_[A-Za-z0-9]{8,}/],
-  ["an AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
-  ["an Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{16,}/],
-  ["an OpenAI API key", /\bsk-(proj-)?[A-Za-z0-9_-]{32,}/],
-  ["a Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
-  ["an ElevenLabs/other bearer secret", /\bBearer [A-Za-z0-9._-]{30,}/],
-];
 const apiSecrets = readApiSecrets();
 const findings = [];
 for (const file of walk(join(root, OUT_DIR))) {

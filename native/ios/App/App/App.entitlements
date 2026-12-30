@@ -13,8 +13,7 @@
 	     Domains capability on the App ID. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:talkhangyul.com</string>
-		<string>applinks:www.talkhangyul.com</string>
+		<string>applinks:app.talkhangyul.com</string>
 	</array>
 </dict>
 </plist>
